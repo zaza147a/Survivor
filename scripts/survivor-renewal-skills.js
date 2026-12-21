@@ -372,6 +372,7 @@ function survivorRenewalDescription(id,rank=1){
  return survivorPersistentBuff(id)?"進場後整場有效 · "+text.replace(/(?: · |，)?(?:持續|獨立冷卻|冷卻|共通延遲|固定詠唱) *[0-9.]+ *秒(?:（倖存者適配）)?/g,"").replace(/10 *秒內|短時間內|暫時/g,"").replace(/^，/,""):text;
 }
 function survivorSkillDetails(id, rank = 1) {
+  if(id==="ro_wz_estimation")return "學習後可在戰鬥中手動查詢附近魔物的情報。";
   if(survivorPrerequisiteOnly[id])return "僅作學習前置。"+survivorPrerequisiteOnly[id]+"。";
   const skill = survivorRenewal[id];
   if(skill?.upper)return survivorUpperDescription(skill,rank);
@@ -562,7 +563,6 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（適用已接入原版武器結算的普攻及物理技能，不消耗SP）。";
   if (id === "ro_bs_hammerfall") return "指定地面5×5格，1秒後以 "+survivorRenewalValue(skill.stunChance,rank)+"％基礎機率暈眩敵人4.5秒，不造成傷害。";
   if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
-  if (id === "ro_wz_estimation") return "此技能已移除。";
   if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
   if (id === "ro_wz_sightrasher") return "可直接施放，有火狩時消耗火狩，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
@@ -1326,6 +1326,14 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
   const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus, enemy.upperEffects?.WL_MARSHOFABYSS);
+  if(enemy.upperFreezingUntil>game.time)stats.hardDef-=Math.trunc(stats.hardDef/10);
+  if(enemy.upperBurnUntil>game.time){
+    stats.hardMdef-=Math.trunc(stats.hardMdef/4);
+    stats.softMdef-=Math.trunc(stats.softMdef/4);
+  }
+  if(enemy.tarotWorld>game.time){for(const key of ["hit","flee","hardDef"])stats[key]=Math.floor(.8*stats[key]);}
+  const gloomy=enemy.upperEffects?.WM_GLOOMYDAY;
+  if(gloomy?.until>game.time)stats.flee-=Math.floor(stats.flee*(20+5*gloomy.r)/100);
   if(enemy.newPoison===12717)stats.flee-=Math.floor(stats.flee*.1);
   stats.luk = enemy.survivorCurseUntil > game.time ? 0 : original.Luk;
   if (enemy.survivorMvpPowerUntil > game.time) stats.hit *= 2;
@@ -2174,7 +2182,7 @@ function survivorRestoreAttackElements(game,saved){
 function survivorBasicElementOverride(game,hit){
   if(!hit.src||hit.src!==game.basicAttack||hit.final||hit.survivorFireExtra||hit.part)return hit;
   const isWeapon=hit.src===game.weaponBasic;
-  const switched=game.survivorMildWind||(isWeapon&&(game.survivorConverterElement||(survivorElementOptions(game,"arrow").length&&game.survivorArrowElement)));
+  const switched=game.survivorMildWind||(isWeapon&&((typeof upperCharm==="function"&&upperCharm(game.stats?.ext?.upper))||game.survivorConverterElement||(survivorElementOptions(game,"arrow").length&&game.survivorArrowElement)));
   if(!switched)return hit;
   return {...hit,element:isWeapon?survivorEndowedWeaponElement(game,hit.element):game.survivorMildWind,survivorSwitchedElement:true};
 }
@@ -2183,7 +2191,7 @@ function survivorMildWindElement(rank){
 }
 function survivorEndowedWeaponElement(game, fallback) {
   const ext = game.stats.ext;
-  return game.survivorMildWind ?? game.survivorConverterElement ?? ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : (survivorElementOptions(game,"arrow").length?game.survivorArrowElement:null) ?? fallback);
+  return (typeof upperCharm==='function'?upperCharm(ext?.upper):null) ?? game.survivorMildWind ?? game.survivorConverterElement ?? ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : (survivorElementOptions(game,"arrow").length?game.survivorArrowElement:null) ?? fallback);
 }
 
 function survivorKyrieActive(game) {
@@ -3955,7 +3963,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       }
       const bongunCount=skill.behavior==="bash"?(game.stats.ext?.renewalLoadout?.cardSpecial?.bongunCount??0):0;
       const knock = survivorRenewalValue(skill.knock, rank) + 5*bongunCount;
-      if (knock && index === 0) {
+      if(index===0&&skill.key==="DC_THROWARROW"&&game.stats.ext?.renewalLoadout?.capsuleProcs?.whipBlow)Object.assign(hit,{knock:(knock+2)*32,fromX:game.player.x,fromY:game.player.y});
+      if (knock && index === 0 && !hit.knock) {
         hit.knock = knock * 32;
         hit.fromX = game.player.x;
         hit.fromY = game.player.y;
@@ -4080,7 +4089,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=variable*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
+    const reduced=variable*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;
@@ -4088,6 +4097,7 @@ function survivorSetSkillCastTime(weapon, skill){
 
 // Renewal: subtract flat cast time first, then use the strongest fixed reduction.
 function survivorFixedCastMs(game,skill,rank){
+  if(game.stats.ext?.upper?.izayoi)return 0;
   const stats=game.stats,ctx=stats.ext?.renewalLoadout,sw=ctx?.skillWeapons,cast=ctx?.castHeal;
   const base=Math.max(0,survivorRenewalValue(skill.fixed,rank)-(cast?.fixedMs??0)-(sw?.skillFixedMs?.[skill.key]??0));
   const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
@@ -4557,9 +4567,10 @@ function survivorClimaxLevel(preferences,key,max){
 const survivorSongGroups=[
  ["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun"],
  ["ro_dc_humming","ro_dc_fortunekiss"],
- ["ro_bd_richmankim","ro_bd_eternalchaos","drum_battlefield","ro_bd_ringnibelungen","lokis_veil","siegfried"],
+ ["ro_cg_moonlit","ro_bd_richmankim","ro_bd_eternalchaos","drum_battlefield","ro_bd_ringnibelungen","lokis_veil","siegfried"],
  ["ro_wa_swing_dance","ro_wa_symphony_of_lover","ro_wa_moonlit_serenade"],
- ["ro_wm_dance_with_wug","ro_wm_lerads_dew"]
+ ["ro_wm_dance_with_wug","ro_wm_lerads_dew","ro_wm_sircleofnature","ro_wm_unlimited_humming_voice"],
+ ["ro_ko_kahu_enten","ro_ko_hyouhu_hubuki","ro_ko_kazehu_seiran","ro_ko_dohu_koukai"]
 ];
 function survivorSongPeers(id){
  return survivorSongGroups.find(group=>group.includes(id))??[];
@@ -4584,7 +4595,7 @@ function survivorSupportSelection(character,ranks){
 function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
  if(!s)return false;
- if(s.kind==="highSupport")return !s.key.endsWith("STANCE")&&!s.control&&!["SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
+ if(s.kind==="highSupport")return !s.key.endsWith("STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
  return ["spear_quicken","fury"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
 }
 function survivorStartBuffs(game){
@@ -4772,11 +4783,11 @@ function survivorManualRelocation(game){
 }
 
 function survivorEstimationLearned(character){
-  return survivorRenewalAllowed("ro_wz_estimation")&&!!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
+  return !!survivorRenewal.ro_wz_estimation&&!!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
 }
 function survivorManualEstimation(game){
   if(survivorBerserkBlocks(game))return false;
-  if(!survivorRenewalAllowed("ro_wz_estimation")||!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
+  if(!survivorRenewal.ro_wz_estimation||!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
   const target=game.priorityEnemies(20,288).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&survivorOriginalMonster(e)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   return !!target&&survivorEstimationCast(game,null,survivorRenewal.ro_wz_estimation,target);
 }

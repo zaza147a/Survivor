@@ -102,6 +102,7 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ WM_GREAT_ECHO:r=>(750+500*r)*2*2.37,KO_SETSUDAN:r=>100*r*2.37,KO_KAIHOU:()=>2000*2.37,SS_SHIMIRU:r=>(700*r+185)*2.37,SS_TOKEDASU:r=>(700*r+185)*2.37,
  CG_ARROWVULCAN:r=>(500+100*r)*2.37,WM_METALICSOUND:r=>(600+120*r)*2.37,WM_REVERBERATION:r=>(700+300*r)*2.37,
  WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(1045+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
  TR_SOUNDBLEND:r=>(120*r+205)*2.37,TR_ROSEBLOSSOM:r=>(200+2000*r+37*15)*2.37,TR_RHYTHMSHOOTING:r=>(550+950*r+37*25)*2.37,

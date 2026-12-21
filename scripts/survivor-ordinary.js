@@ -96,7 +96,7 @@ function survivorMobStrike(game,enemy,row,random,area=false,edge=false){
       key==="LK_SPIRALPIERCE"?mvpLevelRatio(key,fixedMvpAttack(key,n).rate,mob.Level):
       key==="KN_BRANDISHSPEAR"?400+100*n+3*mob.Str:survivorMobRate(key,n,game.hp<game.stats.maxHp/2);
     const base=key==="WZ_FIREPILLAR"?mvpFirePillarDamage(raw,n):Math.trunc(raw*ratio/100)+(key==="TF_POISON"?15*n:0);
-    damage=Math.max(1,Math.round(base*game.mobDmg*enemy.survivorGrowth*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1)));
+    damage=Math.max(1,Math.round(base*(enemy.tarotWorld>game.time?.8:1)*(enemy[weapon?"tarotWeapon":"tarotMagic"]>game.time?.5:1)*game.mobDmg*enemy.survivorGrowth*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1)));
   }
   const hits=key==="KN_PIERCE"?2:row.hits>0?row.hits:1;
   const ranged=key==="LK_SPIRALPIERCE"||weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>96;
@@ -189,7 +189,8 @@ function survivorMobResolve(game,enemy,row,target,point,random){
         const mob=survivorOriginalMonster(enemy),matk=renewalMonsterAttackRoll(survivorEffectiveMonsterStats(game,enemy,mob),"magic",random());
         heal=Math.floor((mob.Level+mob.Int)/5)*3*level+matk;
       }
-      target.hp=Math.min(target.maxHp,target.hp+(target.newPoison===12720?Math.floor(heal*.8):heal));
+      if(target.upperEffects?.OB_AKAITSUKI?.until>game.time)game.damageEnemy(target,heal,{src:"ro_ob_akaitsuki",final:true});
+      else target.hp=Math.min(target.maxHp,target.hp+(target.newPoison===12720?Math.floor(heal*.8):heal));
       target.mobHeals=(target.mobHeals??0)+1;
       return;
     }
@@ -296,6 +297,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     if((key==="AL_HEAL"||key==="AM_POTIONPITCHER")&&(target.mobHeals>=3||target.hp>=target.maxHp))continue;
     attempted.add(rollKey);
     if(random()*10000>=row.rate)continue;
+    if(enemy.upperEffects?.KG_KYOMU?.until>now&&random()<.25){ready[key]=now+row.delay/1000;return;}
     const delay=row.cast/1000;
     ready[key]=now+delay+row.delay/1000;
     enemy.mobCheck=now+delay+1;

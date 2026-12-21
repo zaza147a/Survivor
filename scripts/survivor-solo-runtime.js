@@ -441,7 +441,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   if(conflicts.length){
     const warning=document.createElement("strong");
     warning.style.cssText="display:block;color:#983808;background:#fff0d0;padding:8px;border-radius:6px";
-    warning.textContent="演奏衝突，依順位保留。"+conflicts.map(([id,other])=>"「"+we[other].name+"」生效，「"+we[id].name+"」未啟用").join("。");
+    warning.textContent="互斥技能衝突，依順位保留。"+conflicts.map(([id,other])=>"「"+we[other].name+"」生效，「"+we[id].name+"」未啟用").join("。");
     help.append(warning);
   }
   panel.hidden=false;
@@ -486,7 +486,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     if(peers.length){
       const note=document.createElement("small");
       note.style.cssText="display:block;font-weight:700;color:#983808";
-      note.textContent="不可同時演奏　"+peers.map(peer=>we[peer].name).join("、");
+      note.textContent=(peers[0]?.startsWith("ro_ko_")?"忍符只能選一種　":"不可同時演奏　")+peers.map(peer=>we[peer].name).join("、");
       name.append(note);
     }
     enabled.onchange=()=>{

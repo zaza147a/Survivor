@@ -2,6 +2,8 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ WM_GREAT_ECHO:[250,500],KO_SETSUDAN:[0,100],SS_SHIMIRU:[0,700,5],SS_TOKEDASU:[0,700,5],KO_KAIHOU:[2000,0],
+
  // TW ROCalculator skills.json. Mastery terms use learned ranks at cast time.
  CG_ARROWVULCAN:[500,100],WM_METALICSOUND:[600,120],WM_REVERBERATION:[700,300],WM_SEVERE_RAINSTORM:[0,100],
  TR_SOUNDBLEND:[0,120,5],TR_ROSEBLOSSOM:[200,2000],TR_RHYTHMSHOOTING:[550,950],TR_METALIC_FURY:[0,3850],TR_RHYTHMICAL_WAVE:[250,3650],
@@ -86,6 +88,16 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ WM_RANDOMIZESPELL:"僅能解除其他玩家的高級合奏",PR_MAGNIFICAT:"未開放 SP 回復",MG_SRECOVERY:"未開放 SP 回復",NJ_NINPOU:"未開放 SP 回復",
+ WM_SONG_OF_MANA:"未開放 SP 回復",DC_UGLYDANCE:"限有 SP 的敵方玩家",MO_ABSORBSPIRITS:"未開放 SP 與氣彈吸取",
+ CH_SOULCOLLECT:"已按滿氣彈計算，不消耗氣彈",BS_REPAIRWEAPON:"未開放裝備損壞",
+ WZ_ESTIMATION:"技能試玩可手動查詢魔物情報",CG_MARIONETTE:"需其他隊員",WM_DEADHILLHERE:"需倒地的隊員",
+ CG_SPECIALSINGER:"單人合奏已允許自由移動",BD_ADAPTATION:"常駐演奏無需中止，請在出戰前調整",
+ CG_HERMODE:"需攻城地圖及隊員",WM_SOUND_OF_DESTRUCTION:"需有演奏狀態的敵方玩家",
+ WM_MELODYOFSINK:"限敵方玩家",WM_BEYOND_OF_WARCRY:"限敵方玩家",WM_SATURDAY_NIGHT_FEVER:"限敵方玩家",
+ TR_KVASIR_SONATA:"單人合奏已視為有搭檔",TR_RETROSPECTION:"已選演奏整場有效，不重複施放",
+ KO_KYOUGAKU:"限敵方玩家",KO_JYUSATSU:"限敵方玩家",KG_KAGEHUMI:"限隱匿中的敵方玩家",OB_OBOROGENSOU:"限玩家，未開放 SP",
+
  SC_SHADOWFORM:"習得等級用於魅影追蹤者石與 II（頭中）的技能共通延遲減免，不開放主動轉移傷害",
  WH_WIND_SIGN:"僅供學習憤怒暴風，無獨立戰鬥效果",
  AG_ENERGY_CONVERSION:"未開放 SP 回復",
@@ -136,6 +148,10 @@ function upperRangedBonus(ext){
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
 const upperBuff={
+ CG_MOONLIT:{moonlit:1},KO_YAMIKUMO:{cloudHide:1},KO_ZANZOU:{decoy:1},NV_HELPANGEL:{angel:1},WM_SIRCLEOFNATURE:{nature:1},WM_UNLIMITED_HUMMING_VOICE:{humming:1},
+ KO_MEIKYOUSISUI:{calm:1},KO_IZAYOI:{izayoi:1},KG_KAGEMUSYA:{warrior:1},OB_ZANGETSU:{crescent:1},
+ KO_KAHU_ENTEN:{fireCharm:1},KO_HYOUHU_HUBUKI:{waterCharm:1},KO_KAZEHU_SEIRAN:{windCharm:1},KO_DOHU_KOUKAI:{earthCharm:1},SS_FOUR_CHARM:{fourCharm:1},
+
  KO_LEFT:{ninjaLeft:1},KO_RIGHT:{ninjaRight:1},
  TR_MYSTIC_SYMPHONY:{mystic:1},TR_PRON_MARCH:{march:1},TR_MUSICAL_INTERLUDE:{interlude:1},TR_JAWAII_SERENADE:{jawaii:1},
  WM_FRIGG_SONG:{frigg:1},WM_DANCE_WITH_WUG:{wargDance:1},WM_LERADS_DEW:{lerad:1},
@@ -164,6 +180,10 @@ const upperBuff={
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
 };
 const upperControl={
+ CG_TAROTCARD:{},KO_HAPPOKUNAI:{mark:true},KG_KYOMU:{},SS_SHINKIROU:{mark:true},TR_GEF_NOCTURN:{},TR_AIN_RHAPSODY:{},TR_ROKI_CAPRICCIO:{},TR_NIPELHEIM_REQUIEM:{},
+ WM_POEMOFNETHERWORLD:{root:1},WM_VOICEOFSIREN:{},WM_LULLABY_DEEPSLEEP:{},WM_GLOOMYDAY:{},
+ KO_MUCHANAGE:{mark:true},KO_ZENKAI:{},KO_MAKIBISHI:{mark:true},KO_GENWAKU:{},OB_AKAITSUKI:{},SS_AKUMUKESU:{mark:true},
+
  WL_MARSHOFABYSS:{},
  GC_POISONSMOKE:{},RA_ELECTRICSHOCKER:{root:1},
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
@@ -199,6 +219,23 @@ function upperEffectText(k,r){
  SR_GENTLETOUCH_CHANGE:"ATK +"+8*r+"，攻速增加 AGI × "+r+" ÷ 60 %（無條件捨去）",
  SR_GENTLETOUCH_REVITALIZE:"最大 HP +"+2*r+"%，未開放自然恢復與素質防禦加成",
  RK_ENCHANTBLADE:"近戰普攻追加 MATK + INT + "+(100+r*20)+" × Base Lv ÷ 150，扣除魔物魔法防禦",
+ CG_TAROTCARD:"成功率 "+8*r+"%，依原牌組抽取效果。無 SP、裝備破壞不生效，攻防減益持續 30 秒",
+ CG_MOONLIT:"將周圍一般魔物推開兩格",KO_YAMIKUMO:"隱匿，攻擊後解除",KO_ZANZOU:"殘影 HP "+3000*(r+1)+"，吸引一般魔物普攻",
+ KG_KYOMU:"魔物技能有 25% 機率失敗，魔物反射未開放",SS_SHINKIROU:"最多三個分身，跟隨指定忍術造成 30% 傷害",
+ KO_HAPPOKUNAI:"物理追加 3 ×（前段 ATK × 2 + 右手武器 ATK）× "+(5+r)+" ÷ 5，無苦無彈藥加成",
+ NV_HELPANGEL:"每秒回復 1000 HP，未開放 SP",WM_SIRCLEOFNATURE:"自然 HP 回復量 +"+50*r+"%，未開放 SP",
+ WM_UNLIMITED_HUMMING_VOICE:"魔法傷害 +"+4*r+"%，另加課程每級 3%（最多 15%，推估）",
+ WM_POEMOFNETHERWORLD:"使範圍內魔物定身",WM_VOICEOFSIREN:"魅惑魔物，受到傷害解除",
+ WM_LULLABY_DEEPSLEEP:"深睡中首次受傷 +50%，受傷解除",WM_GLOOMYDAY:"迴避 -"+(20+5*r)+"%，攻速 -"+(15+5*r)+"%",
+ TR_GEF_NOCTURN:"合奏降低 MRES "+20*r+" 點（推估）",TR_AIN_RHAPSODY:"合奏降低 RES "+20*r+" 點（推估）",
+ TR_ROKI_CAPRICCIO:"混亂機率 "+4*r+"%，未開放不幸",TR_NIPELHEIM_REQUIEM:"詛咒機率 "+4*r+"%，未開放憂鬱",
+ KO_IZAYOI:"MATK +"+25*r+"，免固定詠唱，變動詠唱減半",KO_MEIKYOUSISUI:"每秒回復 "+2*r+"% HP，40% 迴避（鎖版推估），未開放 SP",
+ KG_KAGEMUSYA:"受傷 "+2*r+" 次解除。持武器時二刀連擊率 "+10*r+"%，八方飛刀追加部分 +20%",OB_ZANGETSU:"HP 偶數增加武器攻擊，奇數降低，未開放 SP",
+ KO_KAHU_ENTEN:"火符",KO_HYOUHU_HUBUKI:"冰符",KO_KAZEHU_SEIRAN:"風符",KO_DOHU_KOUKAI:"土符",
+ SS_FOUR_CHARM:"選配忍符時強化對應四轉忍術",KO_ZENKAI:"消耗 10 張符，設置 60 秒異常領域後立即補滿",
+ KO_MUCHANAGE:"免消耗 Zeny，傷害 "+5000*r+"～"+10000*r+"，未學飛刀修練與首領各減半",
+ KO_MAKIBISHI:"設置 "+(2+r)+" 個陷阱，物理 "+20*r+"%，暈眩率 "+10*r+"%",
+ KO_GENWAKU:"與魔物換位，有機率混亂",OB_AKAITSUKI:"將目標治療轉為傷害",SS_AKUMUKESU:"消除範圍內敵人的惡夢",
  KO_LEFT:"雙持短劍時左手傷害 "+(50+10*r)+"%",
  KO_RIGHT:"雙持短劍時右手傷害 "+(70+10*r)+"%",
  TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏音波。",
@@ -240,9 +277,9 @@ const upperId=key=>"ro_"+key.toLowerCase();
 function survivorRegisterUpper(){
  for(const row of Object.values(survivorUpperData)){
   const {key,id,name,max}=row,attack=!!upperAttack[key],control=!!upperControl[key];
-  if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]="目前尚未支援此效果";
+  if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]??="目前尚未支援此效果";
   if(!upperPrerequisites[key]&&!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
-  const passive=!row.target&&!control;
+  const passive=!row.target&&!control&&!attack;
   const kind=upperPrerequisites[key]?"highUtility":attack?"attack":passive?"upperPassive":"highSupport";
   const ranged=!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
   const icon=key.toLowerCase();
@@ -267,6 +304,11 @@ function survivorUpperDescription(s,r){
  if(s.key==="GC_CREATENEWPOISON")return "解鎖新毒選配，免耗材料。";
  if(s.key==="GC_POISONINGWEAPON")return "技能樹選一種新毒。近距離物傷 +10%，近戰命中有 "+(2+r*2)+"% 機率使一般魔物中毒。";
  const k=s.key,profile=upperAttack[k],parts=[];
+ if(k==="WM_GREAT_ECHO")return "遠距物理（"+(250+500*r)+" + 課程等級 × 50）% × 2 × Base 等級 ÷ 100。課程係數為推估，單人視為有搭檔。";
+ if(k==="SS_SHIMIRU"||k==="SS_TOKEDASU")return (s.magic?"魔法":"物理")+"（"+700*r+" + CON × 5）% × Base 等級 ÷ 100，總傷分兩段。"+(s.magic?"後退三格":"移動至目標旁")+"並隱匿兩秒。";
+ if(k==="KO_SETSUDAN")return "物理 "+r*100+"%，依 Base 等級調整。解除靈魂與追加傷害需有靈魂狀態的玩家目標。";
+ if(k==="KO_KAIHOU")return "需選配忍符。消耗 10 張符造成對應屬性魔法 2000%，依 Base 等級調整，立即補滿。";
+ if(upperBuff[k]&&Object.keys(upperBuff[k])[0]?.endsWith("Charm")&&k!=="SS_FOUR_CHARM")return upperEffectText(k,r)+"。四符擇一，入場與消耗後自動補滿 10 張，武器賦予對應屬性。";
  if(upperPrerequisites[k])return "僅作學習前置。"+upperPrerequisites[k]+"。";
  if(profile){
   const [fixed,step,scale]=profile;
@@ -332,7 +374,8 @@ function survivorUpperDescription(s,r){
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(upperEffectText(k,r));
-  if(s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
+  if(upperBuff[k]&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","LG_KINGS_GRACE","LG_EXEEDBREAK","SR_GENTLETOUCH_CURE","SR_CRESCENTELBOW","SR_LIGHTNINGWALK"].includes(k)&&s.expanded)parts.push("入場常駐");
+  else if(!["KO_HAPPOKUNAI","CG_TAROTCARD","KO_MUCHANAGE","SS_AKUMUKESU","KO_ZENKAI"].includes(k)&&s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
  }
  if(k==="SHC_SAVAGE_IMPACT")parts.push("偽裝未開放，無額外連擊");
  if(k==="SHC_ETERNAL_SLASH")parts.push("首次 1 擊，3 秒內連用每次增加 1 擊，最多 5 擊，每擊獨立計傷");
@@ -456,7 +499,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function upperTrait(k,s){return s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
+function upperTrait(k,s){return ["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
  for(const [key,value] of Object.entries(upperBuff[s.key])){
@@ -485,6 +528,7 @@ function survivorUpperDerived(stats,ctx){
   smatk:(traits.smatk??0)+6*(x.jawaii??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+(x.interlude?10+10*x.interlude:0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  // Pinned Renewal status.cpp SC_SWINGDANCE, SC_SYMPHONYOFLOVER, SC_MOONLITSERENADE.
  const lesson=x.lesson??0,job=ctx.jobLevel??1;
+ if(x.nature)stats.regen*=1+.5*x.nature;
  if(x.lerad)survivorModifyHp(stats,hp=>Math.floor(hp*(102+3*x.lerad+Math.min(25,3*lesson))/100));
  if(x.jawaii&&!x.swingDance)stats.speedMult*=1.25;
  if(x.swingDance){
@@ -512,7 +556,7 @@ function survivorUpperDerived(stats,ctx){
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
  ext.renewalConditional.baseAtk+=ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
- ext.upperMatk+=novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
+ ext.upperMatk+=25*(x.izayoi??0)+novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
 }
 function upperSizeRate(k,r,m){
  return upperSizes[k][r-1]?.[["Small","Medium","Large"].indexOf(m?.Size)]??0;
@@ -524,6 +568,13 @@ function archAuraMode(key,climax){
  return climax===1&&key==="AG_CRYSTAL_IMPACT"||climax===4&&key==="AG_DESTRUCTIVE_HURRICANE";
 }
 function survivorUpperReady(g,s,r){
+ if(s.key==="SS_AKUMUKESU"&&!g.enemiesInRadius(g.player.x,g.player.y,224).some(e=>e.nightmareUntil>g.time&&!e.dead&&!e.removed))return false;
+ if(s.key==="KO_YAMIKUMO"&&(g.hiddenUntil>g.time||!g.priorityEnemies(1,192).length))return false;
+ if(s.key==="KO_ZANZOU"&&g.lure)return false;
+ if(s.key==="SS_SHINKIROU"&&g.mirages?.filter(m=>m.until>g.time).length>=3)return false;
+ if(["KO_KAIHOU","KO_ZENKAI"].includes(s.key)&&!upperCharm(g.stats.ext.upper))return false;
+ if(s.key==="KO_ZENKAI"&&g.zenkaiEnd>g.time)return false;
+ if(s.key==="KG_KAGEMUSYA"&&g.shadowBlocks>0&&upperActive(g,s.key))return false;
  if(archAuraMode(s.key,g.stats?.ext?.upper?.climax)&&upperActive(g,s.key))return false;
  if((s.key==="SR_CRESCENTELBOW"||s.key==="SR_LIGHTNINGWALK")&&upperActive(g,s.key))return false;
  if(s.key==="SR_GENTLETOUCH_CURE"&&g.hp>=g.stats.maxHp&&!upperCureStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
@@ -544,12 +595,18 @@ function survivorUpperAim(g,w,s){
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
-   (!s.control||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
+   (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
+   (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
  return e?{kind:"enemy",e}:null;
 }
 function upperDebuff(g,e,key,r,duration){
  const data=upperControl[key];
  if(survivorEnemyStatusImmune(e)&&!data.mark)return false;
+ if(key==="SS_AKUMUKESU"){e.nightmareUntil=0;return true;}
+ if(/^(WM_|TR_|KO_GENWAKU)/.test(key)){
+  duration=upperPerformance(g,e,key,r,duration);
+  if(!duration)return true;
+ }
  const until=g.time+duration;
  (e.upperEffects??={})[key]={until,r};
  if(data.root)e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,until);
@@ -557,6 +614,12 @@ function upperDebuff(g,e,key,r,duration){
  return true;
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
+ if(damage>0&&game.stats.ext?.upper?.calm&&ge()<.4)return 0;
+ if(damage>0&&enemy&&!enemy.dead&&game.stats.ext?.renewalLoadout?.capsuleProcs?.resonanceTarot&&ge()<.02&&!survivorEnemyStatusImmune(enemy))
+  game.schedule(.01,()=>{if(!enemy.dead&&!enemy.removed)upperTarot(game,enemy,5);});
+ if(damage>0&&game.shadowBlocks>0&&upperActive(game,"KG_KAGEMUSYA")){
+  if(--game.shadowBlocks===0){game.survivorRenewalBuffs.delete("ro_kg_kagemusya");game.recomputeStats();}
+ }
  if(game.survivorRunes?.has(12728)&&!magic&&!ranged)damage*=.5;
  const x=game.stats.ext?.upper;
  if(!x)return damage;
@@ -598,12 +661,14 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  return raw;
 }
 function upperOutgoing(g,e,h,amount){
+ if(e.deepSleepUntil>g.time)amount*=1.5;
  if(g.stats.ext?.newPoison&&survivorCoatedMelee(g,h))amount+=Math.floor(amount*.1);
  if(g.survivorRunes&&h.src===g.basicAttack&&survivorCoatedMelee(g,h))amount=survivorRuneBasic(g,amount);
  const x=g.stats.ext?.upper,k=survivorRenewal[h.src]?.key??"";
  if(x){
   const w=g.stats.ext.renewalLoadout?.weaponType,m=survivorOriginalMonster(e);
   if(h.survivorAttackKind==="magic"){
+   if(x.humming)amount*=1+(4*x.humming+Math.min(15,3*(x.lesson??0)))/100;
    if(w==="2hStaff"&&x.staffMastery)amount*=1+x.staffMastery/100;
    if(x.telekinesis&&h.element?.toLowerCase()==="ghost")amount*=1+.4*x.telekinesis;
   }
@@ -822,6 +887,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  switch(k){
+  case "WM_GREAT_ECHO":value=2*(value+50*learned("WM_LESSON"));break;
   case "WM_SEVERE_RAINSTORM":value+=(stats.dex+stats.agi)/2+(ctx.weaponType==="Whip"?20*r:0);break;
   case "KO_HUUMARANKA":value+=5*stats.str;break;
   case "KO_BAKURETSU":value=(50+stats.dex/4)*r*(ctx.upperRanks?.dagger_throwing??g.loadout?.survivorPassiveRanks?.dagger_throwing??0)*.4;flat=job*10;break;
@@ -914,6 +980,10 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_SKY_SUN":value+=7*r*learned("SKE_SKY_MASTERY");break;
   case "SKE_SKY_MOON":value+=9*r*learned("SKE_SKY_MASTERY");break;
  }
+ if(stats.ext.upper?.fourCharm){
+  const entry={SS_SEKIENHOU:["fire",8500],SS_REIKETSUHOU:["water",7000],SS_RAIDENPOU:["wind",8500],SS_KINRYUUHOU:["earth",5500]}[k];
+  if(entry&&upperCharm(stats.ext.upper)===entry[0])value+=entry[1];
+ }
  return (value*level/100+flat)/100;
 }
 function upperTrapBonus(g,k,r){
@@ -929,12 +999,14 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const bow=["Bow","Musical","Whip"].includes(ctx.weaponType);
  const base=Math.max(1,s.magic?stats.matk:bow?stats.atkRanged??stats.atk:stats.atk);
  let element=s.element&&s.element!=="Weapon"?s.element.toLowerCase():survivorEndowedWeaponElement(g,w.element);
+ if(k==="KO_KAIHOU")element=upperCharm(stats.ext.upper);
  if(k==="RK_DRAGONBREATH_WATER")element="water";
  if(k==="RK_DRAGONBREATH")element="fire";
 
  const breath=k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  if(k==="IG_IMPERIAL_PRESSURE"&&upperActive(g,"IG_GUARD_STANCE"))element="holy";
  const hit={...mod.hit,src:s.id,part:"技能",element,fromX:g.player.x,fromY:g.player.y,survivorAttackKind:s.magic?"magic":"weapon"};
+ if(k==="CG_ARROWVULCAN"&&ctx.capsuleProcs?.whipBlow)hit.knock=96;
  if(k==="LG_SHIELDPRESS"||k==="LG_MOONSLASHER"||k==="WH_SOLIDTRAP")Object.assign(hit,{stunChance:.5,stun:2});
  if(k==="GN_HELLS_PLANT")Object.assign(hit,{stunChance:(20+10*r)/100,stun:20});
  if(k==="RA_ICEBOUNDTRAP")Object.assign(hit,{freezeChance:1,freeze:3});
@@ -1038,6 +1110,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
     if(stats.ext.upper?.breakingLimit)ratio*=({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
     if(stats.ext.upper?.ruleBreak)ratio*=({HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})[k]??1;
    }
+   if(e.nightmareUntil>g.time&&["SS_HITOUAKUMU","SS_KAGEAKUMU","SS_ANKOKURYUUAKUMU"].includes(k))ratio*=1.5;
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
@@ -1046,7 +1119,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(["SS_KAGEGARI","SS_FUUMASHOUAKU","SS_KUNAIWAIKYOKU","SS_ANTENPOU"].includes(k)&&e.hp<hpBefore&&!e.dead)e.nightmareUntil=g.time+5;
    if(twice&&!e.dead&&!e.removed)apply();
+   if(g.mirages&&["SS_KAGENOMAI","SS_KUNAIWAIKYOKU","SS_SEKIENHOU","SS_REIKETSUHOU","SS_RAIDENPOU","SS_KINRYUUHOU","SS_ANTENPOU"].includes(k)){
+    for(const m of g.mirages)if(m.until>g.time&&!e.dead&&!e.removed&&(!g.walk?.lineClear||g.walk.lineClear(m.x,m.y,e.x,e.y)))
+     g.damageEnemy(e,Math.max(1,Math.round(.3*amount*(1+(mod.dmg??0)))),{...hit,...components,fromX:m.x,fromY:m.y,part:"海市蜃樓",survivorSecondary:true,...(s.magic?survivorMagicComponents(.3*ratio,mod.dmg??0):{})});
+   }
    if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
    if(k==="WL_COMET"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits)&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
    if(k==="WL_FROSTMISTY"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits))e.mistyFrostUntil=g.time+10;
@@ -1244,11 +1322,18 @@ function survivorUpperCast(g,w,s,aim){
  }else if(upperBuff[k]){
   if(k==="IG_GUARDIAN_SHIELD")g.upperBarrier=Math.floor(Math.floor(g.stats.maxHp*.3)*.25*r)+15*(g.stats.ext.renewalLoadout?.traitValues?.STA??0);
   if(k==="LG_EXEEDBREAK")g.upperNext=true;
-  const interval=k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
+  if(k==="CG_MOONLIT")upperMoonlit(g);
+  if(k==="KO_ZANZOU"){upperDecoy(g,r,upperDuration(s,r));return true;}
+  if(k==="KO_YAMIKUMO"){g.survivorHideSkill="hiding";g.hiddenUntil=g.time+upperDuration(s,r);return true;}
+  if(k==="OB_ZANGETSU")g.crescentAtk=g.hp%2===0?Math.floor(upperLevel(g)/3)+20*r:-Math.floor(upperLevel(g)/3)-30*r;
+  if(k==="KG_KAGEMUSYA")g.shadowBlocks=2*r;
+  const interval=k==="NV_HELPANGEL"||k==="KO_MEIKYOUSISUI"||k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
   if(interval){
    const tick=()=>{
     if(!upperActive(g,k)&&!(k==="LG_KINGS_GRACE"&&g.time<=end+.05))return;
     if(k==="LG_INSPIRATION")g.hp=Math.max(1,g.hp-Math.floor(g.stats.maxHp*(35-5*r)/1000));
+    else if(k==="NV_HELPANGEL")g.healPlayer(1000);
+    else if(k==="KO_MEIKYOUSISUI")g.healPlayer(Math.floor(g.stats.maxHp*r/50));
     else if(k==="WM_FRIGG_SONG")g.healPlayer(80+20*r);
     else g.healPlayer(Math.floor(g.stats.maxHp*(k==="LG_KINGS_GRACE"?3+r:3)/100));
     if(k!=="LG_KINGS_GRACE"||g.time<end-.05)g.schedule(interval,tick);
@@ -1275,7 +1360,20 @@ function survivorUpperCast(g,w,s,aim){
   const targets=radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
-  if(archAuraMode(k,climax)){
+  if(k==="SS_SHINKIROU"){
+   g.mirages=(g.mirages??[]).filter(m=>m.until>g.time);
+   g.mirages.push({x:focus.x,y:focus.y,until:g.time+upperDuration(s,r)});
+  }else if(k==="CG_TAROTCARD")upperTarot(g,e,r);
+  else if(k==="KO_HAPPOKUNAI"){
+   const stats=g.stats,ctx=stats.ext.renewalLoadout;
+   const front=stats.ext.renewalFrontAtk?.melee??0;
+   const weapon=survivorOriginalEquipment[ctx?.mainWeapon?.itemId]?.Attack??0;
+   const bonus=Math.floor(3*(front+weapon)*(5+r)/5);
+   const mod=w.mod(g);
+   for(const target of live)g.damageEnemy(target,Math.floor((stats.atk+bonus+(upperActive(g,"KG_KAGEMUSYA")?Math.floor(bonus/5):0))*(1+(mod.dmg??0))),{...mod.hit,src:w.id,part:"技能",element:survivorEndowedWeaponElement(g,w.element),survivorAttackKind:"weapon",survivorWeaponRange:"ranged",fromX:g.player.x,fromY:g.player.y});
+  }else if(k==="KO_MUCHANAGE")upperCoinCast(g,w,live,r);
+  else if(k==="KO_ZENKAI"||k==="KO_MAKIBISHI")upperField(g,w,s,r,focus);
+  else if(archAuraMode(k,climax)){
    const water=k==="AG_CRYSTAL_IMPACT";
    survivorSetRenewalBuff(g,s.id,900,stats=>{
     if(!water)stats.matk+=100;
@@ -1314,6 +1412,7 @@ function survivorUpperCast(g,w,s,aim){
      if(Math.hypot(t.x-point.x,t.y-point.y)<=radius)t.detonate?.();
     }
     release();
+    if(k==="SS_SHIMIRU"||k==="SS_TOKEDASU")upperNinjaMove(g,e,k);
    }
   }
  }
@@ -1327,4 +1426,168 @@ function survivorUpperCast(g,w,s,aim){
   g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));
  }
  return true;
+}
+
+// Renewal 1c330583, db/re/skill_db.yml and src/map/skills/{ninja,bard_dancer}.
+// Solo rules: partner present, one replenishing stack, no SP or Zeny cost.
+function upperCharm(x){
+ return x?.fireCharm?"fire":x?.waterCharm?"water":x?.earthCharm?"earth":x?.windCharm?"wind":null;
+}
+function upperResistance(game,enemy,value,magic){
+ const song=enemy.upperEffects?.[magic?"TR_GEF_NOCTURN":"TR_AIN_RHAPSODY"];
+ return song?.until>game.time?Math.max(0,value-20*song.r):value;
+}
+function upperCoinCast(g,w,targets,r,random=ge){
+ const stat=(g.stats.dex??0)+(g.stats.luk??0);
+ const rate=Math.max(0,Math.floor((100-5*Math.floor(1000/Math.max(1,stat)))*(5+Math.floor(r/2))/10));
+ if(random()*100>=rate)return;
+ const trained=g.skillLevel?.('dagger_throwing')||g.stats.ext.renewalLoadout?.upperRanks?.dagger_throwing||g.loadout?.survivorPassiveRanks?.dagger_throwing;
+ for(const e of targets){
+  const roll=r*5000+Math.floor(random()*(r*5000+1));
+  const amount=Math.floor(roll/(trained?1:2)/(e.def?.boss||survivorOriginalMonster(e)?.Modes?.Mvp?2:1));
+  g.damageEnemy(e,amount,{src:w.id,part:"技能",final:true,survivorIgnoreElement:true,fromX:g.player.x,fromY:g.player.y});
+ }
+}
+function upperSleep(g,e,d){
+ e.survivorSleepUntil=e.deepSleepUntil=g.time+d;
+}
+function upperPerformance(g,e,key,r,duration,random=ge){
+ const lesson=g.stats.ext.renewalLoadout?.upperRanks?.ro_wm_lesson??g.stats.ext.upper?.lesson??0;
+ const job=g.charExp?.jobLevel??g.stats.ext.renewalLoadout?.jobLevel??1;
+ if(key==="WM_VOICEOFSIREN"){
+  if(random()*100>=6*r+2*lesson+Math.floor(job/2))return 0;
+  e.sirenUntil=g.time+duration;
+ }
+ if(key==="WM_LULLABY_DEEPSLEEP"){
+  if(random()*100>=4*r+2*lesson+Math.floor(upperLevel(g)/15)+Math.floor(job/5))return 0;
+  const m=survivorOriginalMonster(e);
+  duration=Math.max(0,duration-((m?.Int??0)+(m?.Level??0))*.05);
+  if(duration)upperSleep(g,e,duration);
+ }
+ if(key==="TR_NIPELHEIM_REQUIEM"||key==="TR_ROKI_CAPRICCIO"){
+  if(random()*100>=4*r)return 0;
+  e[key==="TR_NIPELHEIM_REQUIEM"?"survivorCurseUntil":"upperConfusedUntil"]=g.time+duration;
+ }
+ if(key==="KO_GENWAKU"){
+  if(random()*100>=45+5*r-Math.floor((survivorOriginalMonster(e)?.Int??0)/10))return 0;
+  if(g.walk?.lineClear&&!g.walk.lineClear(g.player.x,g.player.y,e.x,e.y))return 0;
+  const {x,y}=g.player;
+  Object.assign(g.player,{x:e.x,y:e.y});
+  Object.assign(e,{x,y});
+  if(random()<.25)(g.survivorPlayerStatuses??={}).confusion=g.time+duration;
+  if(random()<.75)e.upperConfusedUntil=g.time+duration;
+ }
+ return duration;
+}
+function upperField(g,w,s,r,center){
+ const k=s.key,makibishi=k==="KO_MAKIBISHI",start=g.time;
+ const element=upperCharm(g.stats.ext.upper);
+ const places=makibishi?Array.from({length:r+2},()=>({x:center.x+32*(Math.floor(ge()*3)-1),y:center.y+32*(Math.floor(ge()*3)-1)})):[{x:center.x,y:center.y}];
+ const end=start+(makibishi?upperDuration(s,r):60);
+ if(!makibishi)g.zenkaiEnd=end;
+ const tick=()=>{
+  if(g.time>=end)return;
+  for(const point of places){
+   if(point.used)continue;
+   for(const e of g.enemiesInRadius(point.x,point.y,makibishi?16:64)){
+    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
+    if(makibishi){
+     point.used=true;
+     g.damageEnemy(e,Math.floor(g.stats.atk*r/5),{src:w.id,part:"技能",survivorAttackKind:"weapon",stunChance:r/10,stun:2+.5*r,fromX:point.x,fromY:point.y});
+     break;
+    }
+    if(survivorEnemyStatusImmune(e)||ge()>=.5)continue;
+    const choice=ge();
+    if(element==="wind"){
+     if(choice<1/3)e.survivorSleepUntil=g.time+10;
+     else if(choice<2/3)e.survivorSilenceUntil=g.time+10;
+     else upperSleep(g,e,10);
+    }else if(element==="earth"){
+     if(choice<.5)survivorStoneCurse(g,e,{duration:100,duration2:10100},r,ge,1);
+     else survivorEnvenomPoison(g,e,r,ge,{chance:1,duration:10,source:w.id});
+    }else if(element==="water"){
+     if(choice<.5)e.freezeUntil=g.time+10;
+     else e.upperFreezingUntil=g.time+10;
+    }else if(element==="fire"&&!(e.upperBurnUntil>g.time)){
+     e.upperBurnUntil=g.time+10;
+     for(let i=3;i<=9;i+=3)g.schedule(i,()=>{
+      if(!e.dead&&!e.removed&&e.upperBurnUntil>g.time)g.damageEnemy(e,1000+Math.floor(e.maxHp*.03),{src:w.id,part:"燃燒",element:"fire",final:true});
+     });
+    }
+   }
+  }
+  if(places.some(p=>!p.used))g.schedule(makibishi?.1:.5,tick);
+ };
+ tick();
+}
+function upperNinjaMove(g,e,key){
+ const p=g.player,dx=p.x-e.x,dy=p.y-e.y,len=Math.hypot(dx,dy)||1;
+ const target=key==="SS_SHIMIRU"?e:p,dist=key==="SS_SHIMIRU"?32:96;
+ const x=target.x+dx*dist/len,y=target.y+dy*dist/len;
+ if((!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,x,y))&&(!g.walk?.walkable||g.walk.walkable(x,y))){
+  if(key==="SS_SHIMIRU")for(const m of g.mirages??[])if(m.until>g.time&&Math.hypot(m.x-e.x,m.y-e.y)<=224){m.x=x;m.y=y;}
+  Object.assign(p,{x,y});
+ }
+ g.survivorHideSkill="hiding";
+ g.hiddenUntil=g.time+2;
+}
+
+// tarotcardoffate.cpp, original weighted table. Non-applicable results never reroll.
+function upperTarot(g,e,r,random=ge){
+ if(Math.floor(random()*100)>8*r)return;
+ const until=g.time+30;
+ const effects=()=>{
+  if(e.dead||e.removed)return;
+  const n=Math.floor(random()*100),card=1+[10,20,30,37,47,62,63,69,74,82,83,85,90].filter(x=>x<=n).length;
+  const fixed=amount=>g.damageEnemy(e,amount,{src:"ro_cg_tarotcard",part:"技能",final:true,survivorIgnoreElement:true});
+  switch(card){
+   case 1:break; // SP
+   case 2:e.tarotMagic=until;break;
+   case 3:for(const field of ["survivorMvpAgiUntil","survivorMvpPowerUntil","survivorMvpQuickenUntil","mobAdrenaline"])e[field]=0;break;
+   case 4:fixed(1000);break;
+   case 5:e.tarotWeapon=until;break;
+   case 6:{
+    e.hp=Math.min(e.maxHp,e.hp+2000);
+    const point=g.spawnPoint?.();
+    if(point)Object.assign(e,{x:point.x,y:point.y});
+    break;
+   }
+   case 7:effects();effects();break;
+   case 8:{
+    const n=Math.floor(random()*3);
+    if(n===0)e.survivorAnkleUntil=until;
+    else if(n===1)e.freezeUntil=g.time+3;
+    else survivorStoneCurse(g,e,Object.values(survivorRenewal).find(s=>s.key==="MG_STONECURSE"),1,random,1);
+    break;
+   }
+   case 9:e.hp=1;e.survivorCurseUntil=until;survivorEnvenomPoison(g,e,1,random,{chance:1,duration:30,source:"ro_cg_tarotcard"});break;
+   case 10:e.upperConfusedUntil=until;break;
+   case 11:fixed(6666);e.tarotMagic=e.tarotWeapon=until;if(random()*100<r)e.survivorCurseUntil=until;break;
+   case 12:fixed(4444);break;
+   case 13:e.stunUntil=Math.max(e.stunUntil??0,g.time+5);break;
+   case 14:e.tarotWorld=until;break;
+  }
+ };
+ effects();
+}
+function upperDecoy(g,r,duration){
+ const lure={x:g.player.x,y:g.player.y,hp:3000*(r+1),only:new Set(g.enemies.filter(e=>!e.dead&&!e.removed&&!e.def.boss))};
+ lure.onHit=e=>{
+  const m=survivorOriginalMonster(e);
+  if(!m)return;
+  lure.hp-=Math.max(1,renewalMonsterAttackRoll(survivorEffectiveMonsterStats(g,e,m),"weapon",ge()));
+  if(lure.hp<=0&&g.lure===lure)g.lure=null;
+ };
+ g.lure=lure;
+ g.schedule(duration,()=>{if(g.lure===lure)g.lure=null;});
+}
+function upperMoonlit(g){
+ const pulse=()=>{
+  if(!upperActive(g,"CG_MOONLIT"))return;
+  for(const e of g.enemiesInRadius(g.player.x,g.player.y,96)){
+   if(!survivorEnemyStatusImmune(e))g.applyStatus(e,{src:"ro_cg_moonlit",knock:64,fromX:g.player.x,fromY:g.player.y});
+  }
+  g.schedule(.25,pulse);
+ };
+ g.schedule(.25,pulse);
 }

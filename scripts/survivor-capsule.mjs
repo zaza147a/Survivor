@@ -535,7 +535,7 @@ export function capsuleGearEffects(character,equipped,traits){
       const lesson=character.capsuleRanks?.ro_wm_lesson??0;
       speed(lesson);if(r>=7)atk(5*lesson,0);if(r>=9)add(flat,"aspdFlat",1);
     }
-    if(id===1984)for(const key of ["WA_SWING_DANCE","WM_LULLABY_DEEPSLEEP"])add(extra.skillVariableMs??={},key,2000);
+    if(id===1984||id===1930)for(const key of ["WA_SWING_DANCE","WM_LULLABY_DEEPSLEEP"])add(extra.skillVariableMs??={},key,2000);
     if(id===580005){
       skill("WM_REVERBERATION WM_METALICSOUND",r>=9?25:10);
       atk(0,8*floor(r/3));if(r>=7)add(extra,"cast",10);
@@ -1458,6 +1458,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     kronos,stormCast,
+    electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
     frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
     mineProcs:mineProcs.length?mineProcs:undefined,

@@ -186,7 +186,7 @@ const survivorHighText={
 };
 const survivorHighPrerequisites={
  AL_TELEPORT:"未開放地圖瞬移",AL_WARP:"未開放傳送之陣",MC_INCCARRY:"單人模式無負重限制",
- MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"未開放魔物情報視窗",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_GANBANTEIN:"未開放清除地面魔法",
+ MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"可於技能試玩手動查詢魔物情報",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_GANBANTEIN:"未開放清除地面魔法",
  AL_HOLYWATER:"未開放製作聖水",MO_ABSORBSPIRITS:"未開放吸取氣彈與 SP 回復",
  CH_SOULCOLLECT:"採滿氣彈計算，不消耗氣彈",
   CR_SLIMPITCHER:"未開放纖細藥水投擲",CR_FULLPROTECTION:"未開放裝備破壞與化學保護",
