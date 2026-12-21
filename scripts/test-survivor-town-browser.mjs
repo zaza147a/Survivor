@@ -69,7 +69,7 @@ window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
  return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
 }));
 window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
-window.qaInReach=()=>ce.npcs.filter(n=>Math.hypot(n.x-ce.player.x,n.y-ce.player.y)<T0).map(n=>n.id).sort();
+window.qaDepartures=()=>ce.npcs.filter(n=>n.y<ce.player.y&&ce.player.y-n.y<=90&&Math.abs(n.x-ce.player.x)<=260).map(n=>n.id).sort();
 window.qaSpots=()=>ce.npcs.map(n=>[n.id,n.x-ce.center.x,n.y-ce.center.y]);
 window.stallNextCity=()=>{
  const load=re.loadMap.bind(re);
@@ -137,9 +137,9 @@ try{
   if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
   console.log("TOWN_NPCS",JSON.stringify(spots));
   const groups=[
-    ["stylist","petkeeper","smith","vendor"],
-    ["sealed","captain","hardGuide","rebirth"],
-    [...(hasCloud?["postman"]:[]),"infiniteGuide","raidGuide","capsule"]
+    ["sealed","petkeeper","smith","vendor"],
+    ["infiniteGuide","captain","hardGuide","raidGuide"],
+    [...(hasCloud?["postman"]:[]),"stylist","rebirth","capsule"]
   ];
   assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
   assert.ok(statSync(resolve(root,"wiki.html")).size>0);
@@ -153,7 +153,7 @@ try{
       if(index)assert.ok(x-lane[index-1][1]>=120,id+" too close to neighbor");
     }
   }
-  const reachable=await page.evaluate(()=>window.qaInReach());
+  const reachable=await page.evaluate(()=>window.qaDepartures());
   assert.deepEqual(reachable,["captain","hardGuide","infiniteGuide","raidGuide"]);
   console.log("TOWN_DEPARTURES_OK",reachable);
   const labels=await page.evaluate(()=>window.qaLabels());
