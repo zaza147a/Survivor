@@ -1205,7 +1205,6 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     // the separate final multiplier. Already-settled hits never enter here.
     const physical=accuracy||hit.survivorAttackKind==="weapon";
     const special=hit.survivorAttackKind==="magic"?traits?.smatk:physical?traits?.patk:0;
-    if(split&&stats.ext.runePower)factor*=1+stats.ext.runePower/100;
     let bonusRate=0;
     if(critical){
       const bonus=(split?(stats.ext.runePower??0)/100:0)+(stats.critMult??1.4)-1.4+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0)+.10*(stats.ext?.upper?.noboru??0);
@@ -1316,7 +1315,10 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(split&&adjusted<=0)return 0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
-  const rangeRate=range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext):range==="melee"?ctx?.damageRates?.meleeDamage:0;
+  // Rune 22540 shares the range bonus with equipment.
+  const runeRange=split?(game.stats.ext.runePower??0):0;
+  const rangeRate=range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext)+runeRange:
+    range==="melee"?(ctx?.damageRates?.meleeDamage??0)+runeRange:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
   const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true):kind==="weapon"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Res,false),false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
@@ -1933,10 +1935,8 @@ function survivorPanelAttack(stats,game){
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
-  // Other gear flats are already in stats. Capsule flats enter combat separately.
-  const {capsuleAtk=0,capsuleMatk=0}=stats.ext?.renewalLoadout??{};
-  const rows=[["MaxHP",Math.round(stats.maxHp)],...survivorPanelAttack(stats,game),["近戰 ATK",Math.round(stats.atk+capsuleAtk)],
-    ["遠程 ATK",Math.round(stats.atkRanged+capsuleAtk)],["基礎魔攻",Math.round(stats.matk+capsuleMatk)]];
+  const rows=[["MaxHP",Math.round(stats.maxHp)],...survivorPanelAttack(stats,game),["近戰 ATK",Math.round(stats.atk)],
+    ["遠程 ATK",Math.round(stats.atkRanged)],["基礎魔攻",Math.round(stats.matk)]];
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.RATE",traits.crate]);
   if(game){
@@ -3567,13 +3567,14 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const am=a=>document.getElementById(a),S=', 'const S=')
     # Coordinates relative to the south bridge in Amatsu, 32 units per GAT cell.
     # Compensate for perspective at the default camera. Nameplates target
-    # two 163 px column gaps and 157 px row spacing at 1280x720.
+    # three aligned rows with the departures together just north of spawn.
+    # Keep a wider central aisle. Scale column offsets for perspective.
     rows = [
-        (-142, 98, [("captain",-366),("hardGuide",-203),("smith",203),("vendor",366)]),
-        (87, 105, [("raidGuide",-333),("infiniteGuide",-185),("armory",185),("rebirth",333)]),
-        (279, 110, [("stylist",-306),("petkeeper",-169),("sealed",169),("capsule",305)]),
-        (444, 119, [("postman",156)]),
+        (-142, 98, [("sealed",-284),("petkeeper",-122),("smith",122),("vendor",284)]),
+        (87, 105, [("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
+        (279, 110, [("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
     ]
+    source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
     source = replace_once(source, ',ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3())', '')
     source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){',
@@ -3920,6 +3921,7 @@ function survivorPersistRepair(wallet,heroes){
     apostles = {"27322":"魔神使徒阿哈特卡片","27323":"魔神使徒許乃任卡片"}
     card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
+    card_defs.append('de(27262,"raid_2564","accessory",1,[]);')
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
         if entry["card"] is None or entry["card"] in registered_cards:
@@ -3970,7 +3972,9 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source, 'critMult:1.6,doubleChance:0', 'critMult:1.4,doubleChance:0')
     source = replace_once(source, 'function MJ(t,e=1,a=""){const o=P0(t.str),s=P0(t.dex);', 'function MJ(t){')
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
-                          'const level=t.ext?.renewalLoadout?.level??1;{const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}')
+                          # Apply missing gear flats once at finalization, after proc updates.
+                          # Basic ATK and TW magic settlement read equipAtk/otherMatk separately.
+                          'const level=t.ext?.renewalLoadout?.level??1;{const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atk+=t.ext.renewalLoadout?.capsuleAtk??0;t.matk+=t.ext.renewalLoadout?.capsuleMatk??0;t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}')
     source = replace_section(source, 't.haste+=aU*t.agi,t.flee+=jP*t.agi,', 't.potionMult+=SU*t.vit,',
                              'const totalHp=hp=>(hp+(t.ext?.renewalLoadout?.baseHp??hp)*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext?.renewalLoadout?.cardSpecial?.giantWhisperCount??0):0))*(t.ext?.songMaxHpMultiplier??1);if(t.ext?.skillMaxHp!=null)t.ext.skillMaxHp=totalHp(t.ext.skillMaxHp)*(t.berserk>0?.4:1);t.maxHp=totalHp(t.maxHp);t.regen+=t.ext?.renewalLoadout?.cardSpecial?.noRegen?0:renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext?.renewalLoadout?.cardSpecial?.hpRecoveryRate??0)/100);')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
@@ -4574,6 +4578,7 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
+    asset_catalog["cards"]["27262"] = {"name":"狄瓦伊卡片", "image":"cards/sealed-back.png", "description":[]}
     for cid, name in (captain_cards | apostles).items():
         asset_catalog["cards"][cid]={"name":name,"image":f"cards/{cid}.png","description":[]}
     for row in sealed_meta:

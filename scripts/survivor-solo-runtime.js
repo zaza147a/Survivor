@@ -1091,7 +1091,8 @@ function survivorMapIndex(all){
 }
 let survivorDeparturePool;
 function survivorRaidCardPool(route){
-  return [...new Set(route.bosses.flatMap(id=>survivorDropPreview(id).cards))];
+  // Dwigh is a bonus drop, not a raid exchange currency or prize.
+  return [...new Set(route.bosses.flatMap(id=>survivorDropPreview(id).cards))].filter(id=>id!==27262);
 }
 
 // Only loose cards in the shared wallet are spendable. Check against the live

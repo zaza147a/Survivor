@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,217);
+  assert.equal(Object.keys(book.targets).length,226);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -336,5 +336,37 @@ test("三雙 LT 鞋逐級附魔、讀檔、穿透與雙槽疊加",()=>{
     }
     for(const index of [0,1])assert.deepEqual(enchantOptions(save.inventory[0],index),[]);
     assert.deepEqual(change(change(save,0,null),1,null).inventory,[shoes]);
+  }
+});
+
+import frontierWeapons from "./survivor-frontier.json" with {type:"json"};
+test("二次元武器沿用同持武方式及傷害類型的邊界三槽配方",()=>{
+  const pairs=[
+    [500120,560081,"rates.rangedDamage",40],
+    [530074,560081,"rates.rangedDamage",40],
+    [540115,540111,"rates.meleeDamage",40],
+    [630060,700119,"rates.rangedDamage",55],
+    [640067,640064,"affinity.magicAttackElement.neutral",85],
+    [700121,700119,"rates.rangedDamage",55],
+    [610089,610085,"rates.meleeDamage",55],
+    [560088,590107,"rates.meleeDamage",40],
+    [700127,700119,"rates.rangedDamage",55]
+  ];
+  assert.deepEqual(new Set(pairs.map(([id])=>id)),new Set(frontierWeapons.filter(t=>t.dimension).map(t=>t.id)));
+  for(const [itemId,reference,path,total] of pairs){
+    let w={inventory:[{uid:"weapon",itemId}],raidMaterials:{6752:3}};
+    const slots=enchantSlots({itemId});
+    assert.equal(slots.length,3);
+    assert.deepEqual(slots,enchantSlots({itemId:reference}));
+    for(const [i,slot] of slots.entries()){
+      const options=enchantOptions(w.inventory[0],i);
+      assert.equal(options.length,slot.length);
+      assert.ok(options.every(o=>o.material===6752));
+      w=enchantChange(w,"weapon",new Set(),i,options[0].id,()=>.999);
+    }
+    assert.equal(w.raidMaterials[6752]??0,0);
+    const result={};
+    enchantApply({},[{inst:w.inventory[0]}],result);
+    assert.equal(path.split(".").reduce((obj,key)=>obj[key],result),total,String(itemId));
   }
 });

@@ -377,3 +377,5 @@ try{
   await browser?.close();
   server.close();
 }
+// Verify the playable town after startup, including the cloud-only mail NPC.
+await import("./test-survivor-town-browser.mjs");

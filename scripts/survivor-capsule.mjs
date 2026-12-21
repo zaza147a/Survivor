@@ -268,6 +268,9 @@ export function capsuleGearEffects(character,equipped,traits){
   const set=ref(450175)+ref(480076),boots=has(22202),cloak=has(480076);
   const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]).map(Number));
   const card=(...ids)=>ids.some(id=>cardIds.has(id));
+  // TWRO item_desc_twro 300220 and 300147. Count each set once.
+  if(card(300220)&&card(300223))add(rates,"meleeDamage",8);
+  if(card(300147)&&card(4089))pct(0,3);
   const pen=extra.pen={};
   const ignore=(rate,race="all")=>{
     for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);
@@ -540,7 +543,7 @@ export function capsuleGearEffects(character,equipped,traits){
           hp(at(7,7)+(B?7:0));near(at(7,15)+(D?10:0));if(D)add(special,"patk",5);if(B)pct(8,0);
           if(full&&ranks.ro_iq_third_flame_bomb>=5){near(20);proc()}break;
         case 700127:
-          cri(5+(D?5:0));crit(at(7,20)+(D?15:0));crate(at(9,5)+(B?5:0));cast(at(9,5)+(C?10:0));
+          cri(5+(D?5:0));crit(at(7,20)+(D?10:0));crate(at(9,5)+(B?5:0));cast(at(9,5)+(C?10:0));
           skill("WH_CRESCIVE_BOLT",15+5*y+at(12,15)+(B?15:0));delay((C?5:0)+(A?5:0));if(full)proc();break;
       }
     }else if(job==="cardinal"){
@@ -709,7 +712,13 @@ export function capsuleGearEffects(character,equipped,traits){
       for(const cid of cards??[]){
         for(const crownId of [400723,400724]){
           const list=frontierById[crownId].cardSkills[cid];
-          if(list?.length)skill(list.join(" "),r+(grade(crownId)===4&&ref(crownId)>=10?12*ref(crownId):0));
+          if(!list?.length)continue;
+          // TW 218160 grants weapon refine per card. pc_checkcombo (1c330583)
+          // activates each distinct crown/card set once across all sockets.
+          // Solo rule: +10 is the baseline. Only +11 through +20 add 12% each.
+          const levels=Math.max(0,Math.min(20,ref(crownId))-10);
+          const bonus=grade(crownId)===4&&once(+cid)?12*levels:0;
+          skill(list.join(" "),r+bonus);
         }
       }
     }

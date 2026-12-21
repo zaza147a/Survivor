@@ -558,6 +558,39 @@ console.log("Dark Claw: all ranks, normal and boss, missed cast, damage channels
 
 helpers.ge=()=>0;
 helpers.survivorBuffBlocksRefresh=()=>false;
+// TW item_desc_twro.json @ landgris/ROCalculator b70700e2, card 4363.
+// Keep the existing db/re chance. The TW skill rank determines DEF and duration.
+{
+ const saved=helpers.survivorSetRenewalBuff;
+ helpers.survivorRenewal.ro_hp_assumptio=rows.HP_ASSUMPTIO;
+ const calls=[];
+ helpers.survivorSetRenewalBuff=(g,id,duration,apply)=>{calls.push([id,duration]);apply(g.stats)};
+ const g={time:1,stats:{ext:{upper:{},renewalLoadout:{cardIds:[4363],capsuleProcs:{}}}},survivorRenewalBuffs:new Map()};
+ const hit=(magic,amount=100)=>upperIncoming(g,null,amount,magic,!magic,false,!magic,"neutral");
+ hit(false,0);
+ helpers.ge=()=>.05;
+ hit(true);
+ assert.equal(calls.length,0);
+ helpers.ge=()=>0;
+ for(const magic of [true,false]){
+  g.stats.ext.upper={};
+  hit(magic);
+  assert.equal(g.stats.ext.upper.assumptio,1);
+  assert.deepEqual(calls.at(-1),["gear_assumptio",20]);
+  hit(magic);
+  g.stats.ext.upper.assumptio=5;
+  hit(magic);
+  assert.equal(g.stats.ext.upper.assumptio,5);
+ }
+ assert.equal(calls.length,2);
+ g.stats.ext.upper={};
+ g.stats.ext.renewalLoadout.capsuleProcs.resonanceTarot=true;
+ hit(false);
+ assert.equal(g.stats.ext.upper.assumptio,3);
+ assert.equal(calls.length,3);
+ helpers.survivorSetRenewalBuff=saved;
+ delete helpers.survivorRenewal.ro_hp_assumptio;
+}
 for(let rank=1;rank<=5;rank++){
  const g={time:1,player:{x:0,y:0},stats:{maxHp:10000,atk:300,dex:60,ext:{upper:{elbow:rank,lightningWalk:rank}}},charExp:{level:125,jobLevel:70},
  hp:10000,survivorRenewalBuffs:new Map(),recomputeStats(){},damageEnemy(e,n){e.hp-=n},healPlayer(n){this.hp+=n}};

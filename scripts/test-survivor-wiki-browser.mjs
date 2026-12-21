@@ -17,12 +17,13 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',196],['BOSS',27],['封印王卡',4],['一般',532]]){
+  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',4],['一般',532]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
   }
   await facet('MVP');
+  assert.equal(await rows.filter({hasText:'狄瓦伊'}).count(),1);
   const name=await rows.first().locator('b').innerText();
   await p.locator('#filter').selectOption(await p.evaluate(()=>db.cards[id].slot));
   await p.locator('#query').fill(name);
@@ -77,7 +78,7 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),217);
+  assert.equal(await rows.count(),226);
   for(const id of [400537,400983,540081,550130,550156,550176])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
