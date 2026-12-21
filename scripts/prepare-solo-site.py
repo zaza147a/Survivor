@@ -4107,7 +4107,10 @@ for (const [id, node] of Object.entries(Js)) {
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
     html = replace_once(html, '<button class="tab-btn" data-tab="cos">Cosméticos</button>', '')
-    html = replace_once(html, '<div id="cp-tab-equip" class="tab">', '<div id="cp-tab-equip" class="tab"><button class="tab-btn" id="shadow-flip">背面・影子裝備</button>')
+    html = replace_once(html, '<div id="cp-tab-equip" class="tab">', '''<div id="cp-tab-equip" class="tab"><div class="gear-switch" role="group" aria-label="切換裝備面板">
+              <button type="button" id="gear-front" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="M12 6v11M8 10h8"/></svg>一般裝備</button>
+              <button type="button" id="shadow-flip" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 14A9 9 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/><path d="m17 2 1.4 3.6L22 7l-3.6 1.4L17 12l-1.4-3.6L12 7l3.6-1.4Z"/></svg>影子與時裝</button>
+            </div>''')
     html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button><button class="tab-btn" data-mode="enchant">附魔</button><button class="tab-btn" data-mode="shadow">影子精煉</button><button class="tab-btn" data-mode="shadowEnchant">影子附魔</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
@@ -4158,6 +4161,13 @@ for (const [id, node] of Object.entries(Js)) {
         .item-tip img.tip-icon[src*="capsule/9801"][src*="_art."]{
           width:clamp(48px,15vw,75px);height:auto;align-self:flex-start;image-rendering:auto;object-fit:contain
         }
+        .gear-switch{display:flex;align-self:center;flex:none;width:min(100%,360px);box-sizing:border-box;padding:3px;gap:3px;margin:2px auto 8px;border:1px solid #a4b9e2;border-radius:12px;background:#e4ecfc;box-shadow:inset 0 1px 3px #284b8920}
+        .gear-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;min-height:40px;border:1px solid transparent;border-radius:9px;background:#ffffff96;color:#324e83;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap}
+        .gear-switch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+        .gear-switch button[aria-pressed="true"]{background:linear-gradient(#537fce,#3158a4);border-color:#2e5093;color:white;box-shadow:inset 0 1px #ffffff55,0 2px 4px #213e7333}
+        .gear-switch button[aria-pressed="false"]:hover{background:white;border-color:#8eaee9}
+        .gear-switch button:focus-visible{outline:3px solid #d28018;outline-offset:1px}
+        @media(max-width:540px){.gear-switch button{min-height:44px;font-size:14px;gap:4px}}
         #cp-sock-body .eq-item{display:block}
           #cp-sock-body .eq-item>.big{float:left;width:38px;height:38px;margin:0 8px 6px 0}
           #cp-sock-body .eq-name{min-height:46px}

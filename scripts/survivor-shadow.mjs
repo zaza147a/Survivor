@@ -204,9 +204,15 @@ function shadowInfo(x){
 function shadowPanel(c,view,render,preview){
   if(view.preview){preview();view.preview=false}
   view.version=(view.version??0)+1;
-  const flip=Se("shadow-flip");
-  flip.textContent=view.back?"正面・一般裝備":"背面・影子與時裝";
-  flip.onclick=()=>{view.back=!view.back;render()};
+  for(const [id,back] of [["gear-front",false],["shadow-flip",true]]){
+    const button=Se(id);
+    button.setAttribute("aria-pressed",String(Boolean(view.back)===back));
+    button.onclick=()=>{
+      if(Boolean(view.back)===back)return;
+      view.back=back;
+      render();
+    };
+  }
   if(!view.back)return false;
   const labels={head_top:"頭上",head_mid:"頭中",head_low:"頭下",garment:"披肩",acc1:"耳環",acc2:"墜子",weapon:"手套",shield:"神盾",armor:"鎧甲",shoes:"戰靴"};
   const wallet=Pt(),gear=shadowGear(wallet,c),slot=view.slot;
