@@ -288,9 +288,11 @@ export function shadowOptions(item,index){
   const stone=o?.ball==="clear"||o?.ball==="dawn";
   if(!o||![0,1,2].includes(index)||index===2&&!stone)return [];
   const master=o.ball==="master";
-  if(stone||master||o.group==="job4"||o.group==="universal"){
+  // 101177、101260、101264、101308、101311、101564 共用兩欄滿值。
+  const standard=o.group==="universal"||[24661,24665,24763,24679,24675].includes(o.base)||[24339,24340,24386,24733].includes(Number(item.id));
+  if(stone||master||o.group==="job4"||standard){
     const options=(index===2?shadowStoneThird:shadowFour[index]).map(([label,value,path])=>{
-      const n=index===1&&o.group!=="universal"?5:value;
+      const n=index===1&&!standard?5:value;
       return {label:label+" +"+n,cost:(index+1)*5,paths:path?[path]:[],n};
     });
     if(!master)return options;
