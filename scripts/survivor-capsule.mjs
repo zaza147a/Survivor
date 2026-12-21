@@ -1390,8 +1390,9 @@ export function capsuleGearEffects(character,equipped,traits){
     }
   }
   if(has(491101)){
-    if(card(300220,300223,300447,300449,300366,300368,300467,300468)){
-      merge(traits,{POW:5,CON:5,CRT:5});group("damageClass",15);
+    const minor=[300220,300223,300447,300449,300366,300368,300467,300468].filter(id=>cardIds.has(id)).length;
+    if(minor){
+      merge(traits,{POW:5*minor,CON:5*minor,CRT:5*minor});group("damageClass",15*minor);
     }
     if(card(300473,300474)){
       merge(traits,{POW:8,CON:8,CRT:8});group("damageClass",30);add(flat,"critical",floor(l/20)*10);
