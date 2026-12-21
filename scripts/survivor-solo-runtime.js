@@ -436,6 +436,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const conflicts=Object.entries(blocked);
   help.textContent=order.length?Ju(character)+"｜增益與治療不占攻擊次數，輔助間隔最短 0.3 秒。控制與減益仍與普攻共用。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
   if(!order.length)return;
+  if(order.includes("ro_tr_kvasir_sonata"))help.textContent+=" 單人可獨自演奏，勾選克瓦希爾奏鳴曲才會加倍三首增益與兩首減抗的效果。";
   if(order.some(id=>survivorSelfSongs.includes(id)||/^ro_(wa|wm|tr)_/.test(id)&&survivorPersistentBuff(id)))
     help.textContent+=" 已選常駐演奏進場即生效，持續整場。互斥演奏只能擇一，改選會替換同組技能。";
   if(conflicts.length){

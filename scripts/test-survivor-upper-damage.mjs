@@ -691,17 +691,20 @@ for(const [key,total,step] of [["WM_SEVERE_RAINSTORM",12,.3],["SS_FUUMASHOUAKU",
  assert.equal(hits.at(-1)[1],Math.round((600+205)*2.37));
 }
 
-// Solo ensembles count as paired. Each recalculation starts with the unbuffed traits.
+// Sonata can be applied before or after each song. Recomputing must not compound the bonus.
 for(const [key,stat,amount] of [["TR_PRON_MARCH","patk",r=>6*r],["TR_JAWAII_SERENADE","smatk",r=>6*r],["TR_MUSICAL_INTERLUDE","res",r=>10+10*r]]){
- for(let rank=1;rank<=rows[key].max;rank++){
+ for(const order of ["off","before","after"])for(let rank=1;rank<=rows[key].max;rank++){
   const g=setup(key,false),stats=g.stats,ctx=stats.ext.renewalLoadout;
   stats.speedMult=1;stats.ext.renewalDerived={hit:0,hardDef:0};stats.ext.renewalConditional={baseAtk:0};
   ctx.traits={patk:11,smatk:14,res:17};
+  ctx.upperRanks={...ctx.upperRanks,ro_tr_kvasir_sonata:1};
+  if(order==="before")survivorUpperApply(stats,rows.TR_KVASIR_SONATA,1);
   survivorUpperApply(stats,rows[key],rank);
+  if(order==="after")survivorUpperApply(stats,rows.TR_KVASIR_SONATA,1);
   for(let pass=0;pass<2;pass++){
    survivorUpperDerived(stats,stats.ext.renewalLoadout);
    for(const name of Object.keys(ctx.traits))
-    assert.equal(stats.ext.renewalLoadout.traits[name],ctx.traits[name]+(stat===name?amount(rank):0),key+" "+rank);
+    assert.equal(stats.ext.renewalLoadout.traits[name],ctx.traits[name]+(stat===name?amount(rank)/(order==="off"?2:1):0),key+" "+rank);
   }
  }
 }

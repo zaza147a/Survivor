@@ -95,7 +95,7 @@ const upperPrerequisites={
  CG_SPECIALSINGER:"單人合奏已允許自由移動",BD_ADAPTATION:"常駐演奏無需中止，請在出戰前調整",
  CG_HERMODE:"需攻城地圖及隊員",WM_SOUND_OF_DESTRUCTION:"需有演奏狀態的敵方玩家",
  WM_MELODYOFSINK:"限敵方玩家",WM_BEYOND_OF_WARCRY:"限敵方玩家",WM_SATURDAY_NIGHT_FEVER:"限敵方玩家",
- TR_KVASIR_SONATA:"單人合奏已視為有搭檔",TR_RETROSPECTION:"已選演奏整場有效，不重複施放",
+ TR_RETROSPECTION:"已選演奏整場有效，不重複施放",
  KO_KYOUGAKU:"限敵方玩家",KO_JYUSATSU:"限敵方玩家",KG_KAGEHUMI:"限隱匿中的敵方玩家",OB_OBOROGENSOU:"限玩家，未開放 SP",
 
  SC_SHADOWFORM:"習得等級用於魅影追蹤者石與 II（頭中）的技能共通延遲減免，不開放主動轉移傷害",
@@ -153,7 +153,7 @@ const upperBuff={
  KO_KAHU_ENTEN:{fireCharm:1},KO_HYOUHU_HUBUKI:{waterCharm:1},KO_KAZEHU_SEIRAN:{windCharm:1},KO_DOHU_KOUKAI:{earthCharm:1},SS_FOUR_CHARM:{fourCharm:1},
 
  KO_LEFT:{ninjaLeft:1},KO_RIGHT:{ninjaRight:1},
- TR_MYSTIC_SYMPHONY:{mystic:1},TR_PRON_MARCH:{march:1},TR_MUSICAL_INTERLUDE:{interlude:1},TR_JAWAII_SERENADE:{jawaii:1},
+ TR_KVASIR_SONATA:{kvasir:1},TR_MYSTIC_SYMPHONY:{mystic:1},TR_PRON_MARCH:{march:1},TR_MUSICAL_INTERLUDE:{interlude:1},TR_JAWAII_SERENADE:{jawaii:1},
  WM_FRIGG_SONG:{frigg:1},WM_DANCE_WITH_WUG:{wargDance:1},WM_LERADS_DEW:{lerad:1},
  HN_BREAKINGLIMIT:{breakingLimit:1},HN_RULEBREAK:{ruleBreak:1},
  NV_BREAKTHROUGH:{breakthrough:1},NV_TRANSCENDENCE:{transcendence:1},
@@ -227,7 +227,7 @@ function upperEffectText(k,r){
  WM_UNLIMITED_HUMMING_VOICE:"魔法傷害 +"+4*r+"%，另加課程每級 3%（最多 15%，推估）",
  WM_POEMOFNETHERWORLD:"使範圍內魔物定身",WM_VOICEOFSIREN:"魅惑魔物，受到傷害解除",
  WM_LULLABY_DEEPSLEEP:"深睡中首次受傷 +50%，受傷解除",WM_GLOOMYDAY:"迴避 -"+(20+5*r)+"%，攻速 -"+(15+5*r)+"%",
- TR_GEF_NOCTURN:"合奏降低 MRES "+20*r+" 點（推估）",TR_AIN_RHAPSODY:"合奏降低 RES "+20*r+" 點（推估）",
+ TR_GEF_NOCTURN:upperSongText("降低 MRES ",5*r),TR_AIN_RHAPSODY:upperSongText("降低 RES ",5*r),
  TR_ROKI_CAPRICCIO:"混亂機率 "+4*r+"%，未開放不幸",TR_NIPELHEIM_REQUIEM:"詛咒機率 "+4*r+"%，未開放憂鬱",
  KO_IZAYOI:"MATK +"+25*r+"，免固定詠唱，變動詠唱減半",KO_MEIKYOUSISUI:"每秒回復 "+2*r+"% HP，40% 迴避（鎖版推估），未開放 SP",
  KG_KAGEMUSYA:"受傷 "+2*r+" 次解除。持武器時二刀連擊率 "+10*r+"%，八方飛刀追加部分 +20%",OB_ZANGETSU:"HP 偶數增加武器攻擊，奇數降低，未開放 SP",
@@ -239,9 +239,10 @@ function upperEffectText(k,r){
  KO_LEFT:"雙持短劍時左手傷害 "+(50+10*r)+"%",
  KO_RIGHT:"雙持短劍時右手傷害 "+(70+10*r)+"%",
  TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏音波。",
- TR_PRON_MARCH:"單人視同合奏，P.ATK +"+6*r,
- TR_MUSICAL_INTERLUDE:"單人視同合奏，RES +"+(10+10*r),
- TR_JAWAII_SERENADE:"單人視同合奏，S.MATK +"+6*r+"，移速 +25%",
+ TR_KVASIR_SONATA:"攜帶時，普隆德拉進行曲、暮色小夜曲、音樂劇插曲的能力加成與葛帔尼亞夜曲、礦工狂想曲的減抗加倍。移速不加倍。",
+ TR_PRON_MARCH:upperSongText("P.ATK +",3*r),
+ TR_MUSICAL_INTERLUDE:upperSongText("RES +",5+5*r),
+ TR_JAWAII_SERENADE:upperSongText("S.MATK +",3*r)+"，移速固定 +25%",
  WM_FRIGG_SONG:"最大 HP +"+5*r+"%，每秒回復 "+(80+20*r)+" HP",
  WM_DANCE_WITH_WUG:"攻速 +"+5*r+"%，固定詠唱時間 -"+(20+10*r)+"%",
  WM_LERADS_DEW:"最大 HP 增加 "+(2+3*r)+"%，另依課程每級 +3%，額外最多 +25%",
@@ -524,8 +525,8 @@ function survivorUpperDerived(stats,ctx){
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
  const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
- ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+6*(x.march??0)+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+6*(x.jawaii??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+(x.interlude?10+10*x.interlude:0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
+  smatk:(traits.smatk??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  // Pinned Renewal status.cpp SC_SWINGDANCE, SC_SYMPHONYOFLOVER, SC_MOONLITSERENADE.
  const lesson=x.lesson??0,job=ctx.jobLevel??1;
  if(x.nature)stats.regen*=1+.5*x.nature;
@@ -1433,9 +1434,14 @@ function survivorUpperCast(g,w,s,aim){
 function upperCharm(x){
  return x?.fireCharm?"fire":x?.waterCharm?"water":x?.earthCharm?"earth":x?.windCharm?"wind":null;
 }
+// Solo performance is always allowed. Only the active Sonata doubles these five songs.
+function upperSongBonus(active,base){return active?.kvasir?2*base:base;}
+function upperSongText(label,base){
+ return label+base+"（攜帶克瓦希爾奏鳴曲時"+label+2*base+"）";
+}
 function upperResistance(game,enemy,value,magic){
  const song=enemy.upperEffects?.[magic?"TR_GEF_NOCTURN":"TR_AIN_RHAPSODY"];
- return song?.until>game.time?Math.max(0,value-20*song.r):value;
+ return song?.until>game.time?Math.max(0,value-upperSongBonus(game.stats.ext?.upper,5*song.r)):value;
 }
 function upperCoinCast(g,w,targets,r,random=ge){
  const stat=(g.stats.dex??0)+(g.stats.luk??0);

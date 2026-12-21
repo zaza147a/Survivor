@@ -52,8 +52,18 @@ for(const key of batch)test("expanded "+key,()=>{
 test("duet resistance, sleep, expiry, immunity",()=>{
  const {g,e}=setup();
  for(const [k,magic] of [["TR_AIN_RHAPSODY",false],["TR_GEF_NOCTURN",true]]){
-  assert.ok(api.upperDebuff(g,e,k,5,30));assert.equal(api.upperResistance(g,e,300,magic),200);
-  assert.equal(api.upperResistance(g,e,50,magic),0);g.time=30;assert.equal(api.upperResistance(g,e,300,magic),300);g.time=0;
+  for(const paired of [false,true])for(let r=1;r<=5;r++){
+   g.stats.ext.renewalLoadout.upperRanks.ro_tr_kvasir_sonata=1;
+   g.stats.ext.upper.kvasir=Number(paired);
+   const target={def:{}},stat=magic?"MRES":"RES";
+   assert.ok(api.upperDebuff(g,target,k,r,30));
+   assert.equal(api.upperResistance(g,target,300,magic),300-(paired?10:5)*r);
+   assert.equal(api.upperResistance(g,target,300,!magic),300);
+   assert.equal(api.upperResistance(g,target,4,magic),0);
+   const text=api.survivorUpperDescription(skills[rows[k].id],r);
+   assert.ok(text.includes("降低 "+stat+" "+5*r+"（攜帶克瓦希爾奏鳴曲時降低 "+stat+" "+10*r+"）"));
+   g.time=30;assert.equal(api.upperResistance(g,target,300,magic),300);g.time=0;
+  }
  }
  assert.equal(api.upperPerformance(g,e,"WM_LULLABY_DEEPSLEEP",5,20,()=>0),19);
  assert.equal(api.upperOutgoing(g,e,{src:"test"},100),150);

@@ -5234,15 +5234,16 @@ test("Solo performance exclusions respect the existing support order and indepen
  const hero={id:"concert",job:"dancer"};
  const ranks={ro_wa_swing_dance:5,ro_wa_symphony_of_lover:3,ro_wa_moonlit_serenade:4,
   ro_wm_dance_with_wug:5,ro_wm_lerads_dew:2,ro_wm_frigg_song:5,ro_tr_jawaii_serenade:5,
-  ro_tr_pron_march:5,ro_tr_musical_interlude:5,ro_dc_humming:1,ro_dc_fortunekiss:5,drum_battlefield:5,siegfried:2};
+  ro_tr_pron_march:5,ro_tr_musical_interlude:5,ro_tr_kvasir_sonata:1,ro_dc_humming:1,ro_dc_fortunekiss:5,drum_battlefield:5,siegfried:2};
  const before=scope.survivorUi;
  try{
   scope.survivorUi={preferences:{supportPriorities:{"concert-dancer":["siegfried","ro_wa_moonlit_serenade","ro_dc_fortunekiss"]}}};
   const active=abilities.survivorSupportSelection(hero,ranks);
   for(const id of ["ro_wa_swing_dance","ro_wa_symphony_of_lover","ro_wm_lerads_dew","drum_battlefield","ro_dc_humming"])assert.equal(active[id],undefined,id);
-  for(const id of ["ro_wa_moonlit_serenade","ro_wm_frigg_song","ro_wm_dance_with_wug","ro_tr_pron_march","ro_tr_jawaii_serenade","ro_tr_musical_interlude","ro_dc_fortunekiss","siegfried"])assert.equal(active[id],ranks[id],id);
-  scope.survivorUi.preferences.supportDisabled={"concert-dancer":["ro_wa_moonlit_serenade","ro_wm_dance_with_wug"]};
+  for(const id of ["ro_wa_moonlit_serenade","ro_wm_frigg_song","ro_wm_dance_with_wug","ro_tr_pron_march","ro_tr_jawaii_serenade","ro_tr_musical_interlude","ro_tr_kvasir_sonata","ro_dc_fortunekiss","siegfried"])assert.equal(active[id],ranks[id],id);
+  scope.survivorUi.preferences.supportDisabled={"concert-dancer":["ro_wa_moonlit_serenade","ro_wm_dance_with_wug","ro_tr_kvasir_sonata"]};
   const changed=abilities.survivorSupportSelection(hero,ranks);
+  assert.equal(changed.ro_tr_kvasir_sonata,undefined);assert.equal(changed.ro_tr_pron_march,5);
   assert.equal(changed.ro_wa_swing_dance,5);assert.equal(changed.ro_wm_lerads_dew,2);
  }finally{scope.survivorUi=before}
 });
