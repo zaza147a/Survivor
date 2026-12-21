@@ -229,8 +229,8 @@ for(const tab of smithTabs.querySelectorAll("button")){
 
 function shadowEnchantPanel(box,item,w){
  const count=w.raidMaterials?.[1001253]??0;
- box.innerHTML='<b>影子附魔能源石 × '+count+'</b> · 先第一條再第二條。清除不退材料。<br>'+n;
- if(!item){box.append("請選擇已卸下的大師手盾或 3.0、4.0 裝備。");return}
+ box.innerHTML='<b>影子附魔能源石 × '+count+'</b> · 依序自選，附魔必成。清除不退材料。<br>'+n;
+ if(!item){box.append("請選擇已卸下且可附魔的影子裝備。");return}
  const perform=(index,label)=>{
    if(!i||smithMode!=="shadowEnchant")return;
    try{
@@ -240,10 +240,11 @@ function shadowEnchantPanel(box,item,w){
    }catch(err){n=Ns(err.message)}
    g();
  };
- for(const index of [0,1]){
+ for(const index of [0,1,2]){
+   if(!shadowOptions(item,index).length)continue;
    const line=item.lines?.[index],row=document.createElement("div");
    row.className="enchant-slot";
-   row.append(index?"第二條 · ":"第一條 · ");
+   row.append(["第一條 · ","第二條 · ","第三條 · "][index]);
    const btn=document.createElement("button");
    btn.className="ro-btn";
    if(line){
@@ -257,7 +258,7 @@ function shadowEnchantPanel(box,item,w){
        const op=new Option(o.label+" · "+o.cost+" 顆",o.label);
        op.disabled=!o.paths.length;select.append(op);
      }
-     select.disabled=!!index&&!item.lines?.[0];
+     select.disabled=Array.from({length:index},(_,i)=>!item.lines?.[i]).some(Boolean);
      const cost=document.createElement("div");
      select.onchange=()=>{
        const need=options[select.selectedIndex].cost;

@@ -189,3 +189,33 @@ test("general and exchange items at every refine level",()=>{
    for(const k of ["defRace","mdefRace"])assert.equal(pair.extra.pen[k]?.all??0,r===10?200:0);
  }
 });
+test("聖潔與光芒雙石三條必成、保留精煉、各槽扣款與實際套用",()=>{
+ for(const id of [24882,1270049]){
+  const w={raidMaterials:{1001253:30},capsuleState:{shadowStock:{[id+"-10"]:1}}},current=()=>shadowStock(w,c)[0];
+  assert.throws(()=>shadowEnchant(w,c,current(),2,"POW +5"));
+  for(const [i,label] of ["ATK +15","P.ATK +5","對首領魔物物理傷害% +10"].entries()){
+   shadowEnchant(w,c,current(),i,label);
+   assert.equal(w.raidMaterials[1001253],[25,15,0][i]);
+  }
+  const item=current(),fx=capsuleGearEffects(c,[],{}),plain=effects([id]);
+  assert.equal(item.r,10);assert.equal(item.lines.length,3);
+  shadowApply(c,[item],fx);
+  assert.equal(fx.extra.atk-(plain.extra.atk??0),15);
+  assert.equal(fx.special.patk-(plain.special.patk??0),5);
+  assert.equal(fx.affinity.damageClass.boss-(plain.affinity.damageClass?.boss??0),10);
+  assert.equal(shadowOptions(item,2).length,12);
+  shadowEnchant(w,c,current(),1,null);assert.equal(current().lines[2],item.lines[2]);
+  assert.throws(()=>shadowEnchant(w,c,current(),1,"POW +5"));
+ }
+});
+test("職業咒語新滿值與舊存檔並存，非石頭不開第三槽",()=>{
+ for(const [id,d] of Object.entries(book)){
+  if(d.ball!=="clear"&&d.ball!=="dawn")assert.equal(shadowOptions({id,r:10},2).length,0);
+  if(d.group!=="job4"&&d.ball!=="master")continue;
+  assert.equal(shadowOptions({id,r:10},1).filter(x=>x.cost===10&&x.n===5).length,12);
+  if(d.group==="job4"){
+   const fx=capsuleGearEffects(c,[],{});shadowApply({...c,level:285,upperJob:d.job},[{id:+id,r:0,lines:[null,"RES +15"]}],fx);
+   assert.equal(fx.special.res,15);
+  }
+ }
+});
