@@ -822,7 +822,9 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(damage>0&&game.stats.ext?.upper?.calm&&ge()<.4)return 0;
  if(damage>0){
   const ctx=game.stats.ext?.renewalLoadout;
-  const level=(ctx?.cardIds?.includes(4363)&&ge()<.05)?5:ctx?.capsuleProcs?.resonanceTarot&&ge()<.02?3:0;
+  // TW card 4363 casts Lv.1. Resolve both sources before applying a single buff.
+  const cardLevel=ctx?.cardIds?.includes(4363)&&ge()<.05?1:0;
+  const level=ctx?.capsuleProcs?.resonanceTarot&&ge()<.02?3:cardLevel;
   if(level&&!(game.stats.ext?.upper?.assumptio>=level)){
    const skill=survivorRenewal.ro_hp_assumptio;
    survivorSetRenewalBuff(game,"gear_assumptio",upperDuration(skill,level),stats=>{
