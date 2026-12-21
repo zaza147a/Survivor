@@ -995,47 +995,6 @@ function survivorReleaseRun(){
   document.getElementById("solo-loot")?.hidePopover?.();
 }
 
-// Retry only the asset barrier, never character settlement or battle creation.
-async function survivorLoadBattleAssets(manager,map,ids,label){
-  const sheets=[...new Set(ids)].filter(id=>manager.sheetInfo(id));
-  const original=label.textContent;
-  let attempt=0;
-  try{
-    for(;;){
-      const pending=sheets.filter(id=>!manager.sheetInfo(id).loaded);
-      const [terrain,sprites]=await Promise.allSettled([manager.loadMap(map),manager.loadSheets(pending)]);
-      // Lazy sprite loads can resolve after a failed download. Verify the textures.
-      const missing=pending.filter(id=>!manager.sheetInfo(id).loaded);
-      if(terrain.status==="fulfilled"&&sprites.status==="fulfilled"&&!missing.length)return true;
-      const kind=terrain.status==="rejected"?"地圖":"魔物";
-      console.warn("戰鬥素材重試",map,missing,terrain.reason??sprites.reason);
-      if(!await survivorWaitForAssets(label,kind,attempt++))return false;
-    }
-  }finally{label.textContent=original}
-}
-
-async function survivorWaitForAssets(label,kind,attempt){
-  const seconds=Math.min(30,2**Math.min(attempt,5));
-  label.textContent=kind+"素材載入失敗，"+seconds+" 秒後自動重試（第 "+(attempt+1)+" 次）";
-  const stop=document.createElement("button");
-  stop.className="ro-btn";
-  stop.textContent="取消進場";
-  label.after(stop);
-  return new Promise(resolve=>{
-    const done=next=>{
-      clearTimeout(timer);
-      window.removeEventListener("online",online);
-      stop.remove();
-      if(next)label.textContent="正在重新載入"+kind+"素材…";
-      resolve(next);
-    };
-    const online=()=>done(true);
-    const timer=setTimeout(online,seconds*1000);
-    window.addEventListener("online",online);
-    stop.onclick=()=>done(false);
-  });
-}
-
 function survivorScheduleRetry() {
   document.getElementById("solo-pace-list")?.hidePopover?.();
   clearTimeout(survivorRetryTimer);

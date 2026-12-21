@@ -428,6 +428,20 @@ export function verifyCapsuleGear(q){
     assert.equal(ctx.traitValues.POW,5);
     if(id===300366||id===300368)assert.equal(ctx.traits.crate,2);
   }
+  {
+    const wolves=combination([490097,0,300220],[491101,0,300223],[480554,0]);
+    const plain=combination([490097,0],[491101,0],[480554,0]);
+    for(const key of ["POW","CON","CRT"])assert.equal(wolves.traitValues[key]-plain.traitValues[key],10);
+    assert.equal(wolves.affinityRates.damageClass.all-(plain.affinityRates.damageClass?.all??0),30);
+    assert.equal(wolves.affinityRates.damageElement?.all??0,0);
+    assert.equal(wolves.bonuses.critical??0,0);
+    for(const card of [300473,300474]){
+      const high=combination([490097,0,300220],[491101,0,300223],[480554,0,card]);
+      assert.equal(high.affinityRates.damageElement.all,20);
+      assert.equal(high.affinityRates.damageClass.all,60);
+      assert.equal(high.bonuses.critical,30);
+    }
+  }
   for(const id of [300473,300474]){
     const ctx=combination([491101,0],[480601,12,id]);
     assert.equal(ctx.affinityRates.damageClass.all,30);

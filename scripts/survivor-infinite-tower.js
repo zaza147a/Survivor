@@ -426,7 +426,7 @@ async function towerEnter(character){
       survivorPreloadCombatEffects(load)]);
     const pool=towerPool(),label=document.querySelector("#loading .loading-text");
     const loaded=await towerPreload(pool,cache,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total},
-      attempt=>survivorWaitForAssets(label,"MVP",attempt));
+      attempt=>survivorWaitForAssets(label,"MVP 素材載入失敗",attempt));
     if(loaded===false)return exit();
     label.textContent="準備無盡之塔…";
     const noop=()=>{};

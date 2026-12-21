@@ -1506,3 +1506,30 @@ test("尼羅河貴族高跟鞋普通版限定轉蛋，LT 精煉、評級和三�
     }
   }
 });
+
+test("Miracle stones count distinct wolves, with CRI and garment bonuses gated by major cards",()=>{
+  function pair(luk,garment,high,stone=491101,left=300220,right=300223){
+    const traits={};
+    const fx=capsuleGearEffects({stats:{luk},capsuleGarment2:garment},[
+      {slot:"acc1",inst:{itemId:490097,cards:[left]}},
+      {slot:"acc2",inst:{itemId:stone,cards:[right]}},
+      {slot:"garment",inst:{itemId:garment?480554:480601,cards:[high]}}
+    ],traits);
+    return [traits,fx.affinity,fx.flat.critical??0];
+  }
+  const [t,r,c]=pair(120,true,null);
+  assert.deepEqual(t,{POW:10,CON:10,CRT:10});
+  assert.equal(r.damageClass.all,30);
+  assert.equal(r.damageElement?.all??0,0);
+  assert.equal(c,0);
+  for(const high of [300473,300474])for(const garment of [true,false])for(const luk of [19,20,39,40,120]){
+    const [traits,rates,cri]=pair(luk,garment,high);
+    assert.equal(traits.POW,18);
+    assert.equal(rates.damageClass.all,60);
+    assert.equal(cri,10*Math.floor(luk/20));
+    assert.equal(rates.damageElement?.all??0,garment?20:0);
+  }
+  assert.equal(pair(120,true,null,490704,4577,27161)[1].magicDamageElement?.all??0,0);
+  assert.equal(pair(120,true,27381,490704,4577,27161)[1].magicDamageElement.all,20);
+  assert.equal(pair(120,false,27381,490704,4577,27161)[1].magicDamageElement?.all??0,0);
+});

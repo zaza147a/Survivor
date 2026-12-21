@@ -376,9 +376,9 @@ function survivorSkillDetails(id, rank = 1) {
   if(survivorPrerequisiteOnly[id])return "僅作學習前置。"+survivorPrerequisiteOnly[id]+"。";
   const skill = survivorRenewal[id];
   if(skill?.upper)return survivorUpperDescription(skill,rank);
+  if(id.startsWith("sn_")&&skill?.kind==="highUtility")return "僅作學習前置，目前未開放此功能";
   if(skill?.advanced){
     if(skill.key==="ASC_EDP")return survivorHighText.ASC_EDP(rank);
-    if(id.startsWith("sn_"))return "僅作學習前置，目前未開放此功能";
     if(skill.kind==="highUtility")return "僅作學習前置。"+survivorHighPrerequisites[skill.key]+"。";
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
@@ -547,8 +547,8 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_nj_bunsinjyutsu") return "可直接施放，有念時消耗念，短時間內最多格擋 " + Math.ceil(rank / 2) + " 次普通物理攻擊。";
   if (id === "ro_nj_issen") return "可直接施放，消耗目前HP及已有的念，依施放時的HP、ATK及幻影分身剩餘次數造成傷害，施放後保留1％最大HP。計傷時按剩餘血量比例換算，排除本局升級與寶箱增加的 HP。";
   if (id === "ro_nj_shadowjump") return "隱匿時向附近敵人的方向跳躍，最遠 " + (5 + rank) + " 格，落地後解除隱匿。";
-  if (id === "ro_nj_suiton") return "在指定地面形成水鈍，降低範圍內敵人的移速與AGI。站在水鈍內時，冰閃槍每段倍率增加每級2個百分點。水鈍與火炎陣共用一個場域。";
-  if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，持續20秒。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
+  if (id === "ro_nj_suiton") return "在指定地面形成水鈍，降低範圍內敵人的移速與AGI。站在水鈍內時，冰閃槍每段倍率增加每級2個百分點。水鈍與火炎陣可同時存在。";
+  if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，每次獨立持續20秒，延遲結束可再施放。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。" + (skill.fullRun ? "啟用後轉屬性整場有效。" : "");
@@ -567,7 +567,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_wz_sightrasher") return "可直接施放，有火狩時消耗火狩，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
   if (id === "frost_nova") return "以自身為中心造成 "+survivorRenewalValue(skill.ratio,rank)+"％水屬性魔法傷害，基礎冰凍機率 "+(rank*5+33)+"％，冰凍 "+survivorRenewalValue(skill.duration2,rank)/1000+" 秒。";
-  if (id === "fire_pillar") return "設置火柱，敵人接近時引爆。MATK 加 "+(100+50*rank)+" 後乘 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
+  if (id === "fire_pillar") return "設置火柱，敵人接近時引爆。MATK 加 "+(100+50*rank)+" 後乘 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段。每次設置獨立觸發。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
@@ -1364,8 +1364,8 @@ function survivorCrimsonFireFormation(game, weapon, skill, rank) {
   }
   if (!cells.length) return false;
   const field = {kind: "fire", end: game.time + skill.duration / 1000, cells};
-  game.survivorNinjaField = field;
-  const active = () => game.survivorNinjaField === field && game.time < field.end && !game.player.dead;
+  // Cast-local cells own both damage and visual lifetimes. Suiton keeps its own slot.
+  const active = () => game.time < field.end && !game.player.dead;
   survivorFireCellEffects(game, cells, field.end, active);
   function pulse() {
     if (!active()) return;
@@ -1397,7 +1397,6 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
   const end = game.time + survivorRenewalValue(skill.duration, rank, 5000) / 1000;
   game.survivorFirewalls ??= [];
   game.survivorFirewalls = game.survivorFirewalls.filter(wall => wall.end > game.time);
-  if (game.survivorFirewalls.length >= 3) return false;
   const wall = {end};
   game.survivorFirewalls.push(wall);
   const scale = survivorAreaScale(game, weapon);
@@ -1717,8 +1716,6 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
   const now=game.time;
   game.survivorFirePillars ??= [];
   game.survivorFirePillars=game.survivorFirePillars.filter(p=>!p.spent&&p.end>now);
-  if(game.survivorFirePillars.length>=skill.activeInstance ||
-     game.survivorFirePillars.some(p=>Math.abs(p.x-x)<32&&Math.abs(p.y-y)<32)) return false;
   const pillar={x,y,end:now+skill.duration/1000,spent:false};
   game.survivorFirePillars.push(pillar);
   if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,pillar,"str_firehit",pillar.end-now,()=>!pillar.spent,false,.45);
@@ -2595,16 +2592,17 @@ function survivorPoisonReactBoost(game,enemy,random=Math.random){
 // Renewal monster poison: one tick per second, independent of native stacking DOT.
 function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
-  if(enemy.survivorPoisonEnd>game.time)return false;
+  if((options.field?options.field.get(enemy):enemy.survivorPoisonEnd)>game.time)return false;
   const outcome=survivorMonsterStatus(game,enemy,"poison",options.chance??(4*rank+10)/100,options.duration??18);
   if(random()>=outcome.chance)return false;
   const startedAt=game.time, duration=outcome.duration;
   const end=startedAt+duration;
   let tickNumber=1;
-  enemy.survivorPoisonEnd=end;
+  options.field?.set(enemy,end);
+  enemy.survivorPoisonEnd=Math.max(enemy.survivorPoisonEnd??0,end);
   game.dotSeen=true;
   const tick=()=>{
-    if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
+    if(enemy.dead||enemy.removed||(options.field?options.field.get(enemy):enemy.survivorPoisonEnd)!==end)return;
     const damage=survivorRaidDamage(enemy,Math.floor((2+Math.floor(enemy.maxHp/200))*(1+(game.stats?.ext?.runPoison??0))),game);
     if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
       game.logDamage?.(options.source??"envenom","中毒",damage,enemy.hp);
@@ -3689,9 +3687,8 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   const end=game.time+survivorRenewalValue(skill.duration,rank)/1000;
   const radius=(poison?48:80)*survivorAreaScale(game,weapon), interval=1;
   const fields=game.survivorPoisonFireFields??=new Map();
-  // Fire bottles share casting delays but not ground-field lifetimes.
-  const key=poison?id:Symbol(id);
-  if(poison&&fields.get(key)?.end>game.time)return false;
+  const key=Symbol(id);
+  const poisoned=poison?new WeakMap():null;
   const field={x,y,end};fields.set(key,field);
   if(game.fxRoom?.()){
     const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,1,0,(end-game.time)*1000);
@@ -3706,7 +3703,7 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
       if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.hypot(enemy.x-x,enemy.y-y)>radius||!survivorImpactClear(game,x,y,enemy.x,enemy.y))continue;
       if(poison){
         if(enemy.def?.t3)continue;
-        survivorEnvenomPoison(game,enemy,rank,()=>0,{chance:1,duration:survivorRenewalValue(skill.duration2,rank)/1000,source:id});
+        survivorEnvenomPoison(game,enemy,rank,()=>0,{field:poisoned,chance:1,duration:survivorRenewalValue(skill.duration2,rank)/1000,source:id});
       }else{
         const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*survivorSpiritDamageMultiplier(game,id)*(1+(mod.dmg??0)));
         game.damageEnemy(enemy,damage,{...mod.hit,src:id,element:"fire",part:"技能",survivorAttackKind:"weapon",fromX:x,fromY:y});
@@ -4240,7 +4237,6 @@ function survivorRenewalWeapon(id, skill, create) {
     if(skill.kind==="highSupport")return game.survivorRenewalBuffs?.get(id)?.until>game.time?null:{kind:"self",r:0};
     if(skill.kind==="heal"||skill.kind==="potionPitcher")
       return survivorNeedsHealing(game)?{kind:"self",r:0}:null;
-    if (id==="venom_dust"&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
     if (id==="chain_combo"||id==="combo_finish"){
       const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
       return e?{kind:"enemy",e}:null;
@@ -4317,8 +4313,6 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_nj_tatamigaeshi") return survivorTatamiTargets(game, survivorBaseSkillRank(game, weapon)).length
       ? {kind: "self", r: 0} : null;
     if (id === "ro_nj_kaensin") {
-      const field = game.survivorNinjaField;
-      if (field?.end > game.time && (field.kind === "suiton" || field.cells.some(cell => cell.charges))) return null;
       return game.enemiesInRadius(game.player.x, game.player.y, Math.SQRT2 * 80 * survivorAreaScale(game,weapon))
         .some(enemy => !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time))
         ? {kind: "self", r: 0} : null;
@@ -4483,7 +4477,8 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
   if(secondRank)learned[second]=secondRank;
   for(const [id,points] of Object.entries(learned)){
     if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
-    if(survivorRenewal[id]?.advanced&&(!(advancedActive(character)||character.emperor)||!survivorHighData.jobs[progressionJob(character)]?.some(row=>row.id===id)))continue;
+    // Shared skills such as Magic Crasher also belong to a non-rebirth expanded tree.
+    if(survivorRenewal[id]?.advanced&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
     if(we[id].needsShield&&!shield)continue;

@@ -2759,7 +2759,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorCardRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M,assetReady]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),survivorLoadBattleAssets(re,survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,[...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]],f),survivorPreloadCombatEffects(survivorCombatLoadout)]);if(assetReady===false){ve("loading");return os(a.id)}'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', '(survivorCombatLoadout.survivorExpeditionVersion===1&&survivorExpedition?.sourceId&&!n&&!i&&!c&&!m.story&&!m.arena?survivorStartWithMeal(a,survivorCombatLoadout,e,()=>new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)):new Is(Es,Oc(a),M,survivorCombatLoadout,E,s))'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -3548,6 +3548,7 @@ function survivorCreditRunZeny(character,result){
         (444, 119, [("postman",156)]),
     ]
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
+    source = replace_once(source, ',ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3())', '')
     source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){',
                           'addNpc(e,t,s,n,o,i,r,l){const spot=' + json.dumps(positions) +
                           '[e];if(spot){[o,i]=spot;r=o<0?7:1;}')
@@ -3816,6 +3817,9 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
     source = replace_once(source,'t.drawImage(d.sheet.canvas,c.x,c.y','t.drawImage(c.canvas??d.sheet.canvas,c.x,c.y')
     source += (capsule_dir/"wardrobe-art.js").read_text(encoding="utf8")
+    # Keep the alternate body, but resolve equipment through its original job.
+    source = replace_once(source,'t=kP(t);const i=b=>b?C0(b,0)','t=kP(t).replace(/_alt$/,"");const i=b=>b?C0(b,0)')
+    source = replace_once(source,'function aJ(t,e,a,o){var n,r,i;', 'function aJ(t,e,a,o){if(typeof e==="string")e=e.replace(/_alt$/,"");var n,r,i;')
     source = replace_once(source,'return{body:c,head:u,weapon:m,shield:h,cart:p,','const robe=await costumeLayers(a.wardrobe,r,f).catch(console.warn);return{robe,body:c,head:u,weapon:m,shield:h,cart:p,')
     source = replace_once(source,'return b&&f("shieldBack"','return mV.has(v)||f("robeBack",t.robe,!0),b&&f("shieldBack"')
     source = replace_once(source,'f("head",t.head,!0),t.headgear','f("head",t.head,!0),mV.has(v)&&f("robeFront",t.robe,!0),t.headgear')
@@ -5062,9 +5066,9 @@ def pack_startup(client: Path):
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
     # Bound real requests so a stalled download releases its texture queue slot.
     source = replace_once(source, "const response = await fetch(url);",
-                          "const response = await fetch(url,{signal:AbortSignal.timeout(30000)});")
+                          "const response = await fetch(url,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
     source = replace_once(source, "const a=await Vo.get().fetch(t);",
-                          "const a=await Vo.get().fetch(t,{signal:AbortSignal.timeout(30000)});")
+                          "const a=await Vo.get().fetch(t,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
     source = replace_once(source, "o.src=t,o.complete?r(o):(o.onload=()=>{r(o)},o.onerror=i)",
                           'o.src=t;if(o.complete&&o.naturalWidth)return r(o);const timer=setTimeout(()=>{o.src="";i(Error("Image timeout"))},30000);o.onload=()=>{clearTimeout(timer);r(o)};o.onerror=e=>{clearTimeout(timer);i(e)}')
     source = replace_once(source, "fetch(o).then(r=>r.arrayBuffer()).then(r=>s.decodeAudioData(r))",
@@ -5104,6 +5108,7 @@ def pack_startup(client: Path):
         'if(!res.ok)throw Error("Missing map file "+target);'
         'return target===url?res:new Response(res.body.pipeThrough(new DecompressionStream("gzip")))}'
         'async warmMap')
+    source = replace_once(source,'a.catch(()=>this.mapLoads.delete(e))','a.catch(()=>{if(this.mapLoads.get(e)===a)this.mapLoads.delete(e)})')
     start = source.index("async fetchMap(e){var o;")
     end = source.index("sheet(e){const a=this.sheets.get(e)", start)
     body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
@@ -5115,6 +5120,18 @@ def pack_startup(client: Path):
     shared.write_text(source, encoding="utf-8")
     main = client / "build/main-B5fPZH1M.js"
     entry = main.read_text(encoding="utf-8")
+    # Finish asset loading before opening the run (which can consume incense).
+    start = entry.index('W||prepareExpeditionAssets(re,Hf,')
+    end = entry.index('ve("loading"),Gt.hide(),Ht=a',start)
+    assert entry[start-1]==","
+    preload = entry[start:end]
+    entry = entry[:start-1] + ";" + entry[end:]
+    preload = replace_once(preload,',[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets(',
+        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>survivorLoadBattleSheets(re,')
+    preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
+        ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
+    entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
+    entry = (ROOT / "scripts/survivor-stage.inc").read_text(encoding="utf-8") + "\n" + entry
     guard = (ROOT / "scripts/survivor-town.inc").read_text(encoding="utf-8")
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
     entry = replace_once(entry, '!ce&&await PR(a))return;', '!ce&&await PR(a)||attempt!==survivorTownAttempt)return;')

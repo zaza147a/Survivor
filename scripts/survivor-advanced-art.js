@@ -113,7 +113,10 @@ function survivorCostumes(gender){
     ["一轉與擴充",firstJobs.map(normal)],
     ["二轉",Object.keys(secondParents).filter(id=>id!==(gender==="f"?"bard":"dancer")).map(normal)],
     ["進階二轉",Object.entries({...survivorHighBodies,...(gender==="f"?{dancer:"gypsy"}:{})}).map(([job,id])=>[id,advancedNames[job]])],
-    ["三轉與拳皇",upper(0)],["四轉與天帝",upper(1)]
+    ["三轉與拳皇",upper(0)],
+    ["三轉第二套",upper(0).filter(([id])=>re.manifest.characters.bodies[id+"_alt"]?.[gender])
+      .map(([id,name])=>[id+"_alt",name+"（第二套）"])],
+    ["四轉與天帝",upper(1)]
   ];
 }
 function survivorCostumeBody(a){

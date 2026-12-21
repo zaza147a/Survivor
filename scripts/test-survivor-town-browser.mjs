@@ -56,11 +56,12 @@ window.qaMail=cloud=>{
  return cloud;
 };
 window.qaMobLoad=async()=>{
- const label=document.createElement("p");
- document.body.append(label);
- const manager={loadMap:async()=>{},loadSheets:ids=>re.loadSheets(ids),sheetInfo:id=>re.sheetInfo(id)};
- await survivorLoadBattleAssets(manager,"test",["ill_poporing","ill_poporing"],label);
- label.remove();
+ const manager={loadSheets:ids=>re.loadSheets(ids),sheetInfo:id=>re.sheetInfo(id)};
+ gt("loading");
+ await survivorStageAssets("test","測試","test",[
+  ()=>true,()=>true,()=>survivorLoadBattleSheets(manager,["ill_poporing","ill_poporing"]),()=>true
+ ]);
+ ve("loading");
  return manager.sheetInfo("ill_poporing").loaded;
 };
 window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
@@ -100,7 +101,7 @@ try{
   page.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,500))});
   await ready();
   const mob=page.evaluate(()=>window.qaMobLoad());
-  await page.getByText(/魔物素材載入失敗/).waitFor({timeout:7000});
+  await page.getByText(/怪物載入失敗/).waitFor({timeout:7000});
   await page.evaluate(()=>window.dispatchEvent(new Event("online")));
   assert.ok(await mob);
   assert.equal(mobRequests,2);

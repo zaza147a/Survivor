@@ -64,7 +64,9 @@ for code,label in jobs.items():
             elif key in ('AL_TELEPORT','AL_WARP','AL_HOLYWATER','MC_INCCARRY'):
                 obj['id']='sn_'+key.lower()
                 tree.append(obj)
-                skills['renewal'][obj['id']]=dict(key=key,name=names[key],kind='highUtility',rank=obj['max'])
+                record=load('renewal-skill-db')['skills'][key]
+                assert record['rank']==obj['max'], key
+                skills['renewal'][obj['id']]=dict(key=key,name=names[key],kind='highUtility',**record)
             continue
         if key in ('ALL_FULL_THROTTLE','HN_OVERCOMING_CRISIS'):continue
         if key in upper:
