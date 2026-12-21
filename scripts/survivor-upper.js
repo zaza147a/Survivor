@@ -1340,21 +1340,30 @@ function windhawkField(g,s,r,release){
 function frontierAfterCast(g,k,e){
  const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet,weapon=ctx?.capsuleProcs?.dimension;
  const depth=ctx?.capsuleProcs?.depthWeapon;
- if(!set&&!weapon&&!depth)return;
+ const radiant=ctx?.capsuleProcs?.radiance;
+ if(!set&&!weapon&&!depth&&!radiant)return;
  const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
  const start=seconds=>{
   const duration=g.survivorPermanentSkills?.has(upperId(k))?Infinity:seconds;
   (g.capsuleUntil??={}).frontierSet=g.time+duration;
   g.recomputeStats();
  };
- const strike=(key,rank,self=false)=>{
-  if(!e||learned(key)<rank)return;
+ const strike=(key,rank,self=false,granted=false)=>{
+  if(!e||(!granted&&learned(key)<rank))return;
   const id=upperId(key),s=survivorRenewal[id],w={id,mod:shadowBasicMod};
   const origin=self||s.target==="Self"?g.player:e;
   const radius=survivorRenewalValue(s.area,rank)*32*survivorAreaScale(g,w);
   const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
+ if(radiant===500159&&k==="HN_SHIELD_CHAIN_RUSH")strike("IG_SHIELD_SHOOTING",3,false,true);
+ if(radiant===540142&&k==="SKE_NOON_BLAST"&&upperActive(g,"SKE_ENCHANTING_SKY"))strike("SKE_SKY_SUN",5);
+ if(radiant===650067&&k==="SS_KAGEGISSEN")strike("SS_KAGEGEKIRYU",5);
+ if(radiant===986817&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
+ if(radiant===600088&&k==="DK_SERVANT_W_CLEAVE"&&e)
+  upperSummon(g,"DK_SERVANTWEAPON",3,(key,ratio,magic,element,numbers)=>{
+   if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
+  });
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){

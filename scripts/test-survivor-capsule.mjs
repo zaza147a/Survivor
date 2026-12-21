@@ -1305,7 +1305,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
   if(t.from||t.series==="black"||(!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
@@ -1532,4 +1532,29 @@ test("Miracle stones count distinct wolves, with CRI and garment bonuses gated b
   assert.equal(pair(120,true,null,490704,4577,27161)[1].magicDamageElement?.all??0,0);
   assert.equal(pair(120,true,27381,490704,4577,27161)[1].magicDamageElement.all,20);
   assert.equal(pair(120,false,27381,490704,4577,27161)[1].magicDamageElement?.all??0,0);
+});
+
+import pendingRadiance from "./survivor-radiance-pending.json" with {type:"json"};
+test("光輝裝備全目錄與職業開放範圍",()=>{
+ const open=depthItems.filter(t=>t.series==="radiance"),all=[...open,...pendingRadiance];
+ assert.equal(open.length,25);
+ assert.equal(new Set(all.map(t=>t.id)).size,40);
+ assert.equal(all.filter(t=>t.slot==="頭上").length,19);
+ for(const t of pendingRadiance)assert.throws(()=>capsuleDraw(wallet,t.id,1,create));
+ for(const t of open){
+  const draw=capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99).wallet;
+  assert.ok(draw.inventory[0].safe);
+  assert.equal(draw.inventory[0].cards.length,t.sockets);
+ }
+});
+test("光輝套裝檢查雙 A、精煉總和、技能與副手",()=>{
+ const fx=(ids,capsuleRanks={},r=12,grade="A")=>capsuleGearEffects({capsuleRanks},
+  ids.map((itemId,i)=>({slot:["head","weapon","shield"][i],inst:{itemId,refine:i?12:r,equipmentGrade:i?"A":grade,cards:[]}})),{});
+ const ig=[401339,530087],ranks={ro_ig_grand_judgement:10};
+ assert.equal(fx(ig,ranks).extra.cooldowns.IG_SHIELD_SHOOTING,-200);
+ for(const fail of [fx(ig),fx(ig,ranks,11),fx(ig,ranks,12,"B")])assert.equal(fail.extra.cooldowns?.IG_SHIELD_SHOOTING,undefined);
+ assert.equal(fx([401523,510234]).extra.skills.SHC_IMPACT_CRATER,25);
+ assert.equal(fx([401523,510234,510235],{ro_shc_venomignition:5},10).extra.cooldowns.SHC_IMPACT_CRATER,-500);
+ assert.equal(fx([401391,550215],{ro_ag_destructive_hurricane:5}).affinity.magicDamageRace.all,30);
+ assert.equal(fx([401393,500159],{ro_hn_shield_chain_rush:10}).extra.radiance,500159);
 });

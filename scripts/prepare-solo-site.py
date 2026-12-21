@@ -496,7 +496,7 @@ function survivorChooseWaveMonster(game,pool){
         capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
     for item in frontier:
         if "subtype" in item:
-            locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hSpear","2hStaff","Katar","Bow") else "Right_Hand"
+            locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hSpear","2hStaff","Katar","Bow","Huuma") else "Right_Hand"
     for item in prizes + lt_gear + shadow_gear:
         key = str(item["id"])
         loc = locations[item["slot"]]
@@ -672,6 +672,7 @@ function Ao(character,def){
   return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
 function survivorGearJobNames(def){
+  if(frontierById[def.id]?.upper==="shinkiro")return [upperNames.shinkiro,upperNames.shiranui];
   if(frontierById[def.id]?.upper)return [upperNames[frontierById[def.id].upper]];
   if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
@@ -684,7 +685,7 @@ function survivorGearJobNames(def){
 }
 function survivorUnavailableGear(def,character){
   const required=frontierById[def.id]?.upper;
-  if(required&&character.upperJob!==required)return "限"+upperNames[required];
+  if(required&&character.upperJob!==required&&!(required==="shinkiro"&&character.upperJob==="shiranui"))return "限"+upperNames[required];
   if(def.id===420323&&character.job!=="rogue")return "限流氓系列";
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
@@ -4574,6 +4575,12 @@ for (const [id, node] of Object.entries(Js)) {
     capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
     for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
+        if prize.get("iconSource") and key not in capsule_art:
+            source_id = str(prize["iconSource"])
+            for suffix in (".png", "_art.png"):
+                folder = "capsule" if source_id in capsule_art else "items"
+                shutil.copyfile(client / "assets" / folder / (source_id + suffix), client / "assets/capsule" / (key + suffix))
+            capsule_art[key] = {}
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})
         entry.update(name=prize["name"], slots=prize["sockets"], icon=f"capsule/{key}.png",

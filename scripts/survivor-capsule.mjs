@@ -14,7 +14,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -354,6 +354,46 @@ export function capsuleGearEffects(character,equipped,traits){
         if(!count)continue;
         const parts=path.split("."),key=parts.pop();
         add(parts.reduce((o,k)=>o[k]??={},result),key,count*value);
+      }
+      if(gear.series==="radiance"&&slot==="weapon"){
+        const rank=k=>character.capsuleRanks?.["ro_"+k.toLowerCase()]??0;
+        const ready=full&&sum>=24;
+        const hit=n=>add(rates,"hitDamage",n),far=n=>add(rates,"rangedDamage",n);
+        const mastery=(n,powder=false)=>{group("damageRace",6*n);if(powder)hit(2*n);else speed(2*n)};
+        if(id===510234&&equipped.some(e=>e.slot==="shield"&&e.inst.itemId===510235)){
+          const total=r+ref(510235);
+          add(extra,"perfectHit",5);atk(20*floor(total/3),0);hit(floor(total/3)+(total>=14?25:0));
+          skill("SHC_IMPACT_CRATER",15+5*floor(total/4)+(total>=21?15:0));
+          if(total>=18){speed(10);add(special,"patk",5)}
+          if(paired){skill("SHC_SHADOW_STAB",40);hit(15)}
+          if(full&&grade(510235)===4&&total+ref(crown)>=34&&rank("SHC_VENOMIGNITION")>=5){
+            cd("SHC_IMPACT_CRATER",-500);add(rates,"meleeDamage",10);
+          }
+        }
+        if(paired)switch(id){
+          case 530087:skill("IG_GRAND_JUDGEMENT",40);hit(15);
+            if(ready&&rank("IG_GRAND_JUDGEMENT")>=10){cd("IG_SHIELD_SHOOTING",-200);far(10)}break;
+          case 550215:skill("AG_DESTRUCTIVE_HURRICANE AG_TORNADO_STORM",20);magic(20,"fire wind");
+            if(ready&&rank("AG_DESTRUCTIVE_HURRICANE")>=5){group("magicDamageRace",30);magic(10,"fire wind")}break;
+          case 500159:skill("IG_SHIELD_SHOOTING",20);hit(30);
+            if(ready&&rank("HN_SHIELD_CHAIN_RUSH")>=10)extra.radiance=id;break;
+          case 700142:skill("ABC_FRENZY_SHOT",40);crit(20);
+            if(ready&&rank("ABC_ABYSS_SLAYER")>=10){cd("ABC_CHASING_SHOT",-350);far(25)}break;
+          case 540142:skill("SKE_NOON_BLAST",40);crit(15);
+            if(ready&&rank("SKE_SKY_SUN")>=5){cd("SKE_NOON_BLAST",-200);extra.radiance=id}break;
+          case 650067:skill("SS_KAGEGISSEN",40);crit(20);
+            if(ready&&rank("SS_KAGEGEKIRYU")>=10){cd("SS_KAGEGISSEN",-150);extra.radiance=id}break;
+          case 600088:skill("DK_SERVANTWEAPON",40);crit(20);
+            if(ready&&rank("DK_SERVANTWEAPON")>=5)extra.radiance=id;break;
+          case 700145:skill("WH_CRESCIVE_BOLT",40);crit(15);
+            if(ready&&rank("WH_CRESCIVE_BOLT")>=10)mastery(rank("WH_FRAGMENT_BOLT"));break;
+          case 560102:skill("IQ_BROKENHEAVEN",40);crit(15);
+            if(ready&&rank("IQ_THIRD_PUNISH")>=5)mastery(rank("IQ_BROKENHEAVEN"));break;
+          case 986716:skill("BO_EXPLOSIVE_POWDER",40);speed(15);
+            if(ready&&rank("BO_EXPLOSIVE_POWDER")>=5)mastery(rank("BO_EXPLOSIVE_POWDER"),true);break;
+          case 986817:skill("TR_RHYTHMICAL_WAVE",40);magic(15);
+            if(ready&&rank("TR_RHYTHMICAL_WAVE")>=5)extra.radiance=id;break;
+        }
       }
       if(id===510165&&slot==="weapon"&&equipped.some(e=>e.slot==="shield"&&e.inst.itemId===510166)){
         const total=r+ref(510166);
@@ -1477,7 +1517,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
-    kronos,stormCast,
+    kronos,stormCast,radiance:extra.radiance,
     electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
     frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
@@ -2010,7 +2050,7 @@ function capsuleTown(){
       if(el("[data-back]").offsetWidth)el("[data-back]").focus({preventScroll:true});
     };
     list.append(b);
-    return {item,b,keywords:[item.name,item.slot,item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
+    return {item,b,keywords:[item.name,item.slot,item.upper==="shinkiro"?"流浪忍者、疾風忍者":item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
   });
   const empty=node("div","","mc-empty"),reset=node("button","清除篩選");
   reset.onclick=()=>{filter="全部";search.value="";showList();search.focus()};
@@ -2071,7 +2111,7 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);

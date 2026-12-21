@@ -92,7 +92,7 @@ for(const id of [4480, 4494, 27210, 300200]){
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
 for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc"].includes(w.series)),frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance"].includes(w.series)),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];

@@ -34,7 +34,7 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),101);
+ assert.equal(await panel.locator("[data-prize]").count(),126);
  assert.equal(await prize(490452).count(),0);
  for(const id of [400723,400724,490088])assert.equal(await prize(id).count(),1);
  assert.ok(await prize(510165).isVisible());
