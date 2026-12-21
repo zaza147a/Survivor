@@ -8,9 +8,9 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(route==="ninja_f")c.look.gender="f";
    const progress=parent?{[parent]:{level:50,skills:{}}}:{};
    progress[base]={level:base==="super_novice"?99:base==="ninja"?70:50,skills:{}};
-   return {...c,emperor,advanced,level:tier===4?275:200,
+   return {...c,emperor,advanced,level:tier===4?285:200,
      rebirthJob:advanced?base:undefined,rebirths:advanced?1:0,upperJob:tier===4?fourth:emperor?undefined:third,
-     jobLevel:tier===4?60:70,priorJobLevel:progress[base].level,[advanced?"highProgress":"jobProgress"]:progress};
+     jobLevel:tier===4?65:70,priorJobLevel:progress[base].level,[advanced?"highProgress":"jobProgress"]:progress};
  }
  const rows=survivorHighTree(make(4)).jobs[job].skills.filter(r=>r.tier);
  const result=[];
@@ -100,6 +100,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      KO_YAMIKUMO:g.hiddenUntil>g.time,
      KO_ZANZOU:g.lure?.hp>0,
      SS_SHINKIROU:g.mirages?.some(m=>m.until>g.time),
+     SS_SHINKIROU_GUNSHU:g.mirages?.length===3,
      SS_AKUMUKESU:e.nightmareUntil===0,
      CG_TAROTCARD:e.tarotMagic>g.time,
      KO_HAPPOKUNAI:hit>0,KO_MUCHANAGE:hit>0,KO_MAKIBISHI:hit>0,
@@ -121,7 +122,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      return ok;
    };
    let done=false;
-   for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"?9000:3600):900)&&!done;i++){
+   for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"||key==="AG_WRAITH_DASH"?9000:3600):900)&&!done;i++){
      e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");

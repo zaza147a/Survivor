@@ -268,8 +268,8 @@ export function canRebirth(c){
   return Number.isInteger(c?.level)&&c.level>=99&&Number.isInteger(c.jobLevel)&&c.jobLevel>=50&&availableRebirths(c).length>0;
 }
 
-// rAthena 1c330583 db/re/statpoint.yml, Base 200..275 plus the job-change grant.
-const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,222,225,228,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292];
+// rAthena 1c330583 db/re/statpoint.yml, Base 200..285 plus the job-change grant.
+const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,222,225,228,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292,295,298,301,304,311,314,317,320,323,330];
 export const traitKeys=["POW","STA","WIS","SPL","CON","CRT"];
 export function traitAllocation(c){
   const route=upperRoutes[routeOf(c)];
@@ -278,14 +278,14 @@ export function traitAllocation(c){
   const values=Object.fromEntries(traitKeys.map(key=>[key,c.traits?.[key]??0]));
   const points=Object.values(values);
   const spent=points.reduce((sum,n)=>sum+(Number.isInteger(n)?n:0),0);
-  if(spent>budget||points.some(n=>!Number.isInteger(n)||n<0||n>110))
+  if(spent>budget||points.some(n=>!Number.isInteger(n)||n<0||n>120))
     return {budget,free:budget,values:Object.fromEntries(traitKeys.map(key=>[key,0]))};
   return {budget,free:budget-spent,values};
 }
 export function adjustTrait(c,key,delta){
   const {budget,values,free}=traitAllocation(c);
   if(!budget||!traitKeys.includes(key)||!Number.isInteger(delta))return null;
-  const value=Math.max(0,Math.min(110,values[key]+free,values[key]+delta));
+  const value=Math.max(0,Math.min(120,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
 const highStatJobs={dancer:"gypsy",mage:"mage_high",wizard:"high_wizard",acolyte:"acolyte_high",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",

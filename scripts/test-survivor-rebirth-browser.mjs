@@ -1477,10 +1477,10 @@ try{
    }
    assert.deepEqual(await p.evaluate(()=>qa.grow(200)),[200,200,70,70]);
    await promote(fourth);
-   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,60,body]);
-   assert.deepEqual(await p.evaluate(()=>qa.grow(275)),[275,275,60,60]);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,65,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.grow(285)),[285,285,65,65]);
    await open();
-   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,275,60,60,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,285,65,65,body]);
    await p.evaluate(()=>qa.tree());
    if(body==="biolo"){
      const groups=p.locator("#cp-trees details[data-skill-group]");
@@ -1502,7 +1502,7 @@ try{
    assert.ok(chosen,"no learnable skill for "+fourth);
    await open();
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
-   console.log(fourth,"275/60",chosen);
+   console.log(fourth,"285/65",chosen);
  };
  const verifyBow=async()=>{
    const bowUid=await p.evaluate(()=>qa.dimensionPreview());
@@ -1564,7 +1564,8 @@ try{
      const [bag,stock,gear,res,mres,items]=await p.evaluate(()=>qa.shadowResult());
      assert.deepEqual([bag.clear,bag.dawn,bag.master,bag[23436],bag[23926],stock[1001253],gear.weapon.r,res,mres],[0,0,0,9,0,0,9,50,50]);
      assert.equal(items.find(x=>x.id===1270095).lines.filter(Boolean).length,2);
-     await click("#shadow-flip");
+     await click("#gear-front");
+     assert.equal(await p.locator("#gear-front").getAttribute("aria-pressed"),"true");
      assert.equal(await p.locator('#charpanel .equip-slot[data-slot="weapon"]').count(),1);
      assert.deepEqual(await p.locator("#charpanel .tab-btn[data-tab]:visible").allTextContents(),["裝備","背包","卡片","寵物","狀態","職業"]);
      await p.evaluate(()=>qa.shadowMaterialsTest());
@@ -1587,7 +1588,7 @@ try{
      await p.screenshot({path:resolve(root,"..","materials-"+width+".png")});
      await click('#charpanel [data-tab="equip"]');
      await click("#shadow-flip");
-     if(!await p.locator("#cp-slots-left button:has-text('時裝')").count())await click("#shadow-flip");
+     assert.equal(await p.locator("#shadow-flip").getAttribute("aria-pressed"),"true");
      await click("#cp-slots-left button:has-text('頭上')");
      await click("[data-costume=hat_hans_18574]");
      await click("#cp-eq-cmp button:has-text('穿戴')");

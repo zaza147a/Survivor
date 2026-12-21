@@ -4420,7 +4420,7 @@ verifyDirectExpeditionRewards();
   }
   for(const [diff,percent] of [[-80,100],[-31,100],[-6,100],[0,100],[2,100],[3,105],[10,140],[15,115],[16,100],[70,100]]){
     assert.equal(q.expPercent(90,90+diff),percent);
-    assert.equal(wiki.levelExpRates[275+diff],percent);
+    assert.equal(wiki.levelExpRates[285+diff],percent);
     const run=new q.Iw({level:90,job:"wizard"});
     run.kill(90+diff,100,200,77);
     assert.deepEqual([run.base,run.job],[percent+77,percent*2]);
@@ -6565,6 +6565,17 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  }
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
+for(const row of Object.values(upperCatalog).filter(r=>r.kro)){
+  const icon=manifest.icons[row.key.toLowerCase()];
+  assert.ok(icon && existsSync(new URL(icon,prefix)), row.key);
+}
+for(let id=980100;id<=980111;id++){
+  const gear=manifest.items[id];
+  assert.doesNotMatch(gear.description.join(""),/使用星際徽章圖示|使用星雲防具圖示/);
+  for(const [field,suffix] of [["icon",""],["art","_art"]]){
+    assert.ok(gear[field].startsWith("capsule/"+id+suffix+".") && existsSync(new URL(gear[field],prefix)), gear[field]);
+  }
+}
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
 if(process.env.SURVIVOR_EXPANDED_AUDIT){
  const skills=Object.values(upperCatalog).filter(r=>r.expanded).map(({label,name,id,key,max,owners})=>({
@@ -6573,7 +6584,7 @@ if(process.env.SURVIVOR_EXPANDED_AUDIT){
  writeFileSync(process.env.SURVIVOR_EXPANDED_AUDIT,JSON.stringify(skills,null,2));
 }
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,432);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,452);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);

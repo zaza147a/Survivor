@@ -133,7 +133,8 @@ for(const [key,rule] of api.upperSetups)test("AI setup "+key,()=>{
  if(a.id==="ro_tr_soundblend"){
   e.upperSoundBlendUntil=20;
   assert.equal(aim(),e);
-  assert.equal(api.survivorUpperAim(g,w,skills[a.id]),null);
+  // A previous field must not block a new cast after cooldown.
+  assert.equal(api.survivorUpperAim(g,w,skills[a.id]).e,e);
   g.time=20;assert.equal(aim(),undefined);
  }
 });
