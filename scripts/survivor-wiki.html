@@ -379,9 +379,10 @@ function controls(r){
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){
-   const curve=$('#curve');curve.value=r.curve||'';
+   const curve=$('#curve'),nativeCurve=r.stage==='四轉'?'sky_emperor':r.curve;
+   curve.value=db.curves[nativeCurve]?nativeCurve:'';
    curve.onchange=()=>{
-     const key=curve.value||r.curve,costs=db.curves[key]||r.costs;
+     const key=curve.value||nativeCurve,costs=db.curves[key]||r.costs;
      const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(costs[$('#jobLv').value-1])+' EXP';
      const start=key==='sky_emperor'?200:key==='star_emperor'?99:1;
      const cap=start===200?285:start===99?200:99;

@@ -45,6 +45,20 @@ try{
     }
     await check();
    }
+   if(tab==='classes'){
+    for(const job of ['shiranui','shinkiro','hyper_novice']){
+     await p.locator('#results a[href="#classes/'+job+'"]').click();
+     await p.waitForSelector('.path a.active[href="#classes/'+job+'"]');
+     assert.equal(await p.locator('#curve').inputValue(),'sky_emperor');
+     assert.equal(await p.locator('#baseLv').inputValue(),'200');
+     assert.equal(await p.locator('#baseLv option').last().getAttribute('value'),'284');
+     const cost=await p.locator('#cost').innerText();
+     await p.locator('#curve').selectOption('star_emperor');
+     assert.equal(await p.locator('#baseLv').inputValue(),'99');
+     await p.locator('#curve').selectOption('');
+     assert.equal(await p.locator('#cost').innerText(),cost);
+    }
+   }
    if(tab==='skills'){
     await p.locator('#filter').selectOption({label:'天帝'});
     assert.equal(await rows.count(),await p.evaluate(()=>db.classes.sky_emperor.skills.length));
