@@ -122,7 +122,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      return ok;
    };
    let done=false;
-   for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"?9000:3600):900)&&!done;i++){
+   for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"||key==="AG_WRAITH_DASH"?9000:3600):900)&&!done;i++){
      e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");

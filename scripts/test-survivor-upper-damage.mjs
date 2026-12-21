@@ -105,9 +105,9 @@ const formulas={
  // kRO 285 draft, 237 Base, 55 POW, 37 CON and maxed prerequisites.
  DK_SERVANT_W_CLEAVE:r=>lv(575+750*r),IG_SHIELD_SLAM:r=>lv(4275+4000*r),
  BO_RAMPANT_VINE:r=>lv(1675+700*r),ABC_PHANTOM_DAGGER:r=>lv(7275+1150*r),
- AG_WRAITH_DASH:r=>3000+4000*r,IQ_BROKENHEAVEN:r=>lv(2725+1100*r),
+ AG_WRAITH_DASH:r=>lv(3000+4000*r),IQ_BROKENHEAVEN:r=>lv(2725+1100*r),
  WH_FRAGMENT_BOLT:r=>lv(3185+800*r),TR_FUGUE_DES_FLECHES:r=>lv(485+250*r),
- SS_KAGEGEKIRYU:r=>650*r+1200,SKE_SEVENTH_KICK:r=>lv(7000*r+275),
+ SS_KAGEGEKIRYU:r=>lv(650*r+1200),SKE_SEVENTH_KICK:r=>lv(7000*r+275),
  HN_WIND_CUTTER_TURBO:r=>lv(550*r+425),HN_HIGH_MAGNUM_BREAK:r=>lv(1600*r+425),
  ...Object.fromEntries(["SOLID","DEEPBLIND","SWIFT","FLAME"].map(t=>["WH_"+t+"TRAP_ATK",r=>lv(3950*r+435)])),
  WM_GREAT_ECHO:r=>(750+500*r)*2*2.37,KO_SETSUDAN:r=>100*r*2.37,KO_KAIHOU:()=>2000*2.37,SS_SHIMIRU:r=>(700*r+185)*2.37,SS_TOKEDASU:r=>(700*r+185)*2.37,
@@ -758,4 +758,29 @@ for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHA
  survivorUpperApply(g.stats,rows[s.magic?"HN_RULEBREAK":"HN_BREAKINGLIMIT"],1);
  const after=cast();assert.equal(after.length,before.length);
  after.forEach((n,i)=>assert.ok(Math.abs(n-factor*before[i])<=2,key+" "+i));
+}
+
+// Vary only Base Lv. Test the unregistered Nature Rage formula separately.
+{
+ const attacks=Object.values(rows).filter(s=>s.kro&&upperAttack[s.key]);
+ assert.equal(attacks.length,16);
+ for(const s of [...attacks,{key:"AT_NATURE_RAGE",kro:6643,max:5,magic:true,hits:5}]){
+  const g=setup(s.key,false);
+  const ratio=level=>{g.charExp.level=level;return upperProfile(g,s,s.max).ratio};
+  const base=ratio(100);
+  for(const level of [275,285])assert.equal(ratio(level),Math.floor(Math.round(base*100)*level/100)/100,s.key);
+  assert.ok(ratio(285)>ratio(275),s.key);
+ }
+ const g=setup("SKE_SEVENTH_KICK",false),s=rows.SKE_SEVENTH_KICK;
+ const hits=[],e={hp:1e9,x:10,y:0};
+ Object.assign(g.stats,{atk:100,atkRanged:100});
+ Object.assign(g,{player:{x:0,y:0},damageEnemy:(_,n)=>hits.push(n)});
+ const cast=()=>upperStrike(g,{mod:()=>({})},s,5,[e],e,0,e);
+ assert.equal(survivorUpperReady(g,s,5),false);
+ g.survivorRenewalBuffs.set("ro_ske_enchanting_sky",{until:Infinity});
+ for(let i=0;i<9;i++)cast();
+ assert.deepEqual(hits,[...Array(7).fill(lv(35275)),lv(46895),lv(35275)]);
+ for(let i=0;i<6;i++)cast();
+ g.time+=11;cast();assert.equal(hits.at(-1),lv(35275));
+ console.log("Base Lv scaling and seventh kick cycle OK");
 }

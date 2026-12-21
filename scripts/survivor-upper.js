@@ -3,6 +3,14 @@
 // mount and summon effects without native mechanics remain prerequisites.
 // kRO 285. rAthena PRs 10114–10131, client tables 2026-09-30.
 // Trait and BaseLv scaling are provisional. Keep AP out of solo combat.
+// Formula-only entries for unplayable jobs. No registry or loadout entries.
+const upperFuture285={
+ AT_NATURE_RAGE:[0,700],AT_PLUME_PIERCER:[0,900,5],
+ MT_OVERDRIVE_PROTOCAL:[2600,1050,5],EM_BURNING_FLAME:[4400,400,5],
+ EM_FROZEN_HAIL:[4400,400,5],EM_STORM_RISE:[4400,400,5],EM_TERRA_BURST:[4400,400,5],
+ EM_VENOM_BOMBARD:[4400,400,5],CD_PUNITIO:[1000,550,5],CD_LEX_EXPIATRIX:[1500,1000,5],
+ SOA_FIELD_OF_KIRIN:[850,1550,7]
+};
 const upperAttack={
  DK_SERVANT_W_CLEAVE:[300,750,5], IG_SHIELD_SLAM:[1000,4000,5],
  BO_RAMPANT_VINE:[1000,700,5], ABC_PHANTOM_DAGGER:[7000,1150,5],
@@ -331,7 +339,7 @@ function survivorUpperDescription(s,r){
   const text=special[s.key]??(s.key==="WH_FRAGMENT_BOLT"?"可暴擊。":"需強化陷阱準備，高階陷阱每級 +50%。");
   if(!p)return text;
   return (s.magic?"MATK ":"ATK ")+(p[0]+p[1]*r)+"% × "+s.hits+(a?"，範圍 "+(2*a+1)+"×"+(2*a+1):"")+
-   (p[2]?"，依 Base Lv 與 "+upperTrait(s.key,s)+" 增傷":"")+"。"+text;
+   (p[2]?"，依 Base Lv 與 "+upperTrait(s.key,s)+" 增傷":"，依 Base Lv 增傷")+"。"+text;
  }
  if(s.key==="WL_RECOGNIZEDSPELL")return "入場常駐。武器 MATK 浮動取最大值，過度精煉隨機加成另計，與同效果裝備不重複。";
  if(s.key==="WL_MARSHOFABYSS")return "單體，AGI、DEX 各降低 "+6*r+"%，移動每格耗時增加 "+10*r+"%，持續 30 秒。首領與狀態免疫目標無效。";
@@ -539,7 +547,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function upperTrait(k,s){return ["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
+function upperTrait(k,s){return k==="AT_PLUME_PIERCER"?"CON":["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
  for(const [key,value] of Object.entries(upperBuff[s.key])){
@@ -904,7 +912,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const active=key=>upperActive(g,key)||upperStacks(g,key)>0;
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
- let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k],ranged=s.ranged;
+ let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
  const climax=g.stats.ext?.upper?.climax;
  if(climax){
   if(k==="AG_ROCK_DOWN"||k==="AG_STORM_CANNON")profile=[0,1850,5];
@@ -952,6 +960,8 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "ABC_CHASING_SHOT":if(chase){profile=[1500,700,10];hits=3}break;
   case "ABC_CHAIN_REACTION_SHOT":if(second)profile=[800,2550,15];break;
   case "ABC_HIT_AND_SLIDING":if(wp==="Bow"){profile=[0,3500,3];ranged=true}break;
+  case "CD_LEX_EXPIATRIX":if(active("CD_COMPETENTIA"))profile=[1500,1350,5];break;
+  case "SOA_FIELD_OF_KIRIN":if(active("SOA_TALISMAN_OF_FIVE_ELEMENTS"))profile=[850,1950,7];break;
   case "DK_SERVANT_W_CLEAVE":if(active("DK_VIGOR")){profile=[150,1050,5];hits=4}break;
   case "IG_SHIELD_SLAM":ranged=active("IG_HOLY_SHIELD");break;
   case "BO_RAMPANT_VINE":if(active("BO_CREEPER"))hits=5;break;
@@ -975,8 +985,12 @@ function upperRatio(g,s,r,profile,race,marked=false){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  if(s.kro){
-  if(k==="AG_WRAITH_DASH")return value/100;
-  if(k==="SS_KAGEGEKIRYU")return (value+120*learned("SS_KAGENOMAI"))/100;
+  // Solo 285 also scales Wraith Dash, Shadow Torrent and Nature Rage.
+  if(k==="SS_KAGEGEKIRYU")value+=120*learned("SS_KAGENOMAI");
+  if(k==="MT_OVERDRIVE_PROTOCAL")value+=50*learned("MT_ABR_M");
+  if(k==="CD_PUNITIO")value+=35*learned("CD_MACE_BOOK_M");
+  if(k==="CD_LEX_EXPIATRIX")value+=50*learned("CD_FIDUS_ANIMUS");
+  if(k==="SOA_FIELD_OF_KIRIN")value+=100*learned("SOA_TALISMAN_MASTERY");
   if(k==="IG_SHIELD_SLAM")value+=300*learned("IG_SHIELD_MASTERY");
   if(k==="BO_RAMPANT_VINE")value+=40*learned("BO_BIONICS_M");
   if(k==="TR_FUGUE_DES_FLECHES"&&learned("TR_STAGE_MANNER"))value+=5*(ctx.traitValues?.CON??0);

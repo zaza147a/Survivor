@@ -1502,7 +1502,7 @@ try{
    assert.ok(chosen,"no learnable skill for "+fourth);
    await open();
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
-   console.log(fourth,"275/60",chosen);
+   console.log(fourth,"285/65",chosen);
  };
  const verifyBow=async()=>{
    const bowUid=await p.evaluate(()=>qa.dimensionPreview());
