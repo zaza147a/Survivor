@@ -461,14 +461,14 @@ test('registered Meteor Storm weapon uses Renewal cooldown and dispatch',()=>{
 });
 
 
-test('Fire Pillar waits for an enemy, consumes once and respects active cap',()=>{
+test('Fire Pillar waits for an enemy, consumes once and supports overlapping casts',()=>{
   const weapon=registry.fire_pillar.create();
   weapon.survivorBaseRank=10;
   weapon.mod=()=>({dmg:0,cd:0});
   const jobs=[],hits=[];
   const game={time:0,stats:{matk:100},fxRoom:()=>false,enemiesInRadius:()=>[],schedule:(delay,cb)=>jobs.push({delay,cb}),damageEnemy:(enemy,amount,hit)=>hits.push({enemy,amount,hit})};
   for(let i=0;i<5;i++)assert.equal(weapon.fire(game,{e:{x:i*100,y:0}}),true);
-  assert.equal(weapon.fire(game,{e:{x:600,y:0}}),false);
+  assert.equal(weapon.fire(game,{e:{x:0,y:0}}),true);
   assert.equal(hits.length,0);
   const target={x:0,y:0,def:{}}, splash={x:70,y:0,def:{}},outside={x:81,y:0,def:{}};
   game.enemiesInRadius=()=>[target,target,splash,outside];
@@ -2101,7 +2101,7 @@ test("Crimson Fire Formation excludes the center and spends charges independentl
   };
   const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
-  assert.equal(game.survivorNinjaField.cells.length, 24);
+  assert.equal(schedules.length,1);
   for (let step = 1; step <= 10; step++) {
     const {delay, run} = schedules.shift();
     game.time += delay;
@@ -2202,7 +2202,7 @@ test('Cure is optional automatic support and preserves poison and HP', () => {
   assert.equal(weapon.fire(game), false);
 });
 
-test("Hidden Water checks placement, expires, and shares the ninja's field slot with Fire Formation", () => {
+test("Hidden Water checks placement, expires, and coexists with Fire Formation", () => {
   const id = "ro_nj_suiton", point = {x: 64, y: 0};
   const game = {
     time: 5, player: {x: 0, y: 0}, stats: {matk: 100}, schedule() {},
@@ -2219,7 +2219,7 @@ test("Hidden Water checks placement, expires, and shares the ninja's field slot 
   assert.equal(abilities.survivorSuitonAt(game, {x: 208, y: 144}).agiPenalty, 8);
   assert.equal(abilities.survivorSuitonAt(game, {x: 209, y: 0}), null);
   assert.equal(abilities.survivorRenewalAttack(game, fire, renewal[fire.id], {}), true);
-  assert.equal(abilities.survivorSuitonAt(game, point), null);
+  assert.ok(abilities.survivorSuitonAt(game, point));
   assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: point}), true);
   game.time = 65;
   assert.equal(abilities.survivorSuitonAt(game, point), null);
@@ -5004,9 +5004,9 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
        assert.equal([...game.survivorPoisonFireFields.values()][0].end,duration);
        game.time=1.5;
        const fire=id==="demonstration";
-       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:fire?outside:target}),fire);
-       assert.equal(game.survivorPoisonFireFields.size,fire?2:1);
-       if(id==="venom_dust"){assert.equal(target.survivorPoisonEnd,18);assert.equal(boss.survivorPoisonEnd,undefined);}
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:fire?outside:target}),true);
+       assert.equal(game.survivorPoisonFireFields.size,2);
+       if(id==="venom_dust"){assert.equal(target.survivorPoisonEnd,19.5);assert.equal(boss.survivorPoisonEnd,undefined);}
        let iterations=0;
        while(queue.length){
          assert.ok(++iterations<1000);
@@ -5020,7 +5020,7 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
          assert.ok(hits.every(row=>row.damage===100+20*rank&&row.hit.element==="fire"));
        }else{
          assert.equal(hits.length,0);
-         assert.equal(target.hp,1000-7*18*Math.ceil(duration/18));
+         assert.equal(target.hp,1000-2*7*18*Math.ceil(duration/18));
          assert.equal(boss.hp,1000);
        }
      });
@@ -5246,4 +5246,58 @@ test("Solo performance exclusions respect the existing support order and indepen
   assert.equal(changed.ro_tr_kvasir_sonata,undefined);assert.equal(changed.ro_tr_pron_march,5);
   assert.equal(changed.ro_wa_swing_dance,5);assert.equal(changed.ro_wm_lerads_dew,2);
  }finally{scope.survivorUi=before}
+});
+
+test("Player fire formations overlap after delay and expire separately",()=>{
+ const id="ro_nj_kaensin",w=registry[id].create(),target={x:32,y:0,def:{}},queue=[],hits=[];
+ w.survivorBaseRank=10;
+ w.mod=()=>({dmg:0,cd:0});
+ const game={time:0,player:{x:0,y:0},stats:{matk:100},enemiesInRadius:()=>game.time<1?[]:[target],
+   schedule:(dt,run)=>queue.push([game.time+dt,run]),damageEnemy:()=>hits.push(game.time)};
+ const advance=t=>{
+   while(queue.length){queue.sort((a,b)=>a[0]-b[0]);if(queue[0][0]>t)break;
+    const [time,run]=queue.shift();game.time=time;run()}
+   game.time=t;
+ };
+ assert.equal(w.fire(game,{kind:"self"}),true);
+ advance(renewal[id].delay/1000);
+ assert.ok(w.aim(game));
+ assert.equal(w.fire(game,w.aim(game)),true);
+ advance(2.1);
+ assert.equal(hits.length,18);
+ advance(20.2);
+ assert.equal(queue.length,1);
+ advance(21.2);
+ assert.equal(queue.length,0);
+});
+
+test("Overlapping upper fields preserve both hit timelines",()=>{
+ const source=readFileSync(new URL("./survivor-upper.js",import.meta.url),"utf8");
+ const api=runInNewContext(source+"\n({upperStrike,geneticField,survivorUpperReady})",{
+  survivorRenewalValue:(v,r)=>Array.isArray(v)?v[r-1]:v??0,
+  survivorDisplaySplitHit:abilities.survivorDisplaySplitHit,survivorMagicComponents:()=>({}),survivorWeaponSkillComponents:()=>({}),coffeePlayImpact(){},
+  survivorOriginalEquipment:{},survivorOriginalMonster:()=>({Race:"Brute"}),survivorEnemyStatusImmune:()=>true,
+  survivorEndowedWeaponElement:()=>"neutral",ge:()=>.9,
+ });
+ const rows=read("./survivor-upper.json");
+ for(const key of ["AG_RAIN_OF_CRYSTAL","ABC_ABYSS_SQUARE","GN_HELLS_PLANT","TR_SOUNDBLEND"]){
+  const skill=rows[key],w={id:skill.id,mod:()=>({dmg:0,hit:{}})};
+  const count=times=>{
+   const queue=[],enemy={x:32,y:0,hp:1e10,def:{}},hits=[];
+   const g={player:{x:0,y:0},time:0,charExp:{level:250},stats:{int:100,atk:100,matk:100,ext:{upper:{},renewalLoadout:{traitValues:{},upperRanks:{}}}},
+    loadout:{},enemiesInRadius:()=>[enemy],schedule:(dt,run)=>queue.push([g.time+dt,run]),
+    damageEnemy:(_,n)=>{assert.ok(n>0,key);hits.push(g.time)}};
+   for(const time of times)queue.push([time,()=>{
+    assert.ok(api.survivorUpperReady(g,skill,5),key);
+    if(key==="GN_HELLS_PLANT")api.geneticField(g,w,skill,5,enemy,96);
+    else api.upperStrike(g,w,skill,5,[enemy],enemy,96,enemy);
+   }]);
+   while(queue.length){queue.sort((a,b)=>a[0]-b[0]);const [time,run]=queue.shift();g.time=time;run()}
+   return hits;
+  };
+  const single=count([0]),both=count([0,1]);
+  assert.ok(single.length>0,key);
+  assert.equal(both.length,2*single.length,key);
+  assert.ok(Math.abs(both.at(-1)-single.at(-1)-1)<.001,key);
+ }
 });

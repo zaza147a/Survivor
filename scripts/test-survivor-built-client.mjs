@@ -3211,7 +3211,7 @@ verifyStartingCombatAndMonsterStats();
  for(let i=0;i<30*12;i++){enemy.x=g.player.x+25;enemy.y=g.player.y;g.tick(1/30)}
  console.log("BLEND_AI",g.weapons.map(w=>w.id).join(","),JSON.stringify(actions.slice(0,4)));
  assert.deepEqual(actions.slice(0,2),[[blend,true],[shoot,true]]);
- assert.equal(actions.filter(([id])=>id===blend).length,1);
+ assert.ok(actions.filter(([id])=>id===blend).length>=2,"Sound Blend can be cast again while marked");
  g.destroy();
 }
 // Exercise real casts, timers and basic attacks together, including inherited buffs.

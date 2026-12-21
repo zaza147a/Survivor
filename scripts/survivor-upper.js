@@ -320,7 +320,7 @@ function survivorUpperDescription(s,r){
   else if(k==="GN_CART_TORNADO")parts.push("計算機固定倍率 2250% + 向下取整〔10500 ÷（150 − 總 STR）〕%，STR 最高計 120，滿載且改良 Lv.5");
   else if(k==="GN_CARTCANNON")parts.push("（"+350*r+" + INT × 2）% × Base 等級 ÷ 100，按改良 Lv.5 計");
   else if(k==="GN_CRAZYWEED")parts.push("目標周圍隨機 "+(3+Math.floor(r/2))+" 個落點，間隔 0.15 秒，每處物理 "+(700+100*r)+"% × Base 等級 ÷ 100，不消耗道具");
-  else if(k==="GN_HELLS_PLANT")parts.push("跟隨自身 "+upperDuration(s,r)+" 秒，每 0.333 秒物理（"+100*r+" + INT × 5）% × Base 等級 ÷ 100，命中有 "+(20+10*r)+"% 機率暈眩、"+(5+5*r)+"% 機率出血，不疊加，不消耗道具");
+  else if(k==="GN_HELLS_PLANT")parts.push("跟隨自身 "+upperDuration(s,r)+" 秒，每 0.333 秒物理（"+100*r+" + INT × 5）% × Base 等級 ÷ 100，命中有 "+(20+10*r)+"% 機率暈眩、"+(5+5*r)+"% 機率出血，每次施放獨立攻擊，不消耗道具");
   else if(k==="GN_SPORE_EXPLOSION")parts.push("（"+(400+200*r)+" + INT）% × Base 等級 ÷ 100");
   else if(k==="WL_HELLINFERNO")parts.push("火屬性 "+400*r+"% 和暗屬性 "+600*r+"% 分別計算，依 Base 等級調整");
   else if(k==="AG_CRIMSON_ARROW")parts.push("火屬性 "+400*r+"% + SPL × 3，爆炸 "+750*r+"% + SPL × 5，依 Base 等級調整");
@@ -330,7 +330,7 @@ function survivorUpperDescription(s,r){
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="TR_ROSEBLOSSOM")parts.push("首擊 "+(200+2000*r)+"%，0.5 秒後範圍傷害 "+(250+2800*r)+"%。混聲烙印期間兩段各增加 "+200*r+" 個百分點。依 CON、舞台禮儀與 Base 等級調整");
-  else if(k==="TR_SOUNDBLEND")parts.push("標記敵人 "+upperDuration(s,r)+" 秒，期間強化指定樂舞技能，結束時造成（"+120*r+" + SPL × 5）% 魔法傷害，依 Base 等級調整");
+  else if(k==="TR_SOUNDBLEND")parts.push("標記敵人 "+upperDuration(s,r)+" 秒，期間強化指定樂舞技能，每次施放各自在標記期滿時造成（"+120*r+" + SPL × 5）% 魔法傷害，依 Base 等級調整");
   else if(k==="KO_BAKURETSU")parts.push("依 DEX、投擲修練、Base 與 Job 等級計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
@@ -480,9 +480,8 @@ function upperVisualSeconds(g,s,r){
 }
 function archFieldEffect(g,point,s,r,fx){
  const follow=s.key==="SHC_DANCING_KNIFE"||s.key==="GN_HELLS_PLANT";
- const end=g.hellPlantUntil;
  survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
-  s.key==="GN_HELLS_PLANT"?()=>g.hellPlantUntil===end&&!g.player.dead:undefined,follow);
+  s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow);
 }
 function survivorUpperArt(s){
  if(archFields[s.key])return archFields[s.key];
@@ -579,7 +578,6 @@ function survivorUpperReady(g,s,r){
  if(archAuraMode(s.key,g.stats?.ext?.upper?.climax)&&upperActive(g,s.key))return false;
  if((s.key==="SR_CRESCENTELBOW"||s.key==="SR_LIGHTNINGWALK")&&upperActive(g,s.key))return false;
  if(s.key==="SR_GENTLETOUCH_CURE"&&g.hp>=g.stats.maxHp&&!upperCureStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
- if(s.key==="GN_HELLS_PLANT"&&g.hellPlantUntil>g.time)return false;
  // Guardian Shield is granted once at entry. Absorbed damage still depletes it.
  if(s.kind==="highUtility"||s.key==="LG_SHIELDSPELL"&&r===2)return false;
  if(["GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(s.key)&&!g.survivorPermanentSkills?.has("ro_gc_poisoningweapon"))return false;
@@ -630,7 +628,6 @@ function survivorUpperAim(g,w,s){
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
-   (s.key!=="TR_SOUNDBLEND"||!(e.upperSoundBlendUntil>g.time))&&
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
  return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
@@ -1074,8 +1071,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(k==="TR_ROSEBLOSSOM")ticks=2;
  if(k==="TR_SOUNDBLEND"){
   const delay=upperDuration(s,r);
-  targets=targets.filter(e=>!(e.upperSoundBlendUntil>g.time));
-  for(const e of targets)e.upperSoundBlendUntil=g.time+delay;
+  for(const e of targets)e.upperSoundBlendUntil=Math.max(e.upperSoundBlendUntil??0,g.time+delay);
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(k==="AG_ASTRAL_STRIKE")ticks=13;
@@ -1227,10 +1223,10 @@ function geneticField(g,w,s,r,point,radius){
   for(let i=1;i<3+Math.floor(r/2);i++)g.schedule(i*.15,drop);
   return;
  }
- const start=g.time,end=g.hellPlantUntil=start+upperDuration(s,r);
+ const start=g.time,end=start+upperDuration(s,r);
  let next=start+.333;
  const pulse=()=>{
-  if(g.hellPlantUntil!==end||g.time>=end)return;
+  if(g.player.dead||g.time>=end)return;
   impact(g.player);
   next+=.333;
   if(next<end)g.schedule(Math.max(0,next-g.time),pulse);
