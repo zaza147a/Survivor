@@ -3061,6 +3061,24 @@ function verifyStartingCombatAndMonsterStats() {
     }
   }
 }
+// A flat enchant must affect the skill base as well as panel and basic attacks.
+// Remove the stone only, leaving the garment and all other modifiers intact.
+{
+  const snapshot=stone=>{
+    const c={...q.OI("swordsman",true),id:"flat-probe",job:"swordsman",level:99,jobLevel:50,
+      stats:{str:80,agi:60,dex:60,luk:1,int:1,vit:20},roSkills:{bash:10},
+      inventory:[{uid:"cape",itemId:480312,refine:0,cards:[],enchantments:[stone,null,null]}],
+      equipped:{garment:"cape"}};
+    const stats=q.K5(c),ctx=stats.ext.renewalLoadout,panel=new Map(q.survivorStatusRows(stats));
+    assert.equal(panel.get("近戰 ATK"),Math.round(stats.atk));
+    assert.equal(panel.get("遠程 ATK"),Math.round(stats.atkRanged));
+    assert.equal(panel.get("基礎魔攻"),Math.round(stats.matk));
+    return [stats.atk,stats.atkRanged,stats.matk,ctx.equipAtk,ctx.otherMatk];
+  };
+  const base=snapshot(null);
+  assert.deepEqual(snapshot(312488).map((v,i)=>v-base[i]),[10,10,0,10,0]);
+  assert.deepEqual(snapshot(312498).map((v,i)=>v-base[i]),[0,0,10,0,10]);
+}
 // Fixed equipment and rank. Measure at the hit boundary before size, DEF and variance.
 for(const [job,id,rank,expected] of [["merchant","mammonite",10,2544],["merchant","cart_revolution",1,1060],["swordsman","bash",10,1696]]){
   const c={...q.OI(job,true),id:"damage-test",job,jobLevel:50,level:99,

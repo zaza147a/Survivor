@@ -1909,10 +1909,8 @@ function survivorPanelAttack(stats,game){
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
-  // Other gear flats are already in stats. Capsule flats enter combat separately.
-  const {capsuleAtk=0,capsuleMatk=0}=stats.ext?.renewalLoadout??{};
-  const rows=[["MaxHP",Math.round(stats.maxHp)],...survivorPanelAttack(stats,game),["近戰 ATK",Math.round(stats.atk+capsuleAtk)],
-    ["遠程 ATK",Math.round(stats.atkRanged+capsuleAtk)],["基礎魔攻",Math.round(stats.matk+capsuleMatk)]];
+  const rows=[["MaxHP",Math.round(stats.maxHp)],...survivorPanelAttack(stats,game),["近戰 ATK",Math.round(stats.atk)],
+    ["遠程 ATK",Math.round(stats.atkRanged)],["基礎魔攻",Math.round(stats.matk)]];
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.RATE",traits.crate]);
   if(game){
@@ -3946,7 +3944,9 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source, 'critMult:1.6,doubleChance:0', 'critMult:1.4,doubleChance:0')
     source = replace_once(source, 'function MJ(t,e=1,a=""){const o=P0(t.str),s=P0(t.dex);', 'function MJ(t){')
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
-                          'const level=t.ext?.renewalLoadout?.level??1;{const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}')
+                          # Apply missing gear flats once at finalization, after proc updates.
+                          # Basic ATK and TW magic settlement read equipAtk/otherMatk separately.
+                          'const level=t.ext?.renewalLoadout?.level??1;{const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atk+=t.ext.renewalLoadout?.capsuleAtk??0;t.matk+=t.ext.renewalLoadout?.capsuleMatk??0;t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}')
     source = replace_section(source, 't.haste+=aU*t.agi,t.flee+=jP*t.agi,', 't.potionMult+=SU*t.vit,',
                              'const totalHp=hp=>(hp+(t.ext?.renewalLoadout?.baseHp??hp)*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext?.renewalLoadout?.cardSpecial?.giantWhisperCount??0):0))*(t.ext?.songMaxHpMultiplier??1);if(t.ext?.skillMaxHp!=null)t.ext.skillMaxHp=totalHp(t.ext.skillMaxHp)*(t.berserk>0?.4:1);t.maxHp=totalHp(t.maxHp);t.regen+=t.ext?.renewalLoadout?.cardSpecial?.noRegen?0:renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext?.renewalLoadout?.cardSpecial?.hpRecoveryRate??0)/100);')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
