@@ -600,7 +600,8 @@ for(let r=1;r<=5;r++){
   wall.x=90;g.stats.matk=100;
   helpers.re.strs=new Map([[archFields[key],{data:{ready:true}}]]);
   helpers.xt=(...args)=>({args,update:()=>false});
-  archFieldEffect(g,p,s,s.max,archFields[key]);
+  archFieldEffect(g,p,s,s.max,archFields[key],2);
+  assert.equal(art[0].args[3],2,key);
   assert.equal(art[0].args[5],seconds*1000,key);
   upperStrike(g,{mod:()=>({})},s,s.max,enemies,{...p},128,p);
   enemies=[p,entered,wall];

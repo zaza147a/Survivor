@@ -945,10 +945,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "pneuma": {
       if (game.survivorPneuma?.end > game.time) return false;
       game.survivorPneuma = {
-        x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32 * survivorAreaScale(game, skill),
+        x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32 * survivorAreaScale(game, weapon),
       };
       const wall=game.survivorPneuma;
-      if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,wall,"str_holyhit",seconds,()=>game.survivorPneuma===wall);
+      if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,wall,"str_holyhit",seconds,()=>game.survivorPneuma===wall,false,survivorAreaScale(game,weapon));
       game.addBuff?.("ro_pneuma", 1, seconds, weapon.id);
       return true;
     }
@@ -1290,12 +1290,12 @@ function survivorSuitonCanPlace(game, point, reach) {
 function survivorSuitonCast(game, weapon, skill, point, rank) {
   if (!survivorSuitonCanPlace(game, point, weapon.reach(game))) return false;
   game.survivorNinjaField = {
-    kind: "suiton", x: point.x, y: point.y, half: (survivorRenewalValue(skill.area, rank) + .5) * 32 * survivorAreaScale(game, skill),
+    kind: "suiton", x: point.x, y: point.y, half: (survivorRenewalValue(skill.area, rank) + .5) * 32 * survivorAreaScale(game, weapon),
     agiPenalty: Math.max(0, 3 * Math.floor((rank + 1) / 3) - (rank > 4 ? 1 : 0)),
     end: game.time + survivorRenewalValue(skill.duration, rank) / 1000,
   };
   const field=game.survivorNinjaField;
-  if(game.fxRoom?.()&&re.strs?.has("str_waterhit"))survivorFieldLoop(game,field,"str_waterhit",field.end-game.time,()=>game.survivorNinjaField===field);
+  if(game.fxRoom?.()&&re.strs?.has("str_waterhit"))survivorFieldLoop(game,field,"str_waterhit",field.end-game.time,()=>game.survivorNinjaField===field,false,survivorAreaScale(game,weapon));
   return true;
 }
 
@@ -1413,7 +1413,7 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
     charges: rank + 2,
   }));
   const recentlyHit = new Map();
-  survivorFireCellEffects(game, cells, end, () => game.time < end);
+  survivorFireCellEffects(game, cells, end, () => game.time < end, scale);
   function pulse() {
     if (game.time >= end || !cells.some(cell => cell.charges > 0)) return;
     for (const cell of cells) {
@@ -1634,12 +1634,12 @@ function survivorDisplaySplitHit(game, count, apply) {
 function survivorVermilionAttack(game, weapon, skill, target, rank) {
   if (!target) return false;
   const {x, y} = target;
-  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, skill);
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, weapon);
   const mod = weapon.mod(game);
   const base = Math.max(1, game.stats.matk);
   const ratio = survivorRenewalValue(skill.ratio, rank) / 100;
   if (game.fxRoom?.()) {
-    const effect = xt("str_thunderstorm", x, y, 2.4, 0);
+    const effect = xt("str_thunderstorm", x, y, 2.4*survivorAreaScale(game,weapon), 0);
     if (effect) game.addFx(effect);
   }
   const seen = new Set();
@@ -1661,7 +1661,7 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
 function survivorStormGustAttack(game, weapon, skill, target, rank) {
   if (!target) return false;
   const {x,y} = target;
-  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, skill);
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, weapon);
   const mod = weapon.mod(game);
   const damage = Math.round(Math.max(1,game.stats.matk) * survivorRenewalValue(skill.ratio,rank)/100 * (1+mod.dmg));
   const pulse = () => {
@@ -1691,14 +1691,14 @@ function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math
   const count = Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval);
   const hits = survivorRenewalValue(skill.hits,rank);
   const area = skill.area, spacing = 32 * survivorAreaScale(game, weapon);
-  const half = (skill.unitRange+.5) * 32 * survivorAreaScale(game, skill);
+  const half = (skill.unitRange+.5) * 32 * survivorAreaScale(game, weapon);
   const damage = Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*(1+mod.dmg));
   for(let i=1;i<=count;i++){
     const mx=x+(Math.floor(rng()*(2*area+1))-area)*spacing;
     const my=y+(Math.floor(rng()*(2*area+1))-area)*spacing;
     game.schedule(i*skill.interval/1000,()=>{
       if(game.fxRoom?.()){
-        const effect=xt("str_meteor"+(1+(i-1)%4),mx,my,1,0);
+        const effect=xt("str_meteor"+(1+(i-1)%4),mx,my,survivorAreaScale(game,weapon),0);
         if(effect)game.addFx(effect);
       }
       const seen=new Set();
@@ -1725,13 +1725,13 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
   game.survivorFirePillars=game.survivorFirePillars.filter(p=>!p.spent&&p.end>now);
   const pillar={x,y,end:now+skill.duration/1000,spent:false};
   game.survivorFirePillars.push(pillar);
-  if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,pillar,"str_firehit",pillar.end-now,()=>!pillar.spent,false,.45);
+  if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,pillar,"str_firehit",pillar.end-now,()=>!pillar.spent,false,.45*survivorAreaScale(game,weapon));
   const mod=weapon.mod(game);
   const flat=100+50*rank;
   const damage=Math.round((Math.max(1,game.stats.matk)+flat)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const hits=survivorRenewalValue(skill.hits,rank);
-  const triggerHalf=(skill.unitRange+.5) * 32 * survivorAreaScale(game, skill);
-  const hitHalf=(survivorRenewalValue(skill.area,rank)+.5) * 32 * survivorAreaScale(game, skill);
+  const triggerHalf=(skill.unitRange+.5) * 32 * survivorAreaScale(game, weapon);
+  const hitHalf=(survivorRenewalValue(skill.area,rank)+.5) * 32 * survivorAreaScale(game, weapon);
   function nearby(half){
     return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   }
@@ -2355,10 +2355,10 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
   game.survivorQuagmires=(game.survivorQuagmires??[]).filter(f=>f.end>now);
   if(game.survivorQuagmires.length>=skill.activeInstance)return false;
   const field={x,y,end:now+survivorRenewalValue(skill.duration,rank)/1000};
-  const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, skill);
+  const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, weapon);
   game.survivorQuagmires.push(field);
   if (game.fxRoom?.()) {
-    const effect = xt("str_dust", x, y, 1.4, 0, (field.end - now) * 1000);
+    const effect = xt("str_dust", x, y, 1.4*survivorAreaScale(game,weapon), 0, (field.end - now) * 1000);
     if (effect) game.addFx(effect);
   }
   function pulse(){
@@ -2654,7 +2654,7 @@ function survivorVenomSplasher(game,weapon,skill,target,rank){
       survivorEnvenomPoison(game,enemy,rank,()=>0,{source:weapon.id});
     }
     if(game.fxRoom?.()){
-      const fx=xt("str_venomsplasher",x,y,1,0);
+      const fx=xt("str_venomsplasher",x,y,survivorAreaScale(game,weapon),0);
       if(fx)game.addFx(fx);
     }
   });
@@ -2886,10 +2886,10 @@ function survivorSphereMine(game,weapon,skill,target,rank){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
   game.survivorSphereMines??=new Set();
   if(game.survivorSphereMines.size>=3)return false;
-  const mine={x:target.x,y:target.y},half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
+  const mine={x:target.x,y:target.y},half=(skill.area+.5) * 32 * survivorAreaScale(game, weapon);
   const damage=Math.round((1831+200*rank)*(1+(weapon.mod(game).dmg??0)));
   game.survivorSphereMines.add(mine);
-  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,mine,"str_dust",3.5,()=>game.survivorSphereMines.has(mine),false,.45);
+  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,mine,"str_dust",3.5,()=>game.survivorSphereMines.has(mine),false,.45*survivorAreaScale(game,weapon));
   game.schedule(3.5,()=>{
     if(!game.survivorSphereMines.delete(mine)||game.player.dead||(game.state&&game.state!=="playing"))return;
     coffeePlayImpact(game,mine,"fx_blast");
@@ -3039,6 +3039,7 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
   if(game.fxRoom?.()&&re.sheets?.has(fx)){
     const sprite=new cs(re.sheet(fx),"a0"),view=new be(),end=game.time+skill.duration/1000;
     sprite.loop=true;
+    sprite.scale?.set?.(survivorAreaScale(game,weapon));
     view.addChild(sprite);
     game.addFx({view,anchor:{x,y},upright:true,update(ms){
       if(game.time>=end||game.player.dead)return true;
@@ -3056,7 +3057,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   if (game.walk && (!game.walk.walkable(x, y) || !game.walk.lineClear(game.player.x, game.player.y, x, y))) return false;
   const armedElement = String(game.stats.ext?.renewalLoadout?.attackElement ?? weapon.element ?? "").toLowerCase();
   const element = ["wind", "dark", "poison", "water", "fire"].includes(armedElement) ? armedElement : "wind";
-  const half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
+  const half = (skill.area + .5) * 32 * survivorAreaScale(game, weapon);
   const end = game.time + survivorRenewalValue(skill.duration, rank) / 1000;
   const interval = skill.interval / 1000;
   const mod = weapon.mod(game), attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
@@ -3069,7 +3070,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   const hit = {...mod.hit, ...status, src: weapon.id, part: "技能", element,
     survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
   let armed=true;
-  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,{x,y},"str_dust",end-game.time,()=>armed&&!game.player.dead,false,.45);
+  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,{x,y},"str_dust",end-game.time,()=>armed&&!game.player.dead,false,.45*survivorAreaScale(game,weapon));
   coffeePlayImpact(game, {x, y}, survivorRenewalImpactFx[weapon.id]);
   const pulse = () => {
     if (game.player.dead || game.time > end) return;
@@ -3282,14 +3283,14 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   // Ground trap centers are coordinates, not enemy avatars. The generic
   // impact path may follow a target and read its def.scale during updates.
   if (["landmine","blastmine","claymore"].includes(mode)) {
-    if(game.fxRoom?.())game.addFx(survivorNativeTrapBlastFx(center.x,center.y,skill.area??0));
+    if(game.fxRoom?.())game.addFx(survivorNativeTrapBlastFx(center.x,center.y,skill.area??0,survivorAreaScale(game,weapon)));
   } else coffeePlayImpact(game,trigger,survivorRenewalImpactFx[id]);
 }
 
-function survivorTrapMarker(game,trap){
+function survivorTrapMarker(game,trap,weapon){
  if(!game.fxRoom?.()||!re.strs?.has("str_dust"))return;
  survivorFieldLoop(game,trap,"str_dust",trap.end-game.time,
-  ()=>!trap.survivorDisarmed&&game.survivorHunterTraps.includes(trap),false,.45);
+  ()=>!trap.survivorDisarmed&&game.survivorHunterTraps.includes(trap),false,.45*survivorAreaScale(game,weapon));
 }
 function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   if (!survivorHunterTrapCanPlace(game,point,skill.range*32)) return false;
@@ -3297,7 +3298,7 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
     end:game.time+survivorRenewalValue(skill.duration,rank)/1000};
   game.survivorHunterTraps = (game.survivorHunterTraps ?? []).filter(entry => entry.end > game.time);
   game.survivorHunterTraps.push(trap);
-  survivorTrapMarker(game,trap);
+  survivorTrapMarker(game,trap,weapon);
   const interval = skill.interval/1000;
   const pulse = () => {
     if (!game.survivorHunterTraps?.includes(trap) || trap.survivorDisarmed) return;
@@ -3584,7 +3585,7 @@ function survivorWarmthAttack(game,weapon,skill,rank){
     const duration=survivorRenewalValue(skill.duration,rank)/1000;
     game.survivorWarmth={id:weapon.id,until:game.time+duration};
     const aura=game.survivorWarmth;
-    if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,game.player,"str_firehit",duration,()=>game.survivorWarmth===aura,true,.65);
+    if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,game.player,"str_firehit",duration,()=>game.survivorWarmth===aura,true,.65*survivorAreaScale(game,weapon));
     game.addBuff?.("ro_"+weapon.id,1,duration,weapon.id);
   }
   const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
@@ -3670,7 +3671,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   else if(id==="asura_strike")deal(target,atk*8+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
   else {
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
-    if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,{x,y},"str_holyhit",duration);
+    if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,{x,y},"str_holyhit",duration,undefined,false,survivorAreaScale(game,weapon));
     // Three-second pulses; learned rank controls hits per pulse.
     const pulse=()=>{
       for(const enemy of new Set(game.enemiesInRadius(x,y,112*survivorAreaScale(game,weapon)))){
@@ -3698,7 +3699,7 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   const poisoned=poison?new WeakMap():null;
   const field={x,y,end};fields.set(key,field);
   if(game.fxRoom?.()){
-    const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,1,0,(end-game.time)*1000);
+    const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,survivorAreaScale(game,weapon),0,(end-game.time)*1000);
     if(fx)game.addFx(fx);
   }
   let nextPulseAt=game.time;
@@ -3889,7 +3890,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     // One ground lightning effect per cast, independent of damage pulses.
     if (weapon.id === "thunderstorm" && index === 0 && game.fxRoom?.()) {
       H.play("ef_thunderstorm", .3, 3);
-      const effect = xt("str_thunderstorm", x, y, .7, 0);
+      const effect = xt("str_thunderstorm", x, y, .7*survivorAreaScale(game,weapon), 0);
       if (effect) game.addFx(effect);
     }
     const enemies = targets().filter(enemy => !enemy.dead && !enemy.removed);
@@ -4007,7 +4008,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const interval = Math.max(.06, (Math.abs(skill.interval ?? 0) || (field ? 360 : 100)) / 1000);
   // Gravity Field uses the scheduled hit train, not its 100 ms source duration.
   if(skill.key==="HW_GRAVITATION"&&game.fxRoom?.()&&re.strs?.has("str_dust"))
-    survivorFieldLoop(game,{x,y},"str_dust",maxRepeats*interval);
+    survivorFieldLoop(game,{x,y},"str_dust",maxRepeats*interval,undefined,false,survivorAreaScale(game,weapon));
   const arrow = target && survivorArrowIds.has(weapon.id);
   const dx = x - game.player.x, dy = y - game.player.y;
   const distance = Math.hypot(dx, dy);

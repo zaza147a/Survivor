@@ -5322,3 +5322,24 @@ test("Crimson Fire Formation scales its flames without enlarging the safe tile o
   }
  }finally{scope.xt=original}
 });
+
+test("Firewall and Suiton scale effects with global and weapon area",()=>{
+ const {xt,re,survivorFieldLoop}=scope,old=re.strs,fx=[],hits=[];
+ try{
+  scope.xt=(key,x,y,scale)=>({x,y,scale,update:()=>false});
+  re.strs=new Map([["str_waterhit",{}]]);
+  scope.survivorFieldLoop=(...args)=>fx.push({scale:args[6]});
+  const target={x:64,y:0,def:{}},between={x:64,y:32,def:{}};
+  const game={time:0,player:{x:0,y:0},stats:{matk:100,areaMult:1.25},skillMod:()=>({}),
+    enemiesInRadius:(x,y,r)=>Math.hypot(x-between.x,y-between.y)<=r?[between]:[],
+    damageEnemy:e=>hits.push(e),fxRoom:()=>true,addFx:v=>fx.push(v),schedule(){}};
+  const weapon={id:"fire_wall",rank:10,mod:()=>({dmg:0,area:.6}),reach:()=>400};
+  assert.ok(abilities.survivorRenewalAttack(game,weapon,renewal.fire_wall,{e:target}));
+  assert.deepEqual(fx.map(v=>v.scale),[1.4,1.4,1.4]);
+  assert.deepEqual(hits,[between]);
+  weapon.id="ro_nj_suiton";
+  assert.ok(abilities.survivorRenewalSupport(game,weapon,renewal[weapon.id],{e:target}));
+  assert.equal(fx.at(-1).scale,2);
+  assert.equal(game.survivorNinjaField.half,288);
+ }finally{scope.xt=xt;scope.survivorFieldLoop=survivorFieldLoop;re.strs=old}
+});

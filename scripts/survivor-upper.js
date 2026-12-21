@@ -525,10 +525,10 @@ function upperVisualSeconds(g,s,r){
  if(k==="SR_RIDEINLIGHTNING"||k==="WL_FROSTMISTY")return .3*survivorRenewalValue(s.hits,r);
  return archFieldSeconds(s,r,g.stats.ext?.upper?.climax);
 }
-function archFieldEffect(g,point,s,r,fx){
+function archFieldEffect(g,point,s,r,fx,scale=1){
  const follow=s.key==="SHC_DANCING_KNIFE"||s.key==="GN_HELLS_PLANT";
  survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
-  s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow);
+  s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow,scale);
 }
 function survivorUpperArt(s){
  if(s.kro&&upperAttack[s.key])return ({Ghost:"str_abc_abyss_square_0",Fire:"str_wl_comet_1",Wind:"str_thunderstorm",Dark:"str_abc_abyss_square_0"})[s.element]??"str_dust";
@@ -1538,7 +1538,7 @@ function survivorUpperCast(g,w,s,aim){
     };
     trap.detonate=()=>pulse(true);
     (g.survivorHunterTraps??=[]).push(trap);
-    survivorTrapMarker(g,trap);
+    survivorTrapMarker(g,trap,w);
     g.schedule(.15,()=>pulse());
    }else{
     if(k==="RA_DETONATOR")for(const t of g.survivorHunterTraps??[]){
@@ -1560,7 +1560,7 @@ function survivorUpperCast(g,w,s,aim){
  frontierAfterCast(g,k,aim?.e);
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  const fx=survivorUpperArt(s);
- if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx);
+ if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
  else if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};
@@ -1626,7 +1626,7 @@ function upperPerformance(g,e,key,r,duration,random=ge){
  return duration;
 }
 function upperField(g,w,s,r,center){
- const k=s.key,makibishi=k==="KO_MAKIBISHI",start=g.time;
+ const k=s.key,makibishi=k==="KO_MAKIBISHI",start=g.time,scale=survivorAreaScale(g,w);
  const element=upperCharm(g.stats.ext.upper);
  const places=makibishi?Array.from({length:r+2},()=>({x:center.x+32*(Math.floor(ge()*3)-1),y:center.y+32*(Math.floor(ge()*3)-1)})):[{x:center.x,y:center.y}];
  const end=start+(makibishi?upperDuration(s,r):60);
@@ -1635,7 +1635,7 @@ function upperField(g,w,s,r,center){
   if(g.time>=end)return;
   for(const point of places){
    if(point.used)continue;
-   for(const e of g.enemiesInRadius(point.x,point.y,makibishi?16:64)){
+   for(const e of g.enemiesInRadius(point.x,point.y,(makibishi?16:64)*scale)){
     if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
     if(makibishi){
      point.used=true;
