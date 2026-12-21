@@ -11,7 +11,7 @@ function effects(ids,r=10,character=c){
  return fx;
 }
 test("shadow pool excludes all four exchange items",()=>{
- assert.equal(shadowPool.length,160);
+ assert.equal(shadowPool.length,192);
  assert.equal(shadowDrop(()=>.001),null);
  shadowPool.forEach((id,i)=>{
    const rolls=[.00099,(i+.5)/shadowPool.length];
@@ -109,7 +109,7 @@ test("3.0 all ten jobs: shield, glove, full set and independent +27 checks",()=>
 });
 test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
- assert.equal(sets.length,96);
+ assert.equal(sets.length,112);
  for(const [key,o] of sets){
    const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
    for(let r=0;r<=10;r++){

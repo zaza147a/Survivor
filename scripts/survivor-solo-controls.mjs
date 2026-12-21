@@ -60,6 +60,13 @@ function normalizeExpeditions(value) {
         ? [[stage,{sourceId:plan.sourceId,finalId:plan.finalId}]] : []));
     const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
     return [id,{maps,...(Number.isSafeInteger(row.meal)&&row.meal>0?{meal:row.meal}:{}),...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
+      ...(["off","on"].includes(row.mado)?{mado:row.mado}:{}),
+      ...(["none","fire","water","wind","earth","high_fire","high_water","high_wind","high_earth","high_poison"].includes(row.spirit)?{spirit:row.spirit}:{}),
+      ...(["firebolt","coldbolt","lightning"].includes(row.fist)?{fist:row.fist}:{}),
+      ...(["off","water","wind","earth","fire"].includes(row.shape)?{shape:row.shape}:{}),
+    ...Object.fromEntries(["crest","enemyCrest"].filter(k=>/^(off|(fire|water|wind|earth)[123])$/.test(row[k])).map(k=>[k,row[k]])),
+    ...(["water","wind","earth","fire","dark","holy","clear"].includes(row.fragment)?{fragment:row.fragment}:{}),
+      ...(["fire","water","wind","earth","poison"].includes(row.integration)?{integration:row.integration}:{}),
       ...(["earth","wind","water","fire","ghost","dark","holy"].includes(row.wind)?{wind:row.wind}:{}),
       ...(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"].includes(row.arrow)?{arrow:row.arrow}:{}),
       converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
@@ -633,7 +640,7 @@ export function keepByAffix(item,rule){
 import {baseGear as capsuleCatalog,ltGear} from "./survivor-tw-gacha.mjs";
 const capsuleGearIds=new Set([...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.id),400975,400976,400978,400979,400980,400981,400983,400984,400985,400989,
   ...Array.from({length:12},(_,i)=>980100+i),490088,490452,400723,400724,400529,400530,400532,400533,400534,400535,400537,400538,400539,400543,490905,490958,490959,490960,490963,490964,490965,490974,491015,491055,
-  401339,530087,401391,550215,401393,500159,401401,700142,401448,540142,401524,540147,401523,510234,510235,401525,650067,401551,600088,401552,700145,401553,560102,986616,986716,986617,986817]);
+  401339,530087,401391,550215,401393,500159,401401,700142,401448,540142,401524,540147,401523,510234,510235,401525,650067,401551,600088,401552,700145,401553,560102,986616,986716,986617,986817,401338,590124,401446,550227,986717,986618,986718,400977,400982,400986,400988,400531,400536,400540,400542,490973,490906,491016,490939]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){

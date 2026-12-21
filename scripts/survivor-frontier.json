@@ -965,5 +965,1216 @@
     "matk": 260,
     "fromId": 550137,
     "hat": 400983
+  },
+  {
+    "id": 400977,
+    "name": "邊界符文冠冕(機甲神匠)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，ATK+4%。精煉每+4，衝鋒斬擊、爆發橫掃傷害+7%。精煉+7時，近距離物理傷害+10%。精煉+9時，P.ATK+7、對全種族對象(玩家除外)的物理傷害+15%。精煉+12時，ATK+50、技能後延遲-5%、命中物理傷害+15%。搭配「邊界機甲雙手斧」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上時，衝鋒斬擊技能冷卻時間-0.15秒。施放衝鋒斬擊時，再觸發習得的爆發橫掃Lv.5 (習得爆發橫掃Lv.5以上時觸發)。",
+    "grades": [
+      "P.ATK+5。",
+      "MHP+5%、MSP+5%。",
+      "近距離物理傷害+10%。",
+      "對全體型對象的物理傷害+15%。"
+    ],
+    "jobs": [
+      "blacksmith"
+    ],
+    "upper": "meister",
+    "effects": [
+      [
+        "rates.atkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.damageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.patk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.damageSize.all",
+        15,
+        4
+      ],
+      [
+        "extra.skills.MT_RUSH_STRIKE",
+        7,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        7,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "rates.meleeDamage",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "rates.meleeDamage",
+        10,
+        3
+      ],
+      [
+        "extra.atk",
+        50,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.delay",
+        5,
+        0,
+        "min",
+        12
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "min",
+        12
+      ]
+    ]
+  },
+  {
+    "id": 620058,
+    "name": "邊界機甲雙手斧",
+    "slot": "雙手斧",
+    "sockets": 3,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 4800,
+    "note": "施放充分次元魔力完成改造的雙手斧。P.ATK+5、爆發橫掃傷害+5%。精煉每+2， ATK+25、ATK+1%。精煉每+3，爆發橫掃傷害+5%。精煉+9時，P.ATK+7、近距離物理傷害+15%。精煉+11時，爆發橫掃傷害再+15%。精煉+12時，爆發橫掃傷害再+20%、衝鋒斬擊傷害+25%。搭配「邊界符文冠冕(機甲神匠)」時，衝鋒斬擊傷害+25%、命中物理傷害+15%。",
+    "grades": [
+      "P.ATK+7、近距離物理傷害+10%。",
+      "爆發橫掃傷害+15%。",
+      "命中物理傷害+15%。",
+      "精煉每+2， P.ATK+3。"
+    ],
+    "subtype": "2hAxe",
+    "atk": 430,
+    "matk": 0,
+    "jobs": [
+      "blacksmith"
+    ],
+    "upper": "meister",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "special.patk",
+        3,
+        4,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        5,
+        0
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.MT_POWERFUL_SWING",
+        15,
+        2
+      ],
+      [
+        "extra.skills.MT_RUSH_STRIKE",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.MT_RUSH_STRIKE",
+        25,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        5,
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        1
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        3
+      ],
+      [
+        "rates.meleeDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.meleeDamage",
+        10,
+        1
+      ]
+    ],
+    "hat": 400977,
+    "fromId": 620038,
+    "crown": 400977
+  },
+  {
+    "id": 620038,
+    "name": "被侵蝕的雙手斧",
+    "slot": "雙手斧",
+    "sockets": 3,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 4800,
+    "note": "被無秩序且異質魔力侵蝕的雙手斧。無法發揮任何能力。不會損壞。",
+    "grades": [],
+    "subtype": "2hAxe",
+    "atk": 100,
+    "matk": 0,
+    "jobs": [
+      "blacksmith",
+      "knight",
+      "crusader",
+      "alchemist"
+    ]
+  },
+  {
+    "id": 400982,
+    "name": "邊界符文冠冕(元素支配者)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，MATK+4%。精煉每+4，火箭術、冰箭術、雷擊術傷害+35%、聖靈召喚傷害+50%。精煉+7時，火、水、風、念魔法傷害+10%。精煉+9時，S.MATK+7、對全種族對象(玩家除外)的魔法傷害+15%。精煉+12時，MATK+50、ASPD+2，火、水、風、念魔法傷害+15%。搭配「邊界元素之書」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上、習得聖靈召喚Lv.10以上時，施放魔力拳時，150秒內賦予額外效果。[額外效果]聖靈召喚技能冷卻時間+2秒，施放聖靈召喚時，有60%機率再觸發靈魂連擊Lv.5。武器精煉每+1，聖靈召喚傷害+75%、靈魂連擊傷害+7%。",
+    "grades": [
+      "S.MATK+5。",
+      "MHP+5%、MSP+5%。",
+      "火、水、風、念魔法傷害+10%。",
+      "對全體型對象的魔法傷害+15%。"
+    ],
+    "jobs": [
+      "sage"
+    ],
+    "upper": "elemental_master",
+    "effects": [
+      [
+        "rates.matkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MG_FIREBOLT",
+        35,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.MG_COLDBOLT",
+        35,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.MG_LIGHTNINGBOLT",
+        35,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.MG_NAPALMBEAT",
+        50,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicDamageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.matk",
+        50,
+        0,
+        "min",
+        12
+      ],
+      [
+        "flat.aspdFlat",
+        2,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        3
+      ],
+      [
+        "affinity.magicDamageSize.all",
+        15,
+        4
+      ]
+    ]
+  },
+  {
+    "id": 540110,
+    "name": "邊界元素之書",
+    "slot": "書",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "note": "施放充分次元魔力完成改造的魔法書。MATK+260。S.MATK+5、火箭術、冰箭術、雷擊術傷害+100%。火箭術、冰箭術、雷擊術固定詠唱+2.5秒。精煉每+2， MATK+25、MATK+1%。精煉每+3，火箭術、冰箭術、雷擊術傷害+35%。精煉+9時，S.MATK+7，火、水、風、念魔法傷害+15%。精煉+11時，火箭術、冰箭術、雷擊術傷害再+30%。精煉+12時，火箭術、冰箭術、雷擊術傷害再+35%、聖靈召喚傷害+45%。搭配「邊界符文冠冕(元素支配者)」時，聖靈召喚傷害+45%。火、水、風、念屬性魔法傷害+15%。",
+    "grades": [
+      "S.MATK+7，火、水、風、念魔法傷害+15%。",
+      "聖靈召喚傷害+45%。",
+      "ASPD+2、攻擊速度增加(攻擊後延遲-10%)。",
+      "精煉每+2， S.MATK+3。"
+    ],
+    "subtype": "Book",
+    "atk": 100,
+    "matk": 260,
+    "jobs": [
+      "sage"
+    ],
+    "upper": "elemental_master",
+    "effects": [
+      [
+        "special.smatk",
+        5,
+        0
+      ],
+      [
+        "extra.matk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.MG_NAPALMBEAT",
+        45,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.MG_NAPALMBEAT",
+        45,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        1
+      ],
+      [
+        "extra.skills.MG_NAPALMBEAT",
+        45,
+        2
+      ],
+      [
+        "flat.aspdFlat",
+        2,
+        3
+      ],
+      [
+        "flat.aspdRate",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        3,
+        4,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.MG_FIREBOLT",
+        100,
+        0
+      ],
+      [
+        "extra.skills.MG_COLDBOLT",
+        100,
+        0
+      ],
+      [
+        "extra.skills.MG_LIGHTNINGBOLT",
+        100,
+        0
+      ],
+      [
+        "extra.skills.MG_FIREBOLT",
+        35,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MG_COLDBOLT",
+        35,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MG_LIGHTNINGBOLT",
+        35,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MG_FIREBOLT",
+        30,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.MG_COLDBOLT",
+        30,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.MG_LIGHTNINGBOLT",
+        30,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.MG_FIREBOLT",
+        35,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.MG_COLDBOLT",
+        35,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.MG_LIGHTNINGBOLT",
+        35,
+        0,
+        "min",
+        12
+      ]
+    ],
+    "hat": 400982,
+    "fromId": 540109,
+    "crown": 400982
+  },
+  {
+    "id": 400986,
+    "name": "邊界符文冠冕(天籟頌者&樂之舞靈)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，ATK+4%。精煉每+4，節奏射擊、玫瑰箭矢傷害+7%。精煉+7時，遠距離物理傷害+10%。精煉+9時，P.ATK+7、對全種族對象(玩家除外)的物理傷害+15%。精煉+12時，ATK+50、變動詠唱-10%、命中物理傷害+15%。搭配「邊界天籟小提琴」或「邊界舞靈皮鞭」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上時，施放神秘交響曲時，150秒內賦予額外效果。[額外效果]大暴雨技能冷卻時間-1.5秒、玫瑰箭矢傷害+20%、大暴雨傷害+150%。武器精煉每+1，命中物理傷害+2%、遠距離物理傷害+8%、大暴雨傷害+75%。",
+    "grades": [
+      "P.ATK+5。",
+      "MHP+5%、MSP+5%。",
+      "遠距離物理傷害+10%。",
+      "對全體型對象的物理傷害+15%。"
+    ],
+    "jobs": [
+      "bard",
+      "dancer"
+    ],
+    "upper": "troubadour",
+    "effects": [
+      [
+        "rates.atkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.damageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.patk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.damageSize.all",
+        15,
+        4
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        7,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.TR_ROSEBLOSSOM",
+        7,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        3
+      ],
+      [
+        "extra.atk",
+        50,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.cast",
+        10,
+        0,
+        "min",
+        12
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "min",
+        12
+      ]
+    ]
+  },
+  {
+    "id": 570087,
+    "name": "邊界天籟小提琴",
+    "slot": "樂器",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "note": "施放充分次元魔力完成改造的小提琴。P.ATK+5、節奏射擊傷害+5%。精煉每+2， ATK+25、ATK+1%。精煉每+3，節奏射擊傷害+5%。精煉+9時，P.ATK+7、遠距離物理傷害+15%。精煉+11時，節奏射擊傷害再+15%。精煉+12時，節奏射擊傷害再+20%、玫瑰箭矢傷害+25%。搭配「邊界符文冠冕(天籟頌者&樂之舞靈)」時，玫瑰箭矢傷害+25%、命中物理傷害+15%。",
+    "grades": [
+      "P.ATK+7、遠距離物理傷害+10%。",
+      "節奏射擊傷害+10%。",
+      "命中物理傷害+15%。",
+      "精煉每+2， P.ATK+3。"
+    ],
+    "subtype": "Musical",
+    "atk": 250,
+    "matk": 0,
+    "jobs": [
+      "bard"
+    ],
+    "upper": "troubadour",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "special.patk",
+        3,
+        4,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        5,
+        0
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        10,
+        2
+      ],
+      [
+        "extra.skills.TR_ROSEBLOSSOM",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.TR_ROSEBLOSSOM",
+        25,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        5,
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        1
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        3
+      ],
+      [
+        "rates.rangedDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        1
+      ]
+    ],
+    "hat": 400986,
+    "fromId": 570086,
+    "crown": 400986
+  },
+  {
+    "id": 570086,
+    "name": "被侵蝕的樂器",
+    "slot": "樂器",
+    "sockets": 2,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "note": "被無秩序且異質魔力侵蝕的樂器。無法發揮任何能力。",
+    "grades": [],
+    "subtype": "Musical",
+    "atk": 50,
+    "matk": 0,
+    "jobs": [
+      "bard"
+    ]
+  },
+  {
+    "id": 400988,
+    "name": "邊界符文冠冕(夜行使)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，ATK+4%。精煉每+4，螺旋射擊、狂野射擊傷害+5%。精煉+7時，遠距離物理傷害+10%。精煉+9時，P.ATK+7、對全種族對象(玩家除外)的物理傷害+15%。精煉+12時，CRI+10、固定詠唱-0.5秒、暴擊傷害+15%。搭配「邊界夜行來福槍」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上時，施放螺旋射擊時，再觸發狂野射擊Lv.4(狂野射擊Lv.4以上時觸發)。施放王牌出手時，150秒內賦予額外效果。[額外效果]CRI+25、C.Rate+15、無視全種族對象(玩家除外)的物理抵抗力15%。",
+    "grades": [
+      "P.ATK+5。",
+      "MHP+5%、MSP+5%。",
+      "遠距離物理傷害+10%。",
+      "對全體型對象的物理傷害+15%。"
+    ],
+    "jobs": [
+      "gunslinger"
+    ],
+    "upper": "night_watch",
+    "effects": [
+      [
+        "rates.atkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.damageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.patk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.damageSize.all",
+        15,
+        4
+      ],
+      [
+        "extra.skills.NW_SPIRAL_SHOOTING",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        3
+      ],
+      [
+        "flat.critical",
+        10,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.fixed",
+        500,
+        0,
+        "min",
+        12
+      ],
+      [
+        "rates.criticalDamage",
+        15,
+        0,
+        "min",
+        12
+      ]
+    ]
+  },
+  {
+    "id": 810049,
+    "name": "邊界夜行來福槍",
+    "slot": "來福槍",
+    "sockets": 3,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2600,
+    "note": "施放充分次元魔力完成改造的來福槍。CRI+5、狂野射擊傷害+5%。精煉每+2， ATK+25、ATK+1%。精煉每+3，狂野射擊傷害+5%。精煉+9時，CRI+15、C.RATE+5。精煉+11時，狂野射擊傷害再+15%。精煉+12時，狂野射擊傷害再+20%、螺旋射擊傷害+25%。搭配「邊界符文冠冕(夜行使)」時，螺旋射擊傷害+25%、暴擊傷害+15%。",
+    "grades": [
+      "CRI+5、P.ATK+5。",
+      "狂野射擊傷害+15%。",
+      "遠距離物理傷害+15%。",
+      "精煉每+2， P.ATK+3。"
+    ],
+    "subtype": "Rifle",
+    "atk": 370,
+    "matk": 0,
+    "jobs": [
+      "gunslinger"
+    ],
+    "upper": "night_watch",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "special.patk",
+        3,
+        4,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        5,
+        0
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.NW_WILD_SHOT",
+        15,
+        2
+      ],
+      [
+        "extra.skills.NW_SPIRAL_SHOOTING",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.NW_SPIRAL_SHOOTING",
+        25,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "flat.critical",
+        5,
+        0
+      ],
+      [
+        "flat.critical",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.crate",
+        5,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.criticalDamage",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "flat.critical",
+        5,
+        1
+      ],
+      [
+        "special.patk",
+        5,
+        1
+      ],
+      [
+        "rates.rangedDamage",
+        15,
+        3
+      ]
+    ],
+    "hat": 400988,
+    "fromId": 810048,
+    "crown": 400988
+  },
+  {
+    "id": 810048,
+    "name": "被侵蝕的槍",
+    "slot": "來福槍",
+    "sockets": 3,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2600,
+    "note": "被無秩序且異質魔力侵蝕的槍。無法發揮任何能力。",
+    "grades": [],
+    "subtype": "Rifle",
+    "atk": 100,
+    "matk": 0,
+    "jobs": [
+      "gunslinger"
+    ]
   }
 ]

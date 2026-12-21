@@ -657,6 +657,8 @@ export function verifyPrizeCombat(q,app,events,map){
           proxy.survivorRenewalBuffs=new Map();
           const cast=key=>q.frontierAfterCast(proxy,key,target);
           const cases={
+            meister:["MT_RUSH_STRIKE",["mt_powerful_swing",5]],
+            night_watch:["NW_SPIRAL_SHOOTING",["nw_wild_shot",4]],
             dragon_knight:["DK_HACKANDSLASHER",["dk_servantweapon",4]],
             shadow_cross:["SHC_SAVAGE_IMPACT",["shc_cross_slash",4]],
             imperial_guard:["IG_IMPERIAL_CROSS",["ig_overslash",10]],
@@ -681,6 +683,14 @@ export function verifyPrizeCombat(q,app,events,map){
             }
             cast(key);
             assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);
+          }else if(upper==="elemental_master"||upper==="troubadour"){
+            const buff=upper==="elemental_master"?"ro_so_spellfist":"ro_tr_mystic_symphony";
+            proxy.loadout={survivorAttackRanks:{napalm:10,firebolt:1}};
+            const active=()=>q.capsuleFrontierActive(proxy,proxy.stats.ext.renewalLoadout);
+            assert.ok(!active());
+            proxy.survivorRenewalBuffs.set(buff,{until:Infinity});
+            proxy.time=601;assert.ok(active());
+            proxy.survivorRenewalBuffs.clear();assert.ok(!active());
           }else if(upper==="cardinal"){
             ranks.ro_ab_adoramus=10;
             cast("CD_DIVINUS_FLOS");assert.equal(hits.length,0);

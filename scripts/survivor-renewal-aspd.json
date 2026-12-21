@@ -510,6 +510,102 @@
       "Book": 1,
       "2hStaff": -10,
       "Shield": -5
+    },
+    "clown": {
+      "Fist": 154,
+      "Dagger": -13,
+      "Bow": -8,
+      "Musical": -5,
+      "Shield": -7
+    },
+    "minstrel": {
+      "Fist": 154,
+      "Dagger": -12,
+      "Bow": -9,
+      "Musical": -4,
+      "Shield": -7
+    },
+    "troubadour": {
+      "Fist": 154,
+      "Dagger": -12,
+      "Bow": -9,
+      "Musical": -4,
+      "Shield": -7
+    },
+    "professor": {
+      "Fist": 149,
+      "Dagger": -8,
+      "1hSword": -15,
+      "Staff": -10,
+      "Book": 2,
+      "2hStaff": -10,
+      "Shield": -5
+    },
+    "sorcerer": {
+      "Fist": 154,
+      "Dagger": -10,
+      "1hSword": -10,
+      "Staff": -5,
+      "Book": -5,
+      "2hStaff": -15,
+      "Shield": -5
+    },
+    "elemental_master": {
+      "Fist": 154,
+      "Dagger": -10,
+      "1hSword": -10,
+      "Staff": -5,
+      "Book": -5,
+      "2hStaff": -15,
+      "Shield": -5
+    },
+    "whitesmith": {
+      "Fist": 154,
+      "Dagger": -10,
+      "1hSword": -10,
+      "1hAxe": -6,
+      "2hAxe": -13,
+      "Mace": -8,
+      "2hMace": -13,
+      "Shield": -5
+    },
+    "mechanic": {
+      "Fist": 154,
+      "Dagger": -20,
+      "1hSword": -25,
+      "1hAxe": -5,
+      "2hAxe": -8,
+      "Mace": -8,
+      "2hMace": -10,
+      "Shield": -6
+    },
+    "meister": {
+      "Fist": 154,
+      "Dagger": -20,
+      "1hSword": -25,
+      "1hAxe": -5,
+      "2hAxe": -8,
+      "Mace": -8,
+      "2hMace": -10,
+      "Shield": -6
+    },
+    "rebellion": {
+      "Fist": 149,
+      "Revolver": -5,
+      "Rifle": -10,
+      "Gatling": -3,
+      "Shotgun": -30,
+      "Grenade": -35,
+      "Shield": -10
+    },
+    "night_watch": {
+      "Fist": 149,
+      "Revolver": -5,
+      "Rifle": -10,
+      "Gatling": -3,
+      "Shotgun": -30,
+      "Grenade": -35,
+      "Shield": -10
     }
   }
 }

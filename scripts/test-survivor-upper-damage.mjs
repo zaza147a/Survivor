@@ -18,8 +18,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -207,6 +207,19 @@ const formulas={
  SKE_SUNSET_BLAST:r=>lv(1475+550*r),SKE_DAWN_BREAK:r=>lv(1025+900*r),SKE_STAR_CANNON:r=>lv(425+700*r)
 };
 for(const key of ["WH_DEEPBLINDTRAP","WH_SOLIDTRAP","WH_SWIFTTRAP","WH_FLAMETRAP"])formulas[key]=r=>2*lv(850*r+185);
+// TW calculator defaults and pinned Renewal expressions, without active statuses.
+for(const [key,[base,step]] of Object.entries({
+ SO_PSYCHIC_WAVE:[228,70],SO_VARETYR_SPEAR:[902,38],SO_DIAMONDDUST:[652,76],SO_EARTHGRAVE:[652,76],SO_CLOUD_KILL:[228,40],SO_POISON_BUSTER:[1076,300],
+ EM_DIAMOND_STORM:[705,2400],EM_TERRA_DRIVE:[705,2400],EM_LIGHTNING_LAND:[905,1100],EM_VENOM_SWAMP:[905,1100],EM_CONFLAGRATION:[905,1100],EM_ELEMENTAL_BUSTER:[960,2650],EM_PSYCHIC_STREAM:[1287,3500],
+ NC_BOOSTKNUCKLE:[392,200],NC_VULCANARM:[92,230],NC_ARMSCANNON:[400,350],NC_AXETORNADO:[284,180],NC_AXEBOOMERANG:[370,50],NC_POWERSWING:[400,100],NC_PILEBUNKER:[409,100],
+ MT_AXE_STOMP:[725,1150],MT_MIGHTY_SMASH:[465,240],MT_TRIPLE_LASER:[1310,1150],MT_SPARK_BLASTER:[985,1400],MT_RUSH_STRIKE:[55,3500],MT_POWERFUL_SWING:[355,850],MT_ENERGY_CANNONADE:[305,750],MT_RUSH_QUAKE:[550,3600],MT_A_MACHINE:[425,700],
+ RL_R_TRIP:[500,200],RL_D_TAIL:[0,250],RL_FIREDANCE:[200,100],
+ NW_BASIC_GRENADE:[2185,2100],NW_HASTY_FIRE_IN_THE_HOLE:[1885,1500],NW_GRENADES_DROPPING:[1035,850],NW_MISSION_BOMBARD:[6185,1800],
+ NW_MAGAZINE_FOR_ONE:[374,800],NW_THE_VIGILANTE_AT_NIGHT:[111,800],NW_ONLY_ONE_BULLET:[1311,3400],NW_SPIRAL_SHOOTING:[1511,2800],NW_WILD_FIRE:[1111,2450],NW_WILD_SHOT:[907,180],NW_MIDNIGHT_FALLEN:[2437,800]
+}))formulas[key]=r=>(base+step*r)*2.37;
+Object.assign(formulas,{GS_DISARM:()=>100,WS_CARTTERMINATION:r=>Math.floor(8000/(16-r)),RL_AM_BLAST:r=>3500+300*r,RL_SLUGSHOT:r=>1200*r,NC_MAGMA_ERUPTION:r=>450+50*r,RL_QD_SHOT:()=>100});
+Object.assign(formulas,{NC_FLAMELAUNCHER:r=>lv(300+300*r,150),NC_COLDSLOWER:r=>lv(300+300*r,150),RL_HAMMER_OF_GOD:r=>lv(100*r),RL_MASS_SPIRAL:r=>200*r,RL_H_MINE:r=>200+200*r,RL_FIRE_RAIN:r=>3500+300*r,RL_S_STORM:r=>1700+200*r,RL_BANISHING_BUSTER:r=>(1000+200*r)*237/120,MT_OVERDRIVE_PROTOCAL:r=>lv(3375+1050*r)});
+for(const k of ["EM_BURNING_FLAME","EM_FROZEN_HAIL","EM_STORM_RISE","EM_TERRA_BURST","EM_VENOM_BOMBARD"]){rows[k]={key:k,max:5,kro:6616,magic:true,hits:3};formulas[k]=r=>lv(4605+400*r);}
 let other=0;
 for(const [key,formula] of Object.entries(formulas)){
  const g=setup(key,false),s=rows[key];
@@ -399,7 +412,7 @@ for(const key of Object.keys(upperAttack)){
   const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=({CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
+  const pulses=({SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
@@ -421,6 +434,7 @@ for(const key of Object.keys(upperAttack)){
    wanted[0][1]=2;
    for(let i=0;i<10;i++)wanted.push([Math.round((882+740*rank)*2.37),1]);
   }
+  if(key==="NC_MAGMA_ERUPTION")for(let i=0;i<10;i++)wanted.push([800+200*rank,1]);
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
   casts++;
@@ -808,7 +822,7 @@ for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHA
 // Vary only Base Lv. Test the unregistered Nature Rage formula separately.
 {
  const attacks=Object.values(rows).filter(s=>s.kro&&upperAttack[s.key]);
- assert.equal(attacks.length,18);
+ assert.equal(attacks.length,19);
  for(const s of [...attacks,{key:"AT_NATURE_RAGE",kro:6643,max:5,magic:true,hits:5}]){
   const g=setup(s.key,false);
   const ratio=level=>{g.charExp.level=level;return upperProfile(g,s,s.max).ratio};
@@ -851,4 +865,117 @@ for(const [radiance,cast,key] of [
  }
  frontierAfterCast(g,cast,e);
  assert.ok(hits.some(([n,src])=>n>0&&src===rows[key].id),key);
+}
+
+// Single-player toggles. Learned spirits are independent of the attack proc.
+{
+ const source=read("survivor-renewal-skills.js");
+ const {options,select,restore}=runInNewContext(source.slice(source.indexOf("const survivorArrowElements="),source.indexOf("function survivorRestoreAttackElements")+source.slice(source.indexOf("function survivorRestoreAttackElements")).indexOf("\n}")+2)+";({options:survivorElementOptions,select:survivorSelectAttackElement,restore:survivorRestoreAttackElements})");
+ const g=setup("",false);
+ g.stats.ext.renewalLoadout.upperRanks={ro_em_summon_elemental_ardor:1,ro_so_summon_aqua:3,ro_nc_madolicence:5};
+ survivorUpperApply(g.stats,rows.EM_ELEMENTAL_INTEGRATION,3);
+ g.survivorSpirit={id:"ro_sl_sage",until:Infinity};
+ restore(g,{integration:"water",spirit:"high_fire",mado:"on"});
+ assert.equal(g.survivorIntegration,"water");
+ assert.equal(g.survivorElementalSpirit,"high_fire");
+ assert.equal(g.survivorSpirit.id,"ro_sl_sage");
+ assert.equal(g.survivorMado,"on");
+ assert.equal(select(g,"integration","earth"),false);
+ assert.equal(select(g,"spirit","high_water"),false);
+ assert.equal(survivorUpperReady(g,rows.EM_ELEMENTAL_BUSTER,1),true);
+ assert.equal(select(g,"spirit","water"),true);
+ assert.equal(survivorUpperReady(g,rows.EM_ELEMENTAL_BUSTER,1),false);
+ assert.equal(g.survivorIntegration,"water");
+ const t=rows.NW_TACTICAL_REPOSITIONING,w={rank:1},aim={e:{x:260,y:0}};
+ g.player={x:0,y:0};
+ assert.equal(survivorUpperCast(g,w,t,aim),false);
+ survivorUpperApply(g.stats,rows.NW_INTENSIVE_AIM,1);
+ g.survivorRenewalBuffs.set(rows.NW_INTENSIVE_AIM.id,{until:Infinity});
+ const ratio=()=>upperProfile(g,rows.NW_ONLY_ONE_BULLET,5).ratio;
+ const before=ratio();
+ assert.ok(survivorUpperCast(g,w,t,aim));
+ g.time=3600;
+ assert.equal(g.stats.ext.upper.aimCount,10);
+ assert.equal(ratio(),before);
+ g.survivorRenewalBuffs.clear();
+ assert.ok(ratio()<before);
+}
+
+// Player-selected modes are independent, learned-only and restored per battle.
+{
+ const src=read("survivor-renewal-skills.js");
+ const {restore,select,hit}=runInNewContext(src.slice(src.indexOf("const survivorArrowElements="),src.indexOf("function survivorMildWindElement("))+";({restore:survivorRestoreAttackElements,select:survivorSelectAttackElement,hit:survivorBasicElementOverride})",helpers);
+ const g=setup("",false);
+ g.basicAttack=g.weaponBasic="weapon";
+ g.loadout.survivorAttackRanks.firebolt=8;
+ g.loadout.survivorAttackRanks.lightning=3;
+ survivorUpperApply(g.stats,rows.SO_SPELLFIST,10);
+ survivorUpperApply(g.stats,rows.NW_GRENADE_FRAGMENT,6);
+ restore(g,{fist:"lightning",fragment:"holy"});
+ assert.equal(g.survivorFragment,"holy");
+ assert.equal(select(g,"fragment","clear"),false);
+ assert.equal(select(g,"fist","coldbolt"),false);
+ assert.equal(hit(g,{src:"weapon"}).survivorFistRatio,7.5);
+ assert.equal(select(g,"fist","firebolt"),true);
+ assert.equal(hit(g,{src:"weapon"}).survivorFistRatio,12.5);
+ assert.equal(hit(g,{src:"bash"}).survivorFistRatio,undefined);
+}
+{
+ const g=setup("RL_HAMMER_OF_GOD",false),e={x:1,y:0,hp:1e9},w={rank:10,mod:()=>({})};
+ const hits=[];
+ g.player={x:0,y:0};g.stats.atk=100;g.stats.ext.renewalLoadout.weaponType="Rifle";
+ g.enemiesInRadius=()=>[e];g.damageEnemy=(_,n)=>hits.push(n);
+ for(const marked of [false,true]){
+  g.survivorCoins=10;
+  if(marked)e.upperEffects={RL_C_MARKER:{until:31}};
+  upperStrike(g,w,rows.RL_HAMMER_OF_GOD,10,[e],e,96,e);
+  assert.equal(g.survivorCoins,0);
+ }
+ assert.deepEqual(hits,[5925,11850]);
+ helpers.survivorSelectAttackElement=(g,k,v)=>{g.survivorMado=v};
+ g.survivorMado="on";g.stats.ext.renewalLoadout.upperRanks={ro_nc_mainframe:4};
+ const destruct=rows.NC_SELFDESTRUCTION;
+ w.rank=3;
+ assert.equal(survivorUpperAim(g,w,destruct),null);
+ g.manualDestructUntil=4;
+ assert.equal(survivorUpperCast(g,w,destruct,survivorUpperAim(g,w,destruct)),true);
+ assert.equal(g.survivorMado,"off");
+ assert.equal(hits.at(-1),21111+Math.floor(4*12*84*237/100));
+}
+
+{
+ Object.assign(helpers,{survivorShadowProc(){},survivorDeadlyPoison(){},survivorPhysicalRanged:()=>true});
+ const g=setup("",false),e={x:0,y:0,hp:1e9},hits=[];
+ g.stats.atk=g.stats.matk=100;g.player={x:0,y:0};g.basicAttack="atk_book";
+ g.damageEnemy=(_,n,h)=>hits.push([n,h.src,h.element]);g.enemiesInRadius=()=>[e];
+ survivorUpperApply(g.stats,rows.EM_ELEMENTAL_INTEGRATION,5);
+ for(const element of ["fire","water","wind","earth","poison"]){
+  g.survivorIntegration=element;
+  for(const boosted of [false,true]){
+   g.survivorElementalSpirit=boosted?"high_"+element:"none";
+   upperFollowUp(g,e,{src:g.basicAttack},1);
+   assert.equal(hits.length,3,element);
+   assert.ok(hits.every(([n,id,el])=>el===element&&id.startsWith("ro_em_")&&n===Math.floor((4400+400*5+5*41+(boosted?700:0))*237/100)),JSON.stringify(hits));
+   hits.length=0;
+  }
+ }
+ g.stats.ext.upper={launcher:5};
+ for(const s of Object.values(rows))if(s.key.startsWith("NW_"))helpers.survivorRenewal[s.id]=s;
+ const ids=["ro_nw_basic_grenade","ro_nw_hasty_fire_in_the_hole","ro_nw_grenades_dropping"];
+ g.stats.ext.renewalLoadout.upperRanks=Object.fromEntries(ids.map(id=>[id,1]));
+ upperFollowUp(g,e,{src:g.basicAttack},1);
+ assert.deepEqual(new Set(hits.map(h=>h[1])),new Set(ids));
+ hits.length=0;
+ upperFollowUp(g,e,{src:g.basicAttack,survivorSecondary:true},1);
+ assert.equal(hits.length,0);
+}
+
+for(let rank=1;rank<=5;rank++){
+ const {stats}=setup("MT_D_MACHINE",false);
+ stats.ext.renewalDerived={hit:0,hardDef:100};stats.ext.renewalConditional={baseAtk:0};
+ stats.ext.renewalLoadout.traits.res=17;
+ survivorUpperApply(stats,rows.MT_D_MACHINE,rank);
+ survivorUpperDerived(stats,stats.ext.renewalLoadout);
+ assert.equal(stats.ext.renewalLoadout.traits.res,17+20*rank);
+ assert.equal(stats.ext.renewalDerived.hardDef,300+50*rank);
 }

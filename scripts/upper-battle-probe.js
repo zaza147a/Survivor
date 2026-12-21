@@ -7,7 +7,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const c=survivorPreviewCharacter(base);
    if(route==="ninja_f")c.look.gender="f";
    const progress=parent?{[parent]:{level:50,skills:{}}}:{};
-   progress[base]={level:base==="super_novice"?99:base==="ninja"?70:50,skills:{}};
+   progress[base]={level:base==="super_novice"?99:["ninja","gunslinger"].includes(base)?70:50,skills:{}};
    return {...c,emperor,advanced,level:tier===4?285:200,
      rebirthJob:advanced?base:undefined,rebirths:advanced?1:0,upperJob:tier===4?fourth:emperor?undefined:third,
      jobLevel:tier===4?65:70,priorJobLevel:progress[base].level,[advanced?"highProgress":"jobProgress"]:progress};
@@ -21,7 +21,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
   let g;
   try{
    const c=make(tier),tree=survivorHighTree(c);
-   const learned=learnJobSkill(tree,c,key,max,true);
+   let learned=learnJobSkill(tree,c,key,max,true);
+   if(learned&&survivorUpperData[key]?.mado&&tier===4)learned=learnJobSkill(tree,learned,"NC_MADOLICENCE",1,true)??learned;
+   if(learned&&key==="SO_ELEMENTAL_SHIELD")learned=learnJobSkill(tree,learned,"SO_SUMMON_AGNI",1,true);
+   if(learned&&key==="WS_CARTTERMINATION")learned=learnJobSkill(tree,learned,"WS_CARTBOOST",1,true);
+   if(learned&&key==="MT_OVERDRIVE_PROTOCAL")learned=learnJobSkill(tree,learned,"MT_SUMMON_ABR_INFINITY",1,true);
    if(!learned)throw Error("prerequisites");
    // Expanded Super Novice inherits existing lower-tier registry skills.
    // Verify allocation in the non-rebirth book, not upper combat dispatch.
@@ -30,6 +34,13 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      result.push([key,"inherited"]);continue;
    }
    if(key==="KO_MUCHANAGE")learned.stats={...learned.stats,dex:120,luk:120};
+   const allowed=survivorUpperData[key].weaponTypes;
+   if(allowed){
+     const baseWeapon=Object.values(Ae).find(t=>t.slot==="weapon"&&allowed.includes(survivorOriginalEquipment[t.id]?.SubType)&&survivorJobCanEquip(learned,t));
+     if(!baseWeapon)throw Error("no valid weapon "+allowed);
+     const inst=Lh(baseWeapon.id,baseWeapon.cardSlots);
+     learned.inventory.push(inst);learned.equipped.weapon=inst.uid;
+   }
    if(!survivorEquipPreviewWeapons(learned,[id]))throw Error("equipment");
    if(key==="SC_REPRODUCE"){
      learned.reproduceSkill="ro_rk_sonicwave";
@@ -57,12 +68,15 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
    // full rotation at max rank, including Tetra and its four prerequisite branches.
-   if(kind==="attack"&&(route==="priest"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
+   if(key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
    g.charExp=new Iw(learned);g.spawnHold=true;g.god=true;g.expNext=1e12;
    g.walk.walkable=g.walk.lineClear=()=>true;
+   if(skill.mado&&!survivorSelectAttackElement(g,"mado","on"))throw Error("mado unavailable");
+   if(key==="EM_ELEMENTAL_BUSTER"&&!survivorSelectAttackElement(g,"spirit","high_fire"))throw Error("spirit unavailable");
+   const startX=g.player.x;
    const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy(key==="AB_SILENTIUM"?"elder_willow":"lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
    e.hp=e.maxHp=1e9;
    if(key==="RK_RUNEMASTERY"||key==="GC_RESEARCHNEWPOISON"){
@@ -84,6 +98,21 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(!g.weapons.some(w=>w.id===id))g.addWeapon(id,false);
    const w=g.weapons.find(w=>w.id===id);
    if(!w||survivorBaseSkillRank(g,w)!==max)throw Error("rank");
+   if(key==="SA_CASTCANCEL"){
+     if(w.aim(g))throw Error("cast cancel automatic");
+     result.push([key,"manual"]);continue;
+   }
+   if(key.endsWith("_SIDESLIDE")){
+     if(w.aim(g))throw Error("slide automatic");
+     g.fourSlide={key,until:30};g.fourDirection={x:1,y:0};
+   }
+   if(key==="SO_ELEMENTAL_SHIELD"&&!survivorSelectAttackElement(g,"spirit","fire"))throw Error("shield spirit");
+   if(key.endsWith("_INSIGNIA")){
+    const el=key.split("_")[1].toLowerCase();
+    if(!survivorSelectAttackElement(g,"crest",el+1)||!survivorSelectAttackElement(g,"enemyCrest",el+max))throw Error("crest choice");
+   }
+   if(key==="RL_QD_SHOT")g.quickDraw={e,until:g.time+1.5};
+   if(key==="RL_FLICKER")e.upperEffects={RL_B_TRAP:{r:2,until:12}};
    if(key==="GC_POISONSMOKE"){
      const jobs=[];g.schedule=(delay,fn)=>jobs.push([delay,fn]);g.rebuildGrid();
      if(!w.fire(g,{kind:"enemy",e})||!jobs.some(([t])=>t===8+max*2))throw Error("poison cloud");
@@ -97,6 +126,12 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    }
    if(key==="SS_AKUMUKESU")e.nightmareUntil=60;
    const observed=()=>({
+     PF_MEMORIZE:g.fourMemory>0,PF_FOGWALL:g.PF_FOGWALL?.until>g.time,SO_WARMER:g.SO_WARMER?.until>g.time,
+     SO_ELEMENTAL_SHIELD:g.fourWall?.hits>0&&g.survivorElementalSpirit==="none",
+     NC_F_SIDESLIDE:g.player.x>startX,NC_B_SIDESLIDE:g.player.x<startX,
+     RL_FLICKER:!e.upperEffects?.RL_B_TRAP,RL_FALLEN_ANGEL:g.fallenUntil>g.time,
+     ...key.endsWith("_INSIGNIA")?{[key]:fourEnemyCrest(g,e)===g.survivorEnemyCrest&&!w.aim(g)}:{},
+     RL_RICHS_COIN:g.survivorCoins===10,NW_TACTICAL_REPOSITIONING:g.player.x>startX&&g.stats.ext.upper?.aimCount===10,
      KO_YAMIKUMO:g.hiddenUntil>g.time,
      KO_ZANZOU:g.lure?.hp>0,
      SS_SHINKIROU:g.mirages?.some(m=>m.until>g.time),
@@ -111,7 +146,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
    let healed=false;
-   const healing=["SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
+   const healing=["NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
    if(healing)g.hp=1;
    if(key==="AB_CLEARANCE")e.survivorMvpAgiUntil=80;
    if(key==="AB_SILENTIUM")g.auditStatusRoll=()=>0;
@@ -124,13 +159,17 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      }
      return ok;
    };
+   if(key==="NC_SELFDESTRUCTION"){
+     if(w.aim(g))throw Error("automatic self destruction");
+     g.manualDestructUntil=g.time+3;
+   }
    let done=false;
    for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"||key==="AG_WRAITH_DASH"?9000:3600):900)&&!done;i++){
-     e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
+     e.x=g.player.x+(key==="NW_TACTICAL_REPOSITIONING"||key==="RL_FALLEN_ANGEL"?145:key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
      done=casts>0&&(observed()??(kind==="attack"?hit>0||immune&&attempts>0:healing?healed:
-       key==="AB_PRAEFATIO"?survivorKyrieActive(g)&&g.survivorKyrie.hits===6+max:
+       key==="NC_SELFDESTRUCTION"?g.survivorMado==="off"&&hit>0:key==="AB_PRAEFATIO"?survivorKyrieActive(g)&&g.survivorKyrie.hits===6+max:
        key==="AB_CLEARANCE"?e.survivorMvpAgiUntil===0:
        key==="AB_VITUPERATUM"?e.survivorLexUntil>g.time:
        key==="AB_SILENTIUM"?survivorEnemySilenced(g,e):skill.control?!!e.upperEffects?.[key]:upperActive(g,key)));
@@ -145,7 +184,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      if(effect.r!==max||Math.abs(survivorMonsterMoveSpeed(e,g.time)*(1+max/10)-speed)>.001||survivorMonsterMoveSpeed(e,end)!==speed)throw Error("marsh speed");
      if(upperDebuff(g,{def:{boss:true}},key,max,30))throw Error("marsh affected boss");
    }
-   if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state);
+   if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state+" "+[w.timer,!!w.aim(g),g.survivorCanAttack(w),g.survivorEnemyCrest,g.weapons.filter(t=>t.casting).map(t=>t.id)]);
    if(!boss&&!lowerRanks&&key==="WH_CRESCIVE_BOLT"){
      const finisher=upperId("WH_HAWKBOOMERANG");
      const paired=learnJobSkill(tree,learned,"WH_HAWKBOOMERANG",1,true);
@@ -164,7 +203,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
        return ok;
      };
      for(let i=0;i<2700&&!spent;i++){
-       e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
+       e.x=g.player.x+(key==="NW_TACTICAL_REPOSITIONING"||key==="RL_FALLEN_ANGEL"?145:key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      }
      if(!spent)throw Error("no automatic finisher "+casts);
    }

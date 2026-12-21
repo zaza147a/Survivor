@@ -1036,6 +1036,25 @@ export function renewalSkillWeaponBonuses(equipped,catalog){
  for(const {inst} of equipped){
   const id=Number(inst.itemId),r=inst.refine??0;
   if(!Number.isInteger(r)||r<0||r>20)continue;
+  if([1396,13146,28241,28242,28243,810000,820000,830001].includes(id)&&catalog[id]?.Script?.replace(/\s/g,"")===regionalScripts[id]){
+   if(id===1396&&r>=6){bonus("NC_AXEBOOMERANG",80);bonus("NC_POWERSWING",80)}
+   if(id===13146&&r>=9)bonus("RL_FIREDANCE",25);
+   if(id===28241&&r>=7)bonus("RL_R_TRIP",20);
+   if(id===28242&&r>=7)bonus("RL_BANISHING_BUSTER",20);
+   if(id===28243&&r>=9)bonus("RL_D_TAIL",r>=12?30:15);
+   if(id>=810000){
+    const rifle=id===810000,shotgun=id===820000;
+    const key=rifle?"RL_HAMMER_OF_GOD":shotgun?"RL_SLUGSHOT":"RL_FIRE_RAIN";
+    bonus(key,10+(r>=7?15:0)+(r>=11&&!rifle?25:0));
+    if(r>=7&&!rifle)bonus(shotgun?"RL_S_STORM":"RL_R_TRIP",10);
+    if(r>=9){
+     out.cooldowns[key]=rifle?(r>=11?-7000:-3000):-2000;
+     if(shotgun)out.cooldowns.RL_S_STORM=-1000;
+    }
+    if(r>=11)out.gunTrigger={cast:rifle?"RL_C_MARKER":key,target:rifle?key:shotgun?"RL_S_STORM":"RL_R_TRIP",rate:id===830001?15:25};
+   }
+   continue;
+  }
   if(!pinnedSkillWeapons[id]||catalog[id]?.Script?.replace(/\s/g,"")!==pinnedSkillWeapons[id])continue;
   if(id===590006){
    // Both forms of Duple Light use the same parent skill in combat.

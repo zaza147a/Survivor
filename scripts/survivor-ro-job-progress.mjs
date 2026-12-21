@@ -3,6 +3,8 @@ import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,p
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  bard:["minstrel","troubadour"],sage:["sorcerer","elemental_master"],
+  blacksmith:["mechanic","meister"],gunslinger:["rebellion","night_watch"],
   dancer:["wanderer","trouvere"],super_novice:["super_novice_e","hyper_novice"],
   ninja:["kagerou","shinkiro"],ninja_f:["oboro","shiranui"],
   priest:["arch_bishop","cardinal"],
@@ -14,6 +16,8 @@ export const upperRoutes={
   rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
 };
 export const upperNames={
+  minstrel:"宮廷樂師",troubadour:"天籟頌者",sorcerer:"妖術師",elemental_master:"元素支配者",
+  mechanic:"機械工匠",meister:"機甲神匠",rebellion:"反叛者",night_watch:"夜行使",
   wanderer:"浪姬舞者",trouvere:"樂之舞靈",super_novice_e:"進階超級初學者",hyper_novice:"終極初學者",
   kagerou:"影狼",shinkiro:"流浪忍者",oboro:"朧",shiranui:"疾風忍者",
   arch_bishop:"大主教",cardinal:"樞機主教",
@@ -24,7 +28,7 @@ export const upperNames={
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
   shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
 };
-function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja")}
+function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja"||c.job==="gunslinger")}
 function routeOf(c){return c.job==="ninja"&&c.look?.gender==="f"?"ninja_f":c.job}
 export function upperPromotion(c){
   const route=upperRoutes[routeOf(c)];
@@ -45,6 +49,7 @@ export function canSwitchJob(job, progress={},advanced=false,gender) {
   if(job==="star_emperor")return !!progress.star_emperor;
   if(firstJobs.includes(job)) return !advanced||Object.hasOwn(advancedNames,job);
   const parent=secondParents[job];
+  if(advanced&&job==="bard"&&gender==="f")return false;
   if(advanced&&job==="dancer"&&gender==="m")return false;
   if(!progress[job]&&(job==="bard"&&gender==="f"||job==="dancer"&&gender==="m"))return false;
   return !!parent && (progress[parent]?.level??0)>=(advanced?50:40);
@@ -71,7 +76,7 @@ export function saveCurrentJob(character) {
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
-  dancer:"冷豔舞姬",acolyte:"進階服事",priest:"神官",monk:"武術宗師",
+  bard:"搞笑藝人",sage:"智者",blacksmith:"神工匠",dancer:"冷豔舞姬",acolyte:"進階服事",priest:"神官",monk:"武術宗師",
   mage:"進階魔法師",wizard:"超魔導師",
   merchant:"進階商人",alchemist:"創造者",
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
@@ -115,6 +120,7 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
 export function rebirth(character,target){
+  if(target==="bard"&&character.look?.gender==="f")return null;
   if(target==="dancer"&&character.look?.gender==="m")return null;
   if(!canRebirth(character)||!availableRebirths(character).includes(target))return null;
   if(target==="star_emperor"){
@@ -290,7 +296,7 @@ export function adjustTrait(c,key,delta){
   const value=Math.max(0,Math.min(120,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
-const highStatJobs={dancer:"gypsy",mage:"mage_high",wizard:"high_wizard",acolyte:"acolyte_high",priest:"high_priest",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
+const highStatJobs={bard:"clown",sage:"professor",blacksmith:"whitesmith",dancer:"gypsy",mage:"mage_high",wizard:"high_wizard",acolyte:"acolyte_high",priest:"high_priest",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
   knight:"lord_knight",hunter:"sniper",assassin:"assassin_cross",rogue:"stalker",crusader:"paladin"};
 export function renewalJobGrowth(c,table){
   const high=advancedActive(c);
@@ -324,7 +330,7 @@ export function upperSkillTree(base,c,rows){
   if(selected===third||selected===fourth)allowed.add(third);
   if(selected===fourth)allowed.add(fourth);
   const extra=Object.values(rows).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor&&!expansion(c):allowed.has(r.owner)||r.owners?.some(id=>allowed.has(id)))
-    .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r.owners?{...r,owner:r.owners.find(id=>allowed.has(id))}:r);
+    .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r.owners?{...r,owner:r.owners.find(id=>allowed.has(id)),requires:route==="bard"&&r.bardRequires||r.requires}:r);
   const inherited=allowed.has("super_novice_e")?base.jobs[owner].advancedSkills??[]:[];
   const skills=[...base.jobs[owner].skills,...inherited,...extra];
   return {...base,jobs:{...base.jobs,[owner]:{...base.jobs[owner],skills}}};

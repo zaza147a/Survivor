@@ -1426,5 +1426,235 @@
     "resource": "radiance_540142",
     "item": "629ef4fdd1fb78130b28d68581d5552ef9b89ba6a0838967f3067e42c025689a",
     "collection": "d98f907620a06155f4c296698e069d874908d8afea0cdc9a891d4c1e9f4a4823"
+  },
+  "620043": {
+    "resource": "Time_Gap_MT_Axe",
+    "item": "81ad8b11404c0146146fa53f7951d519f14f4d601dde6c1d50f0722010f24ec5",
+    "collection": "7a6eef3e9f63012fea0fa1fccbea80d8f057685a13ddce679e58ca7512115302"
+  },
+  "620037": {
+    "resource": "Dimen_MT_Axe",
+    "item": "1e938812381984edbaf30e6f9cbe361167835f30926e5bc6a8f30f8c88a429f4",
+    "collection": "ef43c8912053ec0538628519cdc525fdffd3778892b8682d2faf755e8983baa3"
+  },
+  "590079": {
+    "resource": "Dimen_MT_Mace",
+    "item": "349c06271d9b9eebb6e3da7ea60bcaf0d08a440279111b6b94336b41a1545094",
+    "collection": "59d139418f04752a97ff30274fcf62d3d422635261d7b18b66111751a27a58c1"
+  },
+  "400531": {
+    "resource": "Time_Dimen_R_Crown",
+    "item": "335c3321e74539f09f8dfbd88d976d48f56b9427b23c4fcda8b032633e77f2bb",
+    "collection": "e993ea7644bfa6c7be81edf7999e4b4476fffad686829b373b5c834147a6c5ca"
+  },
+  "490973": {
+    "resource": "SkynetBlowRing",
+    "item": "674084e71bcac4e5a6d287426be52d4acc7863cc35a0c4db1fbc42fc9bd77bdf",
+    "collection": "2b2a12b1e69d2be75d4ae1f33990b1dd0950163c7fe79df37a64c94e7c823437"
+  },
+  "400977": {
+    "resource": "Frontier_R_Crown",
+    "item": "e90977fa9032c4639c8a1db40889959cd6ecb9d6915e51d10ff96b7a7b12ab66",
+    "collection": "7692f7f45443e7a835abdedc3f6e2613754c772d5b2760540a9b1e2fb7bab498"
+  },
+  "620058": {
+    "resource": "Frontier_MT_T_Axe",
+    "item": "37e4cdf0294a542ab43fbb2ff063d9413b5974c812e8448d8a01a7f395563177",
+    "collection": "19744c1929dd2853cd8c9c4102b26b4354ba30499e07ad188e06321d2a5fff18"
+  },
+  "401338": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "540096": {
+    "resource": "Time_Gap_EM_S_Book",
+    "item": "7d11ac32cf831b24d02d2dec8aae758089f56917fc0b2ffdd0d69b4f83b29fe6",
+    "collection": "cb82663ceeca406d68a0e53e6d2803a8f58fe6dcb71a5e01d6be8e00c4fcead3"
+  },
+  "540079": {
+    "resource": "Dimen_EM_M_Book",
+    "item": "1b106a1b43cd6379dcaf02691630cf6de342939c6b77ca0be35c038b0b62e897",
+    "collection": "ab0d1cebab9da87c38c3030354014e2179b7ad241f4b25945af9d4417c6f7e90"
+  },
+  "540080": {
+    "resource": "Dimen_EM_S_Book",
+    "item": "59d58a148530a26a0b3b9c0cabffd7c0f0f3bef6e3087f50f804af74529b85a9",
+    "collection": "74c266891390fe284bb099ce2e5c7a5af64d99ccf9bbebe9f3516586e034e7a9"
+  },
+  "400536": {
+    "resource": "Time_Dimen_R_Crown",
+    "item": "335c3321e74539f09f8dfbd88d976d48f56b9427b23c4fcda8b032633e77f2bb",
+    "collection": "e993ea7644bfa6c7be81edf7999e4b4476fffad686829b373b5c834147a6c5ca"
+  },
+  "490906": {
+    "resource": "SkynetBlowRing",
+    "item": "674084e71bcac4e5a6d287426be52d4acc7863cc35a0c4db1fbc42fc9bd77bdf",
+    "collection": "2b2a12b1e69d2be75d4ae1f33990b1dd0950163c7fe79df37a64c94e7c823437"
+  },
+  "400982": {
+    "resource": "Frontier_R_Crown",
+    "item": "e90977fa9032c4639c8a1db40889959cd6ecb9d6915e51d10ff96b7a7b12ab66",
+    "collection": "7692f7f45443e7a835abdedc3f6e2613754c772d5b2760540a9b1e2fb7bab498"
+  },
+  "540110": {
+    "resource": "Frontier_EM_Book",
+    "item": "ec46212fc2b6a826fc0a7ceb741948d10c975de0c68da9a8f5cdfa0cfefc58b9",
+    "collection": "542ae36dead74c8d66b82153e58ce955b4b820e0968991e2b37b865ad1611325"
+  },
+  "401446": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "570075": {
+    "resource": "Time_Gap_TR_Vilolin",
+    "item": "e88f3b97d4613775c58621d530acc2b745fbcb93b8e908707b97e60aeb280ef4",
+    "collection": "d0d7e1d5fa8fa8c9daaab76d7e1794bdceb626a9366968a9bd8d45827a5d7ac1"
+  },
+  "570062": {
+    "resource": "Dimen_TR_Vilolin",
+    "item": "2700a3baee13c8de9cd9f0ae0e1d4b68b009320013e2edbab304c4196da13826",
+    "collection": "95475ddf61d82ffc962e5a9cf59dcdf4127de73fbec166d20bff6707313ee505"
+  },
+  "570063": {
+    "resource": "Dimen_TR_Harp",
+    "item": "6a8fb3dbcf7d95e6439449cd3d2f78845eb440fefdf6d16fbe5c0a1165282d61",
+    "collection": "799f660bfc1ebef2a9b80a28300d014bdbb6c6b9de7c2805ce2f4e6beea6b597"
+  },
+  "400540": {
+    "resource": "Time_Dimen_R_Crown",
+    "item": "335c3321e74539f09f8dfbd88d976d48f56b9427b23c4fcda8b032633e77f2bb",
+    "collection": "e993ea7644bfa6c7be81edf7999e4b4476fffad686829b373b5c834147a6c5ca"
+  },
+  "491016": {
+    "resource": "SkynetBlowRing",
+    "item": "674084e71bcac4e5a6d287426be52d4acc7863cc35a0c4db1fbc42fc9bd77bdf",
+    "collection": "2b2a12b1e69d2be75d4ae1f33990b1dd0950163c7fe79df37a64c94e7c823437"
+  },
+  "400986": {
+    "resource": "Frontier_R_Crown",
+    "item": "e90977fa9032c4639c8a1db40889959cd6ecb9d6915e51d10ff96b7a7b12ab66",
+    "collection": "7692f7f45443e7a835abdedc3f6e2613754c772d5b2760540a9b1e2fb7bab498"
+  },
+  "570087": {
+    "resource": "Frontier_TR_Vilolin",
+    "item": "66b60c450e109e707ac6bb30662d0693c972567552f2bc0635039cabe7b9dcf2",
+    "collection": "660bf65d1dce4e2ba5c1a0b249dcc8999f98826ac88fe0ecf7e2cce2c2a6d8f0"
+  },
+  "800042": {
+    "resource": "Time_Gap_Revolver_NW",
+    "item": "bfd7a802bb1b264062503cc2b6512d4bba8e93b911bf45d0fdfc09315f7c9ec0",
+    "collection": "2547eb24629d27b96e0f4a58950b0e65216b30b60691f4e59d950ff31e12a298"
+  },
+  "810040": {
+    "resource": "Dimen_NW_Rifle",
+    "item": "795e77d16850c45a5308addb3592f9dbdd5687d236fe28bf9f19cff653b6a648",
+    "collection": "7a5b31d82a18306a63ea8d160976e11805dcfd7cc553ef7594f8ba07dec9bc4d"
+  },
+  "840032": {
+    "resource": "Dimen_NW_Launcher",
+    "item": "ca4f6401458ecc064debbc5820cf42df05a9b466514a743a113b219bb1bb6eab",
+    "collection": "0cca290f71386ae4f92bc60977d8c76d9e3e519d1fabea261695d87f26a334fe"
+  },
+  "400542": {
+    "resource": "Time_Dimen_R_Crown",
+    "item": "335c3321e74539f09f8dfbd88d976d48f56b9427b23c4fcda8b032633e77f2bb",
+    "collection": "e993ea7644bfa6c7be81edf7999e4b4476fffad686829b373b5c834147a6c5ca"
+  },
+  "490939": {
+    "resource": "SkynetBlowRing",
+    "item": "674084e71bcac4e5a6d287426be52d4acc7863cc35a0c4db1fbc42fc9bd77bdf",
+    "collection": "2b2a12b1e69d2be75d4ae1f33990b1dd0950163c7fe79df37a64c94e7c823437"
+  },
+  "400988": {
+    "resource": "Frontier_R_Crown",
+    "item": "e90977fa9032c4639c8a1db40889959cd6ecb9d6915e51d10ff96b7a7b12ab66",
+    "collection": "7692f7f45443e7a835abdedc3f6e2613754c772d5b2760540a9b1e2fb7bab498"
+  },
+  "810049": {
+    "resource": "Frontier_NW_Rifle",
+    "item": "70e2bf865b2771a0f0efd8e292b9530a312a925460f9c17b5cdb917fb4bf95a3",
+    "collection": "f9e2f12bcf727c5bb0536d6ddca5bfd054ee1627a6e75c05b1e4872d86ec0066"
+  },
+  "986618": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "620038": {
+    "resource": "Encroached_T_Axe",
+    "item": "af024b2ea51f55ba574450b62cc5e50d544a69e866eddded035c369b0bd9d2cd",
+    "collection": "70169774d24c890848ad1317f56f38d19156c6d514155e0ebd9bd7f531dabe3e"
+  },
+  "810048": {
+    "resource": "Encroached_Rifle",
+    "item": "a4b4e4584879c377455ceb6a93ae9f77358fa6726c36e4f41e6b728e808e6891",
+    "collection": "2a88e3db8097cacbb4dcebe6b131b6712f37fba21a312a3ab905e390fd079741"
+  },
+  "570086": {
+    "resource": "Encroached_Instrument",
+    "item": "cf35de6c1a1f731adb4918cb1e12e4a322a20fbe9f9ac0386b4106d1e988a39f",
+    "collection": "12dd9089a14598cd3ed66e4ba0005c86dcf3b3913cb4cc39c4fc120b4fddddf6"
+  },
+  "620019": {
+    "resource": "D_Glacier_T_Axe",
+    "item": "e09243d7dcf4776dd5943e9b1767c42bd527482402e2c3400dba237a612cddfd",
+    "collection": "a8ec3153ce0d06c4056e30a1a57de34fd445aacb8c91dade04b46b44e6aa30e9"
+  },
+  "590048": {
+    "resource": "D_Glacier_M_Mace",
+    "item": "bcaa7d13014f9e398b2bf20a98d825d88b598adac356b4fa555eb5d76a30e56e",
+    "collection": "7ddbf94f2507ace05455ffdae38a61cfa30c242b99508eb15f0d94ecf9ff29ff"
+  },
+  "570032": {
+    "resource": "D_Glacier_Violin",
+    "item": "63ca43155f214967088f4e60fc97cb38dab559a2d06e8df40f9d95fe5f2b75c0",
+    "collection": "c185d51f3c81707497522b60d6ac27f4cc674792ae9068c72403c4fbb7767357"
+  },
+  "800015": {
+    "resource": "D_Glacier_Revolver",
+    "item": "1c557d3b806219e04cd6089e7149d8a30addd3ad36ee65d39265466227906cc7",
+    "collection": "c1a0fbbe65afe09217fee3d2fc80027a4a4c48b4abaff445fdc76f04e4043fe1"
+  },
+  "810015": {
+    "resource": "D_Glacier_Rifle",
+    "item": "4fc096b1ca8f0e440e6a8c36d0db0fda556fbdad5eae4116e48267c4e401852b",
+    "collection": "aea683b099059ddc2ad3d508a21399a746b9dbc152d30e632e00ba02f29e3285"
+  },
+  "820011": {
+    "resource": "D_Glacier_Shotgun",
+    "item": "80603456020450184eb8ef488406f6a059ee0cfa34859f130a40d3cec0d831bc",
+    "collection": "af0dfcfcb7287247c0b73d75f4a1498793b8fbfe4fcb570d74a647b2042fbb86"
+  },
+  "830015": {
+    "resource": "D_Glacier_Gatling",
+    "item": "344ab9dfd4dc56692a0eed66254274c1e1f09e297b581e9e7b58a8efb1686f38",
+    "collection": "95d5523c682e7daa64894c0ec45e5e28e63b391d992beef15002971dd02293ad"
+  },
+  "840010": {
+    "resource": "D_Glacier_Launcher",
+    "item": "df98ee74e4e99b739efab4a46301ae416dc39033409b8737b4c39e20afbc63a4",
+    "collection": "a5803fa277f96767b8a1953798a56e39a8371f71a5479e7d030a9a516c26f1c7"
+  },
+  "590124": {
+    "resource": "temporary_590079",
+    "item": "349c06271d9b9eebb6e3da7ea60bcaf0d08a440279111b6b94336b41a1545094",
+    "collection": "59d139418f04752a97ff30274fcf62d3d422635261d7b18b66111751a27a58c1"
+  },
+  "550227": {
+    "resource": "temporary_550156",
+    "item": "d76407be95f3c809b0b2ab3310bbe308d00f97c3056a87c64f3eb496c25263fc",
+    "collection": "3e1b8c04f54bf57929ca55ce5acdcc9e695b347a23320b00864a1763e898a55e"
+  },
+  "986717": {
+    "resource": "temporary_570062",
+    "item": "2700a3baee13c8de9cd9f0ae0e1d4b68b009320013e2edbab304c4196da13826",
+    "collection": "95475ddf61d82ffc962e5a9cf59dcdf4127de73fbec166d20bff6707313ee505"
+  },
+  "986718": {
+    "resource": "temporary_800042",
+    "item": "bfd7a802bb1b264062503cc2b6512d4bba8e93b911bf45d0fdfc09315f7c9ec0",
+    "collection": "2547eb24629d27b96e0f4a58950b0e65216b30b60691f4e59d950ff31e12a298"
   }
 }

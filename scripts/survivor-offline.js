@@ -38,7 +38,7 @@ function survivorOfflineTemplate(g,id){
   return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
     speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
     meal:g.loadout?.survivorMealChoice??g.loadout?.survivorMeal,
-    aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
+    aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,spirit:g.survivorElementalSpirit,integration:g.survivorIntegration,mado:g.survivorMado,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
     killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
     baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls,

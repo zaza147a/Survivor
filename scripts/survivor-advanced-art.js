@@ -1,6 +1,6 @@
 // Visual keys must never become equipment, job-progress or save identifiers.
 const survivorHighBodies = {
-  knight:"lord_knight", crusader:"paladin", hunter:"sniper",
+  sage:"professor",blacksmith:"whitesmith",bard:"clown",knight:"lord_knight", crusader:"paladin", hunter:"sniper",
   assassin:"assassin_cross", rogue:"stalker", alchemist:"creator", priest:"high_priest", monk:"champion", wizard:"high_wizard"
 };
 function survivorBody(c){
@@ -113,7 +113,7 @@ function survivorCostumes(gender){
   return [
     ["一轉與擴充",firstJobs.map(normal)],
     ["二轉",Object.keys(secondParents).filter(id=>id!==(gender==="f"?"bard":"dancer")).map(normal)],
-    ["進階二轉",Object.entries({...survivorHighBodies,...(gender==="f"?{dancer:"gypsy"}:{})}).map(([job,id])=>[id,advancedNames[job]])],
+    ["進階二轉",Object.entries({...survivorHighBodies,...(gender==="f"?{dancer:"gypsy"}:{})}).filter(([job])=>job!=="bard"||gender==="m").map(([job,id])=>[id,advancedNames[job]])],
     ["三轉與拳皇",upper(0)],
     ["三轉第二套",upper(0).filter(([id])=>re.manifest.characters.bodies[id+"_alt"]?.[gender])
       .map(([id,name])=>[id+"_alt",name+"（第二套）"])],

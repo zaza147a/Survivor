@@ -13,6 +13,7 @@ from survivor_skill_source_audit import compare_skill_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
+    "scripts/test-survivor-four-more.mjs",
     "scripts/test-survivor-cloud.mjs",
     "scripts/test-survivor-card-effects.mjs",
     "scripts/test-survivor-capsule.mjs",
@@ -25,6 +26,7 @@ SUITES = [
     "scripts/test-survivor-job-skills.mjs",
     "scripts/test-survivor-upper.mjs",
     "scripts/test-survivor-upper-damage.mjs",
+    "scripts/test-survivor-four.mjs",
 ]
 
 

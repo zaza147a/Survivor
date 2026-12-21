@@ -952,7 +952,10 @@ import frontierItems from "./survivor-frontier.json" with {type:"json"};
 import frontierMobs from "./survivor-renewal-monsters.json" with {type:"json"};
 test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   const rows=Object.values(frontierMobs.monsters).filter(m=>m.FrontierWeapons);
-  assert.equal(rows.length,22);
+  assert.equal(rows.length,26);
+  for(const [a,b,pool] of [[22510,22528,[700117,810048]],[22520,22546,[570086]],[22517,22543,[620038]]]){
+    for(const id of [a,b])assert.deepEqual(frontierMobs.monsters[id].FrontierWeapons,pool);
+  }
   assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
   for(const m of rows){
     for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
@@ -964,22 +967,22 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
     }
   }
 });
-test("Ten selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
+test("Fourteen selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
   const weapons=frontierItems.filter(w=>w.hat);
-  assert.equal(weapons.length,10);
+  assert.equal(weapons.length,14);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
     assert.equal(result.wallet.inventory[0].itemId,hat);
     assert.throws(()=>capsuleDraw(wallet,id,1,create));
     const item={itemId:fromId,uid:"source",refine:10,quality:4,safe:true,cards:Array(sockets).fill(4001),affixes:[{stat:"int",value:5}],equipmentGrade:"B"};
     const w={inventory:[item],zeny:0};
-    const convert=source=>capsuleUpgrade({inventory:[source],zeny:0},"source",new Set());
+    const convert=source=>capsuleUpgrade({inventory:[source],zeny:0},"source",new Set(),id);
     assert.throws(()=>convert({...item,refine:9}),/精煉/);
     assert.throws(()=>capsuleUpgrade(w,"source",new Set(["source"])),/卸下/);
     assert.deepEqual(convert(item),{...w,inventory:[{...item,itemId:id}]});
     const effect=(r,g)=>capsuleGearEffects({capsuleRanks:{ro_abc_abyss_flame:5,ro_ab_adoramus:10}},[
       {inst:{itemId:hat,refine:r,equipmentGrade:g}},
-      {inst:{itemId:id,refine:12,equipmentGrade:"A"}}],{}).extra.procs;
+      {slot:"weapon",inst:{itemId:id,refine:12,equipmentGrade:"A"}}],{}).extra.procs;
     const active=(r,g)=>upper==="abyss_chaser"?effect(r,g)?.slayerBonus:effect(r,g)?.frontierSet?.job;
     assert.equal(active(12,"A"),upper==="abyss_chaser"?36:upper);
     assert.ok(!active(11,"A"));assert.ok(!active(12,"B"));
@@ -1310,7 +1313,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
  for(let i=22252;i<=22261;i++){
   const m=depthMobs.monsters[i];
   assert.deepEqual(m.DepthWeapons,depthItems.filter(t=>t.series==="depth").map(t=>t.id));
-  assert.equal(m.DepthWeapons.length,20);
+  assert.equal(m.DepthWeapons.length,28);
   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
   for(const [j,id] of m.DepthWeapons.entries()){
    let n=0;
@@ -1320,7 +1323,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
  for(const id of [21531,21981]){
   const m=depthRaids.monsters[id],pool=m.GlacierGear;
   assert.deepEqual(pool,depthItems.filter(x=>x.series==="glacier"&&!!x.subtype===(id===21531)).map(t=>t.id));
-  assert.equal(pool.length,id===21531?13:6);
+  assert.equal(pool.length,id===21531?21:6);
   for(const bonus of [0,2]){
    let n=0;
    const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3,rng:()=>n++%2?.2:.199999};
@@ -1563,7 +1566,7 @@ test("Miracle stones count distinct wolves, with CRI and garment bonuses gated b
 import pendingRadiance from "./survivor-radiance-pending.json" with {type:"json"};
 test("光輝裝備全目錄與職業開放範圍",()=>{
  const open=depthItems.filter(t=>t.series==="radiance"),all=[...open,...pendingRadiance];
- assert.equal(open.length,27);
+ assert.equal(open.length,34);
  assert.equal(new Set(all.map(t=>t.id)).size,40);
  assert.equal(all.filter(t=>t.slot==="頭上").length,19);
  for(const t of pendingRadiance)assert.throws(()=>capsuleDraw(wallet,t.id,1,create));

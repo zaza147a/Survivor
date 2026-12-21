@@ -56,12 +56,12 @@ test("card and chest settings follow the promotion after reload",t=>{
 test("remember expeditions, converters and retry after reload and import",()=>{
   const key="survivor-solo.automation.v1";
   const maps={sewer:{sourceId:"prt_sewb4",finalId:"golden_thief_bug"}};
-  const expeditions={hero:{stage:"sewer",maps,meal:10,converter:"fire",arrow:"ghost",wind:"water"},other:{stage:"payon",maps:{},converter:""}};
+  const expeditions={hero:{stage:"sewer",maps,meal:10,converter:"fire",arrow:"ghost",wind:"water",integration:"wind",fist:"lightning",fragment:"earth",spirit:"high_poison",mado:"on"},other:{stage:"payon",maps:{},converter:""}};
   const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify({expeditions,retry:true})});
   const copy=memoryStorage();
   restoreSoloSave(copy,exportSoloSave(storage));
-  const bad=memoryStorage({[key]:JSON.stringify({expeditions:{hero:{wind:"poison"}}})});
-  assert.equal(readSoloSettings(bad).expeditions.hero.wind,undefined);
+  const bad=memoryStorage({[key]:JSON.stringify({expeditions:{hero:{wind:"poison",fragment:"ghost",fist:"bash",spirit:"firebolt",integration:"holy",mado:"yes"}}})});
+  for(const field of ["wind","fragment","fist","spirit","integration","mado"])assert.equal(readSoloSettings(bad).expeditions.hero[field],undefined);
   for(const store of [storage,copy]){
     assert.deepEqual(readSoloSettings(store).expeditions,expeditions);
     assert.equal(readSoloSettings(store).retry,true);
@@ -381,7 +381,7 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["priest","wizard","monk","knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator","dancer"].includes(job);
+    const supported=["priest","wizard","monk","knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator","dancer","bard","sage","blacksmith"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);

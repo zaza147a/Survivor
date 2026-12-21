@@ -161,7 +161,7 @@ if '--second-costumes' in sys.argv:
     save('catalog.json',catalog)
     sys.exit()
 
-if '--expanded' in sys.argv:
+if '--expanded' in sys.argv or '--four' in sys.argv:
     from ragx.grf import GrfArchive
     from ragx.sprite_build import export_sprite
     from ragx.textures import convert_texture
@@ -169,11 +169,14 @@ if '--expanded' in sys.argv:
     bodies = dict(super_novice='슈퍼노비스', hyper_novice='hyper_novice', gypsy='집시',
                   wanderer='원더러', trouvere='trouvere', kagerou='kagerou', oboro='oboro',
                   shinkiro='shinkiro', shiranui='shiranui')
-    with GrfArchive(sys.argv[sys.argv.index('--expanded')+1]) as grf:
+    four='--four' in sys.argv
+    if four:
+        bodies=dict(clown='클라운',minstrel='민스트럴',troubadour='troubadour',professor='프로페서',sorcerer='소서러',elemental_master='elemetal_master',whitesmith='화이트스미스',mechanic='미케닉',meister='meister',rebellion='rebellion',night_watch='night_watch')
+    with GrfArchive(sys.argv[sys.argv.index('--four' if four else '--expanded')+1]) as grf:
         for job, name in bodies.items():
             for sex, suffix in [('m','남'),('f','여')]:
                 if job in ('gypsy','wanderer','trouvere','oboro','shiranui') and sex=='m': continue
-                if job in ('kagerou','shinkiro') and sex=='f': continue
+                if job in ('kagerou','shinkiro','clown','minstrel','troubadour') and sex=='f': continue
                 base = chr(92).join(('data','sprite','인간족','몸통',suffix,name+'_'+suffix))
                 export_sprite(grf,base+'.act',base+'.spr',source/'test')
                 body(job,sex,suffix)
@@ -181,6 +184,7 @@ if '--expanded' in sys.argv:
         names = set(grf.namelist())
         for row in json.loads(Path('scripts/survivor-upper.json').read_text(encoding='utf8')).values():
             if not row.get('expanded'): continue
+            if four and row['owner'] not in {*bodies,'sage','blacksmith','gunslinger','bard'}: continue
             key=row['key'].lower()
             bmp=chr(92).join(('data','texture','유저인터페이스','item',key+'.bmp'))
             if bmp in names:

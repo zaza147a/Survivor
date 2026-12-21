@@ -11,7 +11,32 @@ const upperFuture285={
  EM_VENOM_BOMBARD:[4400,400,5],CD_PUNITIO:[1000,550,5],CD_LEX_EXPIATRIX:[1500,1000,5],
  SOA_FIELD_OF_KIRIN:[850,1550,7]
 };
+const upperWeaponKinds={Musical:"악기",Whip:"채찍","1hAxe":"도끼","2hAxe":"양손도끼",Revolver:"권총",Grenade:"그레네이드건",Rifle:"라이플",Shotgun:"샷건",Gatling:"개틀링건"};
+const elementalBolts=["EM_BURNING_FLAME","EM_FROZEN_HAIL","EM_STORM_RISE","EM_TERRA_BURST","EM_VENOM_BOMBARD"];
+const spiritElements=["fire","water","wind","earth","poison"];
 const upperAttack={
+ GS_DISARM:[100, 0],
+ WS_CARTTERMINATION:[0, 0],
+ RL_AM_BLAST:[3500, 300],
+ RL_SLUGSHOT:[0, 1200],
+ NC_MAGMA_ERUPTION:[450, 50],
+ RL_QD_SHOT:[100, 0],
+
+
+ MT_OVERDRIVE_PROTOCAL:upperFuture285.MT_OVERDRIVE_PROTOCAL,
+ SO_PSYCHIC_WAVE:[0,70],SO_VARETYR_SPEAR:[0,0],SO_DIAMONDDUST:[500,0],SO_EARTHGRAVE:[500,0],
+ SO_CLOUD_KILL:[0,40],SO_POISON_BUSTER:[1000,300],
+ EM_DIAMOND_STORM:[500,2400,5],EM_TERRA_DRIVE:[500,2400,5],EM_LIGHTNING_LAND:[700,1100,5],
+ EM_CONFLAGRATION:[700,1100,5],EM_VENOM_SWAMP:[700,1100,5],EM_ELEMENTAL_BUSTER:[550,2650,10],EM_PSYCHIC_STREAM:[1000,3500,7],
+ NC_BOOSTKNUCKLE:[300,200],NC_VULCANARM:[0,230],NC_ARMSCANNON:[400,350],NC_AXETORNADO:[200,180],
+ NC_AXEBOOMERANG:[250,50],NC_POWERSWING:[300,100],NC_PILEBUNKER:[300,100],NC_FLAMELAUNCHER:[300,300],NC_COLDSLOWER:[300,300],
+ MT_AXE_STOMP:[450,1150,5],MT_MIGHTY_SMASH:[80,240,7],MT_TRIPLE_LASER:[650,1150,12],MT_SPARK_BLASTER:[600,1400,7],
+ MT_RUSH_STRIKE:[0,3500,1],MT_POWERFUL_SWING:[300,850,1],MT_ENERGY_CANNONADE:[250,750,1],MT_RUSH_QUAKE:[0,3600,10],MT_A_MACHINE:[150,700,5],
+ RL_HAMMER_OF_GOD:[0,100],RL_R_TRIP:[500,200],RL_D_TAIL:[0,250],RL_BANISHING_BUSTER:[1000,200],RL_MASS_SPIRAL:[0,200],RL_FIREDANCE:[200,100],
+ RL_FIRE_RAIN:[3500,300],RL_S_STORM:[1700,200],RL_H_MINE:[200,200],
+ NW_BASIC_GRENADE:[1500,2100,5],NW_HASTY_FIRE_IN_THE_HOLE:[1500,1500,5],NW_GRENADES_DROPPING:[550,850,5],NW_MISSION_BOMBARD:[5000,1800,5],
+ NW_MAGAZINE_FOR_ONE:[300,800,2],NW_THE_VIGILANTE_AT_NIGHT:[0,800,3],NW_ONLY_ONE_BULLET:[1200,3400,3],
+ NW_SPIRAL_SHOOTING:[1400,2800,3],NW_WILD_FIRE:[1000,2450,3],NW_WILD_SHOT:[870,180,1],NW_MIDNIGHT_FALLEN:[2400,800,1],
  AB_JUDEX:[300,70],AB_ADORAMUS:[800,200],
  CD_ARBITRIUM:[0,1000,7],CD_FRAMEN:[0,1300,3],CD_DIVINUS_FLOS:[0,4000,10],
  CD_EFFLIGO:[0,1650,7],CD_PETITIO:[0,1050,5],CD_PNEUMATICUS_PROCELLA:[150,2100,10],
@@ -109,6 +134,26 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ SO_EL_CONTROL:"精靈由場內選單切換或解除，沒有實體可切換攻守模式",
+ SO_EL_ACTION:"沒有精靈實體可指揮攻擊",
+ SO_EL_ANALYSIS:"未開放元素礦石分解與合成",
+ SO_EL_SYMPATHY:"沒有精靈實體可提升生命與攻擊，未開放 SP 消耗",
+ SO_EL_CURE:"沒有精靈實體可治癒",
+ EM_ELEMENTAL_SPIRIT_M:"沒有精靈實體可強化獨立攻擊或生命，技能倍率另依已學等級計算",
+ EM_ELEMENTAL_VEIL:"沒有精靈實體可隱藏",
+ NC_EMERGENCYCOOL:"沒有機甲過熱系統",
+ NC_STEALTHFIELD:"隱形力場只保護隊友，目前沒有隊友",
+ NC_SILVERSNIPER:"沒有 FAW 實體可獨立射擊",
+ NC_MAGICDECOY:"沒有 FAW 實體可獨立施法",
+ NC_DISJOINT:"沒有 FAW 實體可拆除",
+ MT_SUMMON_ABR_MOTHER_NET:"沒有其他 ABR 實體可修復或強化",
+ MC_INCCARRY:"沒有負重系統",
+ MC_PUSHCART:"未開放手推車外觀與負重，終結技視為滿載",
+ MC_CHANGECART:"未開放手推車外觀",
+
+ ...Object.fromEntries(["SO_SUMMON_AGNI","SO_SUMMON_AQUA","SO_SUMMON_VENTUS","SO_SUMMON_TERA","EM_SUMMON_ELEMENTAL_ARDOR","EM_SUMMON_ELEMENTAL_DILUVIO","EM_SUMMON_ELEMENTAL_PROCELLA","EM_SUMMON_ELEMENTAL_TERREMOTUS","EM_SUMMON_ELEMENTAL_SERPENS"].map(k=>[k,"學會後可在場內選擇單一精靈，切換後記憶，不獨立攻擊"])),
+ PF_HPCONVERSION:"單人模式未啟用 SP",PF_SOULCHANGE:"無隊友與 SP 系統",PF_SOULBURN:"未開放對玩家使用",
+ EM_ACTIVITY_BURN:"尚未啟用行動點數",EM_INCREASING_ACTIVITY:"尚未啟用行動點數",WS_WEAPONREFINE:"精煉請使用城內 NPC",MT_M_MACHINE:"施法免耗材料",
  HP_MANARECHARGE:"未開放 SP 消耗",AB_ANCILLA:"未開放製作與使用安希拉道具",
  AB_CONVENIO:"單人模式沒有可召集的隊友",
  WM_RANDOMIZESPELL:"僅能解除其他玩家的高級合奏",PR_MAGNIFICAT:"未開放 SP 回復",MG_SRECOVERY:"未開放 SP 回復",NJ_NINPOU:"未開放 SP 回復",
@@ -170,6 +215,34 @@ function upperRangedBonus(ext){
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
 const upperBuff={
+ PF_MEMORIZE:{},
+ PF_FOGWALL:{},
+ SO_FIREWALK:{fireWalk:1},
+ SO_ELECTRICWALK:{electricWalk:1},
+ SO_STRIKING:{striking:1},
+ SO_WARMER:{},
+ SO_ELEMENTAL_SHIELD:{},
+ WS_MELTDOWN:{meltdown:1},
+ WS_CARTBOOST:{wsBoost:1},
+ WS_OVERTHRUSTMAX:{overMax:1},
+ NC_ACCELERATION:{accelMado:1},
+ NC_HOVERING:{hoverMado:1},
+ NC_F_SIDESLIDE:{},
+ NC_B_SIDESLIDE:{},
+ NC_SHAPESHIFT:{shapeMado:1},
+ NC_NEUTRALBARRIER:{neutralBarrier:1},
+ NC_REPAIR:{},
+ NC_RESEARCHFE:{researchFE:1},
+ RL_E_CHAIN:{eChain:1},
+ RL_P_ALTER:{pAlter:1},
+ RL_HEAT_BARREL:{heatBarrel:1},
+ SA_CASTCANCEL:{},
+
+ MI_RUSH_WINDMILL:{windmill:1},MI_ECHOSONG:{echoSong:1},
+ EM_SPELL_ENCHANTING:{spellEnchant:1},EM_MAGIC_BOOK_M:{magicBook:1},EM_ELEMENTAL_INTEGRATION:{integration:1},
+ NC_MADOLICENCE:{madoLicense:1},NC_TRAININGAXE:{axeTraining:1},NC_MAINFRAME:{mainframe:1},
+ MT_D_MACHINE:{defenseDevice:1},PF_DOUBLECASTING:{doubleBolt:1},MT_TWOAXEDEF:{twoAxe:1},MT_ABR_M:{study:1},MT_SUMMON_ABR_BATTLE_WARIOR:{abrWarrior:1},MT_SUMMON_ABR_DUAL_CANNON:{abrDual:1},MT_SUMMON_ABR_INFINITY:{abrInfinity:1},
+ RL_RICHS_COIN:{},SO_SPELLFIST:{spellFist:1},NW_GRENADE_FRAGMENT:{fragment:1},NW_AUTO_FIRING_LAUNCHER:{launcher:1},NW_P_F_I:{pfi:1},NW_GRENADE_MASTERY:{study:1},NW_INTENSIVE_AIM:{aimCount:10},NW_HIDDEN_CARD:{hiddenCard:1},NW_TACTICAL_REPOSITIONING:{},
  PR_SLOWPOISON:{slowPoison:1},HP_ASSUMPTIO:{assumptio:1},HP_BASILICA:{basilica:1},HP_MEDITATIO:{meditation:1},
  AB_CLEMENTIA:{clementia:1},AB_CANTO:{canto:1},AB_CHEAL:{},AB_EPICLESIS:{epiclesis:1},AB_PRAEFATIO:{},
  AB_LAUDAAGNUS:{agnus:1},AB_LAUDARAMUS:{ramus:1},AB_RENOVATIO:{renovatio:1},AB_HIGHNESSHEAL:{},
@@ -212,6 +285,22 @@ const upperBuff={
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
 };
 const upperControl={
+ MI_HARMONIZE:{},
+ PF_MINDBREAKER:{},
+ PF_SPIDERWEB:{},
+ SO_VACUUM_EXTREME:{},
+ SO_ARRULLO:{},
+ SO_FIRE_INSIGNIA:{mark:true},
+ SO_WATER_INSIGNIA:{mark:true},
+ SO_WIND_INSIGNIA:{mark:true},
+ SO_EARTH_INSIGNIA:{mark:true},
+ NC_INFRAREDSCAN:{},
+ NC_ANALYZE:{},
+ NC_MAGNETICFIELD:{},
+ RL_B_TRAP:{mark:true},
+ RL_FLICKER:{mark:true},
+ RL_FALLEN_ANGEL:{mark:true},
+NC_SELFDESTRUCTION:{},RL_C_MARKER:{mark:true},
  AB_ORATIO:{mark:true},AB_SILENTIUM:{},AB_VITUPERATUM:{mark:true},AB_CLEARANCE:{},
  CG_TAROTCARD:{},KO_HAPPOKUNAI:{mark:true},KG_KYOMU:{},SS_SHINKIROU:{mark:true},TR_GEF_NOCTURN:{},TR_AIN_RHAPSODY:{},TR_ROKI_CAPRICCIO:{},TR_NIPELHEIM_REQUIEM:{},
  WM_POEMOFNETHERWORLD:{root:1},WM_VOICEOFSIREN:{},WM_LULLABY_DEEPSLEEP:{},WM_GLOOMYDAY:{},
@@ -222,7 +311,7 @@ const upperControl={
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
  GC_VENOMIMPRESS:{venom:10}
 };
-const upperLabels={study:"技能公式等級",advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
+const upperLabels={defenseDevice:"啟動防禦裝置",doubleBolt:"雙倍投擲",spellFist:'魔力拳',fragment:'榴彈碎片',launcher:'自動榴彈發射器',windmill:"朝風車突擊",echoSong:"回音之歌",spellEnchant:"咒力賦予",magicBook:"魔法書精熟",integration:"元素整合",madoLicense:"魔導機甲執照",axeTraining:"斧頭鍛鍊",mainframe:"主體改造",twoAxe:"雙手斧防禦",abrWarrior:"決戰勇士",abrDual:"雙子加農砲",abrInfinity:"無限戰火",pfi:"槍械精熟",aimCount:"瞄準層數",hiddenCard:"王牌出手",study:"技能公式等級",advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
  ranger:"對動物、植物、魚貝攻擊與耐性 +",fang:"狼攻擊追加傷害 +",int:"陷阱公式強化，INT +",ranged:"遠距物理增傷%",
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
  root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"進場防護罩耐久比例%"};
@@ -313,7 +402,7 @@ function survivorRegisterUpper(){
   const {key,id,name,max}=row,attack=!!upperAttack[key],control=!!upperControl[key];
   if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]??="目前尚未支援此效果";
   if(!upperPrerequisites[key]&&!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
-  const passive=!row.target&&!control&&!attack;
+  const passive=key!=="SA_CASTCANCEL"&&!row.target&&!control&&!attack;
   const kind=upperPrerequisites[key]?"highUtility":attack?"attack":passive?"upperPassive":"highSupport";
   const ranged=row.kro?!!row.ranged:!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
   const icon=key.toLowerCase();
@@ -322,12 +411,38 @@ function survivorRegisterUpper(){
     ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
   if(attack&&!row.magic)survivorWeaponAttackKeys.add(key);
   we[id]={...we.bash,id,name,icon:re.icons.has(icon)?icon:we.bash.icon,rank:max,maxLevel:max,
-    weapons:row.weapons,needsShield:!!row.shield,tags:[ranged?"ranged":"melee",area?"aoe":"single",row.magic?"magic":"physical"]};
+    weapons:row.weapons??(row.weaponTypes&&!row.weaponTypes.includes("Fist")?row.weaponTypes.map(t=>upperWeaponKinds[t]):undefined),needsShield:!!row.shield,tags:[ranged?"ranged":"melee",area?"aoe":"single",row.magic?"magic":"physical"]};
  }
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
  const special={
+  MI_RUSH_WINDMILL:"ATK +"+(4+3*r)+"，另加課程等級及 Job Lv ÷ 5。",
+  MI_ECHOSONG:"DEF +"+6*r+"，另加課程等級及 Job Lv ÷ 4。",
+  MT_D_MACHINE:"常駐。DEF +"+(200+50*r)+"、RES +"+(20*r)+"。",
+  PF_DOUBLECASTING:"火箭術、冰箭術、雷擊術命中後有 "+(30+10*r)+"% 機率追加一次同等級攻擊，追擊不會再次觸發。",
+  MT_OVERDRIVE_PROTOCAL:"需 ABR 無限戰火。每級 ABR 精熟 +50%，雙子加農砲期間改為 4 擊。POW 係數暫定。",
+  MT_SUMMON_ABR_DUAL_CANNON:"常駐。超載協定變為 4 擊，未開放獨立攻擊。",
+  MT_SUMMON_ABR_INFINITY:"常駐。可使用超載協定，未開放獨立攻擊。",
+  MT_SUMMON_ABR_BATTLE_WARIOR:"常駐。揮斧重擊傷害加倍，未開放獨立攻擊。",
+  NC_MADOLICENCE:"ATK +"+15*r+"。場內可切換魔導機甲並記憶。",
+  NC_MAINFRAME:"搭乘魔導機甲時 DEF +"+(20+20*r)+"。",
+  NC_TRAININGAXE:"斧頭 HIT +"+3*r+"，鈍器 HIT +"+2*r+"。",
+  MT_TWOAXEDEF:"裝備雙手斧依敵人體型減少承受傷害。",
+  EM_MAGIC_BOOK_M:"裝備書籍時，對火、水、風、地、毒屬性目標魔法傷害 +"+r+"%。",
+  EM_SPELL_ENCHANTING:"S.MATK +"+4*r+"。",
+  EM_ELEMENTAL_INTEGRATION:"普攻命中時有 25% 機會追加 3 段魔法。可在場內切換已學屬性，對應高階精靈每段另加 700%。",
+  NW_P_F_I:"使用槍械時 P.ATK +"+(r+2)+"。",
+  NW_INTENSIVE_AIM:"常駐維持 10 層瞄準計數，使用戰術重定位後立即補滿。",
+  NC_SELFDESTRUCTION:"僅限手動。解除魔導機甲，造成當前 HP 加上（技能等級 + 1）×（主體改造等級 + 8）× VIT 的範圍傷害。後項於 Base 100 以上依等級調整，SP 以 0 計。",
+  RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
+  RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
+  RL_HAMMER_OF_GOD:"消耗全部硬幣。每枚增加 150 個百分點，主目標有血色烙印時每枚增加 400 個百分點，再依 Base 等級調整。",
+  SO_SPELLFIST:"場內選擇已學火箭術、冰箭術或雷擊術，將武器普攻轉為該屬性的魔法傷害。倍率為箭術等級 × 100% + "+(50*r-50)+"%。",
+  NW_GRENADE_FRAGMENT:"場內可選已學等級對應的榴彈屬性，依序為水、風、地、火、暗、聖，第 7 級可解除。",
+  NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。基本榴彈 "+(5+r)+"%"+(r>=3?"、快速投擲 "+(2*r-3)+"%":"")+(r===5?"、榴彈雨 3%":"")+"。",
+  NW_HIDDEN_CARD:"P.ATK +"+3*r+"、遠距離物理傷害 +"+10*r+"%，強化狂野射擊和午夜殞落。",
+  NW_TACTICAL_REPOSITIONING:"需專注瞄準。向目標方向移動最多 9 格，立即補滿瞄準計數。",
   CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
   CD_LEX_EXPIATRIX:"每段另加靈魂忠誠等級 × 50%，神聖權能期間每級倍率改為 1350%。",
   BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
@@ -407,6 +522,9 @@ function survivorUpperDescription(s,r){
  if(k==="KO_SETSUDAN")return "物理 "+r*100+"%，依 Base 等級調整。解除靈魂與追加傷害需有靈魂狀態的玩家目標。";
  if(k==="KO_KAIHOU")return "需選配忍符。消耗 10 張符造成對應屬性魔法 2000%，依 Base 等級調整，立即補滿。";
  if(upperBuff[k]&&Object.keys(upperBuff[k])[0]?.endsWith("Charm")&&k!=="SS_FOUR_CHARM")return upperEffectText(k,r)+"。四符擇一，入場與消耗後自動補滿 10 張，武器賦予對應屬性。";
+ if(/^(EM_SUMMON_ELEMENTAL_|SO_SUMMON_)/.test(k))return upperPrerequisites[k]+"。";
+ if(fourNotes[k])return fourNotes[k](r);
+ if(k.endsWith("_INSIGNIA"))return "場內分別選擇自身常駐與對敵紋章的屬性和等級。對敵 3×3 格持續 60 秒，已有相同紋章的目標不重放。相剋屬性傷害加深，每 5 秒依防禦屬性恢復或減少 1% HP。Lv.1 精靈實體加成未開放，Lv.2 武器賦予屬性，Lv.3 強化同屬魔法。";
  if(upperPrerequisites[k])return "僅作學習前置。"+upperPrerequisites[k]+"。";
  if(profile){
   const [fixed,step,scale]=profile;
@@ -431,7 +549,7 @@ function survivorUpperDescription(s,r){
   else if(k==="KO_BAKURETSU")parts.push("依 DEX、投擲修練、Base 與 Job 等級計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
-  if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+s.pulses+" 次");
+  if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+survivorRenewalValue(s.pulses,r)+" 次");
   if(k==="HN_GROUND_GRAVITATION")parts.push("首擊後每 0.5 秒追擊一次，共 10 次，依自學魔法等級加成");
   if(k==="HN_METEOR_STORM_BUSTER")parts.push("共 "+(r===10?7:1+Math.floor(upperDuration(s,r)*2))+" 顆，分別計算落下與爆炸，依自學魔法等級加成");
   if(k==="HN_JACK_FROST_NOVA")parts.push("首擊後爆炸 "+Math.min(10,r+2)+" 次，依自學魔法等級加成");
@@ -597,7 +715,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function upperTrait(k,s){return k==="AT_PLUME_PIERCER"?"CON":["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
+function upperTrait(k,s){return k.startsWith("NW_")||k==="AT_PLUME_PIERCER"?"CON":["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
 // rAthena db/re @ 1c330583, status.cpp and acolyte/*.cpp.
 function cardinalDerived(stats,ctx,x,d){
  const load=stats.ext.renewalLoadout;
@@ -647,7 +765,7 @@ function cardinalHeal(g,k,r){
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
  for(const [key,value] of Object.entries(upperBuff[s.key])){
-  const n=Array.isArray(value)?value[r]:value*r;
+  const n=key==="aimCount"?10:Array.isArray(value)?value[r]:value*r;
   x[key]=key==="assumptio"?Math.max(x[key]??0,n):(x[key]??0)+n;
   if(key==="agnus")survivorModifyHp(stats,hp=>Math.floor(hp*(102+2*r)/100));
   if(key==="epiclesis")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
@@ -671,12 +789,27 @@ function survivorUpperDerived(stats,ctx){
  if(ext.sight)d.hit+=Math.floor(d.hit*.03*ext.sight);
  if(!x)return;
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
+ const pfi=x.pfi&&["Revolver","Rifle","Shotgun","Gatling","Grenade"].includes(w)?x.pfi+2:0;
  const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
- ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
+  smatk:(traits.smatk??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  // Pinned Renewal status.cpp SC_SWINGDANCE, SC_SYMPHONYOFLOVER, SC_MOONLITSERENADE.
  const lesson=x.lesson??0,job=ctx.jobLevel??1;
+ if(x.hiddenCard){const load=ext.renewalLoadout;load.damageRates={...load.damageRates,rangedDamage:(load.damageRates?.rangedDamage??0)+10*x.hiddenCard}}
+ if(x.defenseDevice)d.hardDef+=200+50*x.defenseDevice;
+ if(x.echoSong)d.hardDef+=6*x.echoSong+lesson+Math.floor(job/4);
+ if(x.heatBarrel)d.hit-=25+5*x.heatBarrel;
+ if(x.wsBoost)stats.speedMult/=.8;
+ if(ext.madoActive){
+  if(x.accelMado||x.hoverMado)stats.speedMult/=x.accelMado?.75:.9;
+  if(x.neutralBarrier)for(const key of ["hardDef","hardMdef"])d[key]+=Math.floor(d[key]*(10+5*x.neutralBarrier)/100);
+ }
+ if(x.crest==="earth2"){d.hardDef+=50;survivorModifyHp(stats,hp=>hp+500)}
+ if(x.crest==="earth3")d.hardMdef+=50;
+ if(x.overMax)ext.renewalOverthrust=20*x.overMax;
+ if(x.mainframe&&ext.madoActive)d.hardDef+=20+20*x.mainframe;
+ if(x.axeTraining)d.hit+=x.axeTraining*(["1hAxe","2hAxe"].includes(w)?3:["Mace","2hMace"].includes(w)?2:0);
  if(x.nature)stats.regen*=1+.5*x.nature;
  if(x.lerad)survivorModifyHp(stats,hp=>Math.floor(hp*(102+3*x.lerad+Math.min(25,3*lesson))/100));
  if(x.jawaii&&!x.swingDance)stats.speedMult*=1.25;
@@ -687,9 +820,10 @@ function survivorUpperDerived(stats,ctx){
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
  if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
- if(x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
+ if(x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
+  if(x.magicBook&&w==="Book")for(const element of spiritElements)boost("magicDamageElement",element,x.magicBook);
   if(x.fidus||x.basilica)boost("magicAttackElement","holy",Math.floor((x.fidus??0)*1.5)+3*(x.basilica??0));
   if(x.basilica)for(const e of ["dark","undead"])boost("damageElement",e,5*x.basilica);
   if(x.crystalAura){d.hardDef+=300;d.hardMdef+=100;boost("resistElement","water");boost("magicAttackElement","water")}
@@ -707,7 +841,11 @@ function survivorUpperDerived(stats,ctx){
  }
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
- ext.renewalConditional.baseAtk+=ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ if(x.striking)ext.renewalConditional.baseAtk+=20*x.striking*(survivorOriginalEquipment[ctx.mainWeapon?.itemId]?.WeaponLevel??0);
+ if(x.pAlter)ext.renewalConditional.baseAtk+=100;
+ if(x.crest==="fire3")ext.upperMatk+=50;
+ if(x.crest==="fire2")ext.renewalConditional.baseAtk+=50;
  ext.upperMatk+=25*(x.izayoi??0)+novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
 }
 upperSizes.CD_MACE_BOOK_M=upperSizes.DK_TWOHANDDEF;
@@ -721,6 +859,22 @@ function archAuraMode(key,climax){
  return climax===1&&key==="AG_CRYSTAL_IMPACT"||climax===4&&key==="AG_DESTRUCTIVE_HURRICANE";
 }
 function survivorUpperReady(g,s,r){
+ const key=s.key;
+ if(s.mado&&g.survivorMado!=="on"&&!["NC_ACCELERATION","NC_HOVERING","NC_SHAPESHIFT","NC_NEUTRALBARRIER"].includes(key))return false;
+ if(key==="SA_CASTCANCEL")return false;
+ if(key.endsWith("_SIDESLIDE"))return g.fourSlide?.key===key&&g.fourSlide.until>g.time;
+ if(key==="NC_REPAIR")return survivorNeedsHealing(g);
+ if(key==="PF_MEMORIZE")return !(g.fourMemory>0);
+ if(key==="PF_FOGWALL"||key==="SO_WARMER")return !(g[key]?.until>g.time);
+ if(key==="SO_ELEMENTAL_SHIELD")return !!g.survivorElementalSpirit&&g.survivorElementalSpirit!=="none"&&!(g.fourWall?.until>g.time);
+ if(key==="WS_CARTTERMINATION"&&!g.stats.ext?.upper?.wsBoost)return false;
+ if(key==="RL_QD_SHOT"&&!(g.quickDraw?.until>g.time))return false;
+ if(key.endsWith("_INSIGNIA")&&!g.survivorEnemyCrest?.startsWith(key.split("_")[1].toLowerCase()))return false;
+ if(s.weaponTypes&&!s.weaponTypes.includes(g.stats.ext?.renewalLoadout?.weaponType??"Fist"))return false;
+ if(s.key==="MT_OVERDRIVE_PROTOCAL"&&!upperActive(g,"MT_SUMMON_ABR_INFINITY"))return false;
+ if(s.key==="EM_ELEMENTAL_BUSTER"&&!g.survivorElementalSpirit?.startsWith("high_"))return false;
+ if(s.key==="RL_RICHS_COIN"&&g.survivorCoins>=10)return false;
+ if(s.key==="NW_TACTICAL_REPOSITIONING"&&!upperActive(g,"NW_INTENSIVE_AIM"))return false;
  if(["AB_HIGHNESSHEAL","AB_CHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return survivorNeedsHealing(g);
  if(s.key==="AB_PRAEFATIO")return !survivorKyrieActive(g);
  if(s.kro>=6626&&s.kro<=6629&&!upperActive(g,"WH_PRIMED_TRAP"))return false;
@@ -743,7 +897,7 @@ function survivorUpperReady(g,s,r){
  if(s.kind==="highUtility"||s.key==="LG_SHIELDSPELL"&&r===2)return false;
  if(["GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(s.key)&&!g.survivorPermanentSkills?.has("ro_gc_poisoningweapon"))return false;
  if(s.key==="GC_POISONINGWEAPON"&&!g.loadout?.survivorConsumables?.poison)return false;
- const key=s.key;
+
  if(s.kind==="highSupport"&&!s.control&&survivorBuffBlocksRefresh(g,s.id))return false;
  if(key==="IG_ATTACK_STANCE"||key==="IG_GUARD_STANCE")
    return !upperActive(g,key==="IG_GUARD_STANCE"?"IG_ATTACK_STANCE":"IG_GUARD_STANCE");
@@ -786,10 +940,25 @@ function upperPreferSetup(g,w,key,e){
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
+ if(s.key==="NC_SELFDESTRUCTION")return g.manualDestructUntil>g.time?{kind:"self",e:g.player}:null;
+ if(s.key==="NW_TACTICAL_REPOSITIONING"){
+  const e=g.priorityEnemies(1,288)[0];
+  return e&&Math.hypot(e.x-g.player.x,e.y-g.player.y)>64?{kind:"enemy",e}:null;
+ }
+ if(s.key==="RL_QD_SHOT"){
+  const e=g.quickDraw.e;
+  return e&&!e.dead&&!e.removed&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=320?{kind:"enemy",e}:null;
+ }
+ if(s.key==="RL_FLICKER")return fourExplosives(g).length?{kind:"self",e:g.player}:null;
+ if(s.key==="NC_INFRAREDSCAN")return g.enemiesInRadius(g.player.x,g.player.y,224).some(t=>!t.dead&&!t.removed&&(t.hiddenUntil>g.time||!fourRank(g,t,s.key)&&!survivorEnemyStatusImmune(t)))?{kind:"self",e:g.player}:null;
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+   (!s.key.endsWith("_INSIGNIA")||fourEnemyCrest(g,e)!==g.survivorEnemyCrest)&&
+   (s.key!=="RL_B_TRAP"||!fourRank(g,e,s.key))&&
+   (s.key!=="PF_MINDBREAKER"||survivorOriginalMonster(e)?.Race!=="Undead"&&survivorOriginalMonster(e)?.Element!=="Undead")&&
    (s.key!=="AB_SILENTIUM"||survivorLexDivinaTarget(g,e))&&
+   (s.key!=="RL_C_MARKER"||!(e.upperEffects?.RL_C_MARKER?.until>g.time))&&
    (s.key!=="AB_ORATIO"||!(e.upperEffects?.AB_ORATIO?.until>g.time))&&
    (s.key!=="AB_VITUPERATUM"||!(e.survivorLexUntil>g.time))&&
    (s.key!=="AB_CLEARANCE"||e.survivorMvpAgiUntil>g.time||e.survivorMvpQuickenUntil>g.time)&&
@@ -800,6 +969,20 @@ function survivorUpperAim(g,w,s){
 function upperDebuff(g,e,key,r,duration){
  const data=upperControl[key];
  if(survivorEnemyStatusImmune(e)&&!data.mark)return false;
+ if(key==="NC_ANALYZE"&&ge()>=.3+.12*r||key==="PF_MINDBREAKER"&&ge()>=.55+.05*r)return true;
+ if(key==="SO_ARRULLO"){
+  const m=survivorOriginalMonster(e);
+  if(ge()*100<15+5*r+g.stats.int/5+(g.charExp?.jobLevel??1)/5-(m?.Int??0)/6-(m?.Luk??0)/10)upperSleep(g,e,duration);
+  else return true;
+ }
+ if(key==="MI_HARMONIZE")survivorSetRenewalBuff(g,upperId(key),duration,stats=>{
+  for(const stat of ["str","agi","vit","int","dex","luk"])stats[stat]=Math.max(1,stats[stat]-5-5*r);
+ });
+ if(key==="SO_VACUUM_EXTREME"){
+  duration=Math.max(0,duration-.05*(survivorOriginalMonster(e)?.Str??0));
+  if(!duration)return true;
+ }
+ if(key==="RL_B_TRAP")duration=9+r;
  if(key==="AB_ORATIO"&&ge()>=.4+.05*r)return true;
  if(key==="AB_VITUPERATUM"){e.survivorLexUntil=g.time+duration;return true}
  if(key==="AB_SILENTIUM")return survivorLexDivina(g,e,r);
@@ -814,11 +997,24 @@ function upperDebuff(g,e,key,r,duration){
  }
  const until=g.time+duration;
  (e.upperEffects??={})[key]={until,r};
- if(data.root)e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,until);
+ if(data.root||["NC_MAGNETICFIELD","SO_VACUUM_EXTREME"].includes(key))e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,until);
  if(data.element)e.survivorElementChange={element:data.element,until:Infinity};
  return true;
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
+ const buffs=game.stats.ext?.upper;
+ if(weapon&&ranged&&buffs?.neutralBarrier&&game.stats.ext.madoActive)return 0;
+ if(game.PF_FOGWALL&&fourInside(game,game.PF_FOGWALL,game.player,80,48))damage*=normal?(ranged&&weapon?.25:1):.75;
+ if(weapon&&!ranged&&game.fourWall?.hits>0&&game.fourWall.hp>0&&fourInside(game,game.fourWall,game.player,16)){
+  game.fourWall.hits--;game.fourWall.hp-=damage;return 0;
+ }
+ if(weapon&&buffs?.researchFE&&["Earth","Fire"].includes(survivorOriginalMonster(enemy)?.Element))damage=Math.max(0,damage-10*buffs.researchFE);
+ const axe=game.stats.ext?.upper?.twoAxe;
+ if(axe&&game.stats.ext.renewalLoadout?.weaponType==="2hAxe"){
+  const size=survivorOriginalMonster(enemy)?.Size;
+  const reduction=size==="Small"?axe:({Medium:[2,3,5,6,8,9,11,12,14,15],Large:[3,5,7,9,10,12,13,15,16,18]})[size]?.[axe-1]??0;
+  damage=Math.floor(damage*(100-reduction)/100);
+ }
  if(damage>0&&game.stats.ext?.upper?.calm&&ge()<.4)return 0;
  if(damage>0){
   const ctx=game.stats.ext?.renewalLoadout;
@@ -869,6 +1065,10 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))raw=Math.max(0,raw-x.ranger);
  if(x.twoHand&&["2hSword","2hSpear","2hAxe"].includes(game.stats.ext.renewalLoadout?.weaponType))raw*=1-upperSizeRate("DK_TWOHANDDEF",x.twoHand,m)/100;
  if(x.holy&&["dark","undead"].includes(element?.toLowerCase?.()))raw*=1-(5+2*x.holy)/100;
+ if(game.platinumShield>0&&raw>0){
+  const absorb=Math.min(game.platinumShield,raw);
+  raw-=absorb;game.platinumShield-=absorb;
+ }
  if(weapon&&game.upperBarrier>0&&upperActive(game,"IG_GUARDIAN_SHIELD")){
   const blocked=Math.min(raw,game.upperBarrier);
   game.upperBarrier-=blocked;raw-=blocked;
@@ -878,6 +1078,13 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
 function upperOutgoing(g,e,h,amount){
  if(h.element?.toLowerCase()==="holy"&&e.upperEffects?.AB_ORATIO?.until>g.time)amount*=1+.02*e.upperEffects.AB_ORATIO.r;
  if(e.deepSleepUntil>g.time)amount*=1.5;
+ if(h.src==="desperado"&&g.fallenUntil>g.time)amount*=2;
+ if(e.upperEffects?.PF_SPIDERWEB?.until>g.time&&h.element?.toLowerCase()==="fire"){amount*=2;delete e.upperEffects.PF_SPIDERWEB}
+ if(h.survivorAttackKind==="weapon"||h.src===g.basicAttack){
+  const buff=g.stats.ext?.upper;
+  if(buff?.heatBarrel)amount*=1.6+.2*buff.heatBarrel;
+  if(buff?.overMax)amount*=1+.2*buff.overMax;
+ }
  if(g.stats.ext?.newPoison&&survivorCoatedMelee(g,h))amount+=Math.floor(amount*.1);
  if(g.survivorRunes&&h.src===g.basicAttack&&survivorCoatedMelee(g,h))amount=survivorRuneBasic(g,amount);
  const x=g.stats.ext?.upper,k=survivorRenewal[h.src]?.key??"";
@@ -960,6 +1167,11 @@ function upperFrontierProc(g,e,gear,proc,random=ge){
  }
 }
 function upperFollowUp(g,e,h,damage,beforeReduction=damage){
+ const melt=g.stats.ext?.upper?.meltdown;
+ if(melt&&damage>0&&(h.survivorAttackKind==="weapon"||h.src===g.basicAttack)&&!survivorEnemyStatusImmune(e)){
+  if(ge()<melt/100)(e.upperEffects??={}).fourWeapon={r:1,until:g.time+75};
+  if(ge()<.007*melt)(e.upperEffects??={}).fourArmor={r:1,until:g.time+75};
+ }
  survivorDeadlyPoison(g,e,h,damage);
  if(g.loadout?.survivorConsumables)survivorItemHit(g,e,h,damage);
  const x=g.stats.ext?.upper??{};
@@ -977,6 +1189,23 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100,bonus):{})});
  };
+ if(x.launcher){
+  const n=x.launcher;
+  for(const [key,chance] of [["NW_GRENADES_DROPPING",n===5?3:0],["NW_HASTY_FIRE_IN_THE_HOLE",n>=3?2*n-3:0],["NW_BASIC_GRENADE",5+n]]){
+   const id=upperId(key),rank=g.stats.ext.renewalLoadout?.upperRanks?.[id];
+   if(!chance||!rank||e.dead||ge()*100>=chance)continue;
+   const skill=survivorRenewal[id],w={id,mod:shadowBasicMod};
+   const radius=survivorRenewalValue(skill.area,rank)*32*survivorAreaScale(g,w);
+   upperStrike(g,w,skill,rank,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+  }
+ }
+ if(x.integration&&ge()<.25){
+  const selected=spiritElements.indexOf(g.survivorIntegration),index=selected>=0&&selected<x.integration?selected:0;
+  const key=elementalBolts[index];
+  const s={key,id:upperId(key),magic:true,kro:6616+index,element:spiritElements[index],target:"Attack",hits:3};
+  const w={id:s.id,mod:shadowBasicMod},radius=96*survivorAreaScale(g,w);
+  upperStrike(g,w,s,x.integration,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+ }
  if(x.duple&&!ranged&&h.survivorRightLanded!==false){
   const rate=.10+.02*x.duple;
   if(ge()<rate)proc("AB_DUPLELIGHT",150+15*x.duple,false,h.element);
@@ -1049,6 +1278,8 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const ctx=g.stats.ext.renewalLoadout,wp=ctx.weaponType,k=s.key;
  const active=key=>upperActive(g,key)||upperStacks(g,key)>0;
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
+ const spirit=g.survivorElementalSpirit,stomp=active("MT_AXE_STOMP"),aim=active("NW_INTENSIVE_AIM")?10:0;
+ const hidden=active("NW_HIDDEN_CARD");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
  if(k==="CD_PUNITIO"||k==="CD_PETITIO")ranged=wp==="Mace"||wp==="2hMace";
@@ -1099,6 +1330,25 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "ABC_CHASING_SHOT":if(chase){profile=[1500,700,10];hits=3}break;
   case "ABC_CHAIN_REACTION_SHOT":if(second)profile=[800,2550,15];break;
   case "ABC_HIT_AND_SLIDING":if(wp==="Bow"){profile=[0,3500,3];ranged=true}break;
+  case "MT_RUSH_QUAKE":if(race==="Formless"||race==="Insect")profile=[0,3750,10];break;
+  case "MT_AXE_STOMP":hits=wp==="2hAxe"?3:1;break;
+  case "MT_RUSH_STRIKE":hits=1;break;
+  case "MT_OVERDRIVE_PROTOCAL":hits=active("MT_SUMMON_ABR_DUAL_CANNON")?4:2;break;
+  case "MT_MIGHTY_SMASH":if(stomp){hits=7;profile=[100,240,10]}break;
+  case "MT_POWERFUL_SWING":if(stomp)profile=[400,950,1];break;
+  case "NC_AXETORNADO":if(stomp)profile=[230,250];break;
+  case "SO_VARETYR_SPEAR":hits=-3;break;
+  case "EM_PSYCHIC_STREAM":hits=-5;break;
+  case "EM_ELEMENTAL_BUSTER":hits=-3;if(race==="Formless"||race==="Dragon")profile=[550,2800,10];break;
+  case "EM_DIAMOND_STORM":case "EM_TERRA_DRIVE":if(spirit===(k==="EM_DIAMOND_STORM"?"high_water":"high_earth"))profile=[7800,2600,10];break;
+  case "EM_CONFLAGRATION":case "EM_LIGHTNING_LAND":case "EM_VENOM_SWAMP":if(spirit==="high_"+({EM_CONFLAGRATION:"fire",EM_LIGHTNING_LAND:"wind",EM_VENOM_SWAMP:"poison"})[k])profile=[700,1300,7];break;
+  case "NW_MAGAZINE_FOR_ONE":hits=wp==="Gatling"?10:6;profile=wp==="Gatling"?[250,500+100*aim,2]:[300,800+100*aim,2];break;
+  case "NW_THE_VIGILANTE_AT_NIGHT":hits=wp==="Gatling"?7:4;profile=wp==="Gatling"?[0,300+100*aim,2]:[0,800+200*aim,3];break;
+  case "NW_ONLY_ONE_BULLET":profile=[1200,(wp==="Rifle"?3000:3400)+350*aim,3];break;
+  case "NW_SPIRAL_SHOOTING":hits=wp==="Grenade"?2:1;profile=wp==="Grenade"?[1200,1700+150*aim,3]:[1400,2800+150*aim,3];break;
+  case "NW_WILD_FIRE":profile=[1000,(wp==="Grenade"?2300:2450)+500*aim,3];break;
+  case "NW_WILD_SHOT":if(hidden)profile=[870,wp==="Rifle"?280:240,1];break;
+  case "NW_MIDNIGHT_FALLEN":if(hidden)profile=wp==="Shotgun"?[2400,1200,10]:wp==="Gatling"?[2400,1000,7]:[2400,1140,8];break;
   case "CD_LEX_EXPIATRIX":if(active("CD_COMPETENTIA"))profile=[1500,1350,5];break;
   case "SOA_FIELD_OF_KIRIN":if(active("SOA_TALISMAN_OF_FIVE_ELEMENTS"))profile=[850,1950,7];break;
   case "DK_SERVANT_W_CLEAVE":if(active("DK_VIGOR")){profile=[150,1050,5];hits=4}break;
@@ -1118,6 +1368,8 @@ function upperRatio(g,s,r,profile,race,marked=false){
  const learned=key=>ctx.upperRanks?.[upperId(key)]??g.loadout?.survivorPassiveRanks?.[upperId(key)]??0;
  const level=upperLevel(g),job=g.charExp?.jobLevel??1;
  const item=survivorOriginalEquipment[ctx.mainWeapon?.itemId],shield=ctx.shieldGear;
+ if(k==="WS_CARTTERMINATION")return Math.floor(8000/(16-r))/100;
+ if(["GS_DISARM","RL_AM_BLAST","RL_SLUGSHOT","NC_MAGMA_ERUPTION","RL_QD_SHOT"].includes(k))return (base+step*r)/100;
  let value=base+step*r+scale*(ctx.traitValues?.[upperTrait(k,s)]??0),flat=0;
  // rAthena RE_LVL_DMOD only scales after Base 99. The calculator
  // entries below use its own BLV/100 convention, including at Base 99.
@@ -1137,6 +1389,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  }
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  if(s.kro){
+  if(elementalBolts.includes(k)&&g.survivorElementalSpirit==="high_"+spiritElements[elementalBolts.indexOf(k)])value+=700;
   // Solo 285 also scales Wraith Dash, Shadow Torrent and Nature Rage.
   if(k==="SS_KAGEGEKIRYU")value+=120*learned("SS_KAGENOMAI");
   if(k==="MT_OVERDRIVE_PROTOCAL")value+=50*learned("MT_ABR_M");
@@ -1151,6 +1404,23 @@ function upperRatio(g,s,r,profile,race,marked=false){
   return renewal(value);
  }
  switch(k){
+  case "SO_PSYCHIC_WAVE":value=(value+stats.int*3)*(["Book","Staff","2hStaff"].includes(ctx.weaponType)?2:1);break;
+  case "SO_EARTHGRAVE":case "SO_DIAMONDDUST":value+=200*learned(k==="SO_EARTHGRAVE"?"SA_SEISMICWEAPON":"SA_FROSTWEAPON")+(r+2)*stats.int;break;
+  case "SO_VARETYR_SPEAR":value+=150*(learned("SA_LIGHTNINGLOADER")+learned("SO_STRIKING"))+(r/2+2)*stats.int;break;
+  case "SO_CLOUD_KILL":value+=3*stats.int;break;
+  case "SO_POISON_BUSTER":value+=stats.int;break;
+  case "NC_AXETORNADO":value+=stats.vit*(upperStacks(g,"MT_AXE_STOMP")?2:1);break;
+  case "NC_AXEBOOMERANG":value+=(item?.Weight??0)/10;break;
+  case "NC_PILEBUNKER":value+=stats.str;break;
+  case "NC_BOOSTKNUCKLE":case "NC_VULCANARM":value+=stats.dex;break;
+  case "NC_POWERSWING":value=(value+Math.floor((stats.str+stats.dex)/2))*(upperActive(g,"MT_SUMMON_ABR_BATTLE_WARIOR")?2:1);break;
+  case "NC_COLDSLOWER":case "NC_FLAMELAUNCHER":return renewal(value,150);
+  case "RL_HAMMER_OF_GOD":return renewal(value+(marked?400:150)*(g.survivorCoins??0));
+  case "RL_MASS_SPIRAL":case "RL_FIRE_RAIN":case "RL_H_MINE":case "RL_S_STORM":return value/100;
+  case "RL_FIREDANCE":value+=20*learned("GS_DESPERADO");break;
+  case "RL_BANISHING_BUSTER":return value*level/12000;
+  case "NW_BASIC_GRENADE":case "NW_HASTY_FIRE_IN_THE_HOLE":case "NW_GRENADES_DROPPING":case "NW_MISSION_BOMBARD":
+   value+=learned("NW_GRENADE_MASTERY")*({NW_BASIC_GRENADE:50,NW_HASTY_FIRE_IN_THE_HOLE:20,NW_GRENADES_DROPPING:30,NW_MISSION_BOMBARD:100})[k];break;
   case "WM_GREAT_ECHO":value=2*(value+50*learned("WM_LESSON"));break;
   case "WM_SEVERE_RAINSTORM":value+=(stats.dex+stats.agi)/2+(ctx.weaponType==="Whip"?20*r:0);break;
   case "KO_HUUMARANKA":value+=5*stats.str;break;
@@ -1265,11 +1535,16 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  let element=s.element&&s.element!=="Weapon"?s.element.toLowerCase():survivorEndowedWeaponElement(g,w.element);
  if(k==="KO_KAIHOU")element=upperCharm(stats.ext.upper);
  if(k==="RK_DRAGONBREATH_WATER")element="water";
+ if(stats.ext.upper?.fragment&&["NW_BASIC_GRENADE","NW_HASTY_FIRE_IN_THE_HOLE","NW_GRENADES_DROPPING","NW_MISSION_BOMBARD"].includes(k)&&g.survivorFragment!=="clear")element=g.survivorFragment??"water";
+ if(k==="EM_ELEMENTAL_BUSTER")element=g.survivorElementalSpirit?.slice(5);
  if(k==="RK_DRAGONBREATH")element="fire";
 
  const breath=k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  if(k==="IG_IMPERIAL_PRESSURE"&&upperActive(g,"IG_GUARD_STANCE"))element="holy";
  const hit={...mod.hit,src:s.id,part:"技能",element,fromX:g.player.x,fromY:g.player.y,survivorAttackKind:s.magic?"magic":"weapon"};
+ if(k==="WS_CARTTERMINATION")Object.assign(hit,{stunChance:.05*r,stun:4.5});
+ if(k==="NC_MAGMA_ERUPTION")Object.assign(hit,{stunChance:.9,stun:4.5});
+ if(k==="RL_SLUGSHOT")Object.assign(hit,{stunChance:1,stun:1.5,knock:192,slugRank:r});
  if(k==="CG_ARROWVULCAN"&&ctx.capsuleProcs?.whipBlow)hit.knock=96;
  if(k==="LG_SHIELDPRESS"||k==="LG_MOONSLASHER"||k==="WH_SOLIDTRAP")Object.assign(hit,{stunChance:.5,stun:2});
  if(k==="GN_HELLS_PLANT")Object.assign(hit,{stunChance:(20+10*r)/100,stun:20});
@@ -1285,7 +1560,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
+  if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
+  if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
+  if(k==="RL_QD_SHOT"&&s.quickDrawFiring)p.hits=1+Math.floor((g.charExp?.jobLevel??1)/20);
   if(k==="TR_METALIC_FURY"&&e.upperSoundBlendUntil>g.time)p.hits=2;
+  if(k==="RL_HAMMER_OF_GOD"&&primary?.upperEffects?.RL_C_MARKER?.until>g.time)p.ratio=upperRatio(g,s,r,upperAttack[k],undefined,true);
   if(k==="IQ_EXPOSION_BLASTER"&&e.upperOil?.until>g.time)p.ratio=upperRatio(g,s,r,[450,3550,15]);
   if(k==="ABC_FRENZY_SHOT"||k==="ABC_PHANTOM_DAGGER")p.hits=normal.hits;
   if(k==="HN_SPIRAL_PIERCE_MAX"){
@@ -1295,6 +1574,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
+ if(k==="MT_AXE_STOMP")upperPush(g,k,1,upperDuration(s,r));
  if(k==="SKE_SEVENTH_KICK"){
   const n=upperStacks(g,k);
   upperPush(g,k,n>=7?0:n+1,10);
@@ -1303,7 +1583,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  // Per-cast pulse list. Calculator counts take precedence over duration-derived defaults.
  const meteor=k==="HN_METEOR_STORM_BUSTER",nova=k==="HN_JACK_FROST_NOVA",gravity=k==="HN_GROUND_GRAVITATION";
  const fieldHits=meteor?(r===10?7:1+Math.floor(upperDuration(s,r)*2)):nova?Math.min(10,r+2):gravity?10:0;
- if(s.pulses)ticks=s.pulses;
+ if(s.pulses)ticks=survivorRenewalValue(s.pulses,r);
  if(fieldHits)ticks=meteor?2*fieldHits:1+fieldHits;
  if(k==="TR_ROSEBLOSSOM")ticks=2;
  if(k==="TR_SOUNDBLEND"){
@@ -1386,6 +1666,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
     if(stats.ext.upper?.ruleBreak)ratio*=({HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})[k]??1;
    }
    if(e.nightmareUntil>g.time&&["SS_HITOUAKUMU","SS_KAGEAKUMU","SS_ANKOKURYUUAKUMU"].includes(k))ratio*=1.5;
+   if(k==="RL_SLUGSHOT"&&g.survivorSlugLands&&!g.survivorSlugLands(e,r))continue;
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
@@ -1394,6 +1675,14 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(e.hp<hpBefore&&!e.dead&&!e.removed){
+    if(k==="RL_H_MINE"&&!s.detonate&&e===primary)(e.upperEffects??={}).RL_H_MINE={until:g.time+50,r};
+    if(k==="RL_AM_BLAST"&&ge()<.2+.1*r)(e.upperEffects??={}).RL_AM_BLAST={until:g.time+5+r,r};
+    if(k==="GS_DISARM"&&!survivorEnemyStatusImmune(e)){
+     const m=survivorOriginalMonster(e),base=Math.trunc(stats.dex/(4*(7-r)))+Math.trunc(stats.luk/(4*(6-r)));
+     if(m&&ge()*100<base+upperLevel(g)-Math.trunc(m.Agi*base/100)-m.Luk-m.Level)(e.upperEffects??={}).fourWeapon={until:g.time+30,r};
+    }
+   }
    if(k==="AB_ADORAMUS"&&e.hp<hpBefore)cardinalAdoramus(g,e,r);
    if(k==="IQ_BROKENHEAVEN"&&e.hp<hpBefore){
     e.judgementBrandUntil=g.time+5;
@@ -1445,6 +1734,13 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  };
  if(k==="TR_SOUNDBLEND"){g.schedule(upperDuration(s,r),()=>strike());return}
  strike();
+ if(k==="NC_MAGMA_ERUPTION")for(let i=1;i<=10;i++)g.schedule(i*.5,()=>{
+  for(const e of g.enemiesInRadius(center.x,center.y,radius)){
+   g.damageEnemy(e,800+200*r,{src:s.id,element:"fire",part:"技能"});
+   if(!survivorEnemyStatusImmune(e)&&ge()<.1*r)e.upperBurnUntil=g.time+10;
+  }
+ });
+ if(k==="RL_HAMMER_OF_GOD")g.survivorCoins=0;
  const interval=s.tickMs?s.tickMs/1000:k==="TR_ROSEBLOSSOM"?.5:fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"||k==="AG_ALL_BLOOM"&&climax===5?ticks-1:ticks):s.target==="Ground"?.3:.09;
  for(let i=1;i<ticks;i++){
   const delay=meteor?Math.floor(i/2)*.5+(i%2)*1.5:nova?i*.3:gravity?i*.5:i*interval;
@@ -1496,6 +1792,8 @@ function windhawkField(g,s,r,release){
 }
 // Trigger once after a successful cast, never once per hit or recursively.
 function frontierAfterCast(g,k,e){
+ const trigger=g.stats.ext?.renewalLoadout?.skillWeapons?.gunTrigger;
+ if(trigger?.cast===k)g.gunTrigger={...trigger,until:g.time+10};
  const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet,weapon=ctx?.capsuleProcs?.dimension;
  const depth=ctx?.capsuleProcs?.depthWeapon;
  const radiant=ctx?.capsuleProcs?.radiance;
@@ -1517,7 +1815,9 @@ function frontierAfterCast(g,k,e){
  if(radiant===500159&&k==="HN_SHIELD_CHAIN_RUSH")strike("IG_SHIELD_SHOOTING",3,false,true);
  if(radiant===540142&&k==="SKE_NOON_BLAST"&&upperActive(g,"SKE_ENCHANTING_SKY"))strike("SKE_SKY_SUN",5);
  if(radiant===650067&&k==="SS_KAGEGISSEN")strike("SS_KAGEGEKIRYU",5);
- if(radiant===986817&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
+ if(radiant===550227&&k==="EM_TERRA_DRIVE")strike("EM_VENOM_SWAMP",5,true);
+ if(radiant===550227&&k==="EM_DIAMOND_STORM")strike("EM_LIGHTNING_LAND",5,true);
+ if((radiant===986817||radiant===986717)&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
  if(radiant===600088&&k==="DK_SERVANT_W_CLEAVE"&&e)
   upperSummon(g,"DK_SERVANTWEAPON",3,(key,ratio,magic,element,numbers)=>{
    if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
@@ -1525,6 +1825,13 @@ function frontierAfterCast(g,k,e){
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){
+   case 620037:if(k==="MT_MIGHTY_SMASH"&&g.survivorMado!=="on")follow("NC_AXETORNADO");break;
+   case 540079:case 540080:
+    if(k===(depth===540079?"EM_DIAMOND_STORM":"EM_TERRA_DRIVE")&&g.survivorElementalSpirit?.startsWith("high_"))follow("EM_ELEMENTAL_BUSTER");break;
+   case 570062:if(k==="TR_METALIC_FURY")follow("WM_REVERBERATION");break;
+   case 570063:if(k==="TR_RHYTHMSHOOTING")follow("TR_SOUNDBLEND");break;
+   case 810040:if(k==="NW_ONLY_ONE_BULLET")follow("NW_SPIRAL_SHOOTING");break;
+   case 840032:if(k==="NW_SPIRAL_SHOOTING")follow("NW_WILD_FIRE");break;
    case 550130:if(k==="CD_ARBITRIUM"&&learned("AB_ADORAMUS"))strike("AB_ADORAMUS",learned("AB_ADORAMUS"));break;
    case 530060:if(k==="IG_RADIANT_SPEAR")follow("LG_CANNONSPEAR");break;
    case 600054:if(k==="DK_HACKANDSLASHER")follow("RK_IGNITIONBREAK");break;
@@ -1577,6 +1884,8 @@ function frontierAfterCast(g,k,e){
  }
  if(!set)return;
  switch(set.job){
+  case "meister":if(k==="MT_RUSH_STRIKE")strike("MT_POWERFUL_SWING",5);break;
+  case "night_watch":if(k==="NW_SPIRAL_SHOOTING")strike("NW_WILD_SHOT",4);break;
   case "cardinal":
    if(k==="CD_REPARATIO")start(60);
    if(k==="CD_DIVINUS_FLOS"&&g.capsuleUntil?.frontierSet>g.time)strike("AB_ADORAMUS",10);
@@ -1605,6 +1914,33 @@ function survivorUpperCast(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
  let focus=g.player;
+ const handled=fourSpecialCast(g,w,s,r,aim);
+ if(handled!==undefined)return handled;
+ if(k==="NC_SELFDESTRUCTION"){
+  if(!(g.manualDestructUntil>g.time))return false;
+  g.manualDestructUntil=0;
+  const ctx=g.stats.ext.renewalLoadout,level=upperLevel(g);
+  const raw=(r+1)*((ctx.upperRanks?.ro_nc_mainframe??0)+8)*g.stats.vit;
+  const damage=g.hp+(level>100?Math.floor(raw*level/100):raw);
+  const {x,y}=g.player,radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
+  for(const e of g.enemiesInRadius(x,y,radius))if(!e.dead&&!e.removed&&(!g.walk?.lineClear||g.walk.lineClear(x,y,e.x,e.y)))
+   g.damageEnemy(e,damage,{src:s.id,part:"技能",element:"neutral",survivorAttackKind:"weapon"});
+  survivorSelectAttackElement(g,"mado","off");
+  if(typeof document!=="undefined"&&typeof W!=="undefined"&&W===g)survivorBindAttackElementSelectors(g);
+  return true;
+ }
+ if(k==="RL_RICHS_COIN"){g.survivorCoins=10;return true}
+ if(k==="NW_TACTICAL_REPOSITIONING"||k==="RL_FALLEN_ANGEL"){
+  const p=g.player,e=aim?.e;
+  if(!e||e.dead||e===p)return false;
+  const dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy);
+  for(let distance=Math.min(288,len-32);distance>0;distance-=32){
+   const x=p.x+dx*distance/len,y=p.y+dy*distance/len;
+   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+   Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;return true;
+  }
+  return false;
+ }
  if(["AB_CHEAL","AB_HIGHNESSHEAL","CD_DILECTIO_HEAL","CD_REPARATIO"].includes(k)){
   cardinalHeal(g,k,r);
  }else if(k==="AB_PRAEFATIO"){
@@ -1679,13 +2015,15 @@ function survivorUpperCast(g,w,s,aim){
     if(poison===12720)stats.regen+=stats.maxHp*.01;
    });
   }else survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>survivorUpperApply(stats,s,r));
+  if(k==="RL_P_ALTER")g.platinumShield=Math.floor(g.stats.maxHp*r/20);
+  if(k==="SO_FIREWALK"||k==="SO_ELECTRICWALK")fourTrail(g,s,r);
  }else{
   const e=aim?.e;
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
   const size=climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
-  const radius=(size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
+  const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   const targets=radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
@@ -1715,7 +2053,27 @@ function survivorUpperCast(g,w,s,aim){
   }else if(k==="GC_POISONSMOKE"){
    survivorPoisonCloud(g,focus,r,survivorAreaScale(g,w));
   }else if(s.control){
-   if(!live.filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r))).length)return false;
+   if(k==="RL_C_MARKER"){
+    if(!live.includes(e))return false;
+    const marks=(g.crimsonTargets??[]).filter(t=>!t.dead&&!t.removed&&t.upperEffects?.RL_C_MARKER?.until>g.time);
+    if(marks.length>=3)return false;
+    g.crimsonTargets=[...marks,e];
+    frontierAfterCast(g,k,e);return upperDebuff(g,e,k,r,upperDuration(s,r));
+   }
+   const affected=live.filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r)));
+   if(!affected.length)return false;
+   if(k==="SO_VACUUM_EXTREME"){
+    const {x,y}=focus;
+    affected.forEach((t,i)=>{
+     const delay=.5*(i+1);
+     if(!(t.upperEffects?.[k]?.until>g.time+delay))return;
+     g.schedule(delay,()=>{
+      if(t.dead||t.removed||!fourRank(g,t,k)||Math.hypot(t.x-x,t.y-y)>radius)return;
+      if(g.walk?.walkable&&!g.walk.walkable(x,y)||g.walk?.lineClear&&!g.walk.lineClear(t.x,t.y,x,y))return;
+      Object.assign(t,{x,y});
+     });
+    });
+   }
   }else{
    const point={x:focus.x,y:focus.y};
    const release=()=>upperStrike(g,w,s,r,live,point,radius,e);
@@ -1932,4 +2290,177 @@ function upperMoonlit(g){
   g.schedule(.25,pulse);
  };
  g.schedule(.25,pulse);
+}
+
+// Renewal 1c330583: status.cpp, battle.cpp and skill implementations.
+// No independent summon actors, crafting, weight or resource costs.
+const fourNotes={
+ MI_HARMONIZE:r=>"自身與目標六圍各 -"+(5+5*r)+"，持續 60 秒。",
+ PF_MINDBREAKER:r=>(55+5*r)+"% 機率使敵人素質魔防 -"+12*r+"%、魔法攻擊 +"+20*r+"%，不死與免疫目標除外。",
+ PF_MEMORIZE:()=>"下 5 次有變動詠唱的技能，變動詠唱減半。",
+ PF_FOGWALL:()=>"腳下 5×3 格薄霧持續 20 秒，降低遠距物理普攻與技能傷害。",
+ PF_SPIDERWEB:()=>"束縛 16 秒，迴避減半，首次火屬性命中傷害加倍並解除。",
+ SO_FIREWALK:r=>"與電流步互斥。移動留下火焰，每格 MATK "+60*r+"%，依基本等級提高。",
+ SO_ELECTRICWALK:r=>"與火焰步互斥。移動留下電流，每格 MATK "+60*r+"%，依基本等級提高。",
+ SO_STRIKING:r=>"每級武器等級增加 ATK "+20*r+"。不消耗 SP。",
+ SO_WARMER:r=>"腳下 7×7 格，每 3 秒恢復最大 HP "+r+"% 並解除冰凍。",
+ SO_VACUUM_EXTREME:r=>"範圍內限制移動，最多 "+(2+2*r)+" 秒。",
+ SO_ARRULLO:()=>"範圍內機率造成深睡，依雙方能力判定。",
+ SO_ELEMENTAL_SHIELD:r=>"解除召喚中的精靈，在腳下展開暗之障壁 Lv."+(r+5)+" 與光之障壁。",
+ WS_MELTDOWN:r=>"物理命中有 "+r+"% 機率破壞武器、"+(7*r/10)+"% 機率破壞防具。免疫目標除外。",
+ WS_CARTBOOST:()=>"移動延遲 -20%，可使用手推車終結技。",
+ WS_CARTTERMINATION:r=>"需要手推車加速。固定滿載 8,000，ATK "+Math.floor(8000/(16-r))+"%，"+5*r+"% 機率暈眩，免扣 Zeny。",
+ WS_OVERTHRUSTMAX:r=>"物理攻擊 +"+20*r+"%，取代一般凶砍。",
+ NC_ACCELERATION:()=>"機甲啟動時移動延遲 -25%。",NC_HOVERING:()=>"機甲啟動時移動延遲 -10%，不會與機甲加速的移速加成疊加。",
+ NC_F_SIDESLIDE:()=>"手動操作，機甲向前滑行 7 格。",NC_B_SIDESLIDE:()=>"手動操作，機甲向後滑行 7 格。",
+ NC_SHAPESHIFT:()=>"機甲啟動時可切換鎧甲屬性，依已學等級開放火、地、風、水。",
+ NC_INFRAREDSCAN:()=>"解除附近隱匿並降低 30% 迴避，持續 3 秒。",
+ NC_ANALYZE:r=>(30+12*r)+"% 機率降低物防與魔防 "+14*r+"%，持續 20 秒。",
+ NC_MAGNETICFIELD:r=>"附近敵人定身 "+(2+2*r)+" 秒。一般地圖不限制自身移動。",
+ NC_NEUTRALBARRIER:r=>"機甲啟動時防禦與魔防 +"+(10+5*r)+"%，阻擋遠距物理攻擊。",
+ NC_REPAIR:r=>"修復機甲，恢復最大 HP "+fourRepair[r]+"%。",NC_RESEARCHFE:r=>"面對火、地屬性敵人時防禦 +"+10*r+"。",
+ NC_MAGMA_ERUPTION:r=>"ATK "+(450+50*r)+"%，5 秒內每 0.5 秒造成 "+(800+200*r)+" 傷害，機率暈眩、燃燒。",
+ RL_B_TRAP:r=>"陷阱降低移速，可用閃爍信號引爆。移動延遲增幅 "+25*r+"% 為鎖版推估。",
+ RL_FLICKER:()=>"引爆暗黑地獄與破壞怒吼的炸藥。",
+ RL_E_CHAIN:r=>"各類槍械均可觸發連鎖動作，機率 "+5*r+"%。",
+ RL_QD_SHOT:()=>"連鎖動作後 1.5 秒內追擊目標及附近被標記的敵人，依職業等級增加段數。",
+ RL_P_ALTER:r=>"按 10 枚硬幣常駐，免消耗。ATK +100，護盾為最大 HP "+5*r+"%，與加速子彈、瘋狂凱斯樂互斥。",
+ RL_FALLEN_ANGEL:()=>"向目標移動最多 9 格，2 秒內亡命之徒傷害翻倍。",
+ RL_HEAT_BARREL:r=>"按 10 枚硬幣常駐，免消耗。固定詠唱 -50%，ATK +"+(60+20*r)+"%，ASPD +"+r+"，命中 -"+(25+5*r)+"。與白金祭壇、瘋狂凱斯樂互斥。",
+ RL_AM_BLAST:r=>"ATK "+(3500+300*r)+"%，機率使無屬性傷害提高 "+10*r+"%。",
+ RL_SLUGSHOT:r=>"ATK "+1200*r+"% × 體型倍率（小 2、中 3、大 4），超過 3 格逐格減少命中。",
+ SA_CASTCANCEL:()=>"手動中斷正在詠唱的技能，沒有 SP 消耗。",
+ GS_DISARM:()=>"ATK 100%，命中時依等級與能力機率卸除武器，降低怪物攻擊。"
+};
+const fourRepair=[0,4,7,13,17,23];
+function fourRank(g,e,key){
+ const row=e?.upperEffects?.[key];
+ return row?.until>g.time?row.r:0;
+}
+function fourInside(g,point,e,x,y=x){
+ return point?.until>g.time&&Math.abs(point.x-e.x)<x&&Math.abs(point.y-e.y)<y;
+}
+function fourEnemyCrest(g,e){
+ return fourInside(g,g.enemyInsignia,e,48)?g.enemyInsignia.value:null;
+}
+const fourWeak={fire:"water",water:"wind",wind:"earth",earth:"fire"};
+function fourCrestTick(g,e,value){
+ const type=(e?survivorOriginalMonster(e)?.Element:g.stats.ext?.renewalArmorEndowElement??g.stats.ext?.renewalLoadout?.defenseElement)?.toLowerCase();
+ const el=value.slice(0,-1),hp=Math.floor((e?e.maxHp:g.stats.maxHp)/100);
+ if(!hp)return;
+ if(el===type){
+  if(e)e.hp=Math.min(e.maxHp,e.hp+hp);
+  else g.healPlayer(hp);
+ }else if(fourWeak[type]===el){
+  if(e)g.damageEnemy(e,hp,{src:"ro_so_"+el+"_insignia",part:"技能",final:true});
+  else g.hp=Math.max(1,g.hp-hp);
+ }
+}
+function fourStartCrest(g){
+ if(!g.schedule||g.crestRunning||!g.survivorCrest||g.survivorCrest==="off")return;
+ g.crestRunning=true;
+ g.schedule(5,()=>{
+  g.crestRunning=false;
+  if(g.player.dead||g.survivorCrest==="off")return;
+  fourCrestTick(g,null,g.survivorCrest);
+  fourStartCrest(g);
+ });
+}
+function fourExplosives(g){
+ return g.enemiesInRadius(g.player.x,g.player.y,15*32).filter(e=>!e.dead&&!e.removed&&(fourRank(g,e,"RL_B_TRAP")||fourRank(g,e,"RL_H_MINE")));
+}
+
+function fourSpecialCast(g,w,s,r,aim){
+ const k=s.key,p=g.player,e=aim?.e,point={x:p.x,y:p.y,until:g.time+upperDuration(s,r)};
+ if(k==="PF_MEMORIZE"){g.fourMemory=5;return true}
+ if(k==="NC_REPAIR"){g.healPlayer(Math.floor(g.stats.maxHp*fourRepair[r]/100));return true}
+ if(k==="NC_INFRAREDSCAN"){
+  for(const target of g.enemiesInRadius(p.x,p.y,224)){
+   target.hiddenUntil=0;
+   upperDebuff(g,target,k,r,3);
+  }
+  return true;
+ }
+ if(k.endsWith("_SIDESLIDE")){
+  g.fourSlide=null;
+  const dir=k==="NC_F_SIDESLIDE"?1:-1;
+  const dx=g.fourDirection?.x??0,dy=g.fourDirection?.y??1;
+  for(let i=7;i>0;i--){
+   const x=p.x+32*i*dx*dir,y=p.y+32*i*dy*dir;
+   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+   Object.assign(p,{x,y});return true;
+  }
+  return false;
+ }
+ if(k==="PF_FOGWALL"||k==="SO_WARMER"){
+  g[k]=point;
+  if(k==="SO_WARMER"){
+   const warm=()=>{
+    if(g[k]!==point||point.until<=g.time||p.dead)return;
+    if(fourInside(g,point,p,112)){
+     for(const status of ["freeze","freezing","crystalize"])if(g.survivorPlayerStatuses)delete g.survivorPlayerStatuses[status];
+     g.healPlayer(Math.floor(g.stats.maxHp*r/100));
+    }
+    g.schedule(3,warm);
+   };
+   g.schedule(3,warm);
+  }
+  return true;
+ }
+ if(k==="SO_ELEMENTAL_SHIELD"){
+  g.survivorPneuma={...point,end:g.time+10,half:48};
+  g.fourWall={...point,until:g.time+5*(r+5),hits:r+6,hp:300*(r+5)+65*(upperLevel(g)+g.stats.int)};
+  survivorSelectAttackElement(g,"spirit","none");
+  return true;
+ }
+ if(k.endsWith("_INSIGNIA")){
+  const value=g.survivorEnemyCrest;
+  if(!e||e.dead||e.removed||fourEnemyCrest(g,e)===value)return false;
+  const field=g.enemyInsignia={...point,x:e.x,y:e.y,value};
+  const pulse=()=>{
+   if(g.enemyInsignia!==field||g.time>field.until||p.dead)return;
+   for(const t of g.enemiesInRadius(field.x,field.y,68))if(fourEnemyCrest(g,t))fourCrestTick(g,t,value);
+   g.schedule(5,pulse);
+  };
+  g.schedule(5,pulse);
+  return true;
+ }
+ if(k==="RL_FLICKER"){
+  const targets=fourExplosives(g);
+  for(const t of targets){
+   const trap=fourRank(g,t,"RL_B_TRAP"),mine=fourRank(g,t,"RL_H_MINE");
+   delete t.upperEffects.RL_B_TRAP;delete t.upperEffects.RL_H_MINE;
+   if(trap)g.damageEnemy(t,Math.floor((10*g.stats.dex+t.hp*.03*trap)/(survivorEnemyStatusImmune(t)?10:1)),{src:"ro_rl_b_trap",part:"技能",element:"neutral"});
+   if(mine&&!survivorEnemyStatusImmune(t)&&ge()<.1*mine)t.upperBurnUntil=g.time+15;
+   if(mine)upperStrike(g,w,{...survivorRenewal.ro_rl_h_mine,detonate:true,element:"Fire"},mine,g.enemiesInRadius(t.x,t.y,64),t,64,t);
+  }
+  return targets.length>0;
+ }
+ if(k==="RL_QD_SHOT"){
+  const target=g.quickDraw.e;g.quickDraw=null;
+  if(target.dead||target.removed)return false;
+  const marked=g.enemiesInRadius(p.x,p.y,320).filter(t=>fourRank(g,t,"RL_C_MARKER")&&t!==target);
+  upperStrike(g,w,{...s,quickDrawFiring:true},r,[target,...marked],target,0,target);
+  return true;
+ }
+}
+function fourTrail(g,s,r){
+ const tiles=new Map(),element=s.key==="SO_FIREWALK"?"fire":"wind";
+ let last;
+ const step=()=>{
+  if(g.player.dead||!upperActive(g,s.key))return;
+  const x=Math.round(g.player.x/32)*32,y=Math.round(g.player.y/32)*32,key=x+","+y;
+  if(last&&key!==last.key)tiles.set(last.key,{...last,end:g.time+12,next:g.time});
+  last={key,x,y};
+  for(const [id,t] of tiles){
+   if(t.end<=g.time){tiles.delete(id);continue}
+   if(t.next>g.time)continue;
+   t.next=g.time+1;
+   const ratio=Math.floor(60*r*Math.max(1,upperLevel(g)/100))/100;
+   for(const e of g.enemiesInRadius(t.x,t.y,23))if(Math.max(Math.abs(t.x-e.x),Math.abs(t.y-e.y))<16)
+    g.damageEnemy(e,Math.round(g.stats.matk*ratio),{src:s.id,element,part:"技能",survivorAttackKind:"magic",...survivorMagicComponents(ratio,0)});
+  }
+  g.schedule(.1,step);
+ };
+ step();
 }

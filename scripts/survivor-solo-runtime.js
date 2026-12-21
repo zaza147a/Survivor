@@ -222,7 +222,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
-    for(const kind of ["wind","arrow","converter"]){
+    for(const kind of ["wind","arrow","converter","mado","spirit","integration","fragment","fist","shape","crest","enemyCrest"]){
       const element=savedElements?.[kind]??saved[kind];
       if(typeof element==="string"&&survivorSelectAttackElement(game,kind,element)&&element!==saved[kind])
         survivorRememberExpedition(characterId,{[kind]:element});
@@ -233,6 +233,26 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   if(relocation){
     relocation.hidden=!game.loadout?.survivorRelocation;
     relocation.onclick=()=>{if(W===game)survivorManualRelocation(game);};
+  }
+  for(const key of ["nc_f_sideslide","nc_b_sideslide","sa_castcancel"]){
+    const button=document.getElementById("solo-"+key);
+    if(!button)continue;
+    button.hidden=!game.weapons?.some(w=>w.id==="ro_"+key);
+    button.onclick=()=>{
+      if(W!==game||game.state!=="playing"||game.player.dead)return;
+      if(key==="sa_castcancel"){
+        const casting=game.weapons.find(w=>w.casting);
+        if(casting)casting.endCast(game,false);
+      }else if(game.survivorMado==="on")game.fourSlide={key:key.toUpperCase(),until:game.time+3};
+    };
+  }
+  const destruct=document.getElementById("solo-destruct");
+  if(destruct){
+    destruct.hidden=!game.weapons?.some(w=>w.id==="ro_nc_selfdestruction");
+    destruct.onclick=()=>{
+      if(W!==game||game.state!=="playing"||game.player.dead||game.survivorMado!=="on")return;
+      game.manualDestructUntil=game.time+3;
+    };
   }
   const estimation=document.getElementById('solo-estimation');
   if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
@@ -246,7 +266,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   panel.classList.toggle("party-cards", !!game.coop);
   if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
   if(survivorBerserkBlocks(game)){
-    for(const id of ["solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
+    for(const id of ["solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
       const button=document.getElementById(id);
       if(button)button.hidden=true;
     }
@@ -273,7 +293,7 @@ function survivorBindHindsightSelector(game){
 }
 function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",active=()=>W===game){
   const names={neutral:"無",fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒","":"不使用"};
-  for(const [kind,label,field] of [["wind","溫暖的風","survivorMildWind"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
+  for(const [kind,label,field] of [["spirit","召喚精靈","survivorElementalSpirit"],["fist","魔力拳","survivorFist"],["shape", "形態轉換", "survivorShape"],["crest", "自身紋章", "survivorCrest"],["enemyCrest", "對敵紋章", "survivorEnemyCrest"],["fragment","榴彈碎片","survivorFragment"],["integration","元素整合","survivorIntegration"],["mado","魔導機甲","survivorMado"],["wind","溫暖的風","survivorMildWind"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
     const selector=document.getElementById(prefix+kind);
     if(!selector)continue;
     const options=survivorElementOptions(game,kind);
@@ -284,10 +304,11 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     for(const [index,element] of options.entries()){
       const option=document.createElement("option");
       option.value=element;
-      option.textContent=label+"："+names[element]+(kind==="wind"?" Lv."+(index+1):"");
+      option.textContent=label+"："+({clear:"解除",firebolt:"火箭術",coldbolt:"冰箭術",lightning:"雷擊術",none:"不召喚",on:"啟動",off:"解除",high_fire:"阿爾多雷",high_water:"迪盧比奧",high_wind:"普羅賽拉",high_earth:"泰雷莫圖斯",high_poison:"塞爾彭斯"}[element]??names[element])+(kind==="wind"||kind==="integration"||kind==="fragment"?" Lv."+(index+1):"");
+      if((kind==="crest"||kind==="enemyCrest")&&element!=="off")option.textContent=label+"："+names[element.slice(0,-1)]+" Lv."+element.slice(-1);
       selector.append(option);
     }
-    selector.value=game[field]??"";
+    selector.value=game[field]??(["spirit","mado","integration","fragment","fist","shape","crest","enemyCrest"].includes(kind)?options[0]:"");
     selector.onchange=()=>{
       if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&game.survivorSettingsId)
         survivorRememberExpedition(game.survivorSettingsId,{[kind]:selector.value});
@@ -442,6 +463,8 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const conflicts=Object.entries(blocked);
   help.textContent=order.length?Ju(character)+"｜增益與治療不占攻擊次數，輔助間隔最短 0.3 秒。控制與減益仍與普攻共用。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
   if(!order.length)return;
+  if(order.includes("ro_rl_heat_barrel"))help.textContent+=" 加速子彈、白金祭壇與瘋狂凱斯樂互斥，擇一常駐，免扣硬幣。";
+  if(order.includes("ro_so_firewalk"))help.textContent+=" 火焰步與電流步只能擇一。對敵紋章需先勾選，再於場內指定。";
   if(order.includes("ro_tr_kvasir_sonata"))help.textContent+=" 單人可獨自演奏，勾選克瓦希爾奏鳴曲才會加倍三首增益與兩首減抗的效果。";
   if(order.some(id=>survivorSelfSongs.includes(id)||/^ro_(wa|wm|tr)_/.test(id)&&survivorPersistentBuff(id)))
     help.textContent+=" 已選常駐演奏進場即生效，持續整場。互斥演奏只能擇一，改選會替換同組技能。";
@@ -963,6 +986,8 @@ function survivorSettle(game, characterId, abandoned, won) {
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){relocation.hidden=true;relocation.onclick=null;}
+  const destruct=document.getElementById("solo-destruct");
+  if(destruct){destruct.hidden=true;destruct.onclick=null;}
   const estimation=document.getElementById('solo-estimation');if(estimation){estimation.hidden=true;estimation.onclick=null;}
   for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=true;button.onclick=null;}}
   document.getElementById("solo-battle-options").hidden = true;
@@ -1561,6 +1586,11 @@ function survivorShowMonsterInfo(game,info){
   const close=document.createElement("button");close.type="button";close.textContent="關閉";close.className="ro-btn small";close.onclick=()=>panel.remove();
   header.append(heading,close);panel.append(header);
   const name=document.createElement("h3");name.textContent=info.name+"　Lv."+info.level;panel.append(name);
+  if(info.crest){
+   const tag=document.createElement("p");
+   tag.textContent=({fire:"火",earth:"地",wind:"風",water:"水"})[info.crest.slice(0,-1)]+"之紋章 Lv."+info.crest.slice(-1);
+   panel.append(tag);
+  }
   const races={Formless:"無形",Undead:"不死",Brute:"動物",Plant:"植物",Insect:"昆蟲",Fish:"魚貝",Demon:"惡魔",DemiHuman:"人形",Angel:"天使",Dragon:"龍"};
   const sizes={Small:"小型",Medium:"中型",Large:"大型"};
   const fields=[["怪物 ID",info.id],["HP",Math.ceil(info.hp??0)+" / "+Math.ceil(info.maxHp??0)],["種族",races[info.race]??info.race],["體型",sizes[info.size]??info.size],["屬性",(survivorRenewalElements[info.element]??info.element)+" Lv."+info.elementLevel],["基礎 DEF",info.baseDef],["基礎 MDEF",info.baseMdef]];

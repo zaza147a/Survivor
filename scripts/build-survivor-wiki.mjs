@@ -132,7 +132,7 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
    const base=route==="ninja_f"?"ninja":route;
    const belongs=id=>upperRows.filter(s=>s.owner===id||s.owners?.includes(id));
    if(base===route)jobs[base].skills.push(...belongs(base));
-   jobs[third]={name:upperNames[third],parent:base,gate:base==="ninja"?"Base 99／Job 70 · "+(route==="ninja"?"男":"女"):"Base 99／Job 99",curve:third,
+   jobs[third]={name:upperNames[third],parent:base,gate:base==="gunslinger"?"Base 99／Job 70":base==="ninja"?"Base 99／Job 70 · "+(route==="ninja"?"男":"女"):"Base 99／Job 99",curve:third,
      inherits:[base],skills:[...(jobs[base].advancedSkills??[]),...belongs(third)]};
    jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:fourth,inherits:[base,third],skills:belongs(fourth)};
    continue;
@@ -142,9 +142,9 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
    skills:[...(route==="monk"?q.survivorHighData.prerequisites:route==="wizard"?q.survivorHighData.wizardPrereqs:[]),...(q.survivorHighData.jobs[route]??[]),...upperRows.filter(r=>r.owner===route||r.owners?.includes(route)||route==="dancer"&&r.owner==="gypsy")]};
  jobs[third]={name:upperNames[third],parent:second,gate:star?"Base 99／Job 50":"Base 99／Job 70",curve:"star_emperor",
    inherits:[parent,route,...(star?[]:[second])],
-   skills:star?q.survivorHighData.jobs.star_emperor:upperRows.filter(r=>r.owner===third||r.key==="ALL_FULL_THROTTLE")};
+   skills:star?q.survivorHighData.jobs.star_emperor:upperRows.filter(r=>r.owner===third||r.owners?.includes(third)||r.key==="ALL_FULL_THROTTLE")};
  jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:"sky_emperor",
-   inherits:[...jobs[third].inherits,third],skills:upperRows.filter(r=>r.owner===fourth)};
+   inherits:[...jobs[third].inherits,third],skills:upperRows.filter(r=>r.owner===fourth||r.owners?.includes(fourth))};
 }
 for(const [id,job] of Object.entries(jobs)){
   classes[id]={name:job.name,parent:job.parent??secondParents[id],gate:job.gate,curve:job.curve,skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(job.curve??id)-1},(_,n)=>jobCost(n+1,job.curve??id))};
@@ -153,7 +153,7 @@ for(const [id,job] of Object.entries(jobs)){
     const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon??(manifest.icons[row.key.toLowerCase()]?"assets/"+manifest.icons[row.key.toLowerCase()]:undefined),jobs:[],max:row.max,requires:{},
       descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
     const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];
-    record.requires[id]=Object.entries(row.requires).map(([key,level])=>{
+    record.requires[id]=Object.entries(["high_bard","minstrel","troubadour"].includes(id)&&row.bardRequires||row.requires).map(([key,level])=>{
       const dependency=tree.find(r=>r.key===key);
       assert(dependency,key);
       return [dependency.id,level];
