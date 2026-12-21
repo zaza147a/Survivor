@@ -201,6 +201,13 @@ import {enchantChance,enchantText} from "./survivor-enchant.mjs";
 // Classify by the actual drop source, never by words in the card description.
 for(const [id,info] of Object.entries(manifest.cards))if(info.vtShop)
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,vtShop:true};
+for(const [id,item] of Object.entries(gear)){
+  const loc=q.survivorOriginalEquipment[id]?.Locations;
+  if(loc?.Left_Accessory||loc?.Right_Accessory||loc?.Both_Accessory){
+    const label=loc.Left_Accessory?"飾品(左) · 限左欄":loc.Right_Accessory?"飾品(右) · 限右欄":"通用飾品 · 左右皆可穿戴，僅可插通用卡片";
+    if(!item.desc.some(line=>line.startsWith(label.split(" · ")[0])))item.desc=[label,...item.desc];
+  }
+}
 for(const card of Object.values(cards))card.sources=card.vtShop?["一般"]:card.sealed?['封印王卡']:[];
 for(const m of Object.values(mobs))for(const drop of m.drops){
   if(drop.type!=='cards')continue;

@@ -642,3 +642,53 @@ test("a matching replay still cannot lose value, cards, an item or a character",
     assert.equal(saves.exportSoloSave(dst),local);
   });
 });
+
+import {capsuleReturnWrongCards} from "./survivor-capsule.mjs";
+test("legacy universal accessories refund once without repeated automatic cloud restore",async()=>{
+ const db=server(),src=storage("甲"),dst=storage();
+ db.account={id:"qa"};
+ const api={...saves,repairSave:capsuleReturnWrongCards};
+ const original={inventory:[{uid:"a",itemId:490704,refine:12,cards:[300467]},{uid:"b",itemId:491101,cards:[300467]}],cards:{300467:2},zeny:42};
+ src.setItem(account,JSON.stringify(original));
+ const first=cloudSync(db,src,api);
+ await first.compare(true);await first.upload();
+ assert.ok((await cloudSync(db,dst,api).compare(true)).restored);
+ for(let login=0;login<10;login++){
+   const w=JSON.parse(dst.getItem(account)),roster=JSON.parse(dst.getItem(characters));
+   assert.equal(api.repairSave(w,roster),login===0);
+   assert.equal(w.cards[300467],3);assert.equal(w.inventory[0].cards[0],null);
+   assert.equal(w.inventory[1].cards[0],300467);
+   dst.setItem(account,JSON.stringify(w));
+   const next=cloudSync(db,dst,api);
+   assert.ok(!(await next.compare(true)).restored);
+   assert.ok(next.linked);
+   if(login>=2)await next.upload(true);
+ }
+ assert.equal(db.row.revision,2);
+ assert.equal(JSON.parse(db.row.payload.data[account]).cards[300467],3);
+});
+
+test("choose local progress with an older incompatible card, then reconnect without restoring stale cloud data",async()=>{
+ const db=server(),source=storage("雲端"),local=storage("本機");
+ db.account={id:"qa"};
+ const api={...saves,repairSave:capsuleReturnWrongCards};
+ const previous=cloudSync(db,source,api);
+ await previous.compare();await previous.upload();
+ const w={inventory:[{uid:"one",itemId:490704,cards:[300467],refine:10}],cards:{300467:1},zeny:100};
+ local.setItem(account,JSON.stringify(w));
+ const choice=cloudSync(db,local,api);
+ await choice.compare();
+ assert.equal(choice.linked,false);
+ assert.equal(db.row.revision,1);
+ assert.ok(await choice.upload());
+ for(let i=0;i<10;i++){
+   const wallet=JSON.parse(local.getItem(account));
+   if(api.repairSave(wallet,JSON.parse(local.getItem(characters))))local.setItem(account,JSON.stringify(wallet));
+   const session=cloudSync(db,local,api),row=await session.compare(true);
+   assert.ok(!row.restored);assert.ok(session.linked);
+   if(session.local().identity!==row.identity)await session.upload(true);
+   assert.equal(db.row.revision,3);
+   assert.equal(JSON.parse(local.getItem(characters))[0].name,"本機");
+   assert.equal(JSON.parse(db.row.payload.data[account]).cards[300467],2);
+ }
+});

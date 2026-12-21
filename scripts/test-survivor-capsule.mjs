@@ -1073,13 +1073,15 @@ test("Akhet headgear and shoe cards apply the proper target and refine threshold
 });
 test("Guide of Dead cannot be inserted in a left accessory",()=>{
   const both={uid:"both",itemId:490669};
+  assert.equal(capsuleSlotAllowed({id:28510},"acc1"),false);
+  assert.equal(capsuleSlotAllowed({id:28510},"acc2"),true);
   assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300765]},300776),false);
   assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300776]},300765),false);
-  assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300765]},300766),true);
+  assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300765]},300766),false);
   assert.equal(capsuleCardFits({equipped:{}},{uid:"left",itemId:490097},300565),false);
   assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,300565),false);
   assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,4144),true);
-  assert.equal(capsuleCardFits({equipped:{acc2:"both"}},both,300565),true);
+  assert.equal(capsuleCardFits({equipped:{acc2:"both"}},both,300565),false);
 });
 test("Guide of Dead depends on the right accessory, base STR and level independently",()=>{
   for(const slot of ["acc1","acc2"])for(const level of [229,230])for(const str of [69,70]){
@@ -1440,12 +1442,14 @@ test("Accessory sides and legacy shared card refunds are idempotent",()=>{
     assert.equal(capsuleCardSide(id),side);
     const wallet={cards:{[id]:4},inventory:["left","right","free"].map(uid=>({uid,itemId:490704,refine:12,cards:[id]}))};
     const roster=[{equipped:{acc1:"left"}},{equipped:{acc2:"right"}}];
-    for(let i=0;i<2;i++)assert.equal(capsuleCardFits(roster[i],wallet.inventory[i],id),side==="acc"+(i+1));
+    for(let i=0;i<2;i++)assert.equal(capsuleCardFits(roster[i],wallet.inventory[i],id),false);
     assert.ok(capsuleReturnWrongCards(wallet,roster));
-    assert.deepEqual(wallet.inventory.map(item=>item.cards[0]),side==="acc1"?[id,null,id]:[null,id,id]);
+    assert.deepEqual(wallet.inventory.map(item=>item.cards[0]),[null,null,null]);
     assert.ok(wallet.inventory.every(item=>item.refine===12));
     assert.equal(capsuleReturnWrongCards(wallet,roster),false);
-    assert.equal(wallet.cards[id],5);
+    assert.equal(wallet.cards[id],7);
+    for(const [itemId,expected] of [[490097,"acc1"],[490818,"acc1"],[491101,"acc2"],[28510,"acc2"],[980106,"acc2"]])
+      assert.equal(capsuleCardFits({equipped:{}},{uid:"test",itemId},id),side===expected);
   }
 });
 

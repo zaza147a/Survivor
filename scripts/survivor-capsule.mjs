@@ -134,7 +134,7 @@ export function capsuleMerge(target,changes){
 
 export function capsuleCardFits(character,item,id){
   const side=capsuleCardSide(Number(id));
-  return !side||!!item&&capsuleSlotAllowed({id:item.itemId},side)&&capsuleCardsAllowSlot(item,side)&&
+  return !side||!!item&&(capsuleAccessorySide(item.itemId)===side)&&capsuleCardsAllowSlot(item,side)&&
     character.equipped?.[side==="acc1"?"acc2":"acc1"]!==item.uid;
 }
 import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};
@@ -156,7 +156,7 @@ export function capsuleReturnWrongCards(wallet,roster){
     for(const [i,id] of (item.cards??[]).entries()){
       const side=capsuleCardSide(id);
       if(!side)continue;
-      if((slot&&slot!==side)||!capsuleSlotAllowed({id:item.itemId},side)){
+      if((slot&&slot!==side)||capsuleAccessorySide(item.itemId)!==side){
         wallet.cards[id]=(wallet.cards[id]??0)+1;
         item.cards[i]=null;
         changed=true;
@@ -168,10 +168,19 @@ export function capsuleReturnWrongCards(wallet,roster){
 export function capsuleCardsAllowSlot(item,slot){
   return !item.cards?.some(id=>capsuleCardSide(id)&&capsuleCardSide(id)!==slot);
 }
+// A universal accessory fits either hand but does not have a dedicated card side.
+function capsuleAccessorySide(id){
+  if(typeof survivorOriginalEquipment!=="undefined"){
+    const loc=survivorOriginalEquipment[id]?.Locations;
+    return loc?.Left_Accessory?"acc1":loc?.Right_Accessory?"acc2":undefined;
+  }
+  // Standalone module tests use the same TW catalog without the compiled client.
+  const slot=frontierById[id]?.slot??baseGear.find(x=>x.id===id)?.slot??ltGear.find(x=>x.id===id)?.slot;
+  return slot==="飾品(左)"?"acc1":slot==="飾品(右)"||id===28510?"acc2":undefined;
+}
 export function capsuleSlotAllowed(def,slot){
-  if(def.id===491101||frontierById[def.id]?.series==="black"&&frontierById[def.id].partner)return slot==="acc2";
-  if(def.id===490097||def.id===490818)return slot==="acc1";
-  return true;
+  const side=capsuleAccessorySide(def.id);
+  return !side||slot===side;
 }
 
 export function capsulePerfectHit(game,roll){

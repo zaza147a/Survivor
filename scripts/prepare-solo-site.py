@@ -746,7 +746,7 @@ function survivorOriginalGearStats(item,refine){
     source += (ROOT / "scripts/survivor-card-effects.js").read_text()
     review = json.loads((ROOT / "scripts/survivor-card-review.json").read_text())
     source = "const survivorCollectionOnly=new Set(" + json.dumps([int(k) for k,v in review.items() if v.get("collection")]) + ");\n" + source
-    source = replace_once(source,'i.compound!==LE(o.slot)?','survivorCollectionOnly.has(Number(s))?d("目前無可用效果，僅供收藏。"):!capsuleCardFits(a,n,s)?d(capsuleCardSide(Number(s))==="acc2"?"此卡片限右飾品。":"此卡片限左飾品。"):i.compound!==LE(o.slot)?')
+    source = replace_once(source,'i.compound!==LE(o.slot)?','survivorCollectionOnly.has(Number(s))?d("目前無可用效果，僅供收藏。"):!capsuleCardFits(a,n,s)?d(capsuleCardSide(Number(s))==="acc2"?"此卡片限右飾品，不能插在通用飾品。":"此卡片限左飾品，不能插在通用飾品。"):i.compound!==LE(o.slot)?')
     source = replace_once(source,'return wt>0&&((ha=Zt[Ce])','return wt>0&&!survivorCollectionOnly.has(Ce)&&capsuleCardFits(t,P,Ce)&&((ha=Zt[Ce])')
     source = replace_once(source,'!r||l<0||(n.cards[l]=r','!r||survivorCollectionOnly.has(Number(r))||!capsuleCardFits(a,n,r)||l<0||(n.cards[l]=r')
     source = replace_once(source,'Zt[id].compound!==LE(gear.slot)','(survivorCollectionOnly.has(Number(id))||Zt[id].compound!==LE(gear.slot))')
@@ -3757,7 +3757,7 @@ try{
     source = replace_once(source, 'function BI(a){a={...a};',
                           'function BI(a){a={...a,record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0,...a.record}};')
     # Respect accessory card sides when equipping a dual-slot item.
-    source = replace_once(source, "const o=uI(n,a.job),i=", "const o=uI(n,a.job).filter(slot=>capsuleCardsAllowSlot(s,slot));if(!o.length)return;const i=")
+    source = replace_once(source, "const o=uI(n,a.job),i=", "const o=uI(n,a.job).filter(slot=>capsuleCardsAllowSlot(s,slot));if(!o.length||(n.slot==='acc'&&t&&!o.includes(t)))return;const i=")
     source = replace_once(source, "X&&W5(t.job,X,Da)&&", 'X&&W5(t.job,X,Da)&&capsuleCardsAllowSlot(P,Da)&&')
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
@@ -4689,6 +4689,9 @@ for (const [id, node] of Object.entries(Js)) {
             description = [f'基礎物理防禦力：{row.get("Defense", 0)}',
                            f'防具等級：{row.get("ArmorLevel", 1)}']
         description.append(f'穿戴需求：角色等級 {row.get("EquipLevelMin", 1)} 級')
+        for location, label in (("Left_Accessory","飾品(左)"),("Right_Accessory","飾品(右)"),("Both_Accessory","通用飾品（左右皆可穿戴，僅可插通用卡片）")):
+            if row.get("Locations", {}).get(location):
+                description.insert(0,label)
         parts = "".join(part for key, part in [("Head_Top","上"),("Head_Mid","中"),("Head_Low","下")] if row.get("Locations",{}).get(key))
         if len(parts)>1:
             entry["headLabel"]="頭"+parts
