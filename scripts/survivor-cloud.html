@@ -1,4 +1,15 @@
 <style>
+  #mailbox .chronicle-window{display:flex;flex-direction:column;width:min(620px,94vw);height:min(360px,90dvh)}
+  #mailbox .mb-body-wrap{flex:1;display:grid;gap:10px;grid-template-columns:minmax(150px,36%) 1fr;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+  #mailbox #mb-list,#mailbox #mb-read{min-height:0;max-height:100%;height:auto;overflow-y:auto}
+  #mailbox #mb-note{grid-column:1/-1}
+  #mailbox #mb-read>div{background:#f0f5ff;padding:10px;border-radius:7px;font-weight:600;color:#174487}
+  #mailbox #mb-list .ro-btn{display:block;width:100%;text-align:left;margin:3px 0;white-space:normal;overflow-wrap:anywhere}
+  #mailbox #mb-read{white-space:pre-line;line-height:1.65;overflow-wrap:anywhere;overflow:auto}
+  #mailbox #mb-read strong{color:#164a96;font-size:1.1em}
+  #mailbox #mb-note{height:auto;white-space:normal}
+  #mailbox [hidden]{display:none!important}
+  @media(max-width:540px){#mailbox .chronicle-window{height:min(490px,90dvh)}#mailbox .mb-body-wrap{display:flex;flex-direction:column}#mailbox #mb-list{max-height:22dvh}#mailbox #mb-read{flex:1;max-height:42dvh}}
   #save-cloud {width:min(410px,92vw);max-height:88dvh;overflow:auto;border:1px solid #7394d7;
     padding:0;border-radius:16px;color:#19305b;background:#f5f8ff;box-shadow:0 16px 60px #05163266;
     font:15px/1.55 system-ui,sans-serif;text-align:left}
@@ -48,8 +59,6 @@
         <button class="ro-btn small" id="cloud-refresh" type="button">重新比對</button>
         <button class="ro-btn small" id="cloud-logout" type="button">登出</button>
       </div>
-      <div class="cloud-row"><button class="ro-btn" type="button" id="cloud-mail">待領郵件</button></div>
-      <div id="cloud-letters"></div>
       <small>每個帳號保存全部角色。換裝、換卡等變更會立即排入上傳，一般關卡只在結算時同步成果，未完成的戰鬥僅能在原瀏覽器續玩。登入時自動比對版本與備份時間，首次綁定已有進度或雙方進度衝突時需確認。登出後本機角色仍會保留。</small>
     </section>
     <div id="cloud-status" role="status" aria-live="polite"></div>

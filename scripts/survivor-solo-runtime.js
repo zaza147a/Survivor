@@ -1156,7 +1156,7 @@ function survivorRaidExchangeDialog(route){
 }
 
 function survivorRegisterHardGuide(town,current,depart){
-  town.addNpc("hardGuide","npc_knight","高難地圖引導員","挑戰高難地圖",-560,496,5,()=>{
+  town.addNpc("hardGuide","npc_royalguard","高難地圖引導員","挑戰高難地圖",-560,496,5,()=>{
     const character=current();
     if(!character)return;
     EG(character,stage=>depart(character,stage));
@@ -1193,7 +1193,7 @@ function survivorRegisterHardGuide(town,current,depart){
   });
 }
 function survivorRegisterRaidGuide(town,current,depart){
-  town.addNpc("raidGuide","npc_tower","副本引導員","挑戰副本連戰",-652,408,7,()=>{
+  town.addNpc("raidGuide","npc_bishop","副本引導員","挑戰副本連戰",-652,408,7,()=>{
     const character=current();
     if(!character)return;
     EG(character,stage=>depart(character,stage));

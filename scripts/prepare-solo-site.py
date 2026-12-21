@@ -277,7 +277,7 @@ def prepare_client(client, ragx_items=None):
         shutil.copyfile(ROOT / "scripts/survivor-cloud.mjs", bundle.parent / "survivor-cloud.mjs")
         for name in ("survivor-room.mjs", "survivor-party.mjs"):
             shutil.copyfile(ROOT / "scripts" / name, bundle.parent / name)
-        source = ('import {mountCloud} from "./survivor-cloud.mjs";\n'
+        source = ('import {mountCloud,registerPostman} from "./survivor-cloud.mjs";\n'
                   'import {mountParty} from "./survivor-party.mjs";let survivorParty,survivorCloud;\n'
                   'import * as survivorSaveApi from "./survivor-solo-card-controls.mjs";\n'
                   'const survivorCloudConfig=' + json.dumps(dict(url=cloud_url, key=cloud_key)) + ';\n' + source)
@@ -3538,6 +3538,18 @@ function survivorCreditRunZeny(character,result){
     # Retire the disconnected in-bundle guide (including its +10 refine table).
     # The language selector S is also used by the error dialog.
     source = replace_once(source, 'const am=a=>document.getElementById(a),S=', 'const S=')
+    # Coordinates relative to the south bridge in Amatsu, 32 units per GAT cell.
+    positions = {
+        "captain": [-168,-176], "hardGuide": [-352,-176],
+        "raidGuide": [168,-176], "infiniteGuide": [352,-176],
+        "smith": [-128,32], "vendor": [-336,32],
+        "postman": [128,32], "librarian": [304,32],
+        "armory": [-304,240], "rebirth": [-144,240],
+        "capsule": [144,240], "sealed": [304,240],
+        "stylist": [-144,416], "petkeeper": [144,416],
+    }
+    source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){', 'addNpc(e,t,s,n,o,i,r,l){[o,i]=' + json.dumps(positions) + '[e]??[o,i];r=o<0?7:1;')
+    source = replace_once(source, 'this.spot(0,330)', 'this.spot(0,96)')
     source = replace_once(source, 've("mailbox"),t3(),o3()', 've("mailbox"),t3()')
     start = source.index(',qs=()=>Be.lang==="es"?"es-ES":')
     end = source.index('const r3="ros-license-panel"', start)
@@ -3564,6 +3576,8 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
+    if cloud_url:
+        source = replace_once(source,'ce.addNpc("vendor"', '((town)=>registerPostman(town,e,survivorCloud,()=>ce===town&&pc===a,()=>gt("mailbox"),()=>ve("mailbox"),()=>{Object.assign(e,st(a));tc(a)}))(ce),ce.addNpc("vendor"')
     source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:a.job==="super_novice"?"超級初學者":La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
@@ -4409,7 +4423,12 @@ for (const [id, node] of Object.entries(Js)) {
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
     button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">技能試玩與職業外觀</button>'
+    html = replace_once(html,'<b>Prontera</b><small>Plaza de la fuente</small>','<b>天津</b><small>城門大街</small>')
     if cloud_url:
+        html = html.replace('#presets, #mailbox,','#presets,')
+        html = replace_once(html, '<div class="ro-title">Cartero</div>', '<div class="ro-title">郵差 · 角色郵箱</div>')
+        html = replace_once(html, 'id="mb-claim" hidden>Recoger', 'id="mb-claim" hidden>領取附件')
+        html = replace_once(html, 'id="mb-close">Cerrar', 'id="mb-close">關閉')
         html = html.replace('#lobby-online, #party-frame,','#lobby-online,').replace('#trade, #party-wait,','#trade,')
         button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔 · 登入／註冊</button>' + button
         slot_info = '<div id="slot-info" class="info-panel"></div>'
@@ -5085,7 +5104,7 @@ def pack_startup(client: Path):
     entry = replace_once(entry, 'const s=Zn(e),[n,o]=await Promise.all([re.loadMap(Hf),Ta(Cn(e),e.look,Qs(e)),re.loadSheets(s?[Wo(oo(s))]:[])]);',
         'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入普隆德拉："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
         'const [n,o]=await Promise.all([track("地圖",re.loadMap(Hf)),track("角色",Ta(Cn(e),e.look,Qs(e))),track("寵物",re.loadSheets(s?[Wo(oo(s))]:[]))]);'
-        'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備普隆德拉場景…";')
+        'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備天津場景…";')
     entry = replace_once(entry, 'const i=ce=new mU(n,Oc(e),o,e.name,Es);', 'const i=attempt.city=ce=new mU(n,Oc(e),o,e.name,Es);')
     entry = replace_once(entry, 'const r=ce.world3d.whenReady();if(r.then(()=>ce===i&&ve("loading")),e.dev||r.then(()=>ce===i&&localJoinCity(i,e)),',
         'await i.world3d.whenReady();if(attempt!==survivorTownAttempt||ce!==i)return;await (e.dev||localJoinCity(i,e));if(attempt!==survivorTownAttempt||ce!==i)return;if(')
@@ -5128,12 +5147,17 @@ def main():
     regions = json.loads((ROOT / "scripts/survivor-region-release.json").read_text())["regions"]
     published = {code for codes in regions.values() for code in codes}
     def skip_parked_maps(directory, names):
+        if Path(directory) == ROOT / "client/assets/maps/prontera_plaza":
+            return [n for n in names if n != "water"]
         if Path(directory) == ROOT / "client/assets/terrain":
             return [name for name in names if name not in published]
         if Path(directory) == ROOT / "client/assets/atlas":
             return [name for name in names if name.endswith(".png") and Path(name).stem not in published]
         return []
     shutil.copytree(ROOT / "client", output, ignore=skip_parked_maps)
+    # Retain the lobby asset key for cached clients, reuse type-0 water frames.
+    plaza = output / "assets/maps/prontera_plaza"
+    shutil.copytree(ROOT / "assets/amatsu", plaza, dirs_exist_ok=True)
     # Alternate map IDs share a client terrain resource. Keep distinct spawn
     # records. Each pair has identical Divine Pride /img/map/raw PNG bytes.
     copied_terrain = {}

@@ -23,7 +23,39 @@ const server=createServer((req,res)=>{
   }
   if(path.endsWith("/main-B5fPZH1M.js")){
     res.setHeader("Content-Type","text/javascript");
-    return res.end(readFileSync(file,"utf8")+`
+    return res.end(readFileSync(file,"utf8").replace("registerPostman(town,e,survivorCloud,", "registerPostman(town,e,window.qaMail(survivorCloud),")+`
+// This fixture uses a local mail account, never a live multiplayer room.
+window.qaCalls=0;
+window.qaMail=cloud=>{
+ const {client,sync}=cloud;
+
+ if(window.qaCalls)return cloud;
+ const old=Object.getOwnPropertyDescriptor(client,"account");
+ window.qaExit=()=>{sync.pause();Object.defineProperty(client,"account",old)};
+ Object.defineProperty(client,"account",{configurable:true,value:{id:crypto.randomUUID(),username:"qa"}});
+ let row={payload:sync.local().payload,revision:1,updated_at:new Date().toISOString()};
+ client.read=async()=>row;
+ client.write=async(payload,rev)=>row={payload,revision:rev+1,updated_at:new Date().toISOString()};
+ client.mail=async id=>id!=="town-test"||window.qaCalls?[]:[
+  {id:"one",character_name:"測試",subject:"測試獎勵",summary:"Zeny × 100、MVP 轉蛋券 × 5、波利卡片 × 1"}];
+ client.claim=async(id,rev)=>{
+  if(id!=="one"||rev!==row.revision)throw Error("stale");
+  window.qaCalls++;
+  const next=structuredClone(row.payload),key="survivor-solo.account.v1";
+  const wallet=JSON.parse(next.data[key]);
+  wallet.mvpCapsules=(wallet.mvpCapsules||0)+5;
+  wallet.zeny+=100;
+  wallet.cards[4001]=(wallet.cards[4001]||0)+1;
+  next.data[key]=JSON.stringify(wallet);
+  return client.write(next,rev);
+ };
+ window.qaWallet=()=>[Pt().zeny,Pt().mvpCapsules,st("town-test").cards[4001]??0];
+ window.qaSynced=()=>sync.local().identity===sync.remote.identity;
+ window.qaLinked=sync.compare();
+ return cloud;
+};
+window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
+window.qaSpots=()=>ce.npcs.map(n=>[n.id,n.x-ce.center.x,n.y-ce.center.y]);
 window.stallNextCity=()=>{
  const load=re.loadMap.bind(re);
  re.loadMap=(key)=>{re.loadMap=load;return new Promise(resolve=>{window.finishLate=()=>resolve(load(key))})};
@@ -65,6 +97,48 @@ try{
   assert.ok(state.npc>0);
   assert.equal(requests,5);
   console.log("TOWN_RETRY_OK",state);
+  const spots=await page.evaluate(()=>window.qaSpots());
+  const manifest=JSON.parse(readFileSync(resolve(root,"assets/manifest.json"),"utf8"));
+  const sprites=new Set();
+  const hasCloud=await page.locator("#save-cloud").count();
+  const sources=readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")+
+    (hasCloud?readFileSync(resolve(root,"build/survivor-cloud.mjs"),"utf8"):"");
+  for(const [,id] of sources.matchAll(/\.addNpc\("[^"]+","(npc_[^"]+)"/g)){
+    const path=manifest.sprites[id];
+    const file=JSON.parse(readFileSync(resolve(root,"assets",path),"utf8")).image;
+    const pixels=readFileSync(resolve(root,"assets",path,"..",file)).toString("base64");
+    assert.ok(!sprites.has(pixels),"repeated NPC "+id);
+    sprites.add(pixels);
+  }
+  assert.equal(sprites.size,spots.length);
+  assert.equal(new Set(spots.map(([,x,y])=>x+","+y)).size,spots.length);
+  assert.equal(await page.locator("#lobby-place b").innerText(),"天津");
+  if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
+  console.log("TOWN_NPCS",JSON.stringify(spots));
+  if(await page.locator("#save-cloud").count()){
+    await page.evaluate(()=>window.qaLinked);
+    const before=await page.evaluate(()=>window.qaWallet());
+    await page.evaluate(()=>window.qaPost());
+    await page.locator("#mb-claim").waitFor({state:"visible",timeout:3000});
+    assert.match(await page.locator("#mb-read").innerText(),/波利卡片/);
+    assert.equal(await page.evaluate(()=>window.qaCalls),0);
+    if(process.env.MAIL_SHOT){await page.waitForTimeout(450);await page.screenshot({path:process.env.MAIL_SHOT})}
+    const size=page.viewportSize();
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForTimeout(250);
+    const bounds=await page.locator("#mb-claim").boundingBox();
+    assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=390&&bounds.y+bounds.height<=844);
+    await page.locator("#mb-claim").click();
+    await page.setViewportSize(size);
+    await page.waitForFunction(()=>document.getElementById("mb-note").textContent.includes("雲端已同步"),null,{timeout:4000});
+    assert.equal(await page.evaluate(()=>window.qaCalls),1);
+    assert.equal(await page.locator("#mb-list button").count(),0);
+    await page.locator("#mb-close").click();
+    assert.deepEqual(await page.evaluate(()=>window.qaWallet()),[before[0]+100,before[1]+5,before[2]+1]);
+    assert.ok(await page.evaluate(()=>window.qaSynced()));
+    await page.evaluate(()=>window.qaExit());
+    console.log("NPC_MAIL_OK");
+  }
   await page.evaluate(()=>window.enterTestCity());
   assert.equal(requests,5);
   assert.equal(await page.evaluate(()=>localStorage.getItem("qa-sentinel")),"unchanged");

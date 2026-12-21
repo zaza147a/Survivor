@@ -105,8 +105,8 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     async towerSubmit(hero_name,floors){
       return call("/rest/v1/rpc/survivor_tower_submit",{method:"POST",token:await token(),body:{hero_name,floors}});
     },
-    async mail(){
-      return call("/rest/v1/survivor_mail?select=id,character_name,subject&claimed_at=is.null",{token:await token()});
+    async mail(character){
+      return call("/rest/v1/survivor_mail?select=id,character_name,subject,summary&claimed_at=is.null&order=sent_at.desc,id.desc&character_id=eq."+encodeURIComponent(character),{token:await token()});
     },
     async claim(letter,expected){
       return call("/rest/v1/rpc/survivor_claim_mail",{method:"POST",token:await token(),body:{letter,expected}});
@@ -462,10 +462,6 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     el("who").textContent=user?"帳號 · "+user.username:"";
     if(!user)labelButtons(guest?"訪客 · 帳號登入":"帳號登入／訪客");
     for(const button of dialog.querySelectorAll("button:not(#cloud-close)"))button.disabled=loading;
-    if(el("letters").dataset.owner!==(user?.id??"")){
-      el("letters").replaceChildren();
-      el("letters").dataset.owner=user?.id??"";
-    }
     if(!user)return;
     let local;
     try{local=sync.local()}catch{}
@@ -575,28 +571,6 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     try{await client.logout();tell("已登出，本機存檔保留。")}
     catch{tell("本機已登出，伺服器未確認登出。",true)}
   });
-  el("mail").onclick=()=>task(async()=>{
-    const list=el("letters"),owner=client.account?.id;
-    list.replaceChildren();
-    if(!owner||!sync.linked||inBattle()||otherTab)throw Error("請先回到城鎮並完成存檔同步。");
-    const rows=await client.mail();
-    if(owner!==client.account?.id)return;
-    tell(rows.length?"領取後將同步並重新載入遊戲。":"目前沒有待領郵件。");
-    for(const row of rows){
-      const p=document.createElement("p"),button=document.createElement("button");
-      p.className="cloud-summary";
-      p.textContent=row.character_name+" · "+row.subject+" ";
-      button.type="button";button.className="ro-btn small";button.textContent="領取";
-      button.onclick=()=>task(async()=>{
-        const ready=()=>owner===client.account?.id&&!otherTab&&!inBattle()&&dialog.open;
-        if(!ready()||!confirm("領取給 "+row.character_name+" 的附件並重新載入？"))return;
-        await sync.claimMail(row.id,ready);
-        list.replaceChildren();
-        location.reload();
-      });
-      p.append(button);list.append(p);
-    }
-  });
   el("upload").onclick=()=>task(async()=>{
     if(inBattle())return;
     if(!confirm(sync.remote?"確定以本機進度取代這個帳號的雲端存檔？原本的雲端進度將無法復原。":"將這台裝置的全部角色與進度上傳到此帳號？"))return;
@@ -683,6 +657,85 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
        !sync.remote||sync.local().identity!==sync.remote.identity)
       throw Error("雲端尚未同步，請確認連線或重新登入。");
   }
-  return {client,sync,render,open,flushOffline,checking:()=>otherTab||loading||sync.busy,
+  async function collect(letter,valid){
+    if(!valid()||otherTab||inBattle()||!sync.linked)throw Error("請先回到城鎮並完成帳號同步。");
+    if(loading||sync.busy||!sync.remote||sync.local().identity!==sync.remote.identity)await flushOffline();
+    if(!valid()||otherTab||inBattle()||loading||sync.busy)throw Error("進度已變更，請重新開啟郵箱。");
+    loading=true;
+    try{
+      await sync.claimMail(letter,()=>valid()&&!otherTab&&!inBattle());
+    }finally{loading=false;render();schedule.resume()}
+  }
+  return {client,sync,render,open,flushOffline,collect,checking:()=>otherTab||loading||sync.busy,
     ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
+}
+
+// Use the original postman NPC and mailbox. Only Collect mutates the save.
+export function registerPostman(town,hero,cloud,active,show,hide,refresh){
+  const account=cloud.client.account?.id;
+  const valid=()=>active()&&!!account&&account===cloud.client.account?.id;
+  let request=0,claiming=false;
+  const alert=rows=>{if(valid())town.setNpcAlert("postman",rows.length>0)};
+  town.addNpc("postman","npc_postman","郵差","查看郵箱",211,910,0,async()=>{
+    if(claiming)return;
+    const byId=id=>document.getElementById("mb-"+id);
+    const list=byId("list"),read=byId("read"),note=byId("note"),claim=byId("claim"),close=byId("close");
+    const seq=++request;
+    let selected;
+    const dismiss=()=>{
+      if(claiming)return;
+      request++;window.removeEventListener("keydown",escape);hide();
+    };
+    const escape=ev=>{if(ev.key==="Escape")dismiss()};
+    window.addEventListener("keydown",escape);
+    close.onclick=dismiss;close.disabled=false;
+    claim.hidden=true;claim.disabled=false;
+    list.replaceChildren();read.replaceChildren();
+    note.textContent="正在讀取郵件…";
+    show();
+    if(!valid()){note.textContent="請先登入雲端帳號，再回城找郵差。";return}
+    const paint=rows=>{
+      alert(rows);
+      list.replaceChildren();read.replaceChildren();claim.hidden=true;
+      note.textContent=rows.length?"領取後立即存入雲端。":"目前沒有新郵件。";
+      for(const row of rows){
+        const b=document.createElement("button");
+        b.type="button";b.className="ro-btn";b.textContent=row.subject;
+        b.onclick=()=>{
+          if(claiming)return;
+          selected=row;
+          for(const item of list.children)item.classList.toggle("primary",item===b);
+          const title=document.createElement("strong"),to=document.createElement("p"),rewards=document.createElement("div");
+          title.textContent=row.subject;to.textContent="收件人　"+row.character_name;
+          rewards.textContent=row.summary||"角色專屬附件";
+          read.replaceChildren(title,to,rewards);claim.hidden=false;
+        };
+        list.append(b);
+      }
+      list.firstElementChild?.click();
+    };
+    try{
+      const rows=await cloud.client.mail(hero.id);
+      if(!valid()||seq!==request)return;
+      paint(rows);
+      claim.onclick=async()=>{
+        if(claiming||!valid()||seq!==request||!selected||claim.hidden)return;
+        const row=selected;
+        claiming=claim.disabled=close.disabled=true;
+        note.textContent="正在領取並同步雲端…";
+        try{
+          await cloud.collect(row.id,valid);
+          if(!valid())return;
+          claiming=false;
+          paint(rows.filter(r=>r.id!==row.id));
+          note.textContent="已領取「"+row.subject+"」，雲端已同步。";
+          refresh();
+        }catch{
+          claim.hidden=true;
+          note.textContent="領取未確認，請先比對雲端進度，確認角色及離線掛機狀態後再開啟郵箱。";
+        }finally{claiming=claim.disabled=close.disabled=false}
+      };
+    }catch{if(seq===request)note.textContent="郵箱讀取失敗，請確認登入狀態與網路後重試。"}
+  });
+  if(valid())cloud.client.mail(hero.id).then(rows=>{if(!request)alert(rows)}).catch(()=>{});
 }
