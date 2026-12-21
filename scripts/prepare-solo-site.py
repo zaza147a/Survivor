@@ -3799,6 +3799,9 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
     source = replace_once(source,'t.drawImage(d.sheet.canvas,c.x,c.y','t.drawImage(c.canvas??d.sheet.canvas,c.x,c.y')
     source += (capsule_dir/"wardrobe-art.js").read_text(encoding="utf8")
+    # Keep the alternate body, but resolve equipment through its original job.
+    source = replace_once(source,'t=kP(t);const i=b=>b?C0(b,0)','t=kP(t).replace(/_alt$/,"");const i=b=>b?C0(b,0)')
+    source = replace_once(source,'function aJ(t,e,a,o){var n,r,i;', 'function aJ(t,e,a,o){if(typeof e==="string")e=e.replace(/_alt$/,"");var n,r,i;')
     source = replace_once(source,'return{body:c,head:u,weapon:m,shield:h,cart:p,','const robe=await costumeLayers(a.wardrobe,r,f).catch(console.warn);return{robe,body:c,head:u,weapon:m,shield:h,cart:p,')
     source = replace_once(source,'return b&&f("shieldBack"','return mV.has(v)||f("robeBack",t.robe,!0),b&&f("shieldBack"')
     source = replace_once(source,'f("head",t.head,!0),t.headgear','f("head",t.head,!0),mV.has(v)&&f("robeFront",t.robe,!0),t.headgear')
@@ -5068,6 +5071,7 @@ def pack_startup(client: Path):
         'if(!res.ok)throw Error("Missing map file "+target);'
         'return target===url?res:new Response(res.body.pipeThrough(new DecompressionStream("gzip")))}'
         'async warmMap')
+    source = replace_once(source,'a.catch(()=>this.mapLoads.delete(e))','a.catch(()=>{if(this.mapLoads.get(e)===a)this.mapLoads.delete(e)})')
     start = source.index("async fetchMap(e){var o;")
     end = source.index("sheet(e){const a=this.sheets.get(e)", start)
     body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
@@ -5079,6 +5083,18 @@ def pack_startup(client: Path):
     shared.write_text(source, encoding="utf-8")
     main = client / "build/main-B5fPZH1M.js"
     entry = main.read_text(encoding="utf-8")
+    # Finish asset loading before opening the run (which can consume incense).
+    start = entry.index('W||prepareExpeditionAssets(re,Hf,')
+    end = entry.index('ve("loading"),Gt.hide(),Ht=a',start)
+    assert entry[start-1]==","
+    preload = entry[start:end]
+    entry = entry[:start-1] + ";" + entry[end:]
+    preload = replace_once(preload,',[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets(',
+        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>re.loadSheets(')
+    preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
+        ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
+    entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
+    entry = (ROOT / "scripts/survivor-stage.inc").read_text(encoding="utf-8") + "\n" + entry
     guard = (ROOT / "scripts/survivor-town.inc").read_text(encoding="utf-8")
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
     entry = replace_once(entry, '!ce&&await PR(a))return;', '!ce&&await PR(a)||attempt!==survivorTownAttempt)return;')

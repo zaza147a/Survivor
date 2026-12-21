@@ -1,7 +1,7 @@
 const directory=Ys+e+"/";
 const urls=["atlas.webp","shadow.webp","light.webp"].map(file=>directory+file);
 async function terrainFile(file){
-  const response=await fetch(directory+file);
+  const response=await fetch(directory+file,typeof AbortSignal.timeout==="function"?{signal:AbortSignal.timeout(40000)}:{});
   if(!response.ok)throw Error("Missing terrain "+directory+file);
   return response;
 }

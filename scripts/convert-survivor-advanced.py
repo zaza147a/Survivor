@@ -79,8 +79,10 @@ def save(name, data):
     (dest / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False))
 
 
-def body(job, sex, suffix):
+def body(job, sex, suffix, *, alternate=False):
     path = source / 'test/인간족/몸통' / suffix / (bodies[job]+'_'+suffix)
+    if alternate:
+        path = path.parent / 'costume_1' / (path.name + '_1')
     data = json.loads(path.with_suffix('.json').read_text())
     image = Image.open(path.with_suffix('.png')).convert('RGBA')
     indices = Image.open(path.with_suffix('.idx.png'))
@@ -120,6 +122,8 @@ def body(job, sex, suffix):
             dirs.append(frames)
         animation[name] = dict(delay=round(group[0]['delay']*25), dirs=dirs)
     sheet, rects = pack_sheet(pixels)
+    if alternate:
+        job += '_alt'
     base = job+'_'+sex
     Image.fromarray(sheet).save(dest/(base+'.png'))
     Image.fromarray(palette).save(dest/(base+'.pal.png'))
@@ -127,6 +131,25 @@ def body(job, sex, suffix):
          frames=[r+o for r,o in zip(rects,origins,strict=True)], actions=animation))
     catalog['bodies'].setdefault(job,{})[sex] = dict(json='advanced/'+base+'.json', palettes=1)
 
+
+if '--second-costumes' in sys.argv:
+    # Original GRF costume_1 outfits only. Respect the playable route's gender.
+    from ragx.grf import GrfArchive
+    from ragx.sprite_build import export_sprite
+    catalog = json.loads((dest/'catalog.json').read_text(encoding='utf8'))
+    bodies = dict(rune_knight='룬나이트', royal_guard='가드', ranger='레인져',
+                  guillotine_cross='길로틴크로스', shadow_chaser='쉐도우체이서',
+                  genetic='제네릭', sura='슈라', warlock='워록', wanderer='원더러',
+                  kagerou='kagerou', oboro='oboro')
+    with GrfArchive(sys.argv[sys.argv.index('--second-costumes')+1]) as grf:
+        for job, name in bodies.items():
+            for sex in catalog['bodies'][job]:
+                suffix = {'m':'남','f':'여'}[sex]
+                base = chr(92).join(('data','sprite','인간족','몸통',suffix,'costume_1',name+'_'+suffix+'_1'))
+                export_sprite(grf,base+'.act',base+'.spr',source/'test')
+                body(job,sex,suffix,alternate=True)
+    save('catalog.json',catalog)
+    sys.exit()
 
 if '--expanded' in sys.argv:
     from ragx.grf import GrfArchive

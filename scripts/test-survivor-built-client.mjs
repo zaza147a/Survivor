@@ -1380,7 +1380,9 @@ for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new 
     c.look.gender=gender;
     const before=q.Cn(c),job=q.Ju(c),baseline=q.K5(c);
     const ids=q.survivorCostumes(gender).flatMap(([,rows])=>rows.map(([id])=>id));
-    assert.equal(new Set(ids).size,gender==="f"?57:54);
+    assert.equal(new Set(ids).size,gender==="f"?67:63);
+    const alt=["rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","sura","warlock",...(gender==="f"?["wanderer","oboro"]:["kagerou"])];
+    assert.deepEqual(Array.from(ids).filter(id=>id.endsWith("_alt")).sort(),alt.map(id=>id+"_alt").sort());
     for(const id of ids){
       c.look.costume=id;
       assert.equal(q.Cn(JSON.parse(JSON.stringify(c))),id);
