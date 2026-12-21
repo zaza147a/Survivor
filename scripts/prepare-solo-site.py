@@ -5094,6 +5094,9 @@ def pack_startup(client: Path):
                           "const a=await Vo.get().fetch(t,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
     source = replace_once(source, "o.src=t,o.complete?r(o):(o.onload=()=>{r(o)},o.onerror=i)",
                           'o.src=t;if(o.complete&&o.naturalWidth)return r(o);const timer=setTimeout(()=>{o.src="";i(Error("Image timeout"))},30000);o.onload=()=>{clearTimeout(timer);r(o)};o.onerror=e=>{clearTimeout(timer);i(e)}')
+    audio = (ROOT / "scripts/survivor-map-audio.inc").read_text(encoding="utf-8")
+    source = replace_once(source, 'const a=[...Ma.sounds.keys()],o=()=>{const s=a.shift();return s===void 0?Promise.resolve():this.loadBuffer(s).then(o)};o(),o()', 'this.warmScene()')
+    source = replace_once(source, 'loadBuffer(e){const a=this.loading.get(e);', audio+'loadBuffer(e){const a=this.loading.get(e);')
     source = replace_once(source, "fetch(o).then(r=>r.arrayBuffer()).then(r=>s.decodeAudioData(r))",
         'fetch(o).then(r=>o.endsWith(".wav.pack")?new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():r.arrayBuffer()).then(r=>s.decodeAudioData(r))')
     plaza = root / "maps/prontera_plaza"

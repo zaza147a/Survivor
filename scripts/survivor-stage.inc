@@ -50,6 +50,7 @@ async function survivorStageAssets(id,name,map,load,timeout=45000){
 }
 
 async function survivorLoadBattleSheets(manager,ids){
+  if(typeof H!=="undefined")H.warmScene?.(ids);
   const pending=[...new Set(ids)].filter(id=>manager.sheetInfo(id)?.loaded===false);
   await manager.loadSheets(pending);
   // A lazy texture may resolve without an image after a failed download.

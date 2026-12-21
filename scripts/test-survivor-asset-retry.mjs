@@ -58,3 +58,24 @@ test("battle uploads are bounded and remain optional",async()=>{
   env.Es.renderer.texture.initSource=()=>{throw Error("renderer unavailable")};
   await env.survivorPrimeBattleTextures(manager,[1]);
 });
+test("audio prioritizes current mobs and skips other maps even on quick changes",async()=>{
+  const sheet=key=>({actions:{attack:{sounds:{0:key,1:key}}}});
+  const sheets=new Map([["poring",sheet("pink")],["drops",sheet("orange")],["crab",sheet("sea")]]);
+  const Ma={sheets,sheetInfo:id=>sheets.get(id),sounds:new Map(["sea","pink","orange","hit","bell"].map(k=>[k,k]))};
+  const method=readFileSync(new URL("survivor-map-audio.inc",import.meta.url),"utf8");
+  const player=vm.runInNewContext("({"+method+"})",{Ma});
+  const calls=[],pending=[];
+  Object.assign(player,{loading:new Map(),buffers:new Map(),loadBuffer(id){
+    calls.push(id);
+    const p=new Promise(resolve=>pending.push(resolve));this.loading.set(id,p);return p;
+  }});
+  player.warmScene(["crab"]);assert.equal(calls.length,0);
+  player.ctx={};player.warmScene(["poring","poring"]);
+  assert.deepEqual(calls,["pink","hit"]);
+  player.warmScene(["crab"]);player.warmScene(["drops"]);
+  pending.shift()();await new Promise(setImmediate);
+  assert.deepEqual(calls,["pink","hit","orange"]);
+  pending.shift()();await new Promise(setImmediate);
+  assert.deepEqual(calls,["pink","hit","orange","bell"]);
+  for(const done of pending)done();
+});
