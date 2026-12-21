@@ -3545,11 +3545,11 @@ function survivorCreditRunZeny(character,result){
     # Compensate for perspective at the default camera. Nameplates target
     # two 163 px column gaps and 157 px row spacing at 1280x720.
     rows = [
-        (-142, 98, [("captain",-366),("hardGuide",-203),("smith",203),("vendor",366)]),
-        (87, 105, [("raidGuide",-333),("infiniteGuide",-185),("armory",185),("rebirth",333)]),
-        (279, 110, [("stylist",-306),("petkeeper",-169),("sealed",169),("capsule",305)]),
-        (444, 119, [("postman",156)]),
+        (-142, 98, [("infiniteGuide",-366),("hardGuide",-203),("smith",203),("vendor",366)]),
+        (87, 105, [("raidGuide",-333),("captain",-185),("sealed",185),("rebirth",333)]),
+        (279, 110, [("stylist",-306),("petkeeper",-169),("postman",169),("capsule",305)]),
     ]
+    source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
     source = replace_once(source, ',ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3())', '')
     source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){',
@@ -3896,6 +3896,7 @@ function survivorPersistRepair(wallet,heroes){
     apostles = {"27322":"魔神使徒阿哈特卡片","27323":"魔神使徒許乃任卡片"}
     card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
+    card_defs.append('de(27262,"raid_2564","accessory",1,[]);')
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
         if entry["card"] is None or entry["card"] in registered_cards:
@@ -4550,6 +4551,8 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
+    asset_catalog["cards"]["27262"] = {"name":"狄瓦伊卡片", "image":"cards/sealed-back.png",
+        "description":["無屬性、暗屬性魔法傷害 +20%。"]}
     for cid, name in (captain_cards | apostles).items():
         asset_catalog["cards"][cid]={"name":name,"image":f"cards/{cid}.png","description":[]}
     for row in sealed_meta:

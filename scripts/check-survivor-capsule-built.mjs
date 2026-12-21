@@ -367,6 +367,11 @@ export function verifyCapsuleGear(q){
     for(const element of ["fire","earth"])
       assert.equal(fairy.affinityRates.magicAttackElement[element]- (stone.affinityRates.magicAttackElement[element]??0),20);
     console.log("FOREST_FAIRY_OK");
+    const dwigh=combination([490704,0,27262]);
+    assert.equal(dwigh.traitValues.SPL-stone.traitValues.SPL,5);
+    assert.equal(dwigh.affinityRates.magicDamageClass.all,15);
+    for(const element of ["neutral","dark"])
+      assert.equal(dwigh.affinityRates.magicAttackElement[element]-(stone.affinityRates.magicAttackElement[element]??0),20);
     const load=(a,b,c)=>{
       const ch=make();
       wear(ch,490704,0,[a]);wear(ch,490669,0,[b]);wear(ch,480554,0,[c]);

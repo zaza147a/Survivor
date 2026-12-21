@@ -143,6 +143,9 @@ export function recyclerPools(monsters,items,fieldMonsters,usable){
       if(!bosses.has(t.Id))mini.add(t.Id);
     }
   }
+  // Fenrir also drops Dwigh. Only Fenrir's own card belongs to MVP exchange.
+  const dwigh=items.Dy_Card;
+  if(dwigh?.category==="card"&&usable(dwigh.Id)&&!inputs.has(dwigh.Id))mini.add(dwigh.Id);
   return {boss:[...mini],field:[...field],inputs};
 }
 export function recyclerDraw(w,pools,entries=null,rng=Math.random,target=null){

@@ -136,10 +136,9 @@ try{
   if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
   console.log("TOWN_NPCS",JSON.stringify(spots));
   const groups=[
-    ["captain","hardGuide","smith","vendor"],
-    ["raidGuide","infiniteGuide","armory","rebirth"],
-    ["stylist","petkeeper","sealed","capsule"],
-    ...(hasCloud?[["postman"]]:[])
+    ["infiniteGuide","hardGuide","smith","vendor"],
+    ["raidGuide","captain","sealed","rebirth"],
+    ["stylist","petkeeper",...(hasCloud?["postman"]:[]),"capsule"]
   ];
   assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
   assert.ok(statSync(resolve(root,"wiki.html")).size>0);
@@ -160,7 +159,7 @@ try{
   for(const [i,row] of grid.entries()){
     for(const [j,label] of row.entries()){
       assert.equal(label.interaction,"function");
-      const col=row.length===1?2:j;
+      const col=i===2&&!hasCloud&&j===2?3:j;
       assert.ok(Math.abs(label.x-grid[0][col].x)<6,"column alignment");
       assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
     }
