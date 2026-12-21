@@ -1323,7 +1323,7 @@ function survivorSignumDefense(enemy,stats){
   return stats;
 }
 function survivorEffectiveMonsterStats(game, enemy, original) {
-  const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
+  const agiPenalty = (survivorSuitonAt(game, enemy)?.agiPenalty ?? 0) + (enemy.adoramusUntil>game.time?enemy.adoramusAgi:0);
   const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus, enemy.upperEffects?.WL_MARSHOFABYSS);
   if(enemy.upperFreezingUntil>game.time)stats.hardDef-=Math.trunc(stats.hardDef/10);
@@ -4522,6 +4522,7 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  if(character.upperJob==="cardinal"&&[540081,400537].every(id=>equipped.some(({inst})=>inst.itemId===id&&inst.equipmentGrade==="A")))grants.ABC_UNLUCKY_RUSH=3;
   if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;
   if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);
   if(character.job==="super_novice"&&equipped.some(({inst})=>inst.itemId===500007&&inst.refine>=11)){
@@ -4598,6 +4599,7 @@ function survivorSupportSelection(character,ranks){
 function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
  if(!s)return false;
+ if(["AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
  if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
  if(s.kind==="highSupport")return !s.key.endsWith("STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
  return ["spear_quicken","fury"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);

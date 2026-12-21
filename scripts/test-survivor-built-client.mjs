@@ -45,7 +45,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,166);
+assert.equal(machineRows.length,172);
 for(const id of [22071,470354])assert.ok(wiki.gear[id].capsule&&wiki.gear[id].name.startsWith("尼羅河貴族高跟鞋"));
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
@@ -407,7 +407,7 @@ const manifest=json('manifest.json');
  const items=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='radiance');
  const catalog=json('capsule/catalog.json');
  const {createHash}=await import('node:crypto');
- assert.equal(items.length,25);
+ assert.equal(items.length,27);
  for(const t of items){
   const entry=manifest.items[t.id],source=catalog[t.id];
   assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
@@ -1397,8 +1397,8 @@ for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new 
     c.look.gender=gender;
     const before=q.Cn(c),job=q.Ju(c),baseline=q.K5(c);
     const ids=q.survivorCostumes(gender).flatMap(([,rows])=>rows.map(([id])=>id));
-    assert.equal(new Set(ids).size,gender==="f"?67:63);
-    const alt=["rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","sura","warlock",...(gender==="f"?["wanderer","oboro"]:["kagerou"])];
+    assert.equal(new Set(ids).size,gender==="f"?71:67);
+    const alt=["arch_bishop","rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","sura","warlock",...(gender==="f"?["wanderer","oboro"]:["kagerou"])];
     assert.deepEqual(Array.from(ids).filter(id=>id.endsWith("_alt")).sort(),alt.map(id=>id+"_alt").sort());
     for(const id of ids){
       c.look.costume=id;
@@ -1777,7 +1777,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro"].includes(job))||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro"].includes(job));
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Priest"].includes(job))||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Priest"].includes(job));
       if(locked||original.SubType==="Musical"&&(original.Classes?.All_Third||original.Classes?.Fourth)||[1690,1694].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
@@ -2113,6 +2113,21 @@ function verifyStartingCombatAndMonsterStats() {
     for(const [id,note] of Object.entries(regionalNotes)){
       assert.ok(manifest.items[id].description.includes(note),id);
       assert.ok(wiki.gear[id].desc.includes(note),id);
+    }
+    {
+      const c=paceCharacter(q,"priest","cardinal");
+      c.level=285;c.equipped={};
+      const book=gear(540081),hat=gear(400537);
+      c.inventory=[book,hat];
+      const rank=()=>q.survivorEquipmentGrantedRanks(c,null,false,q.survivorAttackCard).ro_abc_unlucky_rush;
+      for(const item of c.inventory){
+        item.equipmentGrade="A";
+        q.X5(c,item.uid,q.Ae[item.itemId].slot);
+      }
+      assert.equal(rank(),3);
+      hat.equipmentGrade="B";assert.equal(rank(),undefined);
+      hat.equipmentGrade="A";assert.equal(rank(),3);
+      delete c.equipped[q.Ae[540081].slot];assert.equal(rank(),undefined);
     }
     const unchanged=[];
     let scripts=0;
@@ -3290,7 +3305,8 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
- const solo=upperJob==="trouvere"?["tr_pron_march","tr_musical_interlude","tr_jawaii_serenade","tr_mystic_symphony",...(mode==="sonata"?["tr_kvasir_sonata"]:[])]:
+ const solo=job==="priest"?["hp_assumptio",...(upperJob?["ab_secrament","ab_expiatio","ab_highnessheal"]:[]),...(upperJob==="cardinal"?["cd_competentia","cd_argutus_vita","cd_argutus_telum","cd_benedictum","cd_religio"]:[])]:
+  upperJob==="trouvere"?["tr_pron_march","tr_musical_interlude","tr_jawaii_serenade","tr_mystic_symphony",...(mode==="sonata"?["tr_kvasir_sonata"]:[])]:
   upperJob==="wanderer"?["wa_swing_dance","wa_symphony_of_lover","wa_moonlit_serenade","wm_dance_with_wug","wm_lerads_dew","wm_frigg_song","wm_sircleofnature","wm_unlimited_humming_voice"]:
   upperJob==="kagerou"||upperJob==="oboro"?["ko_izayoi","ko_meikyousisui","ko_kahu_enten","ko_hyouhu_hubuki","ko_dohu_koukai","ko_kazehu_seiran",...(upperJob==="oboro"?["ob_zangetsu"]:[])]:
   upperJob==="shinkiro"||upperJob==="shiranui"?["ko_hyouhu_hubuki","ss_four_charm"]:
@@ -3305,6 +3321,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  game.spawnHold=true;game.god=true;game.expNext=1e12;
  game.walk.lineClear=game.walk.walkable=()=>true;
  const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});enemy.hp=enemy.maxHp=1e9;
+ if(job==="priest"&&upperJob&&on)game.hp=1;
  const actions=[],commit=game.survivorCommitAttack;const intervals=[];
  game.survivorCommitAttack=w=>{
    const before=game.survivorAttackReadyAt;
@@ -3342,7 +3359,12 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
    assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
  }
  if(solo.length||job==="monk"||job==="wizard")for(const row of ids){
-   const blocked=["ro_wa_symphony_of_lover","ro_wa_moonlit_serenade","ro_wm_lerads_dew","ro_wm_sircleofnature","ro_wm_unlimited_humming_voice","ro_ko_dohu_koukai","ro_ko_kazehu_seiran"].includes(row.id)||row.id==="ro_ko_hyouhu_hubuki"&&solo.includes("ko_kahu_enten");
+   if(row.id==="ro_ab_highnessheal"){
+   assert.equal(actions.some(([id])=>id===row.id),on,label);
+   assert.equal(game.survivorPermanentSkills.has(row.id),false);
+   continue;
+  }
+  const blocked=["ro_wa_symphony_of_lover","ro_wa_moonlit_serenade","ro_wm_lerads_dew","ro_wm_sircleofnature","ro_wm_unlimited_humming_voice","ro_ko_dohu_koukai","ro_ko_kazehu_seiran"].includes(row.id)||row.id==="ro_ko_hyouhu_hubuki"&&solo.includes("ko_kahu_enten");
    assert.equal(game.survivorPermanentSkills.has(row.id),on&&!blocked,row.id);
  }
  assert.ok(times[0]<.05,label);
@@ -6631,7 +6653,7 @@ if(process.env.SURVIVOR_EXPANDED_AUDIT){
  writeFileSync(process.env.SURVIVOR_EXPANDED_AUDIT,JSON.stringify(skills,null,2));
 }
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,452);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,497);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);

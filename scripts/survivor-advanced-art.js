@@ -1,7 +1,7 @@
 // Visual keys must never become equipment, job-progress or save identifiers.
 const survivorHighBodies = {
   knight:"lord_knight", crusader:"paladin", hunter:"sniper",
-  assassin:"assassin_cross", rogue:"stalker", alchemist:"creator", monk:"champion", wizard:"high_wizard"
+  assassin:"assassin_cross", rogue:"stalker", alchemist:"creator", priest:"high_priest", monk:"champion", wizard:"high_wizard"
 };
 function survivorBody(c){
   if(c.upperJob)return c.upperJob;
@@ -23,6 +23,7 @@ function survivorMountArtPreview(){
   if(!re.manifest.advancedJobs)return;
   const jobs={};
   for(const [base,body] of Object.entries(survivorHighBodies)){
+    if(re.manifest.advancedJobs[body])continue;
     const rows=survivorHighData.jobs[base];
     jobs[body]={label:advancedNames[base],skills:Object.fromEntries(rows.map(row=>[
       row.key.toLowerCase(),{name:row.name,passive:["ASC_KATAR","ASC_CDP","ST_PRESERVE"].includes(row.key),

@@ -118,7 +118,7 @@ function survivorResolveCard(card,c,host,equipped){
     case 300467:case 300468:return result(flat(id===300467?"ShortAtkRate":"LongAtkRate",15)+flat("Critical",stat("luk")>=90?-15:0));
     case 300473:case 300474:return result(flat(id===300474?"ShortAtkRate":"LongAtkRate",30+5*Math.floor(r/3))+flat("Critical",-5*div("luk",20))+
       (survivorOriginalEquipment[host.itemId]?.ArmorLevel===2?"bonus2 bAddClass,Class_Boss,10;":""));
-    case 4363: // Assumptio is unavailable. Preserve the original armor combination.
+    case 4363: // Assumptio is resolved on incoming hits in upperIncoming.
     case 4112: // Silence immunity is inactive.
     case 4148:return {...card,Script:""};
     case 300200:return result(magic("Water",10+2*r+(r>=15?10:0)));

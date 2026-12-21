@@ -480,6 +480,36 @@
       "Dagger": -5,
       "Huuma": -10,
       "Shield": -3
+    },
+    "high_priest": {
+      "Fist": 154,
+      "Mace": -3,
+      "2hMace": -8,
+      "Staff": -20,
+      "Knuckle": -20,
+      "Book": -4,
+      "2hStaff": -20,
+      "Shield": -5
+    },
+    "arch_bishop": {
+      "Fist": 149,
+      "Mace": 0,
+      "2hMace": 0,
+      "Staff": -15,
+      "Knuckle": -5,
+      "Book": 1,
+      "2hStaff": -10,
+      "Shield": -5
+    },
+    "cardinal": {
+      "Fist": 149,
+      "Mace": 0,
+      "2hMace": 0,
+      "Staff": -15,
+      "Knuckle": -5,
+      "Book": 1,
+      "2hStaff": -10,
+      "Shield": -5
     }
   }
 }

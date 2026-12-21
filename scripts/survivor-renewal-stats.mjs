@@ -1020,6 +1020,7 @@ export function renewalWeaponSelfStatus(game,hit,damage,rng=Math.random){
 // Supported, unconditional skill damage modifiers from original equipment scripts.
 // Explicit Renewal weapon effects from item_db_equip. No script evaluation.
 const pinnedSkillWeapons={
+  "590006": ".@r=getrefine();bonusbUnbreakableWeapon;bonus2bSkillAtk,\"AB_DUPLELIGHT_MELEE\",15;bonus2bSkillAtk,\"AB_DUPLELIGHT_MAGIC\",15;bonusbMatk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"AB_DUPLELIGHT_MELEE\",20;bonus2bSkillAtk,\"AB_DUPLELIGHT_MAGIC\",20;}if(.@r>=9){bonusbAspdRate,10;}if(.@r>=11){bonus2bSkillFixedCast,\"AB_DUPLELIGHT\",-500;bonus2bSkillAtk,\"AB_DUPLELIGHT_MELEE\",35;bonus2bSkillAtk,\"AB_DUPLELIGHT_MAGIC\",35;}",
   "1433": ".@r=getrefine();bonus2bSkillAtk,\"LG_CANNONSPEAR\",20+(.@r/2*3);bonus2bSkillAtk,\"LG_BANISHINGPOINT\",20+(.@r/2*3);",
   "1435": "bonusbMaxSP,-100;bonus2bSkillAtk,\"LG_CANNONSPEAR\",10+(getrefine()*3);",
   "700007": ".@r=getrefine();bonus2bSkillAtk,\"RA_ARROWSTORM\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RA_ARROWSTORM\",10;}if(.@r>=9){bonus2bSkillCooldown,\"RA_ARROWSTORM\",-1000;}if(.@r>=11){bonus2bSkillAtk,\"RA_ARROWSTORM\",15;}",
@@ -1036,7 +1037,13 @@ export function renewalSkillWeaponBonuses(equipped,catalog){
   const id=Number(inst.itemId),r=inst.refine??0;
   if(!Number.isInteger(r)||r<0||r>20)continue;
   if(!pinnedSkillWeapons[id]||catalog[id]?.Script?.replace(/\s/g,"")!==pinnedSkillWeapons[id])continue;
-  if(id===1433){
+  if(id===590006){
+   // Both forms of Duple Light use the same parent skill in combat.
+   bonus("AB_DUPLELIGHT",15+(r>=7?20:0)+(r>=11?35:0));
+   out.matk+=12*Math.floor(r/3);
+   if(r>=9)out.aspd+=10;
+   if(r>=11)out.skillFixedRate={AB_DUPLELIGHT:50}; // TW itemInfo
+  }else if(id===1433){
    for(const k of ["LG_CANNONSPEAR","LG_BANISHINGPOINT"])bonus(k,20+Math.floor(r/2)*3);
   }else if(id===1435)bonus("LG_CANNONSPEAR",10+3*r);
   else if(id===510008){

@@ -102,6 +102,10 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ AB_JUDEX:r=>lv(300+70*r),AB_ADORAMUS:r=>lv(800+200*r),
+ CD_ARBITRIUM:r=>lv(1100*r+287),CD_FRAMEN:r=>lv(1350*r+123),CD_DIVINUS_FLOS:r=>lv(4000*r+1110),
+ CD_PNEUMATICUS_PROCELLA:r=>lv(590+2100*r),CD_EFFLIGO:r=>lv(1650*r+465),CD_PETITIO:r=>lv(1550*r+275),
+ CD_PUNITIO:r=>lv(1625+550*r),CD_LEX_EXPIATRIX:r=>lv(2205+1000*r),
  // kRO 285 draft, 237 Base, 55 POW, 37 CON and maxed prerequisites.
  DK_SERVANT_W_CLEAVE:r=>lv(575+750*r),IG_SHIELD_SLAM:r=>lv(4275+4000*r),
  BO_RAMPANT_VINE:r=>lv(1675+700*r),ABC_PHANTOM_DAGGER:r=>lv(7275+1150*r),
@@ -358,12 +362,13 @@ for(const key of Object.keys(upperAttack)){
   const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=({SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
+  const pulses=({CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
   if(key==="AG_ASTRAL_STRIKE")for(let i=0;i<12;i++)wanted.push([Math.round((650+rank*10+123)*2.37),1]);
   if(key==="WL_CHAINLIGHTNING")for(let i=1;i<4;i++)wanted.push([Math.round(rate)-100*i,1]);
+  if(key==="CD_ARBITRIUM")wanted[1]=[lv(1850*rank+410),1];
   if(key==="WL_HELLINFERNO")wanted[1]=[Math.round(600*rank*2.37),3];
   if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),2];
   if(key==="TR_ROSEBLOSSOM")wanted.push([Math.round((250+2800*rank+555)*2.37),1]);
@@ -766,7 +771,7 @@ for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHA
 // Vary only Base Lv. Test the unregistered Nature Rage formula separately.
 {
  const attacks=Object.values(rows).filter(s=>s.kro&&upperAttack[s.key]);
- assert.equal(attacks.length,16);
+ assert.equal(attacks.length,18);
  for(const s of [...attacks,{key:"AT_NATURE_RAGE",kro:6643,max:5,magic:true,hits:5}]){
   const g=setup(s.key,false);
   const ratio=level=>{g.charExp.level=level;return upperProfile(g,s,s.max).ratio};

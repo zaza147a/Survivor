@@ -12,6 +12,10 @@ const upperFuture285={
  SOA_FIELD_OF_KIRIN:[850,1550,7]
 };
 const upperAttack={
+ AB_JUDEX:[300,70],AB_ADORAMUS:[800,200],
+ CD_ARBITRIUM:[0,1000,7],CD_FRAMEN:[0,1300,3],CD_DIVINUS_FLOS:[0,4000,10],
+ CD_EFFLIGO:[0,1650,7],CD_PETITIO:[0,1050,5],CD_PNEUMATICUS_PROCELLA:[150,2100,10],
+ CD_PUNITIO:upperFuture285.CD_PUNITIO,CD_LEX_EXPIATRIX:upperFuture285.CD_LEX_EXPIATRIX,
  DK_SERVANT_W_CLEAVE:[300,750,5], IG_SHIELD_SLAM:[1000,4000,5],
  BO_RAMPANT_VINE:[1000,700,5], ABC_PHANTOM_DAGGER:[7000,1150,5],
  AG_WRAITH_DASH:[3000,4000], IQ_BROKENHEAVEN:[2450,1100,5],
@@ -105,6 +109,8 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ HP_MANARECHARGE:"未開放 SP 消耗",AB_ANCILLA:"未開放製作與使用安希拉道具",
+ AB_CONVENIO:"單人模式沒有可召集的隊友",
  WM_RANDOMIZESPELL:"僅能解除其他玩家的高級合奏",PR_MAGNIFICAT:"未開放 SP 回復",MG_SRECOVERY:"未開放 SP 回復",NJ_NINPOU:"未開放 SP 回復",
  WM_SONG_OF_MANA:"未開放 SP 回復",DC_UGLYDANCE:"限有 SP 的敵方玩家",MO_ABSORBSPIRITS:"未開放 SP 與氣彈吸取",
  CH_SOULCOLLECT:"已按滿氣彈計算，不消耗氣彈",BS_REPAIRWEAPON:"未開放裝備損壞",
@@ -164,6 +170,13 @@ function upperRangedBonus(ext){
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
 const upperBuff={
+ PR_SLOWPOISON:{slowPoison:1},HP_ASSUMPTIO:{assumptio:1},HP_BASILICA:{basilica:1},HP_MEDITATIO:{meditation:1},
+ AB_CLEMENTIA:{clementia:1},AB_CANTO:{canto:1},AB_CHEAL:{},AB_EPICLESIS:{epiclesis:1},AB_PRAEFATIO:{},
+ AB_LAUDAAGNUS:{agnus:1},AB_LAUDARAMUS:{ramus:1},AB_RENOVATIO:{renovatio:1},AB_HIGHNESSHEAL:{},
+ AB_EXPIATIO:{expiatio:1},AB_DUPLELIGHT:{duple:1},AB_SECRAMENT:{secrament:1},AB_OFFERTORIUM:{offertorium:1},
+ CD_REPARATIO:{},CD_MEDIALE_VOTUM:{mediale:1},CD_MACE_BOOK_M:{maceBook:1},CD_ARGUTUS_VITA:{vita:1},
+ CD_ARGUTUS_TELUM:{telum:1},CD_PRESENS_ACIES:{acies:1},CD_FIDUS_ANIMUS:{fidus:1},
+ CD_COMPETENTIA:{competentia:1},CD_DILECTIO_HEAL:{},CD_RELIGIO:{religio:1},CD_BENEDICTUM:{benedictum:1},
  SHC_VENOMIGNITION:{venomIgnition:1},WH_PRIMED_TRAP:{primedTrap:1},
  SS_SHINKIROU_GUNSHU:{},SS_NOBORU:{noboru:1},BO_CREEPER:{creeper:1},
  IQ_FIRST_FAITH_POWER:{faithChapter:1},IQ_JUDGE:{judgeChapter:1},IQ_THIRD_EXOR_FLAME:{flameChapter:1},
@@ -199,6 +212,7 @@ const upperBuff={
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
 };
 const upperControl={
+ AB_ORATIO:{mark:true},AB_SILENTIUM:{},AB_VITUPERATUM:{mark:true},AB_CLEARANCE:{},
  CG_TAROTCARD:{},KO_HAPPOKUNAI:{mark:true},KG_KYOMU:{},SS_SHINKIROU:{mark:true},TR_GEF_NOCTURN:{},TR_AIN_RHAPSODY:{},TR_ROKI_CAPRICCIO:{},TR_NIPELHEIM_REQUIEM:{},
  WM_POEMOFNETHERWORLD:{root:1},WM_VOICEOFSIREN:{},WM_LULLABY_DEEPSLEEP:{},WM_GLOOMYDAY:{},
  KO_MUCHANAGE:{mark:true},KO_ZENKAI:{},KO_MAKIBISHI:{mark:true},KO_GENWAKU:{},OB_AKAITSUKI:{},SS_AKUMUKESU:{mark:true},
@@ -314,6 +328,8 @@ function survivorRegisterUpper(){
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
  const special={
+  CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
+  CD_LEX_EXPIATRIX:"每段另加靈魂忠誠等級 × 50%，神聖權能期間每級倍率改為 1350%。",
   BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
   BO_BIONICS_M:"狂暴藤蔓每擊倍率 +"+40*r+"%。",
   IQ_FIRST_FAITH_POWER:"破天擊 3 擊，可暴擊。攜帶多章時採最高章。",
@@ -352,6 +368,40 @@ function survivorUpperDescription(s,r){
  if(s.key==="GC_CREATENEWPOISON")return "解鎖新毒選配，免耗材料。";
  if(s.key==="GC_POISONINGWEAPON")return "技能樹選一種新毒。近距離物傷 +10%，近戰命中有 "+(2+r*2)+"% 機率使一般魔物中毒。";
  const k=s.key,profile=upperAttack[k],parts=[];
+ const cardinal={
+  AB_ADORAMUS:"聖屬性魔法 "+(800+200*r)+"%，依 Base 等級調整，傷害分 10 段。命中時以 "+4*r+"% 加上 Job 等級每 2 級 1% 的機率使 AGI -"+(2+r)+"，持續 "+(10+5*r)+" 秒，並嘗試造成黑暗。首領與免疫目標不受異常影響。",
+  PR_SLOWPOISON:"中毒期間暫停毒傷，不解除中毒。",
+  HP_ASSUMPTIO:"DEF +"+50*r+"，治癒加成 +"+2*r+"%。",HP_BASILICA:"對暗、不死屬性物傷 +"+5*r+"%，聖屬性魔法傷害 +"+3*r+"%。",
+  HP_MEDITATIO:"治癒量 +"+2*r+"%。本模式無 SP。",
+  AB_CLEMENTIA:"天使之賜福的 STR、INT、DEX 另加 Job 等級每 10 級 1 點。",
+  AB_CANTO:"加速術的 AGI 另加 Job 等級每 10 級 1 點。",
+  AB_CHEAL:"依習得的治癒術等級恢復自身 HP。",
+  AB_EPICLESIS:"自身位置半徑 2 格，每 3 秒回復 "+(3+Math.floor((r-1)/2))+"% HP，最大 HP +"+5*r+"%。單人無復活對象。",
+  AB_PRAEFATIO:"與霸邪之陣共用護盾，吸收最大 HP 的 "+(10+2*r)+"% + 2，最多 "+(6+r)+" 次。",
+  AB_ORATIO:(40+5*r)+"% 機率使範圍內敵人受到聖屬性傷害 +"+2*r+"%，持續 30 秒。",
+  AB_LAUDAAGNUS:"最大 HP +"+(2+2*r)+"%。施放時若有冰凍、石化或黑暗，改為嘗試解除。",
+  AB_LAUDARAMUS:"暴擊傷害 +"+5*r+"%。施放時若有睡眠、暈眩或沉默，改為嘗試解除。",
+  AB_RENOVATIO:"每 5 秒恢復最大 HP 的 "+(4+r)+"%。",
+  AB_HIGHNESSHEAL:"高階治癒倍率 "+(170+30*r)+"%。",
+  AB_CLEARANCE:(60+8*r)+"% 機率解除一般敵人的加速術與雙手劍攻擊速度增加。",
+  AB_EXPIATIO:"無視 DEF、MDEF 各 "+5*r+"%。",
+  AB_DUPLELIGHT:"近戰普攻物理與魔法各 "+(10+2*r)+"% 機率追擊。習得聖光打擊且持書或鈍器另有 20% 機率觸發。",
+  AB_SILENTIUM:"範圍施放沉默之術，首領與免疫對象無效。",AB_SECRAMENT:"固定詠唱 -"+10*r+"%，同類取最高。",
+  AB_OFFERTORIUM:"治癒加成 +"+30*r+"%。本模式無 SP。",AB_VITUPERATUM:"範圍施加天使之怒，下次攻擊傷害加倍。",
+  CD_REPARATIO:"回復全部 HP。",CD_MEDIALE_VOTUM:"每 2 秒治癒自身，該次治癒加成 +"+2*r+"%。",
+  CD_MACE_BOOK_M:"裝備書或鈍器時，對小、中、大型物理傷害分別 +"+upperSizes.CD_MACE_BOOK_M[r-1]?.join("%、+")+"%。",
+  CD_ARGUTUS_VITA:"無視 MRES "+5*r+"%，合計上限 50%。",CD_ARGUTUS_TELUM:"無視 RES "+5*r+"%，合計上限 50%。",
+  CD_PRESENS_ACIES:"C.RATE +"+2*r+"。",CD_FIDUS_ANIMUS:"聖屬性魔法傷害 +"+Math.floor(1.5*r)+"%。",
+  CD_COMPETENTIA:"P.ATK、S.MATK 各 +"+10*r+"。",CD_DILECTIO_HEAL:"治癒倍率 "+(115+5*r)+"%。",
+  CD_RELIGIO:"STA、WIS、SPL 各 +"+2*r+"。",CD_BENEDICTUM:"POW、CON、CRT 各 +"+2*r+"。",
+  CD_ARBITRIUM:"聖屬性魔法。直擊（1000 + 靈魂忠誠 × 10）× "+r+" + SPL × 7%，擴散（1750 + 靈魂忠誠 × 10）× "+r+" + SPL × 10%。主目標承受兩段，均依 Base 等級調整。",
+  CD_FRAMEN:"聖屬性魔法（1300 + 靈魂忠誠 × 5）× "+r+" + SPL × 3%，對惡魔與不死改為 1350、SPL × 5。依 Base 等級調整。",
+  CD_DIVINUS_FLOS:"聖屬性魔法 "+4000*r+"% + SPL × 10 + 靈魂忠誠 × 70，依 Base 等級調整，總傷分 5 段。",
+  CD_PETITIO:"持鈍器為遠距，書為近距。可暴擊。物理（1050 + 鈍器與書籍精熟 × 50）× "+r+" + POW × 5%，依 Base 等級調整。",
+  CD_EFFLIGO:"物理 "+1650*r+"% + POW × 7 + 精熟 × 8，惡魔與不死改為 "+1800*r+"% + POW × 7 + 精熟 × 15。依 Base 等級調整，總傷分 7 段。",
+  CD_PNEUMATICUS_PROCELLA:"每 3 秒一次，共 4 次。無屬性魔法 "+(150+2100*r)+"% + SPL × 10 + 靈魂忠誠 × 3，惡魔與不死改為 "+(200+2250*r)+"% + SPL × 10 + 靈魂忠誠 × 5。依 Base 等級調整。"
+ };
+ if(cardinal[k])return cardinal[k];
  if(k==="WM_GREAT_ECHO")return "遠距物理（"+(250+500*r)+" + 課程等級 × 50）% × 2 × Base 等級 ÷ 100。課程係數為推估，單人視為有搭檔。";
  if(k==="SS_SHIMIRU"||k==="SS_TOKEDASU")return (s.magic?"魔法":"物理")+"（"+700*r+" + CON × 5）% × Base 等級 ÷ 100，總傷分兩段。"+(s.magic?"後退三格":"移動至目標旁")+"並隱匿兩秒。";
  if(k==="KO_SETSUDAN")return "物理 "+r*100+"%，依 Base 等級調整。解除靈魂與追加傷害需有靈魂狀態的玩家目標。";
@@ -548,11 +598,61 @@ function upperDuration(s,r){
  return ms>0?ms/1000:s.control?5:30;
 }
 function upperTrait(k,s){return k==="AT_PLUME_PIERCER"?"CON":["SS_SHIMIRU","SS_TOKEDASU"].includes(k)?"CON": s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
+// rAthena db/re @ 1c330583, status.cpp and acolyte/*.cpp.
+function cardinalDerived(stats,ctx,x,d){
+ const load=stats.ext.renewalLoadout;
+ if(x.assumptio)d.hardDef+=50*x.assumptio;
+ if(x.benedictum||x.religio){
+  const values={...ctx.traitValues},before=traitBonuses(null,values);
+  for(const key of ["POW","CON","CRT","STA","WIS","SPL"])values[key]+=2*((["POW","CON","CRT"].includes(key)?x.benedictum:x.religio)??0);
+  const after=traitBonuses(null,values);
+  for(const k in after)load.traits[k]=(load.traits[k]??0)+after[k]-before[k];
+  load.traitValues=values;
+  d.hit+=after.accuracy-before.accuracy;d.flee+=after.accuracy-before.accuracy;
+ }
+ load.traits.crate=(load.traits.crate??0)+2*(x.acies??0);
+ load.traits.patk+=10*(x.competentia??0);
+ load.traits.smatk+=10*(x.competentia??0);
+ load.shadowResPierce=(ctx.shadowResPierce??0)+5*(x.telum??0);
+ load.shadowMresPierce=(ctx.shadowMresPierce??0)+5*(x.vita??0);
+ if(x.expiatio){
+  const pen=load.defensePenetration={...ctx.defensePenetration};
+  for(const k of ["defRace","mdefRace"])pen[k]={...pen[k],all:(pen[k]?.all??0)+5*x.expiatio};
+ }
+ if(x.ramus)load.damageRates={...ctx.damageRates,criticalDamage:(ctx.damageRates?.criticalDamage??0)+5*x.ramus};
+ const cast=load.castHeal={...ctx.castHeal};
+ cast.fixedCastRate=Math.min(cast.fixedCastRate??1,1-.1*(x.secrament??0));
+ cast.healRate=((cast.healRate??1)/(1+(ctx.traits?.hplus??0)/100)+.02*((x.meditation??0)+(x.assumptio??0))+.3*(x.offertorium??0))*(1+(load.traits.hplus??0)/100);
+}
+// db/re AB_ADORAMUS Duration2 and SC_ADORAMUS in status.cpp.
+// Repeated procs recheck blindness without extending the AGI penalty.
+function cardinalAdoramus(g,e,r,roll=ge){
+ if(e.dead||survivorEnemyStatusImmune(e))return;
+ const job=g.charExp?.jobLevel??g.stats.ext.renewalLoadout.jobLevel;
+ if(roll()*100>=4*r+Math.floor((job??1)/2))return;
+ const blind=survivorMonsterStatus(g,e,"blind",10,7+r);
+ if(roll()<blind.chance)e.blindUntil=Math.max(e.blindUntil??0,g.time+blind.duration);
+ if(!(e.adoramusUntil>g.time)){
+  e.adoramusUntil=g.time+10+5*r;
+  e.adoramusAgi=2+r;
+ }
+}
+function cardinalHeal(g,k,r){
+ const ctx=g.stats.ext.renewalLoadout,heal=ctx.castHeal??{};
+ const factor=k==="AB_HIGHNESSHEAL"?2+.3*(r-1):k==="CD_DILECTIO_HEAL"?1.15+.05*r:
+  k==="AB_CHEAL"?(ctx.upperRanks?.heal??ctx.upperRanks?.ro_al_heal??0)/10:1;
+ const base=Math.floor((upperLevel(g)+g.stats.int)/5)*30+g.stats.matk;
+ g.healPlayer(k==="CD_REPARATIO"?g.stats.maxHp:Math.floor(base*factor*((heal.healRate??1)+(k==="CD_MEDIALE_VOTUM"?.02*r:0))*(1+(heal.receivedHeal??0)/100)));
+}
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
  for(const [key,value] of Object.entries(upperBuff[s.key])){
   const n=Array.isArray(value)?value[r]:value*r;
-  x[key]=(x[key]??0)+n;
+  x[key]=key==="assumptio"?Math.max(x[key]??0,n):(x[key]??0)+n;
+  if(key==="agnus")survivorModifyHp(stats,hp=>Math.floor(hp*(102+2*r)/100));
+  if(key==="epiclesis")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
+  if(key==="clementia")for(const field of ["str","dex","int"])stats[field]+=Math.floor((ext.renewalLoadout?.jobLevel??1)/10);
+  if(key==="canto")stats.agi+=Math.floor((ext.renewalLoadout?.jobLevel??1)/10);
   if(key==="firmFaith"||key==="gtVital"||key==="raisingDragon")
    survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
   if(key==="breakthrough"||key==="transcendence")survivorModifyHp(stats,hp=>hp+350*r+(r>=5?250:0));
@@ -586,9 +686,12 @@ function survivorUpperDerived(stats,ctx){
   stats.speedMult*=1+Math.max(x.jawaii?25:0,bonus)/100;
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
- if(x.crystalAura||x.windAura||x.symphony){
+ if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
+ if(x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
+  if(x.fidus||x.basilica)boost("magicAttackElement","holy",Math.floor((x.fidus??0)*1.5)+3*(x.basilica??0));
+  if(x.basilica)for(const e of ["dark","undead"])boost("damageElement",e,5*x.basilica);
   if(x.crystalAura){d.hardDef+=300;d.hardMdef+=100;boost("resistElement","water");boost("magicAttackElement","water")}
   if(x.symphony)for(const element of ["holy","ghost"])boost("resistElement",element,3*x.symphony);
   if(x.windAura)boost("magicAttackElement","wind");
@@ -607,6 +710,7 @@ function survivorUpperDerived(stats,ctx){
  ext.renewalConditional.baseAtk+=ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
  ext.upperMatk+=25*(x.izayoi??0)+novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
 }
+upperSizes.CD_MACE_BOOK_M=upperSizes.DK_TWOHANDDEF;
 function upperSizeRate(k,r,m){
  return upperSizes[k][r-1]?.[["Small","Medium","Large"].indexOf(m?.Size)]??0;
 }
@@ -617,6 +721,8 @@ function archAuraMode(key,climax){
  return climax===1&&key==="AG_CRYSTAL_IMPACT"||climax===4&&key==="AG_DESTRUCTIVE_HURRICANE";
 }
 function survivorUpperReady(g,s,r){
+ if(["AB_HIGHNESSHEAL","AB_CHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return survivorNeedsHealing(g);
+ if(s.key==="AB_PRAEFATIO")return !survivorKyrieActive(g);
  if(s.kro>=6626&&s.kro<=6629&&!upperActive(g,"WH_PRIMED_TRAP"))return false;
  if(s.key==="DK_SERVANT_W_CLEAVE"&&!upperActive(g,"DK_SERVANTWEAPON"))return false;
  if(s.key==="SKE_SEVENTH_KICK"&&!upperActive(g,"SKE_ENCHANTING_SKY"))return false;
@@ -683,6 +789,10 @@ function survivorUpperAim(g,w,s){
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+   (s.key!=="AB_SILENTIUM"||survivorLexDivinaTarget(g,e))&&
+   (s.key!=="AB_ORATIO"||!(e.upperEffects?.AB_ORATIO?.until>g.time))&&
+   (s.key!=="AB_VITUPERATUM"||!(e.survivorLexUntil>g.time))&&
+   (s.key!=="AB_CLEARANCE"||e.survivorMvpAgiUntil>g.time||e.survivorMvpQuickenUntil>g.time)&&
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
  return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
@@ -690,6 +800,13 @@ function survivorUpperAim(g,w,s){
 function upperDebuff(g,e,key,r,duration){
  const data=upperControl[key];
  if(survivorEnemyStatusImmune(e)&&!data.mark)return false;
+ if(key==="AB_ORATIO"&&ge()>=.4+.05*r)return true;
+ if(key==="AB_VITUPERATUM"){e.survivorLexUntil=g.time+duration;return true}
+ if(key==="AB_SILENTIUM")return survivorLexDivina(g,e,r);
+ if(key==="AB_CLEARANCE"){
+  if(ge()<.6+.08*r){e.survivorMvpAgiUntil=0;e.survivorMvpQuickenUntil=0}
+  return true;
+ }
  if(key==="SS_AKUMUKESU"){e.nightmareUntil=0;return true;}
  if(/^(WM_|TR_|KO_GENWAKU)/.test(key)){
   duration=upperPerformance(g,e,key,r,duration);
@@ -703,6 +820,16 @@ function upperDebuff(g,e,key,r,duration){
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(damage>0&&game.stats.ext?.upper?.calm&&ge()<.4)return 0;
+ if(damage>0){
+  const ctx=game.stats.ext?.renewalLoadout;
+  const level=(ctx?.cardIds?.includes(4363)&&ge()<.05)?5:ctx?.capsuleProcs?.resonanceTarot&&ge()<.02?3:0;
+  if(level&&!(game.stats.ext?.upper?.assumptio>=level)){
+   const skill=survivorRenewal.ro_hp_assumptio;
+   survivorSetRenewalBuff(game,"gear_assumptio",upperDuration(skill,level),stats=>{
+    const x=stats.ext.upper??={};x.assumptio=Math.max(x.assumptio??0,level);
+   });
+  }
+ }
  if(damage>0&&enemy&&!enemy.dead&&game.stats.ext?.renewalLoadout?.capsuleProcs?.resonanceTarot&&ge()<.02&&!survivorEnemyStatusImmune(enemy))
   game.schedule(.01,()=>{if(!enemy.dead&&!enemy.removed)upperTarot(game,enemy,5);});
  if(damage>0&&game.shadowBlocks>0&&upperActive(game,"KG_KAGEMUSYA")){
@@ -749,6 +876,7 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  return raw;
 }
 function upperOutgoing(g,e,h,amount){
+ if(h.element?.toLowerCase()==="holy"&&e.upperEffects?.AB_ORATIO?.until>g.time)amount*=1+.02*e.upperEffects.AB_ORATIO.r;
  if(e.deepSleepUntil>g.time)amount*=1.5;
  if(g.stats.ext?.newPoison&&survivorCoatedMelee(g,h))amount+=Math.floor(amount*.1);
  if(g.survivorRunes&&h.src===g.basicAttack&&survivorCoatedMelee(g,h))amount=survivorRuneBasic(g,amount);
@@ -849,6 +977,16 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100,bonus):{})});
  };
+ if(x.duple&&!ranged&&h.survivorRightLanded!==false){
+  const rate=.10+.02*x.duple;
+  if(ge()<rate)proc("AB_DUPLELIGHT",150+15*x.duple,false,h.element);
+  if(ge()<rate)proc("AB_DUPLELIGHT",400+40*x.duple,true,"neutral");
+  const ctx=g.stats.ext.renewalLoadout,r=ctx.upperRanks?.ro_cd_petitio;
+  if(r&&["Mace","2hMace","Book"].includes(ctx.weaponType)&&ge()<.2){
+   const s=survivorRenewal.ro_cd_petitio,w={id:s.id,mod:shadowBasicMod},radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
+   upperStrike(g,w,s,r,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+  }
+ }
  if(!ranged&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra)upperFrontierProc(g,e,gear,proc);
  survivorShadowProc(g,e,h,damage);
  if(x.breeze&&g.stats.ext.renewalLoadout.weaponType==="Bow"){
@@ -913,6 +1051,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
+ if(k==="CD_PUNITIO"||k==="CD_PETITIO")ranged=wp==="Mace"||wp==="2hMace";
  const climax=g.stats.ext?.upper?.climax;
  if(climax){
   if(k==="AG_ROCK_DOWN"||k==="AG_STORM_CANNON")profile=[0,1850,5];
@@ -983,6 +1122,19 @@ function upperRatio(g,s,r,profile,race,marked=false){
  // rAthena RE_LVL_DMOD only scales after Base 99. The calculator
  // entries below use its own BLV/100 convention, including at Base 99.
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
+ // TW calculator uses the learned mastery, including zero when unlearned.
+ if(k==="AB_JUDEX"||k==="AB_ADORAMUS")return Math.floor(value*level/100)/100;
+ if(k.startsWith("CD_")&&!s.kro){
+  const holy=learned("CD_FIDUS_ANIMUS"),book=learned("CD_MACE_BOOK_M");
+  const evil=race==="Demon"||race==="Undead";
+  if(k==="CD_PETITIO")value+=50*book*r;
+  if(k==="CD_EFFLIGO")value+=evil?150*r+15*book:8*book;
+  if(k==="CD_DIVINUS_FLOS")value+=70*holy;
+  if(k==="CD_FRAMEN")value+=5*holy*r+(evil?50*r+2*(ctx.traitValues?.SPL??0):0);
+  if(k==="CD_ARBITRIUM")value+=10*holy*r;
+  if(k==="CD_PNEUMATICUS_PROCELLA")value+=evil?50+150*r+5*holy:3*holy;
+  return Math.floor(value*level/100)/100;
+ }
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  if(s.kro){
   // Solo 285 also scales Wraith Dash, Shadow Torrent and Nature Rage.
@@ -1178,6 +1330,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
+   if(k==="CD_ARBITRIUM"){
+    if(!index&&e!==primary)continue;
+    if(index)ratio=upperRatio(g,s,r,[0,1750,10]);
+   }
    const marked=e.upperSoundBlendUntil>g.time;
    if(marked){
     const boosted=upperBlendProfiles[k];
@@ -1237,6 +1393,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(k==="AB_ADORAMUS"&&e.hp<hpBefore)cardinalAdoramus(g,e,r);
    if(k==="IQ_BROKENHEAVEN"&&e.hp<hpBefore){
     e.judgementBrandUntil=g.time+5;
     if(normal.hits===2&&drainLeft>0){
@@ -1356,6 +1513,7 @@ function frontierAfterCast(g,k,e){
   const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
+ if(radiant===540147&&k==="CD_PUNITIO")strike("CD_PETITIO",7);
  if(radiant===500159&&k==="HN_SHIELD_CHAIN_RUSH")strike("IG_SHIELD_SHOOTING",3,false,true);
  if(radiant===540142&&k==="SKE_NOON_BLAST"&&upperActive(g,"SKE_ENCHANTING_SKY"))strike("SKE_SKY_SUN",5);
  if(radiant===650067&&k==="SS_KAGEGISSEN")strike("SS_KAGEGEKIRYU",5);
@@ -1367,6 +1525,7 @@ function frontierAfterCast(g,k,e){
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){
+   case 550130:if(k==="CD_ARBITRIUM"&&learned("AB_ADORAMUS"))strike("AB_ADORAMUS",learned("AB_ADORAMUS"));break;
    case 530060:if(k==="IG_RADIANT_SPEAR")follow("LG_CANNONSPEAR");break;
    case 600054:if(k==="DK_HACKANDSLASHER")follow("RK_IGNITIONBREAK");break;
    case 610065:
@@ -1418,6 +1577,10 @@ function frontierAfterCast(g,k,e){
  }
  if(!set)return;
  switch(set.job){
+  case "cardinal":
+   if(k==="CD_REPARATIO")start(60);
+   if(k==="CD_DIVINUS_FLOS"&&g.capsuleUntil?.frontierSet>g.time)strike("AB_ADORAMUS",10);
+   break;
   case "dragon_knight":
    if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)
     upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
@@ -1444,7 +1607,12 @@ function survivorUpperCast(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
  let focus=g.player;
- if(k==="SR_GENTLETOUCH_CURE"){
+ if(["AB_CHEAL","AB_HIGHNESSHEAL","CD_DILECTIO_HEAL","CD_REPARATIO"].includes(k)){
+  cardinalHeal(g,k,r);
+ }else if(k==="AB_PRAEFATIO"){
+  if(!survivorApplyKyrieShield(g,s.id,r,upperDuration(s,r)))return false;
+  g.survivorKyrie.hits=6+r;g.survivorKyrie.hp+=2;
+ }else if(k==="SR_GENTLETOUCH_CURE"){
   g.healPlayer(120*r+Math.floor(g.stats.maxHp*r/100));
   const states=g.survivorPlayerStatuses;
   if(upperCureStatuses.some(a=>states?.[a]>g.time)){
@@ -1469,11 +1637,32 @@ function survivorUpperCast(g,w,s,aim){
   if(k==="KO_YAMIKUMO"){g.survivorHideSkill="hiding";g.hiddenUntil=g.time+upperDuration(s,r);return true;}
   if(k==="OB_ZANGETSU")g.crescentAtk=g.hp%2===0?Math.floor(upperLevel(g)/3)+20*r:-Math.floor(upperLevel(g)/3)-30*r;
   if(k==="KG_KAGEMUSYA")g.shadowBlocks=2*r;
-  const interval=k==="NV_HELPANGEL"||k==="KO_MEIKYOUSISUI"||k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
+  if(k==="AB_LAUDAAGNUS"||k==="AB_LAUDARAMUS"){
+   const keys=k==="AB_LAUDAAGNUS"?["freeze","stone","blind","burning","freezing","crystalize"]:["sleep","stun","mandragora","silence","deepSleep"];
+   if(keys.some(key=>g.survivorPlayerStatuses?.[key]>g.time)){
+    if(ge()<.6+.1*r){for(const key of keys)delete g.survivorPlayerStatuses[key];g.recomputeStats()}
+    return true;
+   }
+  }
+  if(k==="AB_EPICLESIS"){
+   const point={x:g.player.x,y:g.player.y},duration=upperDuration(s,r);
+   for(let i=0;i<duration;i+=3){
+    const pulse=()=>{
+     if(g.player.dead||Math.hypot(g.player.x-point.x,g.player.y-point.y)>64)return;
+     survivorSetRenewalBuff(g,s.id,3,stats=>survivorUpperApply(stats,s,r));
+     g.healPlayer(Math.floor(g.stats.maxHp*(3+Math.floor((r-1)/2))/100));
+    };
+    if(i)g.schedule(i,pulse);else pulse();
+   }
+   return true;
+  }
+  const interval=k==="AB_RENOVATIO"?5:k==="CD_MEDIALE_VOTUM"?2:k==="NV_HELPANGEL"||k==="KO_MEIKYOUSISUI"||k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
   if(interval){
    const tick=()=>{
     if(!upperActive(g,k)&&!(k==="LG_KINGS_GRACE"&&g.time<=end+.05))return;
-    if(k==="LG_INSPIRATION")g.hp=Math.max(1,g.hp-Math.floor(g.stats.maxHp*(35-5*r)/1000));
+    if(k==="AB_RENOVATIO")g.healPlayer(Math.floor(g.stats.maxHp*(4+r)/100));
+    else if(k==="CD_MEDIALE_VOTUM")cardinalHeal(g,k,r);
+    else if(k==="LG_INSPIRATION")g.hp=Math.max(1,g.hp-Math.floor(g.stats.maxHp*(35-5*r)/1000));
     else if(k==="NV_HELPANGEL")g.healPlayer(1000);
     else if(k==="KO_MEIKYOUSISUI")g.healPlayer(Math.floor(g.stats.maxHp*r/50));
     else if(k==="WM_FRIGG_SONG")g.healPlayer(80+20*r);

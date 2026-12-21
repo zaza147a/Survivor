@@ -581,6 +581,7 @@ export function verifyPrizeCombat(q,app,events,map){
         c.inventory.push({uid,itemId,owner:c.id,refine:["accessory","head_mid","head_low"].includes(def.slot)?0:13,cards,quality:0});
         c.equipped[slot.id]=uid;
       };
+      if(upper==="cardinal")c.roSkills={...c.roSkills,ro_ab_adoramus:10};
       if(upper||id===22222)Object.assign(c,{level:275,upperJob:upper??"sura",advanced:true,jobLevel:60,priorJobLevel:70,rebirths:1,rebirthJob:job});
       if(upper)assert.ok(!q.Ao({...c,upperJob:null},q.Ae[id]));
       assert.ok(q.Ao(c,q.Ae[id]),name);
@@ -619,6 +620,7 @@ export function verifyPrizeCombat(q,app,events,map){
             [600054,"DK_HACKANDSLASHER","RK_IGNITIONBREAK"],
             [610065,"GC_PHANTOMMENACE","GC_ROLLINGCUTTER","SHC_IMPACT_CRATER"],
             [640049,"AG_CRIMSON_ARROW","AG_STORM_CANNON"],
+            [550130,"CD_ARBITRIUM","AB_ADORAMUS"],
             [640050,"AG_ROCK_DOWN","AG_FROZEN_SLASH"],
             [700093,"WH_CRESCIVE_BOLT","SN_SHARPSHOOTING"],
             [700094,"WH_HAWKRUSH","WH_HAWKBOOMERANG"],
@@ -641,7 +643,7 @@ export function verifyPrizeCombat(q,app,events,map){
             for(let i=0;i<(depthWeapon===700094?64:1)&&!hits.length;i++)q.frontierAfterCast(proxy,cast,target);
             assert.deepEqual([...new Set(hits)],ids,String(depthWeapon));
           }
-          console.log("DEPTH_FOLLOWUP_OK",13);
+          console.log("DEPTH_FOLLOWUP_OK",14);
         }
         if(hat&&upper!=="abyss_chaser"){
           const procs=g.stats.ext.renewalLoadout.capsuleProcs;
@@ -670,6 +672,12 @@ export function verifyPrizeCombat(q,app,events,map){
             }
             cast(key);
             assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);
+          }else if(upper==="cardinal"){
+            ranks.ro_ab_adoramus=10;
+            cast("CD_DIVINUS_FLOS");assert.equal(hits.length,0);
+            cast("CD_REPARATIO");assert.equal(proxy.capsuleUntil.frontierSet,70);
+            cast("CD_DIVINUS_FLOS");assert.deepEqual(hits,["ro_ab_adoramus"]);
+            proxy.time=70;cast("CD_DIVINUS_FLOS");assert.equal(hits.length,1);
           }else if(upper==="arch_mage"){
             q.capsuleOnHit(proxy,{survivorAttackKind:"magic"},1,()=>.05);
             assert.equal(proxy.capsuleUntil.frontierSet,undefined);
@@ -699,7 +707,7 @@ export function verifyPrizeCombat(q,app,events,map){
     }
   }finally{q.re.maps.set(mapKey,old)}
   assert.equal(won,q.baseGear.length+ltGear.length+frontierGear.filter(t=>t.upper).length);
-  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","including 9 frontier pairs");
+  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","including 10 frontier pairs");
 }
 
 export function verifyPrizeTriggers(q,app,events){

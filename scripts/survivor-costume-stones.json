@@ -1,4 +1,5 @@
-[["garment","盧恩騎士石","龍之氣息傷害 +10%",[["extra.skills.RK_DRAGONBREATH",10,[],null,1]]],
+[
+["garment","盧恩騎士石","龍之氣息傷害 +10%",[["extra.skills.RK_DRAGONBREATH",10,[],null,1]]],
 ["garment","盧恩騎士石II","致命爆裂傷害 +15%",[["extra.skills.RK_IGNITIONBREAK",15,[],null,1]]],
 ["garment","盧恩龍爵石","橫揮斬每2級 對全種族物傷 +1%",[["affinity.damageRace.all",1,[],"ro_dk_hackandslasher",2]]],
 ["garment","盧恩龍爵石II","狂暴粉碎傷害 +15%",[["extra.skills.DK_MADNESS_CRUSHER",15,[],null,1]]],
@@ -130,4 +131,17 @@
 ["head_low","拳皇石","星星的祝福每1級 星星殞落傷害 +4%。搭配天帝石(披肩) 天陽傷害 +15%",[["extra.skills.SJ_FALLINGSTAR",4,[],"ro_sg_star_bless",1],["extra.skills.SKE_SUNSET_BLAST",15,["天帝石(披肩)"],null,1]]],
 ["head_top","拳皇石II","太陽之光每1級 太陽爆炸傷害 +4%。搭配拳皇石(披肩) 滿月腳傷害 +25%。搭配天帝石II(披肩) 天晨一月傷害 +10%。搭配天帝石II(披肩) 天氣地神每2級 對全屬性物傷 +3%",[["extra.skills.SJ_SOLARBURST",4,[],"ro_sj_lightofsun",1],["extra.skills.SJ_FULLMOONKICK",25,["拳皇石(披肩)"],null,1],["extra.skills.SKE_MIDNIGHT_KICK",10,["天帝石II(披肩)"],null,1],["affinity.damageElement.all",3,["天帝石II(披肩)"],"ro_ske_enchanting_sky",2]]],
 ["head_mid","拳皇石II","月亮之光每1級 滿月腳傷害 +4%。搭配拳皇石(披肩) 太陽爆炸傷害 +15%。搭配天帝石II(披肩) 晨月傷害 +10%",[["extra.skills.SJ_FULLMOONKICK",4,[],"ro_sj_lightofmoon",1],["extra.skills.SJ_SOLARBURST",15,["拳皇石(披肩)"],null,1],["extra.skills.SKE_DAWN_BREAK",10,["天帝石II(披肩)"],null,1]]],
-["head_low","拳皇石II","星星之光每1級 星星殞落傷害 +4%。搭配拳皇石(披肩) 星星殞落傷害 +15%。搭配天帝石II(披肩) 天氣神月傷害 +15%",[["extra.skills.SJ_FALLINGSTAR",4,[],"ro_sj_lightofstar",1],["extra.skills.SJ_FALLINGSTAR",15,["拳皇石(披肩)"],null,1],["extra.skills.SKE_SKY_MOON",15,["天帝石II(披肩)"],null,1]]]]
+["head_low","拳皇石II","星星之光每1級 星星殞落傷害 +4%。搭配拳皇石(披肩) 星星殞落傷害 +15%。搭配天帝石II(披肩) 天氣神月傷害 +15%",[["extra.skills.SJ_FALLINGSTAR",4,[],"ro_sj_lightofstar",1],["extra.skills.SJ_FALLINGSTAR",15,["拳皇石(披肩)"],null,1],["extra.skills.SKE_SKY_MOON",15,["天帝石II(披肩)"],null,1]]],
+["head_top","神官石","冥想每+1級時治癒量+1%。",[["extra.heal",1,[],"ro_hp_meditatio",1]]],
+["head_mid","神官石","鈍器使用熟練度每+1級時暴擊傷害+2%。",[["rates.criticalDamage",2,[],"ro_pr_macemastery",1]]],
+["head_low","神官石","十字驅魔攻擊的傷害+20%。",[["extra.skills.PR_MAGNUS",20,[],null,1]]],
+["garment","大主教石","謳歌的傷害+15%。搭配神官石(頭上)時謳歌的傷害再+15%。搭配神官石(頭中)時謳歌的技能冷卻時間-1秒。搭配神官石(頭下)時固定詠唱-0.5秒。",[["extra.skills.AB_ADORAMUS",15,[],null,1],["extra.skills.AB_ADORAMUS",15,["神官石(頭上)"],null,1],["extra.cooldowns.AB_ADORAMUS",-1000,["神官石(頭中)"],null,1],["extra.fixed",500,["神官石(頭下)"],null,1]]],
+["head_top","神官石II","十字驅魔攻擊的傷害+15%。",[["extra.skills.PR_MAGNUS",15,[],null,1]]],
+["head_mid","神官石II","聖母之祈福每+1級時聖屬性魔法傷害+1%。",[["affinity.magicAttackElement.holy",1,[],"ro_hp_assumptio",1]]],
+["head_low","神官石II","霸邪之陣每+2級時變動詠唱-1%。",[["extra.cast",1,[],"ro_pr_kyrie",2]]],
+["garment","大主教石II","審判的傷害+15%。搭配神官石II(頭上)時審判的傷害再+15%。搭配神官石II(頭中)時SP 消耗效果未開放。搭配神官石II(頭下)時聖屬性魔法傷害+10%。",[["extra.skills.AB_JUDEX",15,[],null,1],["extra.skills.AB_JUDEX",15,["神官石II(頭上)"],null,1],["affinity.magicAttackElement.holy",10,["神官石II(頭下)"],null,1]]],
+["head_top","大主教石","慈悲術每+1Lv，技能後延遲-3%。搭配大主教石(披肩)時，全屬性魔法傷害+15%。搭配大主教石II(披肩)時，對全體型對象的魔法傷害+15%。",[["extra.delay",3,[],"ro_ab_clementia",1],["affinity.magicAttackElement.all",15,["大主教石(披肩)"],null,1],["affinity.magicDamageSize.all",15,["大主教石II(披肩)"],null,1]]],
+["head_mid","大主教石","羔羊歌頌每+1Lv，變動詠唱-3%。搭配大主教石(披肩)時，謳歌傷害+15%。搭配大主教石II(披肩)時，審判傷害+15%。",[["extra.cast",3,[],"ro_ab_laudaagnus",1],["extra.skills.AB_ADORAMUS",15,["大主教石(披肩)"],null,1],["extra.skills.AB_JUDEX",15,["大主教石II(披肩)"],null,1]]],
+["head_low","大主教石","贖罪每+1Lv，固定詠唱-0.1秒。搭配大主教石(披肩)時，對全種族對象的魔法傷害+15%(玩家型、喵族除外)。搭配大主教石II(披肩)時，全屬性魔法傷害+15%。",[["extra.fixed",100,[],"ro_ab_expiatio",1],["affinity.magicDamageRace.all",15,["大主教石(披肩)"],null,1],["affinity.magicAttackElement.all",15,["大主教石II(披肩)"],null,1]]],
+["garment","樞機主教石","聖靈鎮魂傷害+5%。搭配大主教石(頭上)時，聖靈鎮魂傷害+10%。搭配大主教石(頭中)時，靈魂忠誠等級每+2，聖屬性魔法傷害+3%。搭配大主教石(頭下)時，制裁謳歌傷害+10%。",[["extra.skills.CD_FRAMEN",5,[],null,1],["extra.skills.CD_FRAMEN",10,["大主教石(頭上)"],null,1],["affinity.magicAttackElement.holy",3,["大主教石(頭中)"],"ro_cd_fidus_animus",2],["extra.skills.CD_ARBITRIUM",10,["大主教石(頭下)"],null,1]]]
+]

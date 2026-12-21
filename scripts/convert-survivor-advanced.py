@@ -24,7 +24,7 @@ bodies.update({k:k for k in fourth})
 jobs = 'Rune_Knight Royal_Guard Ranger Guillotine_Cross Shadow_Chaser Star_Emperor Dragon_Knight Imperial_Guard Windhawk Shadow_Cross Abyss_Chaser Sky_Emperor'.split()
 labels = '盧恩騎士 皇家禁衛隊 遊俠 十字斬首者 魅影追蹤者 拳皇 龍爵 帝國聖衛軍 風鷹狩獵者 十字影武 深淵追跡者 天帝'.split()
 catalog = dict(bodies={}, icons={}, str={}, jobs={})
-if any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage')):
+if any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage','--cardinal')):
     # Append only this route to a staged copy of the previously verified catalog.
     catalog = json.loads((dest/'catalog.json').read_text(encoding='utf8'))  # staged catalog
     bodies = {'creator':'크리에이터', 'genetic':'제네릭', 'biolo':'biolo'}
@@ -41,6 +41,11 @@ if any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage')):
         fourth.append('arch_mage')
         jobs = ['High_Wizard','Warlock','Arch_Mage']
         labels = ['超魔導師','咒術士','禁咒魔導士']
+    if '--cardinal' in sys.argv:
+        bodies = dict(high_priest='하이프리', arch_bishop='아크비숍', cardinal='cardinal')
+        fourth.append('cardinal')
+        jobs = ['High_Priest','Arch_Bishop','Cardinal']
+        labels = ['神官','大主教','樞機主教']
     if '--grf' in sys.argv:
         from ragx.grf import GrfArchive
         from ragx.commands import effects_cmd
@@ -51,12 +56,17 @@ if any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage')):
             folders = set('inquisitor new_fallenempire new_gateofhell new_howlingoflion new_rampageblaster new_tigercannon sr_flashcombo.str 4iq_massivefblaster 4iq_secondflame 4iq_secondjudgement 4iq_thirdconsecration 4iq_thirdflamebomb 4iq_thirdpunish'.split())
         if '--arch-mage' in sys.argv:
             folders=set('new_soulexpansion new_chainlightning new_comet new_crimsonrock new_hellinferno new_jackfrost wl_telekinesis_intense.str rockdown frozen_slash crimsonarrow astralstrike destructive_hurricane climax allbloom rain_of_crystal mystery_illusion violent_quake tornado_storm storm_cannon deadly_projection'.split())
+        if '--cardinal' in sys.argv:
+            folders=set('arbitrium cardinal effligo new_adoramus new_judex new_pneumaticusprocella petitio'.split())
         (source/'out').mkdir(exist_ok=True)
         with GrfArchive(sys.argv[sys.argv.index('--grf')+1]) as grf:
             for name in bodies.values():
                 for suffix in ('남','여'):
                     base = chr(92).join(('data','sprite','인간족','몸통',suffix,name+'_'+suffix))
                     export_sprite(grf,base+'.act',base+'.spr',source/'test')
+                    if name == '아크비숍':
+                        alt = base.replace(name, 'costume_1'+chr(92)+name)+'_1'
+                        export_sprite(grf,alt+'.act',alt+'.spr',source/'test')
             for path in grf.namelist():
                 if not path.startswith(effects_cmd.EFFECT_PREFIX) or not path.endswith('.str'):
                     continue
@@ -185,6 +195,9 @@ if '--expanded' in sys.argv:
 for job in bodies:
     body(job, 'm', '남')
     body(job, 'f', '여')
+    if job == 'arch_bishop':
+        body(job,'m','남',alternate=True)
+        body(job,'f','여',alternate=True)
 
 
 def rows(name):
@@ -246,7 +259,7 @@ for job,label in zip(jobs,labels,strict=True):
     skills = {}
     for row in tree[job]:
         code = row['Name']
-        if (any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage'))) and code=='ALL_FULL_THROTTLE':continue
+        if (any(flag in sys.argv for flag in ('--genetic','--inquisitor','--arch-mage','--cardinal'))) and code=='ALL_FULL_THROTTLE':continue
         key = code.lower()
         info = db[code]
         icon = (source/'out'/(key+'.png')).read_bytes()

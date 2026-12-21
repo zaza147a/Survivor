@@ -1,6 +1,6 @@
 # 光輝裝備圖鑑來源
 
-依 2227.pdf 的裝備名稱對照 Divine Pride。已開放的 12 頂頭冠共用 401339 的圖片，13 件武器各自使用對應的小圖與介紹圖。道具編號與資料庫不同的項目保留開發版編號。
+依 2227.pdf 的裝備名稱對照 Divine Pride。已開放的 13 頂頭冠共用 401339 的圖片，13 件武器各自使用對應的小圖與介紹圖。光輝之書暫用光輝秘典圖示。道具編號與資料庫不同的項目保留開發版編號。
 
 ## MVP 轉蛋自選
 
@@ -31,6 +31,8 @@
 | 光輝鈍器 | 986716 | [590140](https://www.divine-pride.net/database/item/590140) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/590140) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/590140) |
 | 光輝符文頭冠(天籟頌者&樂之舞靈) | 986617 | [401606](https://www.divine-pride.net/database/item/401606) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/401606) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/401606) |
 | 光輝鞭子 | 986817 | [580108](https://www.divine-pride.net/database/item/580108) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/580108) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/580108) |
+| 光輝符文頭冠(樞機主教) | 401524 | [401524](https://www.divine-pride.net/database/item/401524) | [小圖](https://www.divine-pride.net/img/items/item/kROM/401524) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/401524) |
+| 光輝之書 | 540147 | [540147](https://www.divine-pride.net/database/item/540147) | [小圖](https://www.divine-pride.net/img/items/item/kROM/540147) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/540147) |
 
 ## 尚未開放
 
@@ -44,8 +46,6 @@
 | 光輝之杖 | 550227 | [550227](https://www.divine-pride.net/database/item/550227) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/550227) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/550227) |
 | 光輝符文頭冠(魂靈師) | 401447 | [401447](https://www.divine-pride.net/database/item/401447) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/401447) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/401447) |
 | 光輝狐尾草 | 550228 | [550228](https://www.divine-pride.net/database/item/550228) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/550228) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/550228) |
-| 光輝符文頭冠(樞機主教) | 401524 | [401524](https://www.divine-pride.net/database/item/401524) | [小圖](https://www.divine-pride.net/img/items/item/kROM/401524) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/401524) |
-| 光輝之書 | 540147 | [540147](https://www.divine-pride.net/database/item/540147) | [小圖](https://www.divine-pride.net/img/items/item/kROM/540147) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/540147) |
 | 光輝符文頭冠(契靈士) | 401554 | [401554](https://www.divine-pride.net/database/item/401554) | [小圖](https://www.divine-pride.net/img/items/item/kROM/401554) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/401554) |
 | 光輝手杖 | 550235 | [550235](https://www.divine-pride.net/database/item/550235) | [小圖](https://www.divine-pride.net/img/items/item/kROM/550235) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/550235) |
 | 光輝小提琴 | 986717 | [570108](https://www.divine-pride.net/database/item/570108) | [小圖](https://www.divine-pride.net/img/items/item/dpRO/570108) | [介紹圖](https://www.divine-pride.net/img/items/collection/dpRO/570108) |

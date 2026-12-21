@@ -57,13 +57,13 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
    // full rotation at max rank, including Tetra and its four prerequisite branches.
-   if(route==="wizard"&&kind==="attack"&&lowerRanks)load.survivorCastRules={[id]:{priority:1}};
+   if(kind==="attack"&&(route==="priest"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
    g.charExp=new Iw(learned);g.spawnHold=true;g.god=true;g.expNext=1e12;
    g.walk.walkable=g.walk.lineClear=()=>true;
-   const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
+   const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy(key==="AB_SILENTIUM"?"elder_willow":"lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
    e.hp=e.maxHp=1e9;
    if(key==="RK_RUNEMASTERY"||key==="GC_RESEARCHNEWPOISON"){
      if(key==="RK_RUNEMASTERY"?!g.survivorRunes?.has(12731):load.survivorConsumables.research!==max)throw Error("item rank");
@@ -92,7 +92,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GN_CRAZYWEED"||key==="GN_HELLS_PLANT")g.loadout.survivorConsumables={};
    // Cover all possible weed impacts with stationary targets.
    if(key==="GN_CRAZYWEED")for(const dx of [-32,32])for(const dy of [-32,32]){
-     const mob=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26+dx,y:g.player.y+dy});
+     const mob=g.spawnEnemy(key==="AB_SILENTIUM"?"elder_willow":"lunatic",g.mobHp,false,{x:g.player.x+26+dx,y:g.player.y+dy});
      mob.hp=mob.maxHp=1e9;mob.speed=0;
    }
    if(key==="SS_AKUMUKESU")e.nightmareUntil=60;
@@ -111,11 +111,14 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
    let healed=false;
-   if(key==="SR_GENTLETOUCH_CURE")g.hp=1;
+   const healing=["SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
+   if(healing)g.hp=1;
+   if(key==="AB_CLEARANCE")e.survivorMvpAgiUntil=80;
+   if(key==="AB_SILENTIUM")g.auditStatusRoll=()=>0;
    const fire=w.fire;
    w.fire=function(...args){
      const hpBefore=g.hp,ok=fire.apply(this,args);
-     if(ok&&key==="SR_GENTLETOUCH_CURE")healed=g.hp>hpBefore;
+     if(ok&&healing)healed=g.hp>hpBefore;
      if(ok){
        casts++;
      }
@@ -126,7 +129,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
-     done=casts>0&&(observed()??(kind==="attack"?hit>0||immune&&attempts>0:key==="SR_GENTLETOUCH_CURE"?healed:skill.control?!!e.upperEffects?.[key]:upperActive(g,key)));
+     done=casts>0&&(observed()??(kind==="attack"?hit>0||immune&&attempts>0:healing?healed:
+       key==="AB_PRAEFATIO"?survivorKyrieActive(g)&&g.survivorKyrie.hits===6+max:
+       key==="AB_CLEARANCE"?e.survivorMvpAgiUntil===0:
+       key==="AB_VITUPERATUM"?e.survivorLexUntil>g.time:
+       key==="AB_SILENTIUM"?survivorEnemySilenced(g,e):skill.control?!!e.upperEffects?.[key]:upperActive(g,key)));
    }
    if(key==="GC_DARKCROW"&&done){
      for(let i=0;i<12&&!e.upperCrow;i++)g.tick(1/30);

@@ -689,6 +689,7 @@ function survivorUnavailableGear(def,character){
   if(def.id===420323&&character.job!=="rogue")return "限流氓系列";
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
+  if(row?.Jobs?.Sage&&Object.keys(row.Jobs).length===1&&character.job!=="sage")return "限賢者系";
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
@@ -936,7 +937,7 @@ function survivorRenewalLoadout(character,meal){
   if(prize.skillVariableMs)capsuleMerge(skillWeapons.skillVariableMs??={},prize.skillVariableMs);
   capsuleMerge(skillWeapons.skills,prize.skills);
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
-  for(const field of ["skillFixedMs","skillFixedRate","skillVariableMs"])if(prize[field])skillWeapons[field]=prize[field];
+  for(const field of ["skillFixedMs","skillFixedRate","skillVariableMs"])if(prize[field])capsuleMerge(skillWeapons[field]??={},prize[field]);
   if(prize.noSizeFix)cardSpecial.noSizeFix=true;
   if(prize.intravision)cardSpecial.intravision=true;
   if(prize.procs?.astraStone)(cardSpecial.reactions??=[]).push(["stone",3000,false,450385]);
@@ -997,7 +998,7 @@ function survivorRenewalLoadout(character,meal){
   const offhandSkillAtk=offhandGear?offhandGear.itemAtk+offhandGear.refineAtk:null;
   // TWRO 2020 case 4: both hands share offensive affinity rates.
   // Landgris SizeAtkPercent / SizeMatkPercent stack with equipped size bonuses.
-  for(const [key,group,allowed] of [["ABC_DAGGER_AND_BOW_M","damageSize",["Dagger","Bow"]],["ABC_MAGIC_SWORD_M","magicDamageSize",["Dagger","1hSword"]]]){
+  for(const [key,group,allowed] of [["CD_MACE_BOOK_M","damageSize",["Mace","2hMace","Book"]],["ABC_DAGGER_AND_BOW_M","damageSize",["Dagger","Bow"]],["ABC_MAGIC_SWORD_M","magicDamageSize",["Dagger","1hSword"]]]){
     const rank=upperRanks?.[upperId(key)];
     if(!rank||!allowed.includes(type))continue;
     for(const Size of ["Small","Medium","Large"]){
@@ -4514,6 +4515,7 @@ for (const [id, node] of Object.entries(Js)) {
         "ranger":"sniper","windhawk":"sniper","guillotine_cross":"assassin_cross",
         "shadow_cross":"assassin_cross","shadow_chaser":"stalker","abyss_chaser":"stalker",
         "creator":"alchemist","genetic":"alchemist","biolo":"alchemist",
+        "high_priest":"priest","arch_bishop":"priest","cardinal":"priest",
         "champion":"monk","sura":"monk","inquisitor":"monk",
         "high_wizard":"wizard","warlock":"wizard","arch_mage":"wizard",
         "star_gladiator":"priest","star_emperor":"priest","sky_emperor":"priest"}

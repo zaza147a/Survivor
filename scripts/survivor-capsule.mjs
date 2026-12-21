@@ -341,6 +341,9 @@ export function capsuleGearEffects(character,equipped,traits){
     const at=(threshold,value)=>r>=threshold?value:0;
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
+    if(id===1586&&r>=6){
+      cd("AB_LAUDAAGNUS AB_LAUDARAMUS",-3000);cd("AB_CLEARANCE",-10000);
+    }
     const gear=frontierById[id],job=gear?.upper;
     if(gear?.series){
       const crown=gear.crown,paired=has(crown),full=paired&&A&&grade(crown)===4;
@@ -379,6 +382,8 @@ export function capsuleGearEffects(character,equipped,traits){
             if(ready&&rank("HN_SHIELD_CHAIN_RUSH")>=10)extra.radiance=id;break;
           case 700142:skill("ABC_FRENZY_SHOT",40);crit(20);
             if(ready&&rank("ABC_ABYSS_SLAYER")>=10){cd("ABC_CHASING_SHOT",-350);far(25)}break;
+          case 540147:skill("CD_PUNITIO",40);crit(15);
+            if(ready&&rank("CD_PETITIO")>=10){cd("CD_PUNITIO",-150);extra.radiance=id}break;
           case 540142:skill("SKE_NOON_BLAST",40);crit(15);
             if(ready&&rank("SKE_SKY_SUN")>=5){cd("SKE_NOON_BLAST",-200);extra.radiance=id}break;
           case 650067:skill("SS_KAGEGISSEN",40);crit(20);
@@ -427,6 +432,9 @@ export function capsuleGearEffects(character,equipped,traits){
         switch(id){
           case 530060:skill("LG_CANNONSPEAR",45+2*sum);far(20);break;
           case 560072:skill("IQ_EXPOSION_BLASTER",25);far(15);skill("IQ_BLAZING_FLAME_BLAST IQ_EXPOSION_BLASTER",sum);if(full)cd("IQ_BLAZING_FLAME_BLAST IQ_EXPOSION_BLASTER",-300);break;
+          case 550156:skill("CD_ARBITRIUM",20+sum);skill("CD_PNEUMATICUS_PROCELLA",15+sum);break;
+          case 550130:skill("AB_ADORAMUS",45+2*sum);magic(10,"neutral holy");break;
+          case 540081:skill("CD_EFFLIGO",45+sum);near(15);if(full)cd("CD_PETITIO",-150);break;
           case 640054:skill("AG_MYSTERY_ILLUSION",45+sum);magic(15,"ghost");magic(20,"dark");if(full)cd("AG_SOUL_VC_STRIKE",-200);break;
           case 630049:skill("DK_HACKANDSLASHER",20+sum);far(15);if(full){skill("DK_DRAGONIC_PIERCE",15);add(flat,"critical",10)}break;
           case 700108:skill("WH_CRESCIVE_BOLT",15);far(15);if(full){skill("WH_GALESTORM",15);cd("WH_GALESTORM",-150)}break;
@@ -501,6 +509,22 @@ export function capsuleGearEffects(character,equipped,traits){
         case 700127:
           cri(5+(D?5:0));crit(at(7,20)+(D?15:0));crate(at(9,5)+(B?5:0));cast(at(9,5)+(C?10:0));
           skill("WH_CRESCIVE_BOLT",15+5*y+at(12,15)+(B?15:0));delay((C?5:0)+(A?5:0));if(full)proc();break;
+      }
+    }else if(job==="cardinal"){
+      if(id===400983){
+        pct(0,4*y);skill("CD_DIVINUS_FLOS",5*z);
+        magic(at(7,10)+at(12,15)+(B?10:0),"neutral holy");
+        add(special,"smatk",at(9,7)+(D?5:0));group("magicDamageRace",at(9,15));
+        if(C)hp(5);if(A)group("magicDamageSize",15);
+        if(r>=12){atk(0,50);fixed(500)}
+      }else if(id===550176){
+        const paired=has(400983);
+        atk(0,25*x);pct(0,x);add(special,"smatk",5+at(9,7)+(D?7:0)+(A?3*x:0));
+        skill("CD_DIVINUS_FLOS",5+5*y+at(11,15)+at(12,20)+(C?10:0));
+        skill("CD_PNEUMATICUS_PROCELLA",at(12,25)+(paired?25:0));
+        magic(at(9,15)+(D?10:0)+(B?10:0)+(paired?15:0),"holy neutral");
+        if(paired&&A&&grade(400983)===4&&r+ref(400983)>=24&&character.capsuleRanks?.ro_ab_adoramus>=10)
+          extra.frontierSet={job,refine:r};
       }
     }else if(frontierSkills[job]){
       const [main,second]=frontierSkills[job];
@@ -1698,7 +1722,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const set=active("frontierSet");
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
-  const skillWeapons=weapon?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=weapon||set?.job==="cardinal"?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
   if(weapon){
     const n=weapon.refine;
     switch(weapon.id){
@@ -1720,6 +1744,7 @@ export function capsuleProcStats(game,stats,traitFn){
   if(set){
     const n=set.refine;
     switch(set.job){
+      case "cardinal":capsuleMerge(skillWeapons.skills,{AB_ADORAMUS:35*n});break;
       case "biolo":capsuleMerge(rates,{hitDamage:2*n,meleeDamage:8*n});break;
       case "sky_emperor":frontierCri=15;capsuleMerge(traits,{crate:10});break;
       case "arch_mage":

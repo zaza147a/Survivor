@@ -11,7 +11,7 @@ function effects(ids,r=10,character=c){
  return fx;
 }
 test("shadow pool excludes all four exchange items",()=>{
- assert.equal(shadowPool.length,152);
+ assert.equal(shadowPool.length,160);
  assert.equal(shadowDrop(()=>.001),null);
  shadowPool.forEach((id,i)=>{
    const rolls=[.00099,(i+.5)/shadowPool.length];
@@ -86,8 +86,8 @@ test("all pieces and available lines evaluate, no SP costs, clear without refund
  assert.equal(w.raidMaterials[1001253],0);
 });
 // Lock the 88.pdf pairings separately from the effect implementation.
-test("3.0 all nine jobs: shield, glove, full set and independent +27 checks",()=>{
- for(const base of [24800,24804,24808,24812,24820,24828,24832,24840,24860]){
+test("3.0 all ten jobs: shield, glove, full set and independent +27 checks",()=>{
+ for(const base of [24800,24804,24808,24812,24816,24820,24828,24832,24840,24860]){
    const actor={...c,upperJob:book[base].job};
    const pieces=[base,base+1,base+2,base+3];
    assert.match(book[base].description,/六件齊穿/);
@@ -109,7 +109,7 @@ test("3.0 all nine jobs: shield, glove, full set and independent +27 checks",()=
 });
 test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
- assert.equal(sets.length,92);
+ assert.equal(sets.length,96);
  for(const [key,o] of sets){
    const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
    for(let r=0;r<=10;r++){

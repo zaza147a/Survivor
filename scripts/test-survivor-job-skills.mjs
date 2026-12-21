@@ -1307,7 +1307,7 @@ test('ASPD 193 caps basic attack interval independently of simulation speed',()=
 import {renewalBaseAspd} from './survivor-renewal-stats.mjs';
 test('pinned job ASPD covers all supported jobs and original stat and equipment penalties',()=>{
  const table=read('./survivor-renewal-aspd.json').jobs;
- assert.deepEqual(Object.keys(table).sort(),[...Object.keys(survivorSkillCatalog.byJob),...Object.values(aspdRoutes).flat(),"gypsy"].sort());
+ assert.deepEqual(Object.keys(table).sort(),[...Object.keys(survivorSkillCatalog.byJob),...Object.values(aspdRoutes).flat(),"gypsy","high_priest"].sort());
  for(const [base,[third,fourth]] of Object.entries(aspdRoutes)){
    assert.deepEqual(table[third],table[fourth]);
    assert.ok(Number.isFinite(table[base==="ninja_f"?"ninja":base].Fist));

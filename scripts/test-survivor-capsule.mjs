@@ -952,7 +952,7 @@ import frontierItems from "./survivor-frontier.json" with {type:"json"};
 import frontierMobs from "./survivor-renewal-monsters.json" with {type:"json"};
 test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   const rows=Object.values(frontierMobs.monsters).filter(m=>m.FrontierWeapons);
-  assert.equal(rows.length,20);
+  assert.equal(rows.length,22);
   assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
   for(const m of rows){
     for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
@@ -964,9 +964,9 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
     }
   }
 });
-test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
+test("Ten selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
   const weapons=frontierItems.filter(w=>w.hat);
-  assert.equal(weapons.length,9);
+  assert.equal(weapons.length,10);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
     assert.equal(result.wallet.inventory[0].itemId,hat);
@@ -977,7 +977,7 @@ test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",
     assert.throws(()=>convert({...item,refine:9}),/精煉/);
     assert.throws(()=>capsuleUpgrade(w,"source",new Set(["source"])),/卸下/);
     assert.deepEqual(convert(item),{...w,inventory:[{...item,itemId:id}]});
-    const effect=(r,g)=>capsuleGearEffects({capsuleRanks:{ro_abc_abyss_flame:5}},[
+    const effect=(r,g)=>capsuleGearEffects({capsuleRanks:{ro_abc_abyss_flame:5,ro_ab_adoramus:10}},[
       {inst:{itemId:hat,refine:r,equipmentGrade:g}},
       {inst:{itemId:id,refine:12,equipmentGrade:"A"}}],{}).extra.procs;
     const active=(r,g)=>upper==="abyss_chaser"?effect(r,g)?.slayerBonus:effect(r,g)?.frontierSet?.job;
@@ -1285,11 +1285,11 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
  for(let i=22252;i<=22261;i++){
   const m=depthMobs.monsters[i];
   assert.deepEqual(m.DepthWeapons,depthItems.filter(t=>t.series==="depth").map(t=>t.id));
-  assert.equal(m.DepthWeapons.length,18);
+  assert.equal(m.DepthWeapons.length,20);
   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
   for(const [j,id] of m.DepthWeapons.entries()){
    let n=0;
-   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>n++?(j+.5)/18:.004999}).equipment,[id]);
+   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>n++?(j+.5)/m.DepthWeapons.length:.004999}).equipment,[id]);
   }
  }
  for(const id of [21531,21981]){
@@ -1346,6 +1346,7 @@ test("時間裂縫與次元逐把確認冠冕配對、錯配、雙 A 與精煉�
  [700092,400534,"ABC_CHAIN_REACTION_SHOT",45,1],[700093,400539,"SN_SHARPSHOOTING",0,2],
  [700094,400539,"WH_HAWKBOOMERANG",45,1],[500092,400530,"LG_RAYOFGENESIS",45,1],
  [500093,400532,"BO_MAYHEMIC_THORNS",0,1],[510139,400534,"ABC_ABYSS_DAGGER",45,1],
+ [550130,400537,"AB_ADORAMUS",45,2],[540081,400537,"CD_EFFLIGO",45,1],
  [530054,400530,"LG_OVERBRAND",45,2],[540082,400543,"SKE_MIDNIGHT_KICK",45,1],
  [540083,400543,"SKE_NOON_BLAST",45,1],[560060,400538,"IQ_SECOND_FLAME",0,1],
  [560061,400538,"IQ_MASSIVE_F_BLASTER",45,1],[590080,400532,"GN_CART_TORNADO",45,2]];
@@ -1537,7 +1538,7 @@ test("Miracle stones count distinct wolves, with CRI and garment bonuses gated b
 import pendingRadiance from "./survivor-radiance-pending.json" with {type:"json"};
 test("光輝裝備全目錄與職業開放範圍",()=>{
  const open=depthItems.filter(t=>t.series==="radiance"),all=[...open,...pendingRadiance];
- assert.equal(open.length,25);
+ assert.equal(open.length,27);
  assert.equal(new Set(all.map(t=>t.id)).size,40);
  assert.equal(all.filter(t=>t.slot==="頭上").length,19);
  for(const t of pendingRadiance)assert.throws(()=>capsuleDraw(wallet,t.id,1,create));

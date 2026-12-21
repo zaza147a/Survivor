@@ -1367,5 +1367,54 @@
     "resource": "radiance_580108",
     "item": "9cc42762479b16e666bcfb4b9987aaae88af70e1cd853e8690793e2916468f77",
     "collection": "beeaf8abbbd59113ccb7e242b3f5de09bcc57fba830d09d388bf7f5af04be4dd"
+  },
+  "550156": {
+    "resource": "Time_Gap_CD_Staff",
+    "item": "d76407be95f3c809b0b2ab3310bbe308d00f97c3056a87c64f3eb496c25263fc",
+    "collection": "3e1b8c04f54bf57929ca55ce5acdcc9e695b347a23320b00864a1763e898a55e"
+  },
+  "550130": {
+    "resource": "Dimen_CD_Rod",
+    "item": "89bb14b300d4e5aba4e96cbc0173b84c43fd38e09c06479c396c31dbe2eeffac",
+    "collection": "83e692686d014dfd6449e84a1c6f78caeac465e0fd064ef0c8257833f2824327"
+  },
+  "540081": {
+    "resource": "Dimen_CD_Bible",
+    "item": "01e01cc8daf2893e7fd02e695c67e829c23e09b8e06cfe424f45847bd28f30b6",
+    "collection": "aadb9ab4fa9f9703cedc1e30d9d0c751668c4a9a10b0597a0a6f8ebe0cb9c7a1"
+  },
+  "550176": {
+    "resource": "Frontier_CD_Rod",
+    "item": "244a06e85ea6832cba83908a3e43834585a316f159f03931f328d0fb3cfc58f5",
+    "collection": "6179ff4ea4f4e772cf33a67f69f02c639c5b271cfd9749fd5bfb04ba639dfbd7"
+  },
+  "550137": {
+    "resource": "Encroached_Staff",
+    "item": "c433ad56eb2affcea4727b12fd32862a7ea4fdd209511069955f564a7b6b935c",
+    "collection": "1bd2afc10328e5a52ee1172adc7bdaf0abcca09c19161510625cc8f654ebef47"
+  },
+  "400983": {
+    "resource": "Frontier_R_Crown",
+    "item": "e90977fa9032c4639c8a1db40889959cd6ecb9d6915e51d10ff96b7a7b12ab66",
+    "collection": "7692f7f45443e7a835abdedc3f6e2613754c772d5b2760540a9b1e2fb7bab498"
+  },
+  "400537": {
+    "resource": "Time_Dimen_R_Crown",
+    "item": "335c3321e74539f09f8dfbd88d976d48f56b9427b23c4fcda8b032633e77f2bb",
+    "collection": "e993ea7644bfa6c7be81edf7999e4b4476fffad686829b373b5c834147a6c5ca"
+  },
+  "490963": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "401524": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "540147": {
+    "resource": "radiance_540142",
+    "item": "629ef4fdd1fb78130b28d68581d5552ef9b89ba6a0838967f3067e42c025689a",
+    "collection": "d98f907620a06155f4c296698e069d874908d8afea0cdc9a891d4c1e9f4a4823"
   }
 }

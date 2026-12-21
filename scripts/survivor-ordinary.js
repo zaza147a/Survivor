@@ -363,6 +363,7 @@ function survivorTickAilments(game,random=ge){
     if(!game[prop])game[prop]=game.time+interval;
     if(game.time<game[prop])continue;
     game[prop]+=interval;
+    if(status==="poison"&&game.stats.ext?.upper?.slowPoison)continue;
     if(status==="poison"){
       const damage=2+Math.trunc(game.stats.maxHp*3/200);
       if(game.hp>Math.max(Math.trunc(game.stats.maxHp/4),damage)&&!game.god)game.hp-=damage;
