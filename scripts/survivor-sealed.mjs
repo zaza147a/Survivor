@@ -145,7 +145,7 @@ export function recyclerPools(monsters,items,fieldMonsters,usable){
   }
   return {boss:[...mini],field:[...field],inputs};
 }
-export function recyclerDraw(w,pools,entries=null,rng=Math.random){
+export function recyclerDraw(w,pools,entries=null,rng=Math.random,target=null){
   const cards={...w.cards},state={...w.capsuleState},pool=entries===null?pools.boss:pools.field;
   if(!pool.length)throw Error("獎池沒有可抽取的卡片");
   if(entries===null){
@@ -162,11 +162,23 @@ export function recyclerDraw(w,pools,entries=null,rng=Math.random){
     }
     if(count!==5)throw Error("請選擇剛好 5 張 MVP 卡");
   }
-  const roll=rng();
+  const mvp=entries!==null;
+  if(mvp&&!pool.includes(target))throw Error("請先選擇野外 MVP 大獎");
+  const misses=mvp?sealedCount(state.mvpExchangeMisses??0):0;
+  if(misses>4)throw Error("換抽保底紀錄異常");
+  const pity=mvp&&misses===4;
+  const roll=pity?0:rng();
   if(!(roll>=0&&roll<1))throw Error("抽取失敗");
-  const id=pool[Math.floor(roll*pool.length)];
+  const jackpot=mvp&&(roll<.2||pool.length===1);
+  const rest=mvp?pool.filter(id=>id!==target):pool;
+  const index=Math.min(rest.length-1,Math.floor((mvp?(roll-.2)/.8:roll)*rest.length));
+  const id=jackpot?target:rest[index];
+  if(mvp){
+    state.mvpExchangeMisses=jackpot?0:misses+1;
+    state.mvpExchangeTarget=target;
+  }
   cards[id]=sealedCount(sealedCount(cards[id]??0)+1);
-  return {prize:{id,active:true},wallet:{...w,cards,capsuleState:state}};
+  return {prize:{id,active:true,jackpot,pity},wallet:{...w,cards,capsuleState:state}};
 }
 function sealedTown(){
  if(document.getElementById("sealed-shop"))return;
@@ -194,15 +206,31 @@ function sealedTown(){
  #sealed-shop [role=status]:not(:empty){padding:12px;background:#fff9eb;border:1px solid #efcf8e;border-radius:12px;color:#804b11}
  #sealed-shop [role=status] .award{grid-template-columns:min(24%,92px) minmax(0,1fr);border:none;padding:0}
  #sealed-shop [role=status] strong{font-size:17px}
+ #sealed-shop [data-goal] footer{margin:0;flex-wrap:wrap}
+ #sealed-shop [role=status]:has(.award) + [data-goal] [data-preview] .award{display:block;padding:0;font-size:14px}
+ #sealed-shop [role=status]:has(.award) + [data-goal] [data-preview] .award :is(img,small,.award > div > div){display:none}
+ #sealed-shop [data-goal]{margin-top:10px;padding:12px;background:linear-gradient(120deg,#e0ebff,#fff);border:1px solid #abc3f8;border-radius:12px}
+ #sealed-shop [data-goal] .award{grid-template-columns:60px minmax(0,1fr);border:0}
+ #sealed-shop progress{width:100%;accent-color:#335cc1;height:9px;display:block;margin:6px 0}
+ #sealed-shop [type=search]{width:100%;margin:7px 0;font-size:16px}
+ #sealed-shop button.award{width:100%;text-align:left;margin-top:5px;border:1px solid #b6c8e7;padding:8px}
+ #sealed-shop button.award[aria-pressed=true]{background:#edf4ff;color:#163888;border:2px solid #366bd3}
+ #sealed-shop [data-cards] img{height:44px;width:33px;border-radius:4px}
+ #sealed-shop label span{flex:1;overflow-wrap:anywhere}
+ #sealed-shop [role=status] b{display:block;font-size:13px;color:#975308}
+ #sealed-shop [data-list]{max-height:33dvh}
+ #sealed-shop .award strong{overflow-wrap:anywhere}
+ #sealed-shop [data-quote]{margin-bottom:9px}
  </style>
  <header>卡片回收員<button data-close>關閉</button></header>
  <nav aria-label="回收方式"><button>封印王卡</button><button>BOSS 卡</button><button>MVP 換抽</button></nav>
  <div class="exchange"><div><strong data-count></strong><small data-rule></small></div><button data-draw></button></div>
  <div role="status" aria-live="polite"></div>
- <details><summary></summary><small>每種等機率，可重複取得。數量為背包或收藏持有量。</small><section data-list></section></details>
+ <div data-goal hidden><footer><strong>自選大獎 · 20%</strong><b data-pity></b></footer><progress max="5"></progress><div data-preview></div><small>連續 4 抽未中，第 5 抽必得。換卡保留進度，抽中大獎後重置。一般抽其餘卡均分 80%。</small></div>
+ <details><summary></summary><small data-odds></small><div data-find></div><section data-list></section></details>
  <div data-select><strong data-title></strong><small data-help></small>
  <button data-all>每種留 1 張</button> <button data-none>清空選取</button>
- <section data-cards></section><footer><strong data-summary></strong><button data-recycle></button></footer>
+ <div data-filter></div><section data-cards></section><footer><strong data-summary></strong><button data-recycle></button></footer>
  <div data-review hidden><section data-quote></section><button data-confirm></button> <button data-cancel>取消</button></div></div>`;
  const el=q=>panel.querySelector(q),status=el("[role=status]"),tabs=[...panel.querySelectorAll("nav button")];
  const available=id=>!!Zt[id]&&!!re.manifest.cards[id];
@@ -215,9 +243,45 @@ function sealedTown(){
  const pools=recyclerPools(survivorMonsterCatalog,survivorOriginalDropItems,field,available);
  const name=id=>re.manifest.cards[id]?.name??"卡片 #"+id;
  const pool=[sealedPool,...[pools.boss,pools.field].map(ids=>ids.map(id=>({id,active:true})))];
- let mode=0,rows=[],quote=null;
- function tile(p,w,won=false){
-  const info=re.manifest.cards[p.id],line=document.createElement("div"),copy=document.createElement("div");
+ let mode=0,rows=[],quote=null,target=Pt().capsuleState?.mvpExchangeTarget;
+ if(!pools.field.includes(target))target=null;
+ function searchBox(selector,placeholder,fn){
+  const input=document.createElement("input");
+  input.type="search";input.placeholder=placeholder;input.setAttribute("aria-label",placeholder);
+  input.oninput=()=>fn(input.value.trim().toLowerCase());el(selector).replaceChildren(input);
+ }
+ function updateGoal(){
+  const misses=Pt().capsuleState?.mvpExchangeMisses??0;
+  el("[data-pity]").textContent=misses===4?"本抽必得":"距保底 "+(5-misses)+" 抽";
+  el("progress").value=misses;
+  el("[data-goal] strong").textContent=misses===4?"自選大獎 · 100%":"自選大獎 · 20%";
+  el("[data-preview]").replaceChildren(target?tile({id:target,active:true},Pt()):"請從下方獎池選擇一張卡片");
+ }
+ function listPrizes(term=""){
+  const w=Pt(),area=el("[data-list]");
+  area.replaceChildren();
+  for(const p of pool[mode]){
+   if(!((p.name||name(p.id))+" "+p.id).toLowerCase().includes(term))continue;
+   const line=tile(p,w,false,mode===2);
+   if(mode===2){
+    line.setAttribute("aria-pressed",String(target===p.id));
+    line.onclick=()=>{
+     try{
+      const next=Pt();
+      next.capsuleState={...next.capsuleState,mvpExchangeTarget:p.id};
+      capsuleSave(next);target=p.id;
+      for(const b of area.children)b.setAttribute("aria-pressed",String(b===line));
+      el("details").open=false;updateGoal();review();
+     }catch(e){status.textContent=e.message}
+    };
+   }
+   area.append(line);
+  }
+  if(!area.childElementCount)area.textContent="找不到符合的卡片。";
+  area.scrollTop=0;
+ }
+ function tile(p,w,won=false,pickable=false){
+  const info=re.manifest.cards[p.id],line=document.createElement(pickable?"button":"div"),copy=document.createElement("div");
   const image=document.createElement("img"),title=document.createElement("strong"),desc=document.createElement("small");
   line.className="award";image.alt="";image.loading=won?"eager":"lazy";
   image.src="assets/"+(info?.image||"cards/sealed-back.png");
@@ -225,23 +289,45 @@ function sealedTown(){
   title.textContent=(won?"取得 ":"")+(p.name||name(p.id));
   desc.textContent=p.active?(info?.description??[]).slice(0,won?4:1).join(" · "):"效果尚未開放";
   const count=document.createElement("div");count.textContent=(p.active?"背包":"收藏")+" × "+n;
+  if(won){
+   const badge=document.createElement("b");
+   badge.textContent=p.pity?"保底大獎":p.jackpot?"自選大獎":mode===2?"野外 MVP 卡":mode===1?"BOSS 卡":"封印王卡";
+   copy.append(badge);
+  }
   copy.append(title,desc,count);line.append(image,copy);return line;
  }
  function review(){
   quote=null;el("[data-review]").hidden=true;
   const total=rows.reduce((n,r)=>n+r.input.valueAsNumber,0);
   el("[data-summary]").textContent="已選 "+(Number.isSafeInteger(total)?total:"—")+(mode===2?" / 5":"")+" 張";
-  el("[data-recycle]").disabled=!total||rows.some(r=>!r.input.checkValidity())||mode===2&&(total!==5||!pool[2].length);
+  el("[data-recycle]").disabled=!total||rows.some(r=>!r.input.checkValidity())||mode===2&&(total!==5||!target);
  }
  function render(){
   const w=Pt(),shards=w.capsuleState?.shards??0,mvp=mode===2;
   tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
   el("[data-count]").textContent=mvp?"5 張 MVP 卡換抽 1 張":"卡片碎片 × "+shards;
-  el("[data-rule]").textContent=["普通卡每張回收 1 片","僅抽 BOSS 階級，不含 MVP","野外和副本 MVP 卡可混搭，獎品限野外 MVP 卡"][mode];
+  el("[data-rule]").textContent=["普通卡每張回收 1 片","僅抽 BOSS 階級，不含 MVP","野外、副本皆可投入，僅抽野外 MVP 卡"][mode];
   const draw=el("[data-draw]"),cost=mode===0?sealedCost:50;
   draw.hidden=mvp;draw.disabled=shards<cost||!pool[mode].length;draw.textContent=cost+" 碎片抽 1 張";
   el("summary").textContent=["封印王卡獎池與收藏","BOSS 卡獎池","野外 MVP 卡獎池"][mode]+" · "+pool[mode].length+" 種";
-  el("[data-list]").replaceChildren(...pool[mode].map(p=>tile(p,w)));
+  el("[data-goal]").hidden=!mvp;
+  el("[data-find]").replaceChildren();el("[data-filter]").replaceChildren();
+  el("[data-odds]").textContent=mvp?"點選卡片設定大獎。數量為背包持有量。":"每種等機率，可重複取得。數量為背包或收藏持有量。";
+  if(mvp){
+   el("summary").textContent="選擇大獎 · 野外 MVP 卡 "+pools.field.length+" 種";
+   updateGoal();
+   searchBox("[data-find]","搜尋大獎卡名或編號",listPrizes);
+   searchBox("[data-filter]","搜尋投入卡名或編號",term=>{
+    let found=0;
+    for(const row of rows){
+     row.input.parentElement.hidden=!(name(row.id)+" "+row.id).toLowerCase().includes(term);
+     if(!row.input.parentElement.hidden)found++;
+    }
+    el("[data-empty]").hidden=!!found;
+   });
+  }
+  el("details").open=mvp&&!target;
+  listPrizes();
   el("[data-select]").hidden=mode===1;
   el("[data-all]").hidden=mvp;
   el("[data-title]").textContent=mvp?"選擇投入的 MVP 卡":"普通卡片回收";
@@ -252,9 +338,14 @@ function sealedTown(){
    if(mode===1||!(mvp?pools.inputs:allowed).has(+id)||!Number.isSafeInteger(n)||n<=0)continue;
    const input=document.createElement("input"),label=document.createElement("label");
    input.type="number";input.min=0;input.max=mvp?Math.min(5,n):n;input.value=mvp?0:n-1;input.required=true;input.oninput=review;
-   label.append(name(id)+" × "+n,input);area.append(label);rows.push({id:+id,n,input});
+   const img=document.createElement("img"),text=document.createElement("span");
+   img.alt="";img.src="assets/"+re.manifest.cards[id].image;img.loading="lazy";
+   text.textContent=name(id)+" × "+n;
+   label.append(img,text,input);area.append(label);rows.push({id:+id,n,input});
   }
-  if(!rows.length)area.textContent="目前沒有可回收的卡片。";
+  const empty=document.createElement("small");empty.dataset.empty="";
+  empty.textContent=rows.length?"找不到符合的卡片。":"目前沒有可回收的卡片。";
+  empty.hidden=!!rows.length;area.append(empty);
   review();
  }
  function commit({wallet,prize}){
@@ -270,13 +361,13 @@ function sealedTown(){
  el("[data-cancel]").onclick=review;
  el("[data-recycle]").onclick=()=>{
   quote=rows.map(r=>[r.id,r.input.valueAsNumber,r.n]).filter(a=>a[1]>0);
-  el("[data-quote]").textContent="回收後無法復原。"+quote.map(([id,n])=>name(id)+" × "+n).join("、");
+  el("[data-quote]").textContent=(mode===2?"自選大獎「"+name(target)+"」。":"")+"回收後無法復原。"+quote.map(([id,n])=>name(id)+" × "+n).join("、");
   el("[data-confirm]").textContent=mode===2?"確認投入 5 張並抽取":"確認回收，取得 "+quote.reduce((n,row)=>n+row[1],0)+" 片";
   el("[data-review]").hidden=false;el("[data-confirm]").scrollIntoView({block:"nearest"});
  };
  el("[data-confirm]").onclick=()=>{
   if(!quote)return;
-  try{commit(mode===2?recyclerDraw(Pt(),pools,quote):{wallet:recycleOrdinary(Pt(),quote,allowed)})}
+  try{commit(mode===2?recyclerDraw(Pt(),pools,quote,Math.random,target):{wallet:recycleOrdinary(Pt(),quote,allowed)})}
   catch(e){review();status.textContent=e.message}
  };
  el("[data-draw]").onclick=()=>{
