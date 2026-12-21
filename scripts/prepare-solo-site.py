@@ -2759,7 +2759,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorCardRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M,assetReady]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),survivorLoadBattleAssets(re,survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,[...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]],f),survivorPreloadCombatEffects(survivorCombatLoadout)]);if(assetReady===false){ve("loading");return os(a.id)}'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', '(survivorCombatLoadout.survivorExpeditionVersion===1&&survivorExpedition?.sourceId&&!n&&!i&&!c&&!m.story&&!m.arena?survivorStartWithMeal(a,survivorCombatLoadout,e,()=>new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)):new Is(Es,Oc(a),M,survivorCombatLoadout,E,s))'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -3534,22 +3534,25 @@ function survivorCreditRunZeny(character,result){
         lines.extend("- " + change for change in changes)
     # v3 hashes g3 for the unread marker. All three paths must read the same release.
     source = source[:start] + "const g3=" + json.dumps("\n".join(lines), ensure_ascii=False) + ",hV=g3,pV=g3" + source[end+1:]
-    # Both the splash and the librarian use the standalone current guide.
+    # Both the splash and the town use the standalone current guide.
     # Retire the disconnected in-bundle guide (including its +10 refine table).
     # The language selector S is also used by the error dialog.
     source = replace_once(source, 'const am=a=>document.getElementById(a),S=', 'const S=')
     # Coordinates relative to the south bridge in Amatsu, 32 units per GAT cell.
-    positions = {
-        "captain": [-168,-176], "hardGuide": [-352,-176],
-        "raidGuide": [168,-176], "infiniteGuide": [352,-176],
-        "smith": [-128,32], "vendor": [-336,32],
-        "postman": [128,32], "librarian": [304,32],
-        "armory": [-304,240], "rebirth": [-144,240],
-        "capsule": [144,240], "sealed": [304,240],
-        "stylist": [-144,416], "petkeeper": [144,416],
-    }
-    source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){', 'addNpc(e,t,s,n,o,i,r,l){[o,i]=' + json.dumps(positions) + '[e]??[o,i];r=o<0?7:1;')
-    source = replace_once(source, 'this.spot(0,330)', 'this.spot(0,96)')
+    # Compensate for perspective at the default camera. Nameplates target
+    # two 163 px column gaps and 157 px row spacing at 1280x720.
+    rows = [
+        (-142, 98, [("captain",-366),("hardGuide",-203),("smith",203),("vendor",366)]),
+        (87, 105, [("raidGuide",-333),("infiniteGuide",-185),("armory",185),("rebirth",333)]),
+        (279, 110, [("stylist",-306),("petkeeper",-169),("sealed",169),("capsule",305)]),
+        (444, 119, [("postman",156)]),
+    ]
+    positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
+    source = replace_once(source, 'addNpc(e,t,s,n,o,i,r,l){',
+                          'addNpc(e,t,s,n,o,i,r,l){const spot=' + json.dumps(positions) +
+                          '[e];if(spot){[o,i]=spot;r=o<0?7:1;}')
+    source = replace_once(source, 'top:p,onTalk:l', 'top:spot?.[2]??p,onTalk:l')
+    source = replace_once(source, 'this.spot(0,330)', 'this.spot(0,147)')
     source = replace_once(source, 've("mailbox"),t3(),o3()', 've("mailbox"),t3()')
     start = source.index(',qs=()=>Be.lang==="es"?"es-ES":')
     end = source.index('const r3="ros-license-panel"', start)
@@ -3578,7 +3581,7 @@ function survivorCreditRunZeny(character,result){
         source = source[:start] + replacement + source[end:]
     if cloud_url:
         source = replace_once(source,'ce.addNpc("vendor"', '((town)=>registerPostman(town,e,survivorCloud,()=>ce===town&&pc===a,()=>gt("mailbox"),()=>ve("mailbox"),()=>{Object.assign(e,st(a));tc(a)}))(ce),ce.addNpc("vendor"')
-    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_capsule","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:a.job==="super_novice"?"超級初學者":La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -4129,6 +4132,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
     html = html.replace('property="og:image:width" content="1200"', 'property="og:image:width" content="512"')
     html = html.replace('property="og:image:height" content="630"', 'property="og:image:height" content="512"')
+    html = replace_once(html, '<div id="lobby-actions">', '<div id="lobby-actions"><a class="ro-btn" id="town-wiki" href="./wiki.html" target="_blank" rel="noopener" style="text-decoration:none">Wiki</a>')
     html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">主城連線</span>' if cloud_url else '<span class="sp-tag">單人版</span>')
     html = html.replace("Geffen te espera", "開始遊戲")
     html = re.sub(
@@ -4446,6 +4450,12 @@ for (const [id, node] of Object.entries(Js)) {
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    asset_catalog["sprites"]["npc_capsule"] = "sprites/npc_capsule.json"
+    shutil.copyfile(ROOT / "assets/npc_capsule.png", assets.parent / "sprites/npc_capsule.png")
+    (assets.parent / "sprites/npc_capsule.json").write_text(json.dumps({
+        "image":"npc_capsule.png", "frames":[[0,0,72,108,36,102]],
+        "actions":{"idle":{"delay":100,"dirs":[[0]]*8,"sounds":{}}}
+    }), encoding="utf-8")
     for entry in priority:
         if entry["id"].startswith("ch1_"):
             asset_catalog["sprites"][entry["id"]] = "sprites/"+entry["id"]+".json"
@@ -5050,6 +5060,13 @@ def pack_startup(client: Path):
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
     loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    # Bound real requests so a stalled download releases its texture queue slot.
+    source = replace_once(source, "const response = await fetch(url);",
+                          "const response = await fetch(url,{signal:AbortSignal.timeout(30000)});")
+    source = replace_once(source, "const a=await Vo.get().fetch(t);",
+                          "const a=await Vo.get().fetch(t,{signal:AbortSignal.timeout(30000)});")
+    source = replace_once(source, "o.src=t,o.complete?r(o):(o.onload=()=>{r(o)},o.onerror=i)",
+                          'o.src=t;if(o.complete&&o.naturalWidth)return r(o);const timer=setTimeout(()=>{o.src="";i(Error("Image timeout"))},30000);o.onload=()=>{clearTimeout(timer);r(o)};o.onerror=e=>{clearTimeout(timer);i(e)}')
     source = replace_once(source, "fetch(o).then(r=>r.arrayBuffer()).then(r=>s.decodeAudioData(r))",
         'fetch(o).then(r=>o.endsWith(".wav.pack")?new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():r.arrayBuffer()).then(r=>s.decodeAudioData(r))')
     plaza = root / "maps/prontera_plaza"
@@ -5102,7 +5119,7 @@ def pack_startup(client: Path):
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
     entry = replace_once(entry, '!ce&&await PR(a))return;', '!ce&&await PR(a)||attempt!==survivorTownAttempt)return;')
     entry = replace_once(entry, 'const s=Zn(e),[n,o]=await Promise.all([re.loadMap(Hf),Ta(Cn(e),e.look,Qs(e)),re.loadSheets(s?[Wo(oo(s))]:[])]);',
-        'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入普隆德拉："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
+        'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入天津："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
         'const [n,o]=await Promise.all([track("地圖",re.loadMap(Hf)),track("角色",Ta(Cn(e),e.look,Qs(e))),track("寵物",re.loadSheets(s?[Wo(oo(s))]:[]))]);'
         'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備天津場景…";')
     entry = replace_once(entry, 'const i=ce=new mU(n,Oc(e),o,e.name,Es);', 'const i=attempt.city=ce=new mU(n,Oc(e),o,e.name,Es);')
@@ -5211,7 +5228,7 @@ def main():
             subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
                             "--no-deps", "--target", dependencies, "Pillow==12.2.0"], check=True)
             env["PYTHONPATH"] = dependencies
-        subprocess.run([sys.executable, str(ROOT / "scripts/pack-lossless.py"), str(output)], env=env, check=True)
+        subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/pack-lossless.py"), str(output)], env=env, check=True)
     subprocess.run(["node", str(ROOT / "scripts/verify-survivor-terrain.mjs"), str(output),
                     json.dumps(copied_terrain)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)

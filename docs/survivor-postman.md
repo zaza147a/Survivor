@@ -36,4 +36,4 @@ from public.survivor_mail where dispatch='event-001-alice-01';
 
 - 在啟用雲端設定的建置上執行 `node scripts/test-survivor-town-browser.mjs dist`，使用測試角色及模擬郵件，確認開信、領取、進度同步和重新進城。測試需 Playwright 與 Chromium。
 - 安裝 @electric-sql/pglite 後，以 `node scripts/test-survivor-postman.cjs survivor-mail-catalog.sql` 在記憶體資料庫驗證權限、附件、重複領取與存檔版本。測試不使用正式憑證。
-- 天津使用 DATA.GRF 中 amatsu 的 GND、GAT、RSW。擷取範圍為 GND 左下角 (40, 62) 起的 36 × 36 格，對應 GAT 72 × 72 格。模型平移 (+210, 0, −10)，採靜態姿勢，水面沿用原主城的 type 0 水紋。地圖資源沿用 prontera_plaza 載入鍵，未更動關卡地圖。站位在 `scripts/prepare-solo-site.py` 的 positions，單格 32。
+- 天津使用 DATA.GRF 中 amatsu 的 GND、GAT、RSW。擷取範圍為 GND 左下角 (40, 62) 起的 36 × 36 格，對應 GAT 72 × 72 格。模型平移 (+210, 0, −10)，採靜態姿勢，水面沿用原主城的 type 0 水紋。大街兩側的燈籠移至外緣，避免遮住商人。地圖資源沿用 prontera_plaza 載入鍵，未更動關卡地圖。站位在 `scripts/prepare-solo-site.py` 的 rows，單格 32。

@@ -8,13 +8,14 @@ import {once} from "node:events";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json"};
-let requests=0,mode="offline";
+let requests=0,mode="offline",mobRequests=0;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
   if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
   }
+  if(/\/ill_poporing(?:-[a-f0-9]+)?\.(png|webp)$/.test(path)&&++mobRequests===1)return res.writeHead(503).end();
   if(path.startsWith("/assets/plaza-")){
     requests++;
     res.setHeader("Cache-Control","no-store");
@@ -54,6 +55,18 @@ window.qaMail=cloud=>{
  window.qaLinked=sync.compare();
  return cloud;
 };
+window.qaMobLoad=async()=>{
+ const label=document.createElement("p");
+ document.body.append(label);
+ const manager={loadMap:async()=>{},loadSheets:ids=>re.loadSheets(ids),sheetInfo:id=>re.sheetInfo(id)};
+ await survivorLoadBattleAssets(manager,"test",["ill_poporing","ill_poporing"],label);
+ label.remove();
+ return manager.sheetInfo("ill_poporing").loaded;
+};
+window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
+ const r=n.label.getBoundingClientRect();
+ return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
+}));
 window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
 window.qaSpots=()=>ce.npcs.map(n=>[n.id,n.x-ce.center.x,n.y-ce.center.y]);
 window.stallNextCity=()=>{
@@ -86,6 +99,12 @@ try{
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
   page.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,500))});
   await ready();
+  const mob=page.evaluate(()=>window.qaMobLoad());
+  await page.getByText(/魔物素材載入失敗/).waitFor({timeout:7000});
+  await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+  assert.ok(await mob);
+  assert.equal(mobRequests,2);
+  console.log("MOB_RETRY_OK");
   await page.evaluate(()=>{localStorage.setItem("qa-sentinel","unchanged");window.enterTestCity()});
   await page.locator(".town-recovery").waitFor({timeout:15000});
   assert.equal(requests,3);
@@ -111,10 +130,43 @@ try{
     sprites.add(pixels);
   }
   assert.equal(sprites.size,spots.length);
-  assert.equal(new Set(spots.map(([,x,y])=>x+","+y)).size,spots.length);
-  assert.equal(await page.locator("#lobby-place b").innerText(),"天津");
+  // Let the entry camera settle before measuring perspective and taking a screenshot.
+  await page.waitForTimeout(1200);
   if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
   console.log("TOWN_NPCS",JSON.stringify(spots));
+  const groups=[
+    ["captain","hardGuide","smith","vendor"],
+    ["raidGuide","infiniteGuide","armory","rebirth"],
+    ["stylist","petkeeper","sealed","capsule"],
+    ...(hasCloud?[["postman"]]:[])
+  ];
+  assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
+  assert.ok(statSync(resolve(root,"wiki.html")).size>0);
+  const lanes=[...new Set(spots.map(([,x,y])=>y))].sort((a,b)=>a-b);
+  assert.equal(lanes.length,groups.length);
+  for(const [i,y] of lanes.entries()){
+    const lane=spots.filter(spot=>spot[2]===y).sort((a,b)=>a[1]-b[1]);
+    assert.deepEqual(lane.map(([id])=>id),groups[i]);
+    for(const [index,[id,x]] of lane.entries()){
+      assert.ok(Math.abs(x)>=100,id+" blocks the center");
+      if(index)assert.ok(x-lane[index-1][1]>=120,id+" too close to neighbor");
+    }
+  }
+  const labels=await page.evaluate(()=>window.qaLabels());
+  const wiki=await page.locator("#town-wiki").boundingBox();
+  assert.ok(labels.vendor.top> wiki.y+wiki.height,"Wiki overlaps merchant");
+  const grid=groups.map(row=>row.map(id=>labels[id]));
+  for(const [i,row] of grid.entries()){
+    for(const [j,label] of row.entries()){
+      assert.equal(label.interaction,"function");
+      const col=row.length===1?2:j;
+      assert.ok(Math.abs(label.x-grid[0][col].x)<6,"column alignment");
+      assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
+    }
+  }
+  console.log("TOWN_GRID_OK",grid.map(row=>row.map(p=>[p.x,p.y])));
+  assert.equal(new Set(spots.map(([,x,y])=>x+","+y)).size,spots.length);
+  assert.equal(await page.locator("#lobby-place b").innerText(),"天津");
   if(await page.locator("#save-cloud").count()){
     await page.evaluate(()=>window.qaLinked);
     const before=await page.evaluate(()=>window.qaWallet());

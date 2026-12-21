@@ -143,3 +143,20 @@ test("tower reduction continues through each decimal boundary",()=>{
     assert.equal(ctx.towerDamage(floor,1e8),damage);
   }
 });
+
+test("tower retries only missing MVP files after repeated timeouts",async()=>{
+  const sheets=new Map(["a","b"].map(id=>[id,{url:id,unload(){}}]));
+  const calls={a:0,b:0},attempts=[],cache=[];
+  const env=vm.createContext({re:{sheets},Xe:{a:{},b:{}},AbortSignal,URL,
+    fetch:async id=>{
+      if(++calls[id]<5&&id==="b")throw new DOMException("offline","TimeoutError");
+      return new Response("atlas");
+    }});
+  vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),env);
+  try{
+    await env.towerPreload(["a","b"],cache,()=>{},n=>{attempts.push(n);return true});
+    assert.deepEqual(calls,{a:1,b:5});
+    assert.deepEqual(attempts,[0,1,2,3]);
+    assert.equal(cache.length,2);
+  }finally{env.towerRelease(cache)}
+});

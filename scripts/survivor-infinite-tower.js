@@ -331,7 +331,7 @@ function towerControls(room,run,finish){
 // Keep original compressed images in this room. Uploading every decoded atlas
 // at once can exhaust GPU memory. Decode only a short queue ahead.
 function towerSheet(id){return re.sheets.get(Xe[id].sprite??id)}
-async function towerPreload(pool,cache,progress){
+async function towerPreload(pool,cache,progress,retry){
   const sheets=[...new Set(pool.map(towerSheet))];
   if(sheets.includes(undefined))throw Error("找不到 MVP 圖像資料");
   const files=new Map();
@@ -343,27 +343,25 @@ async function towerPreload(pool,cache,progress){
   const entries=[...files];
   progress(0,entries.length);
   for(let i=0;i<entries.length;i+=6){
-    const results=await Promise.allSettled(entries.slice(i,i+6).map(async([url,group])=>{
-      for(let attempt=0;attempt<2;attempt++){
-        try{
-          const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
-          if(!response.ok)throw Error(String(response.status));
-          const file=await response.blob();
-          if(!file.size)throw Error("empty");
-          // The loader unloads by URL. Share bytes, but isolate each sheet's cache key.
-          for(const sheet of group){
-            const local=URL.createObjectURL(file);
-            cache.push({url,sheet,local});
-            sheet.url=local+"#tower.png";
-          }
-          return;
-        }catch(err){
-          if(attempt)throw Error("無法載入 MVP 素材："+group[0].id+"，請回主城重新入塔。");
+    let pending=entries.slice(i,i+6),attempt=0;
+    while(pending.length){
+      const results=await Promise.allSettled(pending.map(async([url,group])=>{
+        const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+        if(!response.ok)throw Error(String(response.status));
+        const file=await response.blob();
+        if(!file.size)throw Error("empty");
+        // The loader unloads by URL. Share bytes, but isolate each sheet's cache key.
+        for(const sheet of group){
+          const local=URL.createObjectURL(file);
+          cache.push({url,sheet,local});
+          sheet.url=local+"#tower.png";
         }
-      }
-    }));
-    const failed=results.find(x=>x.status==="rejected");
-    if(failed)throw failed.reason;
+      }));
+      pending=pending.filter((_,j)=>results[j].status==="rejected");
+      if(!pending.length)break;
+      if(!retry)throw results.find(r=>r.status==="rejected").reason;
+      if(!await retry(attempt++))return false;
+    }
     progress(Math.min(i+6,entries.length),entries.length);
   }
 }
@@ -427,7 +425,9 @@ async function towerEnter(character){
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
     const pool=towerPool(),label=document.querySelector("#loading .loading-text");
-    await towerPreload(pool,cache,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total});
+    const loaded=await towerPreload(pool,cache,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total},
+      attempt=>survivorWaitForAssets(label,"MVP",attempt));
+    if(loaded===false)return exit();
     label.textContent="準備無盡之塔…";
     const noop=()=>{};
     const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
