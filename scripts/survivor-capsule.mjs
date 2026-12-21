@@ -263,6 +263,9 @@ export function capsuleGearEffects(character,equipped,traits){
   const set=ref(450175)+ref(480076),boots=has(22202),cloak=has(480076);
   const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]).map(Number));
   const card=(...ids)=>ids.some(id=>cardIds.has(id));
+  // TWRO item_desc_twro 300220 and 300147. Count each set once.
+  if(card(300220)&&card(300223))add(rates,"meleeDamage",8);
+  if(card(300147)&&card(4089))pct(0,3);
   const pen=extra.pen={};
   const ignore=(rate,race="all")=>{
     for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);

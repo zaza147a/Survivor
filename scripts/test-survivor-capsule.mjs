@@ -1625,3 +1625,15 @@ test("野外 MVP 大獎每抽 20%，換卡保留，獨立第五次必中",()=>{
  assert.deepEqual(counts,[0,400,200,400]);
  assert.equal(draw(start,1,.199999).wallet.capsuleState.mvpExchangeMisses,0);
 });
+
+test("TWRO wolf and swordfish combos need both partners and only apply once",()=>{
+  const effects=(...cards)=>capsuleGearEffects({},cards.map(id=>({
+    slot:capsuleCardSide(id)??(id===4089?"armor":"head_top"),
+    inst:{itemId:1,cards:[id]}
+  })),{}).rates;
+  for(const id of [300220,300223,300147,4089])assert.deepEqual(effects(id),{});
+  assert.deepEqual(effects(300220,300223),{meleeDamage:8});
+  assert.deepEqual(effects(300223,300220,300220),{meleeDamage:8});
+  assert.deepEqual(effects(300147,4089),{matkRate:3});
+  assert.deepEqual(effects(4089,300147,300147),{matkRate:3});
+});
