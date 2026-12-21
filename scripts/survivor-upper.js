@@ -302,7 +302,7 @@ function survivorRegisterUpper(){
   const passive=!row.target&&!control&&!attack;
   const kind=upperPrerequisites[key]?"highUtility":attack?"attack":passive?"upperPassive":"highSupport";
   const ranged=row.kro?!!row.ranged:!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
-  const icon=row.kro?Object.keys(row.requires)[0].toLowerCase():key.toLowerCase();
+  const icon=key.toLowerCase();
   const area=windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
   survivorRenewal[id]={...row,upper:true,rank:max,kind,area,ranged,control,
     ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};

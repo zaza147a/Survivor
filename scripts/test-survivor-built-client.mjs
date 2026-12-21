@@ -6565,6 +6565,17 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  }
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
+for(const row of Object.values(upperCatalog).filter(r=>r.kro)){
+  const icon=manifest.icons[row.key.toLowerCase()];
+  assert.ok(icon && existsSync(new URL(icon,prefix)), row.key);
+}
+for(let id=980100;id<=980111;id++){
+  const gear=manifest.items[id];
+  assert.doesNotMatch(gear.description.join(""),/使用星際徽章圖示|使用星雲防具圖示/);
+  for(const [field,suffix] of [["icon",""],["art","_art"]]){
+    assert.ok(gear[field].startsWith("capsule/"+id+suffix+".") && existsSync(new URL(gear[field],prefix)), gear[field]);
+  }
+}
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
 if(process.env.SURVIVOR_EXPANDED_AUDIT){
  const skills=Object.values(upperCatalog).filter(r=>r.expanded).map(({label,name,id,key,max,owners})=>({

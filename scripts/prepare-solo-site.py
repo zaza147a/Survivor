@@ -4154,7 +4154,11 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-sock-body .eq-info{line-height:1.55}
         #cp-sock-body .eq-info ul{padding-inline-start:1.2em}
         @media(max-width:550px){
-          #cp-sock-body .eq-item{display:block}
+          .eq-item img.big[src*="capsule/9801"][src*="_art."],
+        .item-tip img.tip-icon[src*="capsule/9801"][src*="_art."]{
+          width:clamp(48px,15vw,75px);height:auto;align-self:flex-start;image-rendering:auto;object-fit:contain
+        }
+        #cp-sock-body .eq-item{display:block}
           #cp-sock-body .eq-item>.big{float:left;width:38px;height:38px;margin:0 8px 6px 0}
           #cp-sock-body .eq-name{min-height:46px}
           #cp-sock-body .sock-card{gap:5px}
@@ -4923,6 +4927,12 @@ for (const [id, node] of Object.entries(Js)) {
         for key, side in (("Right_Accessory","右"), ("Left_Accessory","左")):
             if row.get("Locations", {}).get(key) and "限"+side+"飾品" not in "".join(card["description"]):
                 card["description"].append("限"+side+"飾品。")
+    # The 285 skills share existing artwork until dedicated icons are available.
+    icons = asset_catalog["icons"]
+    for key, row in json.loads((ROOT / "scripts/survivor-upper.json").read_text(encoding="utf8")).items():
+        if row.get("kro") and key.lower() not in icons:
+            fallback = key.removesuffix("_ATK") if key.startswith("WH_") and key.endswith("_ATK") else next(iter(row["requires"]))
+            icons[key.lower()] = icons[fallback.lower()]
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Keep existing bookmarks, but use the same data and validator as the character panel.
@@ -5193,6 +5203,16 @@ def main():
     source = replace_once(source, "uI(n,a.job)", "uI(n,survivorHandJob(a))")
     for var in ("t", "e", "character"):
         source = replace_once(source, "W5("+var+".job,", "W5(survivorHandJob("+var+"),")
+    # Detailed gear panels use the collection art. Keep inventory slots on small icons.
+    source += """
+function survivorGearDetailImage(id){
+  return id>=980100 && id<=980111 ? KL(id) || Ee(id) : Ee(id);
+}
+"""
+    for marker in ('class="big" src="${Ee(', 'class="tip-icon" src="${Ee(', """class="big" src="'+Ee("""):
+        if marker not in source:
+            raise ValueError("Missing equipment detail image: " + marker)
+        source = source.replace(marker, marker.replace("Ee(", "survivorGearDetailImage("))
     bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the
