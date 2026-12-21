@@ -59,6 +59,21 @@ const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
 let beforeMachine;
 export const expeditionQA = {
+  sheetSubscriptions(){
+    let pending=0,active=0;
+    for(const sheet of re.sheets.values()){
+      if(!sheet.url||!sheet.frames.length)continue;
+      const source=sheet.frames[0].source;
+      if(!sheet.loaded){
+        if(source.listenerCount("resize")!==0)throw Error("Pending sheet subscribed: "+sheet.id);
+        pending+=sheet.frames.length;
+      }else{
+        if(source.listenerCount("resize")<sheet.frames.length)throw Error("Missing frame updates: "+sheet.id);
+        active++;
+      }
+    }
+    return {pending,active};
+  },
   stylist(){b9(js()[0].id,()=>{})},
   async visual(){
     const c=js()[0],s=K5(c);
@@ -568,6 +583,8 @@ export const expeditionQA = {
   assert.ok((await page.locator(".solo-map-fields small[aria-live=polite]").textContent()).includes(sourceId));
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
+  report.sheetSubscriptions=await page.evaluate(()=>window.expeditionQA.sheetSubscriptions());
+  assert.ok(report.sheetSubscriptions.pending>0&&report.sheetSubscriptions.active>0);
   read = () => page.evaluate(() => window.expeditionQA.read());
   if(scenario==="background"){
     await page.waitForFunction(()=>expeditionQA.read()?.time>.2);
