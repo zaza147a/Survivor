@@ -5301,3 +5301,24 @@ test("Overlapping upper fields preserve both hit timelines",()=>{
   assert.ok(Math.abs(both.at(-1)-single.at(-1)-1)<.001,key);
  }
 });
+
+test("Crimson Fire Formation scales its flames without enlarging the safe tile or leaving seams",()=>{
+ const id="ro_nj_kaensin", weapon={id,rank:10,mod:()=>({dmg:0,area:.5})};
+ const original=scope.xt;
+ try{
+  scope.xt=(key,x,y,scale)=>({x,y,scale,update:()=>false});
+  for(const [global,local] of [[1,false],[2,false],[1.5,true]]){
+   const scale=global*(local?1.5:1), edge=80*scale, lane=(edge-16)/2;
+   const effects=[],hits=[],points=[0,15.9,16,24,32,16+lane,edge-0.01,edge];
+   const targets=points.map(x=>({x,y:0,def:{}}));
+   targets.push({x:-16-lane,y:-16-lane,def:{}});
+   const game={time:0,player:{x:0,y:0},stats:{matk:100,areaMult:global},skillMod:local,fxRoom:()=>true,
+    addFx:fx=>effects.push(fx),schedule(){},damageEnemy:e=>hits.push(e),
+    enemiesInRadius:(x,y,r)=>targets.filter(t=>Math.hypot(t.x-x,t.y-y)<=r)};
+   assert.ok(abilities.survivorRenewalAttack(game,weapon,renewal[id],{}));
+   assert.equal(effects.length,24);
+   assert.ok(effects.every(fx=>Math.abs(fx.scale-.7*lane/32)<1e-8));
+   assert.deepEqual(targets.map(t=>hits.filter(e=>e===t).length),[0,0,1,1,1,1,1,0,1]);
+  }
+ }finally{scope.xt=original}
+});

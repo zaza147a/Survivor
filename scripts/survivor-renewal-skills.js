@@ -548,7 +548,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_nj_issen") return "可直接施放，消耗目前HP及已有的念，依施放時的HP、ATK及幻影分身剩餘次數造成傷害，施放後保留1％最大HP。計傷時按剩餘血量比例換算，排除本局升級與寶箱增加的 HP。";
   if (id === "ro_nj_shadowjump") return "隱匿時向附近敵人的方向跳躍，最遠 " + (5 + rank) + " 格，落地後解除隱匿。";
   if (id === "ro_nj_suiton") return "在指定地面形成水鈍，降低範圍內敵人的移速與AGI。站在水鈍內時，冰閃槍每段倍率增加每級2個百分點。水鈍與火炎陣可同時存在。";
-  if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，每次獨立持續20秒，延遲結束可再施放。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
+  if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，範圍增加時火焰同步放大，中央空格不擴大。每次獨立持續20秒，延遲結束可再施放。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。" + (skill.fullRun ? "啟用後轉屬性整場有效。" : "");
@@ -1268,10 +1268,10 @@ function survivorRenewalTargets(game, weapon, skill) {
   }
 }
 
-function survivorFireCellEffects(game, cells, end, active) {
+function survivorFireCellEffects(game, cells, end, active, scale = 1) {
   for (const [index, cell] of cells.entries()) {
     if (!game.fxRoom?.()) break;
-    const effect = xt(index % 2 ? "str_firewall2" : "str_firewall1", cell.x, cell.y, .7, 0, Math.max(0, (end - game.time) * 1000));
+    const effect = xt(index % 2 ? "str_firewall2" : "str_firewall1", cell.x, cell.y, .7 * scale, 0, Math.max(0, (end - game.time) * 1000));
     if (!effect) continue;
     const update = effect.update.bind(effect);
     effect.update = ms => !active() || cell.charges <= 0 || update(ms);
@@ -1352,32 +1352,39 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
   const {x, y} = game.player, bounds = game.bounds, walk = game.walk;
   const cells = [];
-  const charges = 4 + Math.ceil(rank / 2), cellSize = 32 * survivorAreaScale(game, weapon), half = cellSize / 2;
-  for (let row = -2; row <= 2; row++) {
-    for (let column = -2; column <= 2; column++) {
-      if (row === 0 && column === 0) continue;
-      const cellX = x + column * cellSize, cellY = y + row * cellSize;
+  const charges = 4 + Math.ceil(rank / 2), scale = survivorAreaScale(game, weapon);
+  if (!(scale > 0)) return false;
+  // Keep the empty center at most one tile wide. Share the rest of the
+  // original 5x5 footprint between the two outer lanes on each side.
+  const edge = 80 * scale, inner = 16 * Math.min(1, scale), lane = (edge - inner) / 2;
+  const cuts = [-edge, -inner - lane, -inner, inner, inner + lane, edge];
+  const xs = cuts.map(offset => x + offset), ys = cuts.map(offset => y + offset);
+  for (let row = 0; row < 5; row++) {
+    for (let column = 0; column < 5; column++) {
+      if (row === 2 && column === 2) continue;
+      const x0 = xs[column], x1 = xs[column + 1], y0 = ys[row], y1 = ys[row + 1];
+      const cellX = (x0 + x1) / 2, cellY = (y0 + y1) / 2;
       if (bounds && (cellX < bounds.x0 || cellX > bounds.x1 || cellY < bounds.y0 || cellY > bounds.y1)) continue;
       if (walk && (!walk.walkable(cellX, cellY) || !walk.lineClear(x, y, cellX, cellY))) continue;
-      cells.push({x: cellX, y: cellY, charges});
+      cells.push({x: cellX, y: cellY, x0, x1, y0, y1, radius: Math.hypot(x1-x0,y1-y0)/2, charges});
     }
   }
   if (!cells.length) return false;
   const field = {kind: "fire", end: game.time + skill.duration / 1000, cells};
   // Cast-local cells own both damage and visual lifetimes. Suiton keeps its own slot.
   const active = () => game.time < field.end && !game.player.dead;
-  survivorFireCellEffects(game, cells, field.end, active);
+  survivorFireCellEffects(game, cells, field.end, active, lane / 32);
   function pulse() {
     if (!active()) return;
     const {dmg, hit} = weapon.mod(game);
     const damage = Math.round(Math.max(1, game.stats.matk) * skill.ratio / 100 * (1 + dmg));
     for (const cell of cells) {
       if (!cell.charges) continue;
-      const targets = new Set(game.enemiesInRadius(cell.x, cell.y, Math.SQRT2 * half));
+      const targets = new Set(game.enemiesInRadius(cell.x, cell.y, cell.radius + 1e-6));
       for (const enemy of targets) {
         if (!cell.charges) break;
         if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
-            enemy.x < cell.x - half || enemy.x >= cell.x + half || enemy.y < cell.y - half || enemy.y >= cell.y + half) continue;
+            enemy.x < cell.x0 || enemy.x >= cell.x1 || enemy.y < cell.y0 || enemy.y >= cell.y1) continue;
         cell.charges--;
         game.damageEnemy(enemy, damage, {...hit, src: weapon.id, element: "fire", part: "技能",
           ...survivorMagicComponents(skill.ratio/100,dmg), fromX: cell.x, fromY: cell.y});
