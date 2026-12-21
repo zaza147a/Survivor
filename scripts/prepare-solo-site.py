@@ -4598,7 +4598,7 @@ for (const [id, node] of Object.entries(Js)) {
             if gear and gear.get("series"):
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
             if gear and gear.get("series")=="black":
-                description.append("深層・黑炎王座 · 每隻 MVP 固定 1% 隨機 1 件，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品，使用星際徽章圖示。" if gear.get("partner") else "使用星雲防具圖示。"))
+                description.append("深層・黑炎王座 · 每隻 MVP 固定 1% 隨機 1 件，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))
             elif gear and gear.get("series")=="glacier":
                 description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。")
             elif gear and gear.get("series")=="gap":
