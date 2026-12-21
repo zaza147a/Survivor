@@ -24,6 +24,14 @@ function survivorMountArtPreview(){
   const jobs={};
   for(const [base,body] of Object.entries(survivorHighBodies)){
     if(re.manifest.advancedJobs[body])continue;
+    // Expanded skill catalogs use the route key. Clown shares only CG skills with Gypsy.
+    const source={professor:"sage",whitesmith:"blacksmith",clown:"gypsy"}[body];
+    if(source){
+      const skills=Object.entries(re.manifest.advancedJobs[source].skills)
+        .filter(([key])=>body!=="clown"||key.startsWith("cg_"));
+      jobs[body]={label:advancedNames[base],skills:Object.fromEntries(skills)};
+      continue;
+    }
     const rows=survivorHighData.jobs[base];
     jobs[body]={label:advancedNames[base],skills:Object.fromEntries(rows.map(row=>[
       row.key.toLowerCase(),{name:row.name,passive:["ASC_KATAR","ASC_CDP","ST_PRESERVE"].includes(row.key),
@@ -31,6 +39,14 @@ function survivorMountArtPreview(){
     ]))};
   }
   Object.assign(jobs,re.manifest.advancedJobs);
+  // The two performers share TR skills, but have distinct bodies and labels.
+  const songs={...jobs.trouvere.skills};
+  for(const row of Object.values(survivorUpperData)){
+    if(row.owner!=="trouvere"||!row.key.startsWith("TR_"))continue;
+    const key=row.key.toLowerCase();
+    songs[key]??={name:row.name,target:row.target,effects:[],icon:we[row.id].icon};
+  }
+  for(const id of ["trouvere","troubadour"])jobs[id]={label:upperNames[id],skills:songs};
   const get=survivorPreviewElement, art=get("art"), job=get("body"), sex=get("sex");
   const skill=get("visual"), part=get("part"), launch=get("play-art");
   const status=get("art-status");

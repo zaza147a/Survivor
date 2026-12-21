@@ -384,6 +384,30 @@ export const expeditionQA = {
   assert.ok(bundle?.startsWith(url.href), "Expected versioned client under the site URL");
   await page.locator("#sp-play").click();
   if(await page.locator("#cloud-guest").isVisible())await page.locator("#cloud-guest").click();
+  await page.getByRole("button", {name: "建立", exact: true}).waitFor();
+  const preview=await page.evaluate(()=>{
+    const body=document.querySelector("#survivor-preview-body");
+    const skills=document.querySelector("#survivor-preview-visual");
+    const initial=body.value, rows={};
+    for(const option of body.options){
+      body.value=option.value;
+      body.dispatchEvent(new Event("change"));
+      rows[option.value]=[option.text,...Array.from(skills.options,o=>o.value)];
+    }
+    body.value=initial;
+    body.dispatchEvent(new Event("change"));
+    return rows;
+  });
+  for(const [id,entries] of Object.entries(preview)){
+    assert.ok(entries[0]&&entries.length>1,id);
+  }
+  for(const [id,key] of Object.entries({professor:"pf_doublecasting",whitesmith:"ws_carttermination",
+    clown:"cg_arrowvulcan",troubadour:"tr_fugue_des_fleches",elemental_master:"em_diamond_storm",
+    meister:"mt_overdrive_protocal",night_watch:"nw_only_one_bullet"})){
+    assert.ok(preview[id]?.includes(key),id+" "+key);
+  }
+  assert.ok(!preview.clown.includes("dc_uglydance"));
+  console.log("PREVIEW_JOBS_OK",Object.keys(preview).length);
   await page.getByRole("button", {name: "建立", exact: true}).click();
   await page.locator("#cc-name").fill("遠征驗收");
   await page.locator("#cc-ok").click();
@@ -408,7 +432,7 @@ export const expeditionQA = {
     const initial=await visual();
     await page.evaluate(()=>window.expeditionQA.stylist());
     const style=page.locator("#st-costume"),hair=page.locator("#st-hair select");
-    assert.equal(await style.locator("option").count(),47);
+    assert.equal(await style.locator("option").count(),79);
     assert.ok(await hair.locator("option").count()>=140);
     await style.selectOption("sky_emperor");await hair.selectOption("1001");
     await page.locator("#st-reset").click();
@@ -430,7 +454,7 @@ export const expeditionQA = {
     await page.evaluate(()=>window.expeditionQA.openMachine(true));
     const panel=page.locator("#mvp-machine");
     const prize=id=>panel.locator('[data-prize="'+id+'"]');
-    assert.equal(await panel.locator("[data-prize]").count(),60);
+    assert.equal(await panel.locator("[data-prize]").count(),155);
     await prize(420199).click();
     assert.match(await panel.locator("[data-effects]").innerText(),/特殊[\s\S]*POW/);
     await prize(410254).click();
@@ -471,7 +495,7 @@ export const expeditionQA = {
     const tabs=page.locator("#smith-tabs"),go=page.locator("#smith-go");
     const item=page.locator('#smith-list [data-uid="'+ringUid+'"]');
     const tab=mode=>tabs.locator('[data-mode="'+mode+'"]');
-    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT 改造","礦山"]);
+    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT／邊界／異次元改造","礦山","附魔","影子精煉","影子附魔"]);
     assert.equal(await tab("refine").getAttribute("aria-pressed"),"true");
     await tab("grade").click();assert.equal(await item.count(),0);
     await tab("lt").click();await item.click();
