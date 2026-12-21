@@ -205,6 +205,7 @@ for(const [id,item] of Object.entries(gear)){
   const loc=q.survivorOriginalEquipment[id]?.Locations;
   if(loc?.Left_Accessory||loc?.Right_Accessory||loc?.Both_Accessory){
     const label=loc.Left_Accessory?"飾品(左) · 限左欄":loc.Right_Accessory?"飾品(右) · 限右欄":"通用飾品 · 左右皆可穿戴，僅可插通用卡片";
+    item.slot=label.split(" · ")[0];
     if(!item.desc.some(line=>line.startsWith(label.split(" · ")[0])))item.desc=[label,...item.desc];
   }
 }

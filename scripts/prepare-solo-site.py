@@ -405,7 +405,7 @@ function survivorChooseWaveMonster(game,pool){
         if type(rate) is not int or not 0 <= rate <= 100:
             raise ValueError(f"Invalid raid damage rate for {mid}")
         if mob.get("BlackFlame"):
-            mob.update(RaidDamageTaken=0.0001, RaidDamageSource="深層測試")
+            mob.update(RaidDamageTaken=0.001, RaidDamageSource="深層測試")
             continue
         mob["RaidDamageTaken"] = rate
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
@@ -565,7 +565,7 @@ function survivorChooseWaveMonster(game,pool){
     source = replace_once(source, 'd(_u[r.element])}', 'd(_u[r.element])}${db?.ElementLevel??""}')
     source = replace_once(source, '<b>${jo(uu(a))}</b>', '<b>${jo(a==="goblin_1"?"哥布靈（1122）":uu(a))}</b>')
     for expr, var in (("ua.find(l=>l.gear===t.slot).name","t"),("ua.find(Ce=>Ce.gear===X.slot).name","X"),("ua.find(N=>N.gear===Ae[T.itemId].slot).name","Ae[T.itemId]")):
-        source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
+        source = replace_once(source, expr, f'(survivorSlotLabel({var})||{expr})')
     source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
     source = "const survivorJobLabels=" + json.dumps(JOB_LABELS,ensure_ascii=False) + ";\n" + source
     source = replace_once(source, '${I.name}${k(I.gear)?E:""}', '${I.name}${survivorGradeBadge(P)}${k(I.gear)?E:""}')
@@ -621,6 +621,11 @@ const survivorHeadParts={head_top:"Head_Top",head_mid:"Head_Mid",head_low:"Head_
 function survivorHeadPartsFor(def,slot){
   const locations=survivorOriginalEquipment[def.id]?.Locations;
   return Object.keys(survivorHeadParts).filter(k=>k===slot||locations?.[survivorHeadParts[k]]);
+}
+function survivorSlotLabel(def){
+  if(def?.slot!=="acc")return def?survivorHeadLabel(def):"";
+  const side=capsuleAccessorySide(def.id);
+  return side==="acc1"?"飾品(左)":side==="acc2"?"飾品(右)":"通用飾品";
 }
 function survivorHeadLabel(def){
   if(!survivorHeadParts[def.slot])return "";
@@ -3520,7 +3525,7 @@ function survivorCreditRunZeny(character,result){
     details(i){
       const def=Ae[i.itemId],stats=kn(i);
       return {
-        type:[survivorGearLabel(survivorGearCode(def)),survivorHeadLabel(def)||ua.find(x=>x.gear===def.slot)?.name],
+        type:[survivorGearLabel(survivorGearCode(def)),survivorSlotLabel(def)||ua.find(x=>x.gear===def.slot)?.name],
         stats:[stats.atk&&"ATK +"+stats.atk,stats.matk&&"MATK +"+stats.matk,stats.def&&"DEF "+Qe(stats.def,1)],
         bonuses:Ri(i).map(b=>b.text(1)),
         slots:i.cards.map(id=>id?jt(id):"空槽")
@@ -3760,6 +3765,8 @@ try{
     source = replace_once(source, "const o=uI(n,a.job),i=", "const o=uI(n,a.job).filter(slot=>capsuleCardsAllowSlot(s,slot));if(!o.length||(n.slot==='acc'&&t&&!o.includes(t)))return;const i=")
     source = replace_once(source, "X&&W5(t.job,X,Da)&&", 'X&&W5(t.job,X,Da)&&capsuleCardsAllowSlot(P,Da)&&')
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
+    for expr, var in (('((Ie=ua.find(rt=>rt.gear===Ae[J.itemId].slot))==null?void 0:Ie.name)??""','Ae[J.itemId]'),('((i=ua.find(r=>r.gear===(e==null?void 0:e.slot)))==null?void 0:i.name)??""','e')):
+        source = replace_once(source, expr, f'(survivorSlotLabel({var})||({expr}))')
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
     source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")
     source = replace_once(source, 'game.applyStatus(target, {slow: seconds, src: weapon.id});\n      break;\n    case "blessing":',

@@ -1396,7 +1396,7 @@ function survivorStageInfo(stage,maps=survivorReadyMaps(stage)){
 function survivorDropInfo(id,card){
   const item=(card?Zt:Ae)[id],info=(card?re.manifest.cards:re.manifest.items)[id];
   const slots={weapon:"武器",shield:"盾牌",armor:"護甲",headgear:"頭飾",head_mid:"頭飾中段",head_top:"頭飾上段",head_low:"頭飾下段",garment:"披肩",shoes:"鞋子",accessory:"飾品",acc:"飾品"};
-  const slot=info?.headLabel??slots[item.compound??item.slot];
+  const slot=(!card&&survivorSlotLabel(item))||info?.headLabel||slots[item.compound??item.slot];
   const name=info?.name||(card?jt(id):to(id,""));
   const meta=card?["卡片",slot&&"插入"+slot]:[slot,survivorGearLabel(survivorGearCode(item)),(item.cardSlots??info?.slots??0)+" 孔"];
   const lines=(info?.description??[]).map(line=>line.replace(/\^[a-f\d]{6}/gi,"").trim()).filter(Boolean);
