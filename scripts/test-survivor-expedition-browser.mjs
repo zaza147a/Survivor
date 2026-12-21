@@ -565,7 +565,7 @@ export const expeditionQA = {
   await page.locator("#solo-expedition-source").selectOption(sourceId);
   await page.locator("#solo-expedition-final").selectOption(mvpId);
   assert.match(await page.locator("#solo-expedition-final option:checked").innerText(),/Lv[.]\d+/);
-  assert.ok((await page.locator(".solo-map-fields small").textContent()).includes(sourceId));
+  assert.ok((await page.locator(".solo-map-fields small[aria-live=polite]").textContent()).includes(sourceId));
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   read = () => page.evaluate(() => window.expeditionQA.read());
