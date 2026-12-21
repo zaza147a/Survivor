@@ -10,6 +10,7 @@ export function mountParty(config,cloud,game){
   const note=text=>el("note").textContent=text;
   const peers=new Map(), me=crypto.getRandomValues(new Uint32Array(1))[0]||1;
   let room,inbox,user,host,online=false,ready=false,city,hero,swap,link,trip,stage="prontera",lastHello=0;
+  let lastLook;
   let pending,launching=false,outbox=Promise.resolve();
   const roster=new Set(),invites=new Map();
   const self=()=>city&&hero?{mid:me,id:me,name:hero.name,user,look:game.look(hero),
@@ -29,7 +30,9 @@ export function mountParty(config,cloud,game){
   function hello(reply=false){
     if(!online||!city)return;
     lastHello=Date.now();
-    send("hello",{player:self(),reply});
+    const player=self();
+    lastLook=JSON.stringify(player?.look);
+    send("hello",{player,reply});
   }
   function resetTeam(){
     host=pending=null;ready=false;roster.clear();invites.clear();
@@ -376,6 +379,12 @@ export function mountParty(config,cloud,game){
       return true;
     },
     active:()=>allowParties&&!!trip,
+    refreshLook(h){
+      if(!city||!hero||hero.id!==h.id)return;
+      hero=h;
+      const look=JSON.stringify(game.look(hero));
+      if(look!==lastLook)hello();
+    },
     town(c,h){city=c;hero=h;ready=false;peers.clear();enter();hello();render()},
     exit(){leave();city=hero=null;dialog.close()},
     battle(on){

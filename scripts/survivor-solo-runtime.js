@@ -1824,3 +1824,26 @@ function survivorDropPreview(id,mapId){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }
+
+function survivorSocketPanel(item){
+  const slots=item?.cards??[],used=slots.filter(Boolean).length;
+  const title='<div class="socket-summary">已插卡片<small>'+used+' / '+slots.length+'</small></div>';
+  if(!slots.length)return title+'<div class="empty-note">'+(item?'這件裝備沒有卡槽。':'這個部位尚未穿戴裝備。')+'</div>';
+  const rows=Array.from(slots,(id,i)=>{
+    if(!id)return '<span class="sv-socket vacant"><em>'+(i+1)+'</em>空槽 · 點選插卡</span>';
+    const lines=survivorCardLines(id).map(l=>l.text()).filter(t=>!t.startsWith("插槽："));
+    return '<span class="sv-socket"><img alt="" src="'+Ca(id)+'"><span><b>'+(i+1)+' · '+Tc(jt(id))+'</b><small>'+lines.join(" · ")+'</small></span></span>';
+  });
+  return title+'<button type="button" id="cp-cur-sockets" title="管理卡片">'+rows.join("")+'</button>';
+}
+
+function survivorPeerBody(look){
+  const key=look.body;
+  if(typeof key==="string"&&Object.hasOwn(re.manifest.characters.bodies,key)&&re.manifest.characters.bodies[key]?.[look.gender])return key;
+  const base=look.promotion??look.job;
+  return look.peco?base+"_peco":base;
+}
+
+function survivorBossFraction(enemy){
+  return enemy.dead||!(enemy.maxHp>0)?0:Math.min(1,Math.max(0,enemy.hp/enemy.maxHp));
+}

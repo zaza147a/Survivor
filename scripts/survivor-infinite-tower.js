@@ -267,13 +267,18 @@ function towerSupplies(wallet,value,power){
 }
 function towerSetup(c,begin,cancel){
   const panel=towerPanel(),items={};
+  const saved=survivorExpeditionSettings(c.id).towerItems;
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
   const select=(label,values,target,key)=>{
     const row=coffeeElement("label",label),input=document.createElement("select");
     for(const [id,name] of values)input.add(new Option(name,id));
-    input.onchange=()=>target[key]=input.value;
-    input.onchange();
+    if(values.some(([id])=>id===saved?.[key]))input.value=saved[key];
+    target[key]=input.value;
+    input.onchange=()=>{
+      target[key]=input.value;
+      survivorRememberExpedition(c.id,{towerItems:{...items}});
+    };
     row.append(input);panel.append(row);
   };
   panel.append(coffeeElement("h3","寶箱 · 選擇後直接升滿"),coffeeElement("div","掉寶道具停用。相同效果仍共用上限。"));
@@ -313,7 +318,10 @@ function towerControls(room,run,finish){
   panel.hidden=false;
   speed.value=String(room.speed);
   mode.value=run.mode;
-  speed.onchange=()=>room.speed=Number(speed.value);
+  speed.onchange=()=>{
+    room.speed=Number(speed.value);
+    survivorRememberExpedition(room.id,{towerSpeed:room.speed});
+  };
   mode.onchange=()=>run.mode=mode.value;
   const exit=va("finish-btn");
   exit.textContent="結束挑戰";
@@ -376,7 +384,7 @@ function towerRelease(cache){
 async function towerEnter(character){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const c=structuredClone(character),recordJob=Ju(c),client=towerClient(),account=client?.account?.id;
-  const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:1};
+  const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:survivorExpeditionSettings(c.id).towerSpeed??survivorUi.preferences.speed};
   const cache=[];
   let game,hud,tick,ending=false;
   const upcoming=[];

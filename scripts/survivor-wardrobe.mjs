@@ -182,7 +182,9 @@ async function costumePanel(c,view,render,preview,cur,cmp,list,title){
      const next=Pt();
      if(JSON.stringify(costumeState(next,c))!==JSON.stringify(costumeState(w,c)))throw Error("裝備已變更，請重新選擇");
      costumeChange(next,c,shadowRoute(c),pos,key,isStone,rows);
-     capsuleSave(next);preview();render();
+     capsuleSave(next);
+     if(!isStone&&typeof survivorParty!=="undefined")survivorParty?.refreshLook(c);
+     preview();render();
    }catch(err){cmp.textContent=err.message}
  }
  const tabs=document.createElement("div");tabs.className="costume-tabs";cur.append(tabs);

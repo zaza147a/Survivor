@@ -3314,10 +3314,22 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
                           'const runPity=survivorSettleMvpCards(a,e);for(const c of e.cards)a.cards[c]=')
 
-    source = replace_once(source,'wt=Pt().materials,ha=[...CG,...vi].filter(xe=>wt[xe]>0)', 'wt=shadowMaterials(Pt()),ha=[...new Set([...CG,...vi,...Object.keys(wt).map(Number).filter(shadowMaterialName)])].filter(xe=>wt[xe]>0)')
+    # The tower does not dispatch hit callbacks. Refresh from live HP after each frame.
+    source = replace_once(source, 'const e=this.game,t=performance.now();this.minimap.update', 'const e=this.game,t=performance.now();if(e.bosses?.length||this.bossList.length)this.bosses(e.bosses??[]);this.minimap.update')
+    source = replace_once(source, 'const s=Math.max(0,e.hp/e.maxHp);if(Math.abs(s-t.frac)>.002)', 'const s=survivorBossFraction(e);if(e.def.boss?s!==t.frac:Math.abs(s-t.frac)>.002)')
+    source = replace_once(source, 's[n]&&o&&(s[n].style.width=`${Math.max(0,o.hp/o.maxHp*100)}%`)', 'if(s[n]&&o){const value=survivorBossFraction(o);if(s[n].hpFraction!==value){s[n].hpFraction=value;s[n].style.width=value*100+"%"}}')
+    # Current equipment stays selected while browsing candidates.
+    source = replace_section(source, ',T=I=>{const{gain:P,lose:X}=B7(', ';let q=null,j=null;const N=', '')
+    source = replace_once(source, ',Z=N(),ae=q?Z.find(Ye=>Ye.g.uid===q):void 0;let pe=', ';let pe=')
+    source = replace_once(source, '${x(P,"cp-cur-sockets")}', '')
+    source = replace_section(source, 'Se("cp-eq-cmp").innerHTML=', ';const le=document.getElementById("cp-add-cards")', 'Se("cp-eq-cmp").innerHTML=survivorSocketPanel(P)')
+    source = replace_once(source, 'ae.onpointerenter=le=>{le.pointerType!=="mouse"||q===pe||(q=pe,D())},ae.onclick=', 'ae.onclick=')
+    source = replace_once(source, 'ae.classList.add("sel"),D()},ae.ondblclick=', 'ae.classList.add("sel")},ae.ondblclick=')
+    source = replace_once(source, ',Z.onpointerleave=()=>{q!==j&&(q=j,D())}', '')
+    source = replace_once(source,'wt=Pt().materials,ha=[...CG,...vi].filter(xe=>wt[xe]>0)', 'wt=shadowMaterials(Pt()),ha=[...new Set([980099,...CG,...vi,...Object.keys(wt).map(Number).filter(shadowMaterialName)])].filter(xe=>wt[xe]>0)')
     source = replace_once(source,'P=F===null?0:Pt().materials[F]??0;', 'P=F===null?0:shadowMaterials(Pt())[F]??0;if(P&&shadowMaterialDetail(I,F,P))return;')
     source = replace_once(source,'const Z=Number(I.dataset.ore);','const Z=Number(I.dataset.ore);if(shadowMaterialName(Z))return `<div class="tip-item">${shadowMaterialIcon(Z)}<b>${ot(shadowMaterialName(Z))}</b></div>`;')
-    source = replace_once(source,'data-ore="${xe}"><img src="${Ee(xe)}">','data-ore="${xe}">${shadowMaterialIcon(xe)}')
+    source = replace_once(source,'data-ore="${xe}"><img src="${Ee(xe)}">','data-ore="${xe}" aria-label="${ot(shadowMaterialName(xe)||kt(xe))} × ${wt[xe]}">${shadowMaterialIcon(xe)}')
     source = replace_once(source, 'Se("cp-inv-filters").innerHTML=k0.map', 'Se("cp-inv-filters").innerHTML=survivorCapsuleBadge()+k0.map')
     source = replace_once(source,'jn=S0===ZM;Se("cp-inv-filters")','shadowTab=S0==="shadow",jn=S0===ZM||shadowTab;Se("cp-inv-filters")')
     source = replace_once(source,'${jn?" active":""}" data-f="${ZM}"','${shadowTab?" active":""}" data-f="shadow">影子裝備 <small>${shadowStock(Pt(),t).length}</small></button><button class="inv-chip${S0===ZM?" active":""}" data-f="${ZM}"')
@@ -3536,7 +3548,8 @@ function survivorCreditRunZeny(character,result){
         source = replace_once(source,'ws()||f$(this.nameLabel)','survivorCloud?.client.account||f$(this.nameLabel)')
         source = replace_once(source,'async function localJoinCity(city,character){if(survivorSolo)return;',
                               'async function localJoinCity(city,character){if(survivorSolo)return survivorParty?.town(city,character);')
-        source = replace_once(source,'function Ws(){ce&&','function Ws(){if(ce)survivorParty?.exit();ce&&')
+        source = replace_once(source,'ce.setPet(Zn(e)&&oo(Zn(e))))}function Yf(', 'ce.setPet(Zn(e)&&oo(Zn(e))),survivorParty?.refreshLook(e))}function Yf(')
+        source = replace_once(source,'function Ws(){ce&&' ,'function Ws(){if(ce)survivorParty?.exit();ce&&')
         source = replace_once(source,'this.link=new GG(DG(),()=>({name:o,look:s}),{','this.link=survivorParty.battle({')
         source = replace_once(source,'openMenu(e,t,s){var f,g,y;this.closeMenu(),this.closeChannels();',
                               'openMenu(e,t,s){if(survivorParty?.select(e.id))return;var f,g,y;this.closeMenu(),this.closeChannels();')
@@ -3791,6 +3804,8 @@ try{
     source += '\nimport {costumeCatalog,costumeBytes} from "./soul_linker-JI7_ZzFw.js";\n'
     source += "const costumeJobs="+(capsule_dir/"survivor-costume-stones.json").read_text(encoding="utf8")+";\n"
     source += (capsule_dir/"survivor-wardrobe.mjs").read_text(encoding="utf8").replace("export function ","function ")
+    source = replace_once(source,'function Yf(a){return{job:a.job,','function Yf(a){return{job:a.job,body:Cn(a),')
+    source = replace_once(source,'const i=e.promotion??e.job;s=await Ta(e.peco?`${i}_peco`:i,e,e.equip)', 's=await Ta(survivorPeerBody(e),e,e.equip)')
     source = replace_once(source,'return iI(a,s,e)}const my=', 'return {...iI(a,s,e),wardrobe:costumeState(Pt(),a).outfit}}const my=')
     source = replace_once(source,'const Wh=async I=>{const P=Qs(t,I),X=JSON.stringify(P);','const Wh=async (I,outfit)=>{const P=Qs(t,I);if(outfit)P.wardrobe=outfit;const X=JSON.stringify(P);')
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
@@ -4210,6 +4225,18 @@ for (const [id, node] of Object.entries(Js)) {
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
         /* The character panel is zoomed. Bound the dialog to its actual overlay,
            and keep one scroll owner for the item, sockets and card list. */
+        #boss-bar .bar.boss>div{transition:none}
+        #cp-eq-cmp:has(.socket-summary){overflow:auto;min-width:0;order:0}
+        .socket-summary{display:flex;justify-content:space-between;align-items:center;color:#214e99;font-weight:800;margin-bottom:6px}
+        .socket-summary small{background:#e6efff;color:#234998;border-radius:10px;padding:2px 8px}
+        #cp-cur-sockets{display:grid;gap:5px;width:100%;padding:0;border:0;background:none;color:#20365b;text-align:left;font:inherit;cursor:pointer}
+        #cp-cur-sockets .sv-socket{display:grid;grid-template-columns:32px minmax(0,1fr);gap:7px;align-items:center;border:1px solid #c4d7fa;border-radius:8px;background:#f5f9ff;padding:4px 7px}
+        #cp-cur-sockets .sv-socket:hover{border-color:#5385d2}
+        .sv-socket img{width:28px;height:37px;object-fit:contain}
+        .sv-socket b,.sv-socket small{display:block;overflow-wrap:anywhere;line-height:1.4}
+        .sv-socket b{color:#174998;font-size:14px}.sv-socket small{font-size:13px}
+        #cp-cur-sockets .vacant{color:#526589;border-style:dashed;background:white;font-size:13px}
+        .sv-socket em{font-style:normal;text-align:center;color:#4868ad}
         #cp-sock{box-sizing:border-box;padding:10px;overflow:hidden}
         #cp-sock .sock-window{box-sizing:border-box;width:min(560px,100%);max-height:100%;min-height:0;min-width:0}
         #cp-sock .ro-title,#cp-sock .sock-window>.btn-row{flex:none}
@@ -5339,7 +5366,7 @@ def main():
     source = replace_section(source,'`<br>🔧 ${d("Personaje de pruebas:',':"";Ve("cc-jobinfo")','`<br>技能試玩角色，附贈傳說裝備並可自由配點。`')
     for fragment in (
         '<span class="slot-gs">${m(P)}</span>', '<span class="slot-gs">${Xo(q,s.job)}</span>',
-        '<small>GS ${Wl(Ce,t.job)}</small>', '${y(X)}', '${y(ae.s,ae.s-X)}', '${y(pe,pe-P)}',
+        '<small>GS ${Wl(Ce,t.job)}</small>', '${y(X)}', '${y(pe,pe-P)}',
         '${y(ha)}', '${y(Wl(oe,t.job))}', '${pe?`<span class="gs">GS <b>${U5(ae.id,t.job)}</b></span>`:""}',
         '<span class="pf-gs">GS ${e.gs}</span>', '<span class="gs-total"><span>${d("Gearscore")}</span><b>${i}</b></span>',
         '(this.job?`<div class="muted">GS <b>${Xo(T,this.job)}</b></div>`:"")+',

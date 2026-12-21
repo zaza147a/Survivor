@@ -555,7 +555,7 @@ try{
    execFileSync(process.execPath,[process.argv[1],root,"--upper"],{stdio:"inherit"});
  }
  const upper=process.argv.includes("--upper");
- const p=await browser.newPage({locale:"zh-TW"});
+ const p=await (await browser.newContext({locale:"zh-TW"})).newPage();
  const errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.stack)});
  const serve=async route=>{
@@ -563,6 +563,16 @@ try{
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
    if(path.endsWith("soul_linker-JI7_ZzFw.js")&&(process.argv.includes("--shadow")||process.argv.includes("--wardrobe"))){
      return route.fulfill({contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.testActor=pV;"});
+   }
+   if(path.endsWith("survivor-room.mjs")&&process.argv.includes("--town-ui")){
+     const mock=readFileSync(path,"utf8").replace(/function connectRoom\(/,"function unusedRoom(");
+     return route.fulfill({contentType:"text/javascript",body:mock+`
+       export function connectRoom(config,token,id,receive,status){
+         const channel=new BroadcastChannel(id);
+         channel.onmessage=e=>receive(e.data);
+         queueMicrotask(()=>status(true));
+         return {send:m=>channel.postMessage(m),close:()=>channel.close()};
+       }`});
    }
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
    const src=readFileSync(path,"utf8"),start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
@@ -1124,6 +1134,102 @@ try{
        capsuleTown();
      },
      shadowOpen(){LG(id,{})},
+     bossBars(){
+       const make=hp=>({hp,maxHp:10000,def:{boss:"mvp",name:"MVP"}});
+       const a=make(10000),b=make(4200),stop=Symbol();
+       const hud=Object.assign(Object.create(J6.prototype),{game:{bosses:[a]},bossList:[],bossFills:[],
+         minimap:{update(){throw stop}}});
+       const check=()=>{
+         try{hud.update()}catch(e){if(e!==stop)throw e}
+         return [...document.querySelectorAll("#boss-bar .bar > div")].map((el,i)=>{
+           const value=parseFloat(el.style.width);
+           if(Math.abs(value-100*survivorBossFraction(hud.game.bosses[i]))>.0001||getComputedStyle(el).transitionDuration!=="0s")throw Error("boss bar "+value);
+           return value;
+         });
+       };
+       const out=[check()];
+       a.hp=9999;out.push(check());a.hp=1200;out.push(check());
+       hud.game.bosses=[b,a];out.push(check());
+       hud.game.bosses=[b];out.push(check());b.hp=0;out.push(check());
+       hud.game.bosses=[];out.push(check());
+       const raid=survivorRaids.find(r=>r.bossOnly);
+       if(raid.bosses.length!==7)throw Error("missing black flame bosses");
+       hud.game.script={survivorRaid:raid};
+       for(const id of raid.bosses){
+         const enemy={def:Xe[id],maxHp:Xe[id].hp,hp:Xe[id].hp};
+         hud.game.bosses=[enemy];
+         if(check()[0]!==100)throw Error("stale raid boss "+id);
+         enemy.hp-=survivorRaidDamage(enemy,100000000,hud.game);
+         if(!(check()[0]<100))throw Error("missing raid damage "+id);
+         enemy.hp=0;
+         if(check()[0]!==0)throw Error("raid clear "+id);
+       }
+       const pool=towerPool(),raids=survivorRaids.flatMap(r=>r.bosses);
+       const picks=new Map(),stats={tower:pool.length,raid:raids.length};
+       for(const region of new Set(survivorRegionCandidates.map(r=>r.region)))
+         for(const map of survivorReadyMaps(region))
+           for(const f of sourceMapFinalCandidates(map))picks.set(f.kind+":"+f.id,f);
+       for(const id of raids)picks.set("mvp:"+id,{kind:"mvp",id});
+       for(const id of pool)if(!picks.has("mvp:"+id))throw Error("missing tower boss "+id);
+       for(const {id,kind} of picks.values()){
+         const def=survivorFinalDef({script:{survivorSourcePlan:{final:{kind,id}}}},id);
+         if(!def?.boss||!(def.hp>0))throw Error("invalid boss "+id);
+         const enemy={def,hp:def.hp,maxHp:def.hp};
+         hud.game.bosses=[enemy];
+         if(check()[0]!==100||hud.bossList[0]!==enemy)throw Error("spawn "+id);
+         for(const ratio of [.9999,.375,.72,0]){
+           enemy.hp=def.hp*ratio;
+           if(Math.abs(check()[0]-ratio*100)>.001)throw Error("HP "+id);
+         }
+         stats[kind]=(stats[kind]??0)+1;
+       }
+       for(const speed of [1,3]){
+         hud.game.towerRun={floor:1};
+         for(const id of pool){
+           const def=Xe[id],enemy={def,hp:def.hp,maxHp:def.hp};
+           hud.game.bosses=[enemy];
+           if(check()[0]!==100)throw Error("tower spawn "+id);
+           for(let tick=0;tick<speed;tick++)enemy.hp-=def.hp/5;
+           if(Math.abs(check()[0]-(100-speed*20))>.001)throw Error("tower HUD "+id);
+           hud.game.bosses=[];if(check().length)throw Error("tower intermission "+id);
+         }
+       }
+       window.bossSummary=stats;
+       hud.game.bosses=[];check();
+       return out;
+     },
+     towerOptions(){
+       towerSetup(read(),()=>{},()=>{});
+       return [...document.querySelectorAll(".infinite-tower[open] select")].slice(0,5).map(el=>el.value);
+     },
+     savedSpeed(){return survivorExpeditionSettings(id).towerSpeed},
+     towerSpeed(){
+       const room={id,speed:survivorExpeditionSettings(id).towerSpeed??survivorUi.preferences.speed};
+       const close=towerControls(room,{mode:"smart"},()=>{});
+       const input=va("solo-speed");input.value="3";input.onchange();close();
+       return survivorExpeditionSettings(id).towerSpeed;
+     },
+     cardPanel(){
+       const c=st(id),w=Pt();
+       for(let n=1;n<=4;n++){
+         const box=document.createElement("div");
+         box.innerHTML=survivorSocketPanel({cards:Array(n).fill(4137)});
+         if(box.querySelectorAll(".sv-socket small").length!==n)throw Error("socket count "+n);
+       }
+       w.inventory.push({uid:"four",itemId:1202,quality:2,refine:0,cards:[4137,4007,4035,4137],affixes:[]});
+       Yo(w);c.equipped.weapon="four";sd([c]);LG(id,{});
+     },
+     peer(user){
+       const city={others:new Map(),spot:()=>[0,0],clearOthers(){this.others.clear()},
+        addOther({id,look}){
+          const actor=new KA({id,name:"peer",look,x:0,y:0,f:0},{addChild(){window.remoteLook=[survivorPeerBody(actor.look),actor.look.equip.wardrobe]},removeChild(){}},{destroy(){},remove(){}});
+          this.others.set(id,actor);
+        }};
+       const hero=read();
+       const api=mountParty({}, {client:{account:{id:user}},sync:{linked:true}},{look:Yf});
+       api.town(city,hero);
+       window.changeBody=(job,costume)=>{hero.upperJob=job;hero.look.costume=costume;api.refreshLook(hero)};
+     },
      outfit(){return costumeState(Pt(),st(id))},
      costumeAudit(){
        const c=st(id),w={raidMaterials:{1001253:4}},route=shadowRoute(c);
@@ -1588,7 +1694,58 @@ try{
      await click("#costume-dialog [data-close]");
      await p.locator(".equip-center #cp-avatar").waitFor({timeout:3000});
  }
- if(process.argv.includes("--wardrobe")){
+ if(process.argv.includes("--town-ui")){
+   const init=async page=>{
+     await page.goto("http://localhost/index.html");
+     await page.waitForFunction(()=>!!window.qa);
+     await page.addStyleTag({content:"#splash{display:none!important}"});
+     await page.evaluate(()=>qa.shadowInit());
+     await page.locator("#mvp-machine [data-close]").click({timeout:4000});
+   };
+   await init(p);
+   assert.deepEqual(await p.evaluate(()=>qa.bossBars()),[[100],[99.99],[12],[42,12],[42],[0],[]]);
+   console.log("BOSS_HUD_SYNC_OK",await p.evaluate(()=>window.bossSummary));
+   await p.evaluate(()=>qa.towerOptions());
+   const chosen=await p.evaluate(()=>{
+     const select=[...document.querySelectorAll(".infinite-tower[open] select")].slice(0,5);
+     for(const el of select){el.selectedIndex=el.options.length-1;el.onchange()}
+     document.querySelector(".infinite-tower[open]").close();
+     return select.map(el=>el.value);
+   });
+   assert.equal(chosen.length,5);
+   assert.equal(await p.evaluate(()=>qa.towerSpeed()),3);
+   await init(p);
+   assert.equal(await p.evaluate(()=>qa.savedSpeed()),3);
+   assert.deepEqual(await p.evaluate(()=>qa.towerOptions()),chosen);
+   assert.equal(await p.locator(".infinite-tower[open]").count(),1);
+   await p.evaluate(()=>document.querySelector(".infinite-tower[open]").close());
+   console.log("TOWER_RELOAD_OK",chosen);
+   const peer=await p.context().newPage();await peer.route("**/*",serve);await init(peer);
+   await p.evaluate(()=>qa.peer("p1"));await peer.evaluate(()=>qa.peer("p2"));
+   for(const [job,style] of [["abyss_chaser",null],["shadow_chaser",null],["shadow_chaser","dragon_knight"]]){
+     await p.evaluate(([j,s])=>window.changeBody(j,s),[job,style]);
+     await peer.waitForFunction(key=>window.remoteLook?.[0]===key,style||job,{timeout:4000});
+   }
+   console.log("TOWN_LOOK_OK");await peer.close();
+   await init(p);await p.evaluate(()=>{qa.shadowMaterialsTest();qa.cardPanel()});
+   const click=sel=>p.locator(sel).first().click({timeout:4000});
+   await click('#charpanel .equip-slot[data-slot="weapon"]');
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     const panel=p.locator("#cp-eq-cmp");
+     assert.ok(await panel.evaluate(e=>e.scrollHeight<=e.clientHeight+1),"four short effects should fit");
+     assert.equal(await panel.locator(".sv-socket").count(),4);
+     assert.match(await panel.innerText(),/海盜之王卡片/);
+     assert.match(await panel.innerText(),/無視武器體型修正/);
+     assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+     await panel.screenshot({path:resolve(root,"..","cards-"+width+".png"),timeout:4000});
+   }
+   await click('#charpanel [data-tab="inv"]');await click('#cp-inv-filters [data-f="mats"]');
+   assert.equal(await p.locator('#cp-inventory [data-ore]').first().getAttribute('data-ore'),'980099');
+   await click('[data-ore="980099"]');
+   assert.match(await p.locator('#cp-inv-detail').innerText(),/黑炎龍/);
+   assert.deepEqual(errors,[]);console.log("CARD_PANEL_MATERIAL_OK");
+ }else if(process.argv.includes("--wardrobe")){
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      await open();
