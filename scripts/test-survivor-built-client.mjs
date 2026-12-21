@@ -1910,6 +1910,36 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(q.survivorRenewalLoadout(c).dualWield,true);
     }
     console.log("EXPANDED_EQUIP_OK");
+    const radiant=JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url))).filter(t=>t.series==="radiance");
+    for(const weapon of radiant.filter(t=>t.subtype&&t.id!==510235)){
+      for(const job of weapon.upper==="shinkiro"?["shinkiro","shiranui"]:[weapon.upper]){
+        const c=structuredClone(forms.find(x=>x.upperJob===job));
+        Object.assign(c,{level:240,jobLevel:60,equipped:{},inventory:[]});
+        const wear=(id,slot)=>{
+          const def=q.Ae[id],label=job+" "+id;
+          assert.ok(q.Ao(c,def),label);
+          assert.ok(!q.Ao({...c,level:239},def),label);
+          assert.ok(!q.Ao({...c,upperJob:null},def),label);
+          assert.ok(wiki.gear[id].capsule,label);
+          const item=Object.assign(gear(id),{equipmentGrade:"A",refine:12});
+          assert.equal(item.cards.length,radiant.find(t=>t.id===id).sockets,label);
+          c.inventory.push(item);q.X5(c,item.uid,slot);assert.equal(c.equipped[slot],item.uid,label);
+        };
+        wear(weapon.crown,"head_top");wear(weapon.id,"weapon");
+        if(weapon.id===510234)wear(510235,"shield");
+        const ctx=q.survivorRenewalLoadout(c);
+        for(const item of c.inventory)assert.ok(ctx.equipmentIds.includes(item.itemId),job+" "+item.itemId);
+        for(const [path] of weapon.effects.filter(([path])=>path.startsWith("extra.skills."))){
+          const key=path.split(".").at(-1);
+          assert.ok(ctx.skillWeapons.skills[key]>=50,job+" "+key+" "+ctx.skillWeapons.skills[key]);
+        }
+        const type=weapon.matk?"magicDamageSize":"damageSize";
+        assert.ok(ctx.affinityRates[type].all>=10,job);
+        q.hI(c,"head_top");
+        assert.ok(!q.survivorRenewalLoadout(c).equipmentIds.includes(weapon.crown),job);
+      }
+    }
+    console.log("RADIANCE_EQUIP_OK");
     // Equip through the client so grade checks, set bonuses and removal use real slots.
     for(const shoeCard of [300457,300458]){
       const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
