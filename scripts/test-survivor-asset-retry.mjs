@@ -41,3 +41,20 @@ test("manual cancellation removes retry UI and prevents another request",async()
   assert.equal(f.buttons.size,0);
   assert.equal(f.requests.length,1);
 });
+test("map faces use the packed portrait without requesting the actor sheet",()=>{
+  const env=vm.createContext({Xe:{boss:{sprite:"monster"}},re:{manifest:{mapFaces:{ids:{monster:33,poring:0},cols:32,rows:3,file:"faces.webp"}}},Tt:()=>""});
+  vm.runInContext(src,env);
+  assert.match(env.survivorMapFace("boss",40),/assets\/faces.webp.*-40px -40px/);
+  assert.match(env.survivorMapFace("poring"),/assets\/faces.webp/);
+  assert.equal(env.survivorMapFace("unknown"),"?");
+});
+test("battle uploads are bounded and remain optional",async()=>{
+  const uploaded=[];
+  const env=vm.createContext({document:{hidden:false},requestAnimationFrame(){},performance:{now:()=>0},Es:{renderer:{texture:{initSource:s=>uploaded.push(s)}}}});
+  vm.runInContext(src,env);
+  const manager={sheetInfo:id=>({frames:[{source:id}]})};
+  await env.survivorPrimeBattleTextures(manager,[1,1,2,3,4,5,6,7,8,9]);
+  assert.deepEqual(uploaded,[1,2,3,4,5,6,7,8]);
+  env.Es.renderer.texture.initSource=()=>{throw Error("renderer unavailable")};
+  await env.survivorPrimeBattleTextures(manager,[1]);
+});

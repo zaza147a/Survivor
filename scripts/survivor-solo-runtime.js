@@ -1432,9 +1432,9 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const namedIds=info.named.map(row=>row.id);
   const loot=survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
-    <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
+    <span class="stg-boss-face">${survivorMapFace(id)}</span><b>${jo(d(Xe[id].name))}</b>
     <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
-  const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${icon(id)}</span>`).join("");
+  const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${survivorMapFace(id,40)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>

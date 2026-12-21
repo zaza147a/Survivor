@@ -50,7 +50,8 @@ async load(progress){
     for(const [id,path] of Object.entries(catalog[key]))this[key].set(id,Ys+path);
   }
   const tasks=[];
-  for(const [id,path] of this.icons)tasks.push(async()=>{
+  for(const id of __COMBAT_ICONS__)tasks.push(async()=>{
+    const path=this.icons.get(id);
     const tex=await texture(path);tex.source.scaleMode="nearest";this.iconTextures.set(id,tex);
   });
   for(const [id,item] of Object.entries(catalog.items??{}))tasks.push(async()=>{
@@ -69,5 +70,5 @@ async load(progress){
     this.sheets.set(id,new fx(id,nD.test(id)?await texture(image):image,meta));
   });
   let done=0;
-  await queue(tasks,12,async task=>{await task();progress?.(.65+.35*(++done/tasks.length))});
+  await queue(tasks,12,async task=>{await task();if(++done===tasks.length||done%32===0)progress?.(.65+.35*(done/tasks.length))});
 }

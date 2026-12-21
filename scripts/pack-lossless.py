@@ -14,6 +14,42 @@ import sys
 from PIL import Image, features
 
 
+def pack_portraits(root, catalog):
+    """One menu-only atlas. Match the first idle frame used by Tt in the client."""
+    ids = {}
+    cells = []
+    for key, meta in sorted(catalog["sprites"].items()):
+        if key.startswith(("fx_", "npc_", "chest_", "ui_")):
+            continue
+        file = root / meta
+        record = json.loads(file.read_bytes())
+        idle = record["actions"].get("idle")
+        if not idle or not idle["dirs"] or not idle["dirs"][0]:
+            continue
+        x, y, w, h = record["frames"][idle["dirs"][0][0]][:4]
+        if not w or not h:
+            continue
+        with Image.open(file.parent / record["image"]) as sheet:
+            tile = sheet.crop((x, y, x + w, y + h)).convert("RGBA")
+        tile.thumbnail((60, 60), Image.Resampling.NEAREST)
+        ids[key] = len(cells)
+        cells.append(tile)
+    if not cells:
+        return
+    cols = 32
+    rows = (len(cells) + cols - 1) // cols
+    atlas = Image.new("RGBA", (cols * 64, rows * 64))
+    for index, tile in enumerate(cells):
+        atlas.paste(tile, (index % cols * 64 + (64 - tile.width) // 2,
+                           index // cols * 64 + (64 - tile.height) // 2))
+    out = BytesIO()
+    atlas.save(out, "WEBP", lossless=True, method=3)
+    data = out.getvalue()
+    name = "map-faces-" + hashlib.sha256(data).hexdigest()[:16] + ".webp"
+    (root / name).write_bytes(data)
+    catalog["mapFaces"] = {"file": name, "cols": cols, "rows": rows, "ids": ids}
+
+
 def encode(path):
     with Image.open(path) as image:
         if image.format != "PNG" or image.is_animated or image.mode not in ("RGB", "RGBA", "P"):
@@ -203,6 +239,7 @@ def pack(output):
     meshes = sorted((root / "terrain").glob("*/mesh.bin"))
     manifest = root / "manifest.json"
     catalog = json.loads(manifest.read_text())
+    pack_portraits(root, catalog)
     sheets, cards, keep = {}, {}, set()
     for key, meta in catalog["sprites"].items():
         file = root / meta

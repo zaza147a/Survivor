@@ -55,6 +55,7 @@ async function survivorLoadBattleSheets(manager,ids){
   // A lazy texture may resolve without an image after a failed download.
   const missing=pending.filter(id=>!manager.sheetInfo(id)?.loaded);
   if(missing.length)throw Error("Missing textures: "+missing.join(","));
+  await survivorPrimeBattleTextures(manager,pending);
 }
 
 function survivorWaitForAssets(label,message,attempt){
@@ -84,4 +85,36 @@ function survivorWaitForAssets(label,message,attempt){
       actions.append(button);
     }
   });
+}
+
+// The map UI never needs a full animation sheet for a small portrait.
+function survivorMapFace(id,size=60){
+  const atlas=re.manifest.mapFaces;
+  const index=atlas?.ids[Xe[id]?.sprite??id];
+  if(!Number.isInteger(index)){
+    const src=Tt(id);
+    return src?`<img alt="" src="${src}">`:"?";
+  }
+  const x=index%atlas.cols,y=Math.floor(index/atlas.cols);
+  return `<span aria-hidden="true" style="display:block;width:${size}px;height:${size}px;image-rendering:pixelated;background:url('assets/${atlas.file}') -${x*size}px -${y*size}px / ${atlas.cols*size}px ${atlas.rows*size}px no-repeat"></span>`;
+}
+
+// Prime only the first few battle sheets, while the loading screen is still visible.
+// The normal renderer handles unsupported backends, background tabs and slow uploads.
+async function survivorPrimeBattleTextures(manager,ids){
+  const textures=typeof Es!=="undefined"&&Es.renderer?.texture;
+  if(!textures?.initSource||document.hidden||typeof requestAnimationFrame!=="function")return;
+  const started=performance.now(),seen=new Set();
+  let slice=started;
+  for(const id of ids){
+    if(document.hidden||seen.size>=8||performance.now()-started>120)return;
+    const source=manager.sheetInfo(id)?.frames?.[0]?.source;
+    if(!source||seen.has(source))continue;
+    seen.add(source);
+    try{textures.initSource(source)}catch{return}
+    if(performance.now()-slice>=4){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      slice=performance.now();
+    }
+  }
 }

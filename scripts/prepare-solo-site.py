@@ -5044,7 +5044,9 @@ def pack_startup(client: Path):
     """Keep all startup data together with the exact manifest that references it."""
     root = client / "assets"
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    paths = {"manifest.json", *manifest["icons"].values(), *manifest["str"].values(),
+    # UI icons use their original URLs. Only direct combat texture consumers need eager decoding.
+    combat_icons = ("gem_blue", "gem_yellow", "gem_red", "meat", "card", "jewel_g", "crit_burst")
+    paths = {"manifest.json", *(manifest["icons"][key] for key in combat_icons), *manifest["str"].values(),
              *manifest["fxTextures"].values(), *manifest["sprites"].values()}
     paths.update(item["icon"] for item in manifest["items"].values())
     for key, path in manifest["sprites"].items():
@@ -5083,7 +5085,7 @@ def pack_startup(client: Path):
         flush(entries)
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
-    loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
+    loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs)).replace("__COMBAT_ICONS__", json.dumps(combat_icons))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
     # Bound real requests so a stalled download releases its texture queue slot.
     source = replace_once(source, "const response = await fetch(url);",
@@ -5152,6 +5154,10 @@ def pack_startup(client: Path):
     preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
         ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
     entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
+    # Reuse the stage list when only the selected destination changes.
+    entry = replace_once(entry, 'x=Tt(info.face);return`<button class="stg-card', 'x=survivorMapFace(info.face);return`<button class="stg-card')
+    entry = replace_once(entry, '<span class="stg-face">${x?`<img src="${x}" alt="">`:"?"}</span>', '<span class="stg-face">${x}</span>')
+    entry = replace_once(entry, 'survivorRememberExpedition(a.id,{stage:We[o].id}),u()', 'survivorRememberExpedition(a.id,{stage:We[o].id}),va("stg-list").querySelector(".sel")?.classList.remove("sel"),p.classList.add("sel"),ve("skill-tip"),c()')
     entry = (ROOT / "scripts/survivor-stage.inc").read_text(encoding="utf-8") + "\n" + entry
     guard = (ROOT / "scripts/survivor-town.inc").read_text(encoding="utf-8")
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
