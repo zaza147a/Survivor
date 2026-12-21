@@ -510,7 +510,7 @@ function survivorChooseWaveMonster(game,pool){
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
         if item.get("series") in ("yorscalp","morocc","black"):continue  # all jobs
-        row["Jobs"] = {{"swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
+        row["Jobs"] = {{"super_novice":"SuperNovice","swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
                        Range={"Bow":5,"1hSpear":3,"2hSpear":3}.get(item["subtype"],1),WeaponLevel=5,Refineable=True)
@@ -4052,7 +4052,7 @@ function survivorPersistRepair(wallet,heroes){
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
         restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","black") else {}
         if slot == "weapon":
-            restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼"}[item["subtype"]]
+            restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼","Huuma":"수리검","Whip":"채찍"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
         registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)},{json.dumps(restrictions)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
