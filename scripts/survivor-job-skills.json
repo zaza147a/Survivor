@@ -6183,19 +6183,34 @@
       "key": "AL_TELEPORT",
       "name": "瞬間移動",
       "kind": "highUtility",
-      "rank": 2
+      "rank": 2,
+      "hits": 1
     },
     "sn_al_warp": {
       "key": "AL_WARP",
       "name": "傳送之陣",
       "kind": "highUtility",
-      "rank": 4
+      "rank": 4,
+      "hits": 1,
+      "range": 9,
+      "fixed": 1000,
+      "delay": 1000,
+      "duration": {
+        "1": 10000,
+        "2": 15000,
+        "3": 20000,
+        "4": 25000
+      }
     },
     "sn_al_holywater": {
       "key": "AL_HOLYWATER",
       "name": "天使之淚",
       "kind": "highUtility",
-      "rank": 1
+      "rank": 1,
+      "hits": 1,
+      "cast": 800,
+      "fixed": 200,
+      "delay": 500
     },
     "sn_mc_inccarry": {
       "key": "MC_INCCARRY",

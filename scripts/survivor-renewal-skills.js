@@ -376,9 +376,9 @@ function survivorSkillDetails(id, rank = 1) {
   if(survivorPrerequisiteOnly[id])return "僅作學習前置。"+survivorPrerequisiteOnly[id]+"。";
   const skill = survivorRenewal[id];
   if(skill?.upper)return survivorUpperDescription(skill,rank);
+  if(id.startsWith("sn_")&&skill?.kind==="highUtility")return "僅作學習前置，目前未開放此功能";
   if(skill?.advanced){
     if(skill.key==="ASC_EDP")return survivorHighText.ASC_EDP(rank);
-    if(id.startsWith("sn_"))return "僅作學習前置，目前未開放此功能";
     if(skill.kind==="highUtility")return "僅作學習前置。"+survivorHighPrerequisites[skill.key]+"。";
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
@@ -4477,7 +4477,8 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
   if(secondRank)learned[second]=secondRank;
   for(const [id,points] of Object.entries(learned)){
     if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
-    if(survivorRenewal[id]?.advanced&&(!(advancedActive(character)||character.emperor)||!survivorHighData.jobs[progressionJob(character)]?.some(row=>row.id===id)))continue;
+    // Shared skills such as Magic Crasher also belong to a non-rebirth expanded tree.
+    if(survivorRenewal[id]?.advanced&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
     if(we[id].needsShield&&!shield)continue;

@@ -161,7 +161,7 @@ try{
    for(const card of cards){assert.ok(card.name?.trim(),card.id);assert.ok(card.enabled && catalog[card.id] && !['review','tradeBonus','refineBonus','copySelection','hide'].includes(catalog[card.id].kind),'Unavailable skill visible: '+card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
    evidence.jobs.push({...entry,cards});
  }
- const prerequisiteOnly=new Set(["peaceful_break","ro_sg_friend","ro_sl_alchemist","ro_sl_barddancer","ro_sl_monk","ro_sl_rogue","ro_sl_soullinker","ro_sl_wizard"]);
+ const prerequisiteOnly=new Set(["sn_al_teleport","sn_al_warp","sn_al_holywater","sn_mc_inccarry","peaceful_break","ro_sg_friend","ro_sl_alchemist","ro_sl_barddancer","ro_sl_monk","ro_sl_rogue","ro_sl_soullinker","ro_sl_wizard"]);
  for(const id of prerequisiteOnly){
    assert.ok(catalog[id],"Missing prerequisite "+id);
    assert.ok(!all.has(id),"Prerequisite should not be castable "+id);

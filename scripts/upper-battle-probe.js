@@ -1,11 +1,16 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
 window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
- const emperor=route==="star_gladiator",parent=secondParents[route],job=emperor?third:route;
+ const base=route==="ninja_f"?"ninja":route;
+ const emperor=base==="star_gladiator",parent=secondParents[base],job=emperor?third:base;
+ const advanced=!!parent&&!emperor;
  function make(tier){
-   const progress={[parent]:{level:50,skills:{}},[route]:{level:50,skills:{}}};
-   return {...survivorPreviewCharacter(route),job:route,emperor,advanced:!emperor,level:tier===4?275:200,
-     rebirthJob:emperor?undefined:route,rebirths:emperor?0:1,upperJob:tier===4?fourth:emperor?undefined:third,
-     jobLevel:tier===4?60:70,priorJobLevel:70,[emperor?"jobProgress":"highProgress"]:progress};
+   const c=survivorPreviewCharacter(base);
+   if(route==="ninja_f")c.look.gender="f";
+   const progress=parent?{[parent]:{level:50,skills:{}}}:{};
+   progress[base]={level:base==="super_novice"?99:base==="ninja"?70:50,skills:{}};
+   return {...c,emperor,advanced,level:tier===4?275:200,
+     rebirthJob:advanced?base:undefined,rebirths:advanced?1:0,upperJob:tier===4?fourth:emperor?undefined:third,
+     jobLevel:tier===4?60:70,priorJobLevel:progress[base].level,[advanced?"highProgress":"jobProgress"]:progress};
  }
  const rows=survivorHighTree(make(4)).jobs[job].skills.filter(r=>r.tier);
  const result=[];
@@ -18,6 +23,13 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const c=make(tier),tree=survivorHighTree(c);
    const learned=learnJobSkill(tree,c,key,max,true);
    if(!learned)throw Error("prerequisites");
+   // Expanded Super Novice inherits existing lower-tier registry skills.
+   // Verify allocation in the non-rebirth book, not upper combat dispatch.
+   if(!survivorUpperData[key]){
+     if(route!=="super_novice"||learned.jobProgress[base].skills[id]!==max||!we[id])throw Error("inherited "+id);
+     result.push([key,"inherited"]);continue;
+   }
+   if(key==="KO_MUCHANAGE")learned.stats={...learned.stats,dex:120,luk:120};
    if(!survivorEquipPreviewWeapons(learned,[id]))throw Error("equipment");
    if(key==="SC_REPRODUCE"){
      learned.reproduceSkill="ro_rk_sonicwave";
@@ -29,7 +41,13 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    }
    if(key==="RK_RUNEMASTERY")learned.runeIds=[12731];
    if(["GC_POISONINGWEAPON","GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(key)){learned.newPoisonId=12717;if(!survivorEquipPreviewWeapons(learned,["ro_gc_poisoningweapon"]))throw Error("poison weapon")}
-   const load=yg(learned),skill=survivorRenewal[id],kind=skill.kind;
+   const preferences=survivorUi?.preferences,previous=preferences?.supportPriorities;
+   let load;
+   try{
+     if(preferences)preferences.supportPriorities={...previous,[survivorSupportPreferenceKey(learned)]:[id]};
+     load=yg(learned);
+   }finally{if(preferences)preferences.supportPriorities=previous}
+   const skill=survivorRenewal[id],kind=skill.kind;
    if(kind==="highUtility"){
      if(survivorRenewalAllowed(id)||load.survivorSupportRanks?.[id]||load.survivorAttackRanks?.[id]||load.survivorPassiveRanks?.[id]||we[id].create||we[id].passive)throw Error("prerequisite in combat");
      result.push([key,"prerequisite"]);continue;
@@ -77,6 +95,17 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      const mob=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26+dx,y:g.player.y+dy});
      mob.hp=mob.maxHp=1e9;mob.speed=0;
    }
+   if(key==="SS_AKUMUKESU")e.nightmareUntil=60;
+   const observed=()=>({
+     KO_YAMIKUMO:g.hiddenUntil>g.time,
+     KO_ZANZOU:g.lure?.hp>0,
+     SS_SHINKIROU:g.mirages?.some(m=>m.until>g.time),
+     SS_AKUMUKESU:e.nightmareUntil===0,
+     CG_TAROTCARD:e.tarotMagic>g.time,
+     KO_HAPPOKUNAI:hit>0,KO_MUCHANAGE:hit>0,KO_MAKIBISHI:hit>0,
+     KO_ZENKAI:e.upperBurnUntil>g.time||e.freezeUntil>g.time||e.upperFreezingUntil>g.time||
+       e.survivorSleepUntil>g.time||e.survivorSilenceUntil>g.time||e.survivorPoisonEnd>g.time||!!e.survivorStone
+   })[key];
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
@@ -93,10 +122,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    };
    let done=false;
    for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"?9000:3600):900)&&!done;i++){
-     e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
+     e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
-     done=casts>0&&(kind==="attack"?hit>0||immune&&attempts>0:key==="SR_GENTLETOUCH_CURE"?healed:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
+     done=casts>0&&(observed()??(kind==="attack"?hit>0||immune&&attempts>0:key==="SR_GENTLETOUCH_CURE"?healed:skill.control?!!e.upperEffects?.[key]:upperActive(g,key)));
    }
    if(key==="GC_DARKCROW"&&done){
      for(let i=0;i<12&&!e.upperCrow;i++)g.tick(1/30);
@@ -127,7 +156,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
        return ok;
      };
      for(let i=0;i<2700&&!spent;i++){
-       e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
+       e.x=g.player.x+(key==="KO_MAKIBISHI"?0:26);e.y=g.player.y;g.tick(1/30);
      }
      if(!spent)throw Error("no automatic finisher "+casts);
    }

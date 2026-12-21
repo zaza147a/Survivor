@@ -570,6 +570,11 @@ try{
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
    const client=(src.slice(0,start)+"Promise.resolve()"+src.slice(end))
      .replace('!renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;',process.argv.includes("--dodge")?'!renewalWeaponHitResult(accuracy,defender,{roll:0}))return;':'!renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;')
+     // Only the upper-skill harness forces successful rolls for probabilistic effects.
+     .replace("upperTarot(g,e,r);",upper?"upperTarot(g,e,r,()=>.15);":"upperTarot(g,e,r);")
+     .replace("duration=upperPerformance(g,e,key,r,duration);",upper?"duration=upperPerformance(g,e,key,r,duration,()=>0);":"duration=upperPerformance(g,e,key,r,duration);")
+     .replace("upperCoinCast(g,w,live,r);",upper?"upperCoinCast(g,w,live,r,()=>0);":"upperCoinCast(g,w,live,r);")
+     .replace(/const places=makibishi[^;]+;/,line=>upper?line.replaceAll("Math.floor(ge()*3)-1","0"):line)
      .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
      .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
      .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
@@ -2203,29 +2208,33 @@ try{
      assert.ok(Math.abs(result.count-30/result.interval)<=1);
      assert.deepEqual(result.buffs,[]);assert.deepEqual(result.active.sort(),enabled?["ro_sn_sight","ro_sn_windwalk"]:[]);
    }
-   const results=[];
+   const results=[],byRoute=new Map();
    for(const [route,jobs] of Object.entries(upperRoutes)){
      const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
+     byRoute.set(route,batch);
      const failures=batch.filter(row=>row[1]==="FAIL");
      console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
    }
-   assert.equal(results.length,307);
+   const expectedUpper=Object.keys(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
+   assert.deepEqual([...new Set(results.filter(row=>row[1]!=="inherited").map(row=>row[0]))].sort(),expectedUpper.sort());
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);
    if(process.argv.includes("--all-ranks")){
      const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
-     const ranks=results.filter(row=>row[1]==="attack");
+     const ranks=[];
      for(const [route,jobs] of Object.entries(upperRoutes)){
        const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs,null,true]);
        console.log("LOWER_RANKS",route,batch.length,JSON.stringify(batch.filter(row=>row[1]==="FAIL")));
-       ranks.push(...batch);
+       const maxRanks=byRoute.get(route);
+       assert.deepEqual(maxRanks.filter(row=>row[1]==="FAIL"),[]);
+       for(const [key] of maxRanks.filter(row=>row[1]==="attack")){
+         const count=rows.find(row=>row.key===key).max;
+         assert.deepEqual(batch.filter(row=>row[0]===key).map(row=>row[5]).sort((a,b)=>a-b),Array.from({length:count-1},(_,i)=>i+1),route+" "+key);
+       }
+       ranks.push(...batch,...maxRanks.filter(row=>row[1]==="attack"));
      }
      assert.deepEqual(ranks.filter(row=>row[1]==="FAIL"),[]);
-     for(const [key] of results.filter(row=>row[1]==="attack")){
-       const count=rows.find(row=>row.key===key).max;
-       assert.deepEqual(ranks.filter(row=>row[0]===key).map(row=>row[5]).sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1),key);
-     }
      console.log("ALL_UPPER_ATTACK_RANKS_OK",ranks.length);
    }
    await p.goto("http://localhost/wiki.html#classes/sky_emperor");
