@@ -1637,3 +1637,13 @@ test("TWRO wolf and swordfish combos need both partners and only apply once",()=
   assert.deepEqual(effects(300147,4089),{matkRate:3});
   assert.deepEqual(effects(4089,300147,300147),{matkRate:3});
 });
+
+test("700127 kRO D grade adds 10 critical damage independently of +7",()=>{
+  const bow=(refine,equipmentGrade)=>capsuleGearEffects({},[
+    {slot:"weapon",inst:{itemId:700127,refine,equipmentGrade}}
+  ],{});
+  assert.equal(bow(6,"D").rates.criticalDamage,10);
+  assert.equal(bow(7,"").rates.criticalDamage,20);
+  for(const grade of ["D","C","B","A"])assert.equal(bow(20,grade).rates.criticalDamage,30);
+  assert.equal(bow(20,"A").special.patk,10);
+});

@@ -510,7 +510,7 @@ export function capsuleGearEffects(character,equipped,traits){
           hp(at(7,7)+(B?7:0));near(at(7,15)+(D?10:0));if(D)add(special,"patk",5);if(B)pct(8,0);
           if(full&&ranks.ro_iq_third_flame_bomb>=5){near(20);proc()}break;
         case 700127:
-          cri(5+(D?5:0));crit(at(7,20)+(D?15:0));crate(at(9,5)+(B?5:0));cast(at(9,5)+(C?10:0));
+          cri(5+(D?5:0));crit(at(7,20)+(D?10:0));crate(at(9,5)+(B?5:0));cast(at(9,5)+(C?10:0));
           skill("WH_CRESCIVE_BOLT",15+5*y+at(12,15)+(B?15:0));delay((C?5:0)+(A?5:0));if(full)proc();break;
       }
     }else if(job==="cardinal"){
