@@ -433,7 +433,7 @@ function survivorUpperDescription(s,r){
   EM_SPELL_ENCHANTING:"S.MATK +"+4*r+"。",
   EM_ELEMENTAL_INTEGRATION:"普攻命中時有 25% 機會追加 3 段魔法。可在場內切換已學屬性，對應高階精靈每段另加 700%。",
   NW_P_F_I:"使用槍械時 P.ATK +"+(r+2)+"。",
-  NW_INTENSIVE_AIM:"常駐維持 10 層瞄準計數，使用戰術重定位後立即補滿。",
+  NW_INTENSIVE_AIM:"進場 10 層。瞄準增傷技一次消耗全部層數，每 0.5 秒恢復 1 層，最多 10 層。戰術重定位成功後立即補滿。",
   NC_SELFDESTRUCTION:"僅限手動。解除魔導機甲，造成當前 HP 加上（技能等級 + 1）×（主體改造等級 + 8）× VIT 的範圍傷害。後項於 Base 100 以上依等級調整，SP 以 0 計。",
   RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
   RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
@@ -1276,11 +1276,16 @@ function upperBreath(g,r){
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
+const nightAimSkills=new Set(["NW_MAGAZINE_FOR_ONE","NW_THE_VIGILANTE_AT_NIGHT","NW_ONLY_ONE_BULLET","NW_SPIRAL_SHOOTING","NW_WILD_FIRE"]);
+function nightAimCount(g){
+ if(!upperActive(g,"NW_INTENSIVE_AIM"))return 0;
+ return g.nightAimSpentAt==null?10:Math.min(10,Math.max(0,Math.floor((g.time-g.nightAimSpentAt)*2+1e-9)));
+}
 function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const ctx=g.stats.ext.renewalLoadout,wp=ctx.weaponType,k=s.key;
  const active=key=>upperActive(g,key)||upperStacks(g,key)>0;
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
- const spirit=g.survivorElementalSpirit,stomp=active("MT_AXE_STOMP"),aim=active("NW_INTENSIVE_AIM")?10:0;
+ const spirit=g.survivorElementalSpirit,stomp=active("MT_AXE_STOMP"),aim=nightAimSkills.has(k)?nightAimCount(g):0;
  const hidden=active("NW_HIDDEN_CARD");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
@@ -1576,6 +1581,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
+ // All targets and delayed hits use the same pre-consumption damage snapshot.
+ if(nightAimSkills.has(k)&&nightAimCount(g)>0)g.nightAimSpentAt=g.time;
  if(k==="MT_AXE_STOMP")upperPush(g,k,1,upperDuration(s,r));
  if(k==="SKE_SEVENTH_KICK"){
   const n=upperStacks(g,k);
@@ -1939,7 +1946,7 @@ function survivorUpperCast(g,w,s,aim){
   for(let distance=Math.min(288,len-32);distance>0;distance-=32){
    const x=p.x+dx*distance/len,y=p.y+dy*distance/len;
    if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
-   Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;return true;
+   Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;else g.nightAimSpentAt=null;return true;
   }
   return false;
  }

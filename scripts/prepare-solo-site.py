@@ -1956,6 +1956,7 @@ function survivorStatusRows(stats,game=null){
       ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
   }
+  if(game&&stats.ext?.upper?.aimCount)rows.push(["瞄準層數",nightAimCount(game)]);
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
     const kind=survivorProjectileBasics.has(game.basicAttack)?"ranged":"splash";
@@ -2152,7 +2153,13 @@ const survivorPrimaryStatHelp={
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
     source = source[:start] + 'const traitStatus=L();survivorTraitPanel(t,values=>{t.traits=values;n();Ja()},traitStatus.ext.renewalLoadout);const Je=survivorStatusRows(traitStatus);' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
-                          'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(typeof value==="string"){const b=(o&1?" o":"")+(o&2?" p":"");n+=`<span class="rs-k${b}">${d(label)}</span><span class="rs-base${b}" style="white-space:normal">${d(String(base))}</span><span class="rs-gain${b}">—</span><span class="rs-total${b}" style="white-space:normal">${d(value)}</span>`;o++;continue}if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+                          'const total=new Map(survivorStatusRows(t,this.game)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??0;if(typeof value==="string"){const b=(o&1?" o":"")+(o&2?" p":"");n+=`<span class="rs-k${b}">${d(label)}</span><span class="rs-base${b}" style="white-space:normal">${d(String(base))}</span><span class="rs-gain${b}">—</span><span class="rs-total${b}" style="white-space:normal">${d(value)}</span>`;o++;continue}if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+    source = replace_once(source,'e.target.closest("#run-stats-btn")','e.target.closest("#run-stats-btn,.hud-portrait")')
+    for method in ("addEventListener","removeEventListener"):
+        binding='document.getElementById("runitems").'+method+'("click",this.onClick)'
+        source=replace_once(source,binding,binding+',document.getElementById("hud-portrait").parentElement.'+method+'("click",this.onClick)')
+    source = replace_once(source,'const total=new Map(survivorStatusRows(t,this.game)),before=new Map(survivorStatusRows(e));',
+      'const attributes=x=>[...["str","agi","vit","int","dex","luk"].map(k=>[k.toUpperCase(),x[k]??0]),...Object.entries(x.ext?.renewalLoadout?.traitValues??{})],total=new Map([...attributes(t),...survivorStatusRows(t,this.game)]),before=new Map([...attributes(e),...survivorStatusRows(e)]);')
     # Apply after additive chest and skill damage so the artifact retains its value.
     source = replace_once(source, 'damageMultiplier(){let e=this.stats.damageMult*',
                           'damageMultiplier(){let e=(1+(this.stats.ext?.artifactDamage??0))*this.stats.damageMult*')
@@ -3412,6 +3419,7 @@ const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2
     chooser=replace_once(chooser, 'h=()=>{const M=nu(t);','h=()=>{if(smithMode!=="refine")return smithCandidates();const M=nu(t);')
     chooser=replace_once(chooser, 'j$.set(a,s),n=""', 'smithMode==="refine"&&j$.set(a,s),n=""')
     chooser=replace_once(chooser, 'L$=T.dataset.f,m()', 'L$=T.dataset.f,s=null,n="",g()')
+    chooser=replace_once(chooser,'const L=M.filter(T=>$(C,T));','const L=M.filter(T=>$(C,T)&&smithMatches(ea(T)+" "+T.itemId+" "+(T.equipmentGrade??"")));')
     chooser=replace_once(chooser, 'Ns(j)', 'Ns(j+(T.equipmentGrade?" · "+T.equipmentGrade+" 階":""))')
     chooser=replace_once(chooser, 'd("No tienes nada que se pueda refinar.")','smithMode==="enchant"?d("背包沒有符合附魔條件的裝備，請先卸下裝備。"):smithMode==="refine"?d("No tienes nada que se pueda refinar."):smithMode==="grade"?"沒有可評級的未裝備物品":"沒有可改造的未裝備物品"')
     source = source[:smith_start]+chooser+';\n'+panel+smith[right:]+source[smith_end:]
@@ -3529,6 +3537,19 @@ function survivorCreditRunZeny(character,result){
     delete label.dataset.guest;
   },()=>survivorNormalRun(W)&&W.state!=="over");
   survivorParty=mountParty(survivorCloudConfig,cloud,{
+    transfer:survivorCloud.transfer={
+      shadows:shadowBook,
+      material(source,key){
+        if(source==="materials")return [984,985,1010,1011,7619,7620].includes(+key)?kt(+key):null;
+        if(source==="raidMaterials")return !shadowBook[key]&&survivorRaidMaterials[key];
+        if(source==="bag")return capsuleMaterials[key]??(capsuleBalls[key]?.[0]?capsuleBalls[key][0]+"號碼球":null);
+      },
+      label(i){
+        if(i.tradeKind==="material")return this.material(i.source,i.key)+" × "+i.count;
+        if(i.tradeKind==="shadow")return [shadowLabel(i),...(i.instance?.lines??[])].filter(Boolean).join(" · ");
+        return [ea(i),isCapsuleEquipment(i.itemId)?"特殊":Ue[i.quality??0]?.name].filter(Boolean).join(" · ");
+      }
+    },
     look:Yf,
     stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),
     allowed:(c,id)=>!!st(c.id)&&!Ah(c.id)&&!!pt[id]&&supportsTimedSoloExpedition(pt[id])&&!L3(c.id,{stage:id,diff:An}),
@@ -4190,6 +4211,9 @@ for (const [id, node] of Object.entries(Js)) {
               <button type="button" id="gear-front" aria-pressed="true">一般裝備</button>
               <button type="button" id="shadow-flip" aria-pressed="false">影子與時裝</button>
             </div>''')
+    html = replace_once(html, '<div id="smith-filters"', '<input id="smith-query" type="search" placeholder="搜尋裝備名稱、精煉值或 ID" aria-label="搜尋裝備" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #99b8ef;border-radius:8px;font:inherit;flex:none"><div id="smith-filters"')
+    html = replace_once(html, '<div class="hud-portrait">', '<button type="button" class="hud-portrait" aria-label="展開局內角色數值" title="局內角色數值" style="pointer-events:auto;cursor:pointer;padding:0">')
+    html = replace_once(html, '<b id="lv">1</b></span></div>', '<b id="lv">1</b></span></button>')
     html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">改造</button><button class="tab-btn" data-mode="enchant">附魔</button><button class="tab-btn" data-mode="shadow">影子精煉</button><button class="tab-btn" data-mode="shadowEnchant">影子附魔</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')

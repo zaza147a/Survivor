@@ -144,6 +144,7 @@ async function capeProbe(){
    console.log("PREVIEW_TIMEOUT",(await p.locator("body").innerText()).slice(0,350));
    throw error;
  });
+ if(!process.argv.includes("--portrait")){
  const terrain=await p.evaluate(()=>window.capeTest("terrain"));
  assert.deepEqual(terrain,[true,false]);
  console.log("TERRAIN_LOAD_OK",terrain);
@@ -251,6 +252,7 @@ async function capeProbe(){
  await profile(round);
  }
  await checkMachine(p);
+ }
  await p.evaluate(()=>seedTowerSupplies());
  const [size,initial]=await p.evaluate(()=>window.towerProbe());
  console.log("TOWER_POOL",size);
@@ -279,6 +281,19 @@ async function capeProbe(){
  const ids=[];
  for(let i=1;i<=50;i++){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
+   if(i===1){
+     // The skills-demo overlay is outside the battle HUD and absent during normal play.
+     await p.addStyleTag({content:"#survivor-preview-panel{display:none!important}"});
+     await p.locator(".hud-portrait").click({timeout:4000});
+     const status=p.locator("#run-stats");
+     await status.waitFor({state:"visible",timeout:3000});
+     const text=await status.innerText();
+     for(const label of ["STR","ATK","MATK","ASPD","局內暴擊傷害"])assert.ok(text.includes(label),label);
+     await status.locator(".rs-close").click();
+     await status.waitFor({state:"hidden"});
+     console.log("PORTRAIT_STATS_OK");
+     if(process.argv.includes("--portrait"))return;
+   }
    if(i===1||i===50)assert.deepEqual(await p.evaluate(()=>readTowerSupplies()),[0,1,3,35,true]);
    if(i===1){
      await p.evaluate(()=>{
@@ -547,6 +562,7 @@ async function fight(tier){
 }
 
 try{
+ if(process.argv.includes("--portrait")){await capeProbe()}else{
  if(process.argv.includes("--offline")){
    const {execFileSync:runTowerTests}=await import("node:child_process");
    runTowerTests(process.execPath,["scripts/test-survivor-infinite-tower.mjs"],{stdio:"inherit"});
@@ -1226,7 +1242,16 @@ try{
           this.others.set(id,actor);
         }};
        const hero=read();
-       const api=mountParty({}, {client:{account:{id:user}},sync:{linked:true}},{look:Yf});
+       const client={account:{id:user},direct(to,message){
+         const c=new BroadcastChannel("inbox:"+to);c.postMessage({message,sender:user});c.close();
+       }};
+       const sid=Object.keys(shadowBook)[0];
+       window.qaShadowName=shadowBook[sid].name;
+       const w={inventory:[],materials:{985:10},raidMaterials:{[sid]:1,980099:4}};
+       const payload={data:{"survivor-solo.account.v1":JSON.stringify(w),"survivor-solo.characters.v1":"[]"}};
+       const sync={linked:true,remote:{identity:"same",revision:2},upload:async()=>{},local:()=>({identity:"same",payload})};
+       const api=mountParty({}, {client,sync,ready:()=>true},{look:Yf,transfer:survivorCloud.transfer});
+       window.qaTrade=()=>api.select([...city.others.keys()][0]);
        api.town(city,hero);
        window.changeBody=(job,costume)=>{hero.upperJob=job;hero.look.costume=costume;api.refreshLook(hero)};
      },
@@ -1536,7 +1561,8 @@ try{
            if(key==="HW_MAGICCRASHER"&&(meta.survivorAttackKind!=="weapon"||meta.survivorWeaponRange!=="ranged"||!(survivorCrasherMatk(game)>0)))throw Error("Crasher hit "+JSON.stringify(meta));
            hit=true;
          }};
-         for(let i=0;i<600;i++){
+         // Include the longer rotation when prerequisite spells compete for attack time.
+         for(let i=0;i<(key==="HW_GRAVITATION"?1800:600);i++){
            e.x=game.player.x+26;e.y=game.player.y;game.tick(1/30);
            if(hit||game.survivorRenewalBuffs?.has(id)||key==="PA_SACRIFICE"&&game.highSacrifice||key==="ST_FULLSTRIP"&&e.weak||key==="ASC_KATAR"&&game.stats.ext.highKatar>1)ok=true;
          }
@@ -1726,7 +1752,20 @@ try{
      await p.evaluate(([j,s])=>window.changeBody(j,s),[job,style]);
      await peer.waitForFunction(key=>window.remoteLook?.[0]===key,style||job,{timeout:4000});
    }
-   console.log("TOWN_LOOK_OK");await peer.close();
+   console.log("TOWN_LOOK_OK");
+   peer.once("dialog",d=>d.accept());
+   await p.evaluate(()=>qaTrade());
+   await p.locator("#sr-request").click({timeout:4000});
+   for(const [from,to,kind,name] of [[p,peer,"shadow",await p.evaluate(()=>qaShadowName)],[peer,p,"material","黑炎龍"]]){
+     await from.locator("#sr-gear").click({timeout:4000});
+     await from.locator(".sv-transfer select").selectOption(kind);
+     await from.locator(".sv-transfer input[type=search]").fill(name);
+     await from.locator(".sv-transfer .results button").first().click({timeout:3000});
+     if(kind==="material")await from.locator(".sv-transfer input[type=number]").fill("3");
+     await from.locator(".sv-transfer footer .primary").click();
+     await to.waitForFunction(s=>document.querySelector("#sr-peer-offer").textContent.includes(s),kind==="material"?name+" × 3":name,{timeout:3000});
+   }
+   console.log("TOWN_TRADE_OK");await peer.close();
    await init(p);await p.evaluate(()=>{qa.shadowMaterialsTest();qa.cardPanel()});
    const click=sel=>p.locator(sel).first().click({timeout:4000});
    await click('#charpanel .equip-slot[data-slot="weapon"]');
@@ -1788,7 +1827,15 @@ try{
      for(const name of ["純淨聖潔手套","清澈光芒神盾","大師神盾"])await click('#mvp-machine button:has-text("'+name+'")');
      await click("#mvp-machine [data-close]");
      await p.evaluate(()=>qa.shadowNpc());
-     await click('#smith-tabs [data-mode="shadowEnchant"]');
+     for(const mode of ["refine","grade","lt","enchant","shadow","shadowEnchant"]){
+       await click('#smith-tabs [data-mode="'+mode+'"]');
+       await p.locator("#smith-query").fill("查無此物");
+       assert.equal(await p.locator("#smith-list .cand").count(),0);
+       await p.locator("#smith-query").fill("");
+     }
+     await p.locator("#smith-query").fill("不存在");
+     assert.equal(await p.locator("#smith-list .cand").count(),0);
+     await p.locator("#smith-query").fill("靈巧");
      await click('#smith-list .cand:has-text("靈巧")');
      await click("#smith-detail .enchant-slot button");
      await click("#smith-detail .enchant-slot:nth-last-of-type(1) button");
@@ -2523,10 +2570,10 @@ try{
  await p.evaluate(()=>{qa.grow(275);qa.panel()});
  for(const key of ["SPL","STA","WIS","CRT"])await traitClick(key+" +10");
  const [left,stats,heal,totals]=await p.evaluate(()=>qa.traits());
- // Sky Emperor Job 60 contributes POW 12, STA 14, WIS 3, CON 8, CRT 7.
- assert.deepEqual(totals,{POW:18,STA:24,WIS:13,SPL:10,CON:9,CRT:17});
+ // Sky Emperor also gains CRT at Job 62 and WIS at Job 65.
+ assert.deepEqual(totals,{POW:18,STA:24,WIS:14,SPL:10,CON:9,CRT:18});
  assert.equal(left,245);assert.equal(stats.matk,50);assert.equal(stats.smatk,4);
- assert.equal(stats.res,64);assert.equal(stats.mres,33);assert.equal(stats.crate,5);assert.equal(heal,1.17);
+ assert.equal(stats.res,64);assert.equal(stats.mres,34);assert.equal(stats.crate,6);assert.equal(heal,1.18);
  console.log("TRAIT_PANEL_OK");
 
  await open();
@@ -2607,5 +2654,6 @@ try{
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
  await finish(null,"天帝","sky_emperor");
  assert.deepEqual(errors,[]);assert.equal(all.length,63);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+ }
  }
 }finally{await browser.close()}

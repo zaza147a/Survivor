@@ -68,11 +68,71 @@ export function tradable(payload){
 export function dealTerms(a,b){
   if(!a||!b||a.user===b.user||![a,b].every(o=>Number.isInteger(o.zeny)&&o.zeny>=0&&o.zeny<=1e9&&Number.isSafeInteger(o.rev)))
     throw Error("交易內容無效");
-  if(!a.item&&!b.item&&!a.zeny&&!b.zeny)throw Error("請放入裝備或 Zeny");
+  if(!a.item&&!b.item&&!a.zeny&&!b.zeny)throw Error("請放入物品或 Zeny");
   return [a,b].sort((x,y)=>x.user<y.user?-1:1);
 }
 
 export function matchesRoster(roster,members){
   return Array.isArray(members)&&members.length===roster.size&&
     new Set(members.map(p=>p?.mid)).size===roster.size&&members.every(p=>roster.has(p?.mid));
+}
+
+export function transferStock(payload,game){
+  const w=JSON.parse(payload.data[accountKey]),state=w.capsuleState??{},entries=[];
+  const worn=new Set(Object.values(state.shadowWorn??{}).flatMap(routes=>Object.values(routes).flatMap(Object.values)));
+  const put=(item,available=1)=>{
+    if(Number.isSafeInteger(available)&&available>0)entries.push({item,available,label:game.label(item)});
+  };
+  for(const item of tradable(payload))put(item);
+  for(const id of Object.keys(game.shadows)){
+    for(let r=0;r<=10;r++){
+      const n=r?state.shadowStock?.[id+"-"+r]:w.raidMaterials?.[id];
+      if(n)put({tradeKind:"shadow",id:+id,r},n);
+    }
+  }
+  for(const instance of Object.values(state.shadowItems??{})){
+    const {uid,id,r}=instance;
+    if(game.shadows[id]&&!worn.has(uid)&&!instance.safe&&!instance.bound)put({tradeKind:"shadow",id,r,instance});
+  }
+  for(const [source,bag] of Object.entries({materials:w.materials,raidMaterials:w.raidMaterials,bag:state.bag})){
+    for(const [key,count] of Object.entries(bag??{})){
+      if(game.material(source,key))put({tradeKind:"material",source,key,count:1},count);
+    }
+  }
+  return entries;
+}
+export function filterStock(entries,type,query){
+  const terms=query.toLowerCase().trim().split(/\s+/);
+  return entries.filter(({item,label})=>(!type||(item.tradeKind||"gear")===type)&&
+    terms.every(t=>(label+" "+(item.itemId??item.id??item.key)).toLowerCase().includes(t)));
+}
+export function pickTransfer(entries,choose){
+  const d=document.createElement("dialog");
+  d.className="sv-transfer";
+  d.innerHTML='<strong>選擇物品</strong><button class="ro-btn" style="float:right">取消</button><div class="filters"><select aria-label="物品類別"><option value="">全部</option><option value="gear">一般裝備</option><option value="shadow">影子裝備</option><option value="material">材料</option></select><input type="search" placeholder="名稱、精煉值、附魔或 ID" aria-label="搜尋物品"></div><div class="results"></div><label hidden>數量 <input type="number" min="1" value="1" step="1"></label><footer><button class="ro-btn">不放物品</button><button class="ro-btn primary" disabled>放入</button></footer>';
+  const [cancel,clear,ok]=d.querySelectorAll("button"),[search,qty]=d.querySelectorAll("input"),type=d.querySelector("select"),list=d.querySelector(".results");
+  let selected;
+  function draw(){
+    list.replaceChildren();list.scrollTop=0;selected=null;ok.disabled=true;qty.parentElement.hidden=true;
+    for(const row of filterStock(entries,type.value,search.value)){
+      const btn=document.createElement("button");
+      btn.textContent=row.label+(row.available>1?"　× "+row.available.toLocaleString():"");
+      btn.onclick=()=>{
+        list.querySelector(".chosen")?.classList.remove("chosen");btn.classList.add("chosen");
+        selected=row;ok.disabled=false;qty.parentElement.hidden=row.item.tradeKind!=="material";
+        qty.value=1;qty.max=row.available;
+      };
+      list.append(btn);
+    }
+    if(!list.childElementCount)list.textContent="沒有符合的可轉移物品";
+  }
+  search.oninput=type.onchange=draw;
+  cancel.onclick=()=>d.close();clear.onclick=()=>{d.close();choose(null)};
+  ok.onclick=()=>{
+    if(!selected)return;
+    const {item}=selected;
+    if(item.tradeKind==="material"&&(!qty.value||!qty.reportValidity()))return;
+    d.close();choose(item.tradeKind==="material"?{...item,count:qty.valueAsNumber}:item);
+  };
+  d.onclose=()=>d.remove();document.body.append(d);draw();d.showModal();search.focus();
 }

@@ -12,6 +12,14 @@ body.in-lobby #sv-room-open{display:block}
 #sv-room small{display:block;color:#536487}
 #sr-note{color:#184994;font-weight:600}
 #sr-peer-offer{border-top:1px solid #cbdbf5;padding:10px 0}
+.sv-transfer{width:min(460px,92vw);max-height:88dvh;box-sizing:border-box;padding:16px;border:1px solid #97afe4;border-radius:16px;background:#f4f8ff;color:#173462;font:15px/1.5 system-ui;overflow:auto}
+.sv-transfer::backdrop{background:#0b204680}
+.sv-transfer .filters,.sv-transfer footer{display:flex;gap:8px;margin-top:14px;justify-content:space-between;clear:both}
+.sv-transfer input,.sv-transfer select,.sv-transfer .results button{font:inherit;border:1px solid #b6c9ed;background:white;color:inherit;padding:8px;border-radius:8px;min-width:0}
+.sv-transfer input{flex:1}
+.sv-transfer .results{height:38dvh;overflow:auto;margin:10px 0;overscroll-behavior:contain}
+.sv-transfer .results button{width:100%;display:block;text-align:left;margin:4px 0;cursor:pointer;white-space:pre-line}
+.sv-transfer .results .chosen{color:white;background:#204f98}
 </style>
 <dialog id="sv-room" aria-label="主城玩家與交易">
 <strong>普隆德拉 · 玩家與交易</strong>
@@ -35,7 +43,7 @@ body.in-lobby #sv-room-open{display:block}
 </section>
 <section id="sr-swap" hidden>
 <strong id="sr-title"></strong>
-<label>我提供的裝備<select id="sr-gear"></select></label>
+<button class="ro-btn" id="sr-gear">搜尋並放入物品</button>
 <p id="sr-detail"></p>
 <label>我支付的 Zeny<input type="number" id="sr-zeny" min="0" max="1000000000" value="0"></label>
 <p id="sr-peer-offer"></p>

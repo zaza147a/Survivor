@@ -926,10 +926,31 @@ for(const [radiance,cast,key] of [
  g.survivorRenewalBuffs.set(rows.NW_INTENSIVE_AIM.id,{until:Infinity});
  const ratio=()=>upperProfile(g,rows.NW_ONLY_ONE_BULLET,5).ratio;
  const before=ratio();
+ g.time=10;
+ const target={x:30,y:0};
+ g.damageEnemy=()=>{};g.enemiesInRadius=()=>[target];g.weapons=[];g.stats.atk=g.stats.atkRanged=100;
+ const fire=()=>upperStrike(g,{mod:()=>({})},rows.NW_ONLY_ONE_BULLET,5,[target],target,0,target);
+ fire();
+ const empty=ratio();
+ assert.ok(empty<before);
+ g.time=10.4;fire();g.time=10.5;
+ assert.ok(ratio()>empty&&ratio()<before);
+ g.time=15;assert.equal(ratio(),before);fire();assert.equal(ratio(),empty);
  assert.ok(survivorUpperCast(g,w,t,aim));
+ assert.equal(ratio(),before);
  g.time=3600;
  assert.equal(g.stats.ext.upper.aimCount,10);
  assert.equal(ratio(),before);
+ for(const key of ["NW_MAGAZINE_FOR_ONE","NW_THE_VIGILANTE_AT_NIGHT","NW_ONLY_ONE_BULLET","NW_SPIRAL_SHOOTING","NW_WILD_FIRE"]){
+   g.time+=5;
+   const charged=upperProfile(g,rows[key],5).ratio;
+   upperStrike(g,{mod:()=>({})},rows[key],5,[target,{x:32,y:0}],target,64,target);
+   assert.equal(ratio(),empty,key);
+   assert.ok(upperProfile(g,rows[key],5).ratio<charged,key);
+   g.time+=.499;assert.equal(ratio(),empty);
+   g.time+=.001;assert.ok(ratio()>empty);
+ }
+ g.time+=5;assert.equal(ratio(),before);
  g.survivorRenewalBuffs.clear();
  assert.ok(ratio()<before);
 }

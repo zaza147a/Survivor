@@ -1,5 +1,5 @@
 // Run from repo root with @electric-sql/pglite on Node's module path. No live credentials.
-const {PGlite}=require("@electric-sql/pglite");
+const {PGlite}=require(process.env.PGLITE_PATH||"@electric-sql/pglite");
 const assert=require("node:assert/strict");
 (async()=>{
  const db=new PGlite();
@@ -12,6 +12,7 @@ const assert=require("node:assert/strict");
  await db.exec("create schema survivor_private;create schema realtime;create table realtime.messages(extension text);create function realtime.topic() returns text language sql as $$select 'x'$$;");
  await db.exec(require("fs").readFileSync("scripts/survivor-party.sql","utf8"));
  await db.exec(require("fs").readFileSync("scripts/survivor-exchange.sql","utf8"));const exec=async sql=>(await db.query(sql)).rows[0];
+ for(const name of ["mail","postman","player-transfer"])await db.exec(require("fs").readFileSync("scripts/survivor-"+name+".sql","utf8"));
  await db.exec("set role authenticated;set test.player='"+a+"'");
  const init=async items=>db.query('insert into public.survivor_saves(payload) values ($1)',[JSON.stringify({format:"survivor-solo-save",version:1,data:{"survivor-solo.characters.v1":"[{}]","survivor-solo.account.v1":JSON.stringify({inventory:items,zeny:100})}})]);
  await init([{uid:"x",itemId:112},{uid:'safe',safe:true}]);

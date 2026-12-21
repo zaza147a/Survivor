@@ -44,7 +44,16 @@ const f=()=>{
 };
 // Use the smith's existing list, selection, confirmation and wallet refresh.
 let smithMode="refine",upgradeChoice;
-const smithTabs=xo("smith-tabs");
+const smithTabs=xo("smith-tabs"),smithQuery=xo("smith-query"),smithQueries={};
+smithQuery.value="";
+function smithMatches(text){
+ return smithQuery.value.trim().toLowerCase().split(/\s+/).every(word=>text.toLowerCase().includes(word));
+}
+smithQuery.oninput=()=>{
+ if(!i)return;
+ smithQueries[smithMode]=smithQuery.value;
+ s=null;n="";g();xo("smith-list").scrollTop=0;
+};
 function smithCandidates(){
  const worn=Zm();
  return t.inventory.filter(item=>{
@@ -222,7 +231,7 @@ for(const tab of smithTabs.querySelectorAll("button")){
  tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));
  tab.onclick=()=>{
    if(!i||smithMode===tab.dataset.mode)return;
-   smithMode=tab.dataset.mode;
+   smithMode=tab.dataset.mode;smithQuery.value=smithQueries[smithMode]??"";
    for(const el of smithTabs.querySelectorAll("button")){
      el.classList.toggle("active",el===tab);el.setAttribute("aria-pressed",String(el===tab));
    }
@@ -278,9 +287,10 @@ function shadowEnchantPanel(box,item,w){
  box.insertAdjacentHTML("beforeend","<br>"+shadowInfo(item));
 }
 function shadowSmith(){
- const wallet=Pt(),items=shadowStock(wallet,t).filter(x=>smithMode==="shadow"||x.r===10&&shadowOptions(x,0).length),list=xo("smith-list"),box=xo("smith-detail"),go=xo("smith-go");
+ const wallet=Pt(),items=shadowStock(wallet,t).filter(x=>smithMatches(shadowLabel(x)+" "+x.id+" "+(x.lines??[]).join(" "))).filter(x=>smithMode==="shadow"||x.r===10&&shadowOptions(x,0).length),list=xo("smith-list"),box=xo("smith-detail"),go=xo("smith-go");
  xo("smith-filters").textContent="影子裝備 · 請先卸下";
  list.replaceChildren();
+ if(!items.length)list.textContent="沒有符合條件的影子裝備";
  for(const item of items){
    const btn=document.createElement("button"),key=item.uid??item.id+"-"+item.r;
    btn.className="cand"+(s===key?" sel":"");btn.innerHTML=shadowItemIcon(item.id)+shadowLabel(item)+(item.uid?" · 專屬":" × "+item.count);

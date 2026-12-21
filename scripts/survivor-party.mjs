@@ -1,4 +1,4 @@
-import {PLAZA,townRefreshMs,matchesRoster,connectRoom,sameTown,tradable,dealTerms,accountKey} from "./survivor-room.mjs";
+import {PLAZA,townRefreshMs,matchesRoster,connectRoom,sameTown,transferStock,pickTransfer,dealTerms,accountKey} from "./survivor-room.mjs";
 
 // Keep co-op dormant until both the client and inbox policy are enabled.
 const allowParties=false;
@@ -235,8 +235,9 @@ export function mountParty(config,cloud,game){
     render();send("ask",{to:id,ticket:request.ticket});note("等待 "+p.name+" 接受邀請…");
   };
   function describe(item){
-    if(!item)return "無裝備";
+    if(!item)return "未放入物品";
     try{
+      if(item.tradeKind)return game.transfer.label(item);
       const {type,stats,bonuses,slots}=game.details(item);
       return [game.item(item),[...type,...stats].filter(Boolean).join(" · "),
         ...bonuses.map(text=>"✧ "+text),
@@ -257,14 +258,14 @@ export function mountParty(config,cloud,game){
       if(swap!==s)return;
       s.base=sync.local();
       if(s.base.identity!==sync.remote.identity)throw Error("本機進度變更，請再試一次。");
-      s.items=tradable(s.base.payload);
+      s.items=transferStock(s.base.payload,game.transfer);
       s.cash=JSON.parse(s.base.payload.data[accountKey]).zeny??0;
       s.rev=sync.remote.revision;
-      el("gear").replaceChildren(new Option("不放裝備",""),...s.items.map(i=>new Option(game.item(i),i.uid)));
+      s.chosen=null;
       el("zeny").value="0";
       el("title").textContent="與 "+peer.name+" 交易 · 持有 "+s.cash+" Zeny";
       el("swap").hidden=false;
-      note("各自放入裝備或 Zeny，確認內容後再交易。");
+      note("各自放入物品或 Zeny，確認內容後再交易。");
       if(!initiator)send("accept",{ticket,to:peer.mid});
       offer();hello();
     }catch(e){cancel(e.message)}
@@ -278,7 +279,7 @@ export function mountParty(config,cloud,game){
     const s=swap;if(!s?.items)return;
     if(!reply){
       unlock();s.localVersion++;
-      s.mine={user:client.account.id,item:s.items.find(i=>i.uid===el("gear").value)??null,zeny:Number(el("zeny").value),rev:s.rev};
+      s.mine={user:client.account.id,item:s.chosen,character:hero.id,zeny:Number(el("zeny").value),rev:s.rev};
     }
     send("offer",{to:s.peer.mid,ticket:s.ticket,offer:s.mine,version:s.localVersion,reply});
     showTrade();
@@ -293,7 +294,13 @@ export function mountParty(config,cloud,game){
     el("confirm").disabled=!!(s.busy||!s.locked||s.locks!==2||s.confirmed);
     el("cancel").disabled=!!s.busy;
   }
-  el("gear").onchange=el("zeny").oninput=()=>offer();
+  el("gear").onclick=()=>{
+    const s=swap;
+    if(s?.items)pickTransfer(s.items,item=>{
+      if(swap===s&&!s.locked&&!s.busy){s.chosen=item;offer()}
+    });
+  };
+  el("zeny").oninput=()=>offer();
   el("cancel").onclick=()=>cancel("交易已取消");
   el("lock").onclick=()=>check("lock");
   el("confirm").onclick=()=>check("confirm");

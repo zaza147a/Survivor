@@ -1,3 +1,4 @@
+import {transferStock,pickTransfer,accountKey} from "./survivor-room.mjs";
 // The account session is separate from the game's portable save.
 export class CloudConflict extends Error {
   constructor(){super("雲端已有較新版本。自動同步已暫停，請重新比對兩份存檔。");}
@@ -107,6 +108,9 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     },
     async mail(character){
       return call("/rest/v1/survivor_mail?select=id,character_name,subject,summary&claimed_at=is.null&order=sent_at.desc,id.desc&character_id=eq."+encodeURIComponent(character),{token:await token()});
+    },
+    async sendParcel(parcel,expected){
+      return call("/rest/v1/rpc/survivor_send_parcel",{method:"POST",token:await token(),body:{...parcel,expected}});
     },
     async claim(letter,expected){
       return call("/rest/v1/rpc/survivor_claim_mail",{method:"POST",token:await token(),body:{letter,expected}});
@@ -357,14 +361,15 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         }
       });
     },
-    claimMail(letter,ready=()=>true){
+    claimMail(letter,ready=()=>true,parcel=null){
       return exclusive(async()=>{
         const previous=remote,started=generation,owner=client.account?.id;
         const valid=()=>owner&&owner===client.account?.id&&linked&&previous&&started===generation&&
           ready()&&local().identity===previous.identity;
         if(!valid())throw Error("請先結束戰鬥並完成存檔同步。");
         try{
-          const row=await client.claim(letter,previous.revision);
+          const row=parcel?await client.sendParcel(parcel,previous.revision):await client.claim(letter,previous.revision);
+          if(row.rejected)return row.rejected;
           const next=snapshot(JSON.stringify(row.payload)),hash=await fingerprint(next.identity);
           if(!valid()||row.revision!==previous.revision+1)throw new CloudConflict();
           restoreSlot(next);
@@ -657,20 +662,20 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
        !sync.remote||sync.local().identity!==sync.remote.identity)
       throw Error("雲端尚未同步，請確認連線或重新登入。");
   }
-  async function collect(letter,valid){
+  async function collect(letter,valid,parcel=null){
     if(!valid()||otherTab||inBattle()||!sync.linked)throw Error("請先回到城鎮並完成帳號同步。");
     if(loading||sync.busy||!sync.remote||sync.local().identity!==sync.remote.identity)await flushOffline();
     if(!valid()||otherTab||inBattle()||loading||sync.busy)throw Error("進度已變更，請重新開啟郵箱。");
     loading=true;
     try{
-      await sync.claimMail(letter,()=>valid()&&!otherTab&&!inBattle());
+      return await sync.claimMail(letter,()=>valid()&&!otherTab&&!inBattle(),parcel);
     }finally{loading=false;render();schedule.resume()}
   }
   return {client,sync,render,open,flushOffline,collect,checking:()=>otherTab||loading||sync.busy,
     ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
 }
 
-// Use the original postman NPC and mailbox. Only Collect mutates the save.
+// Sending and collecting both commit the resulting account snapshot.
 export function registerPostman(town,hero,cloud,active,show,hide,refresh){
   const account=cloud.client.account?.id;
   const valid=()=>active()&&!!account&&account===cloud.client.account?.id;
@@ -713,6 +718,40 @@ export function registerPostman(town,hero,cloud,active,show,hide,refresh){
         list.append(b);
       }
       list.firstElementChild?.click();
+      const compose=document.createElement("button");
+      compose.type="button";compose.className="ro-btn";compose.textContent="＋ 寄給玩家";
+      list.prepend(compose);
+      compose.onclick=()=>{
+        if(claiming||!valid())return;
+        selected=null;claim.hidden=true;
+        for(const b of list.children)b.classList.toggle("primary",b===compose);
+        note.textContent="免手續費，無領取期限。寄出後立即扣除，無法撤回。";
+        read.innerHTML='<div style="display:grid;gap:8px;overflow:auto;max-height:45dvh"><label>收件人 <input placeholder="完整角色名稱" autocomplete="off"></label><button class="ro-btn">搜尋並選擇物品</button><div style="white-space:pre-line">未放入物品</div><label>Zeny <input type="number" min="0" max="1000000000" value="0"></label><button class="ro-btn primary">確認寄件</button></div>';
+        const [name,cash]=read.querySelectorAll("input"),[choose,send]=read.querySelectorAll("button"),desc=read.querySelector(":scope > div > div");
+        let asset=null;
+        choose.onclick=()=>pickTransfer(transferStock(cloud.sync.local().payload,cloud.transfer),item=>{
+          asset=item;desc.textContent=asset?cloud.transfer.label(asset):"未放入物品";
+        });
+        send.onclick=async()=>{
+          if(claiming||!valid()||seq!==request)return;
+          const destination=name.value.trim(),coins=cash.valueAsNumber;
+          const w=JSON.parse(cloud.sync.local().payload.data[accountKey]);
+          if(!destination||!Number.isSafeInteger(coins)||coins<0||coins>1e9||coins>(w.zeny??0)||(!asset&&!coins)){
+            note.textContent="請填寫完整角色名，選擇物品或輸入可支付的 Zeny。";return;
+          }
+          if(!confirm(["寄給「"+destination+"」",desc.textContent,coins.toLocaleString()+" Zeny","寄出即扣除，無法撤回。確定寄出？"].join("\n")))return;
+          claiming=close.disabled=send.disabled=choose.disabled=name.disabled=cash.disabled=true;
+          note.textContent="正在寄送並同步雲端…";
+          try{
+            const error=await cloud.collect(null,valid,{sender:hero.id,destination,asset,coins});
+            if(!valid())return;
+            if(error){note.textContent=error;return}
+            paint(rows);refresh();note.textContent="已寄給「"+destination+"」，雲端已同步。";
+          }catch{
+            read.replaceChildren();note.textContent="寄件結果未確認，請先比對雲端存檔，避免重寄。";
+          }finally{claiming=close.disabled=send.disabled=choose.disabled=name.disabled=cash.disabled=false}
+        };
+      };
     };
     try{
       const rows=await cloud.client.mail(hero.id);
