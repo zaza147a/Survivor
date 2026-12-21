@@ -1,7 +1,16 @@
 // Tree, timers and restrictions: rAthena db/re at 1c3305835acb7387463b9e1395c2b58082bc8a1b.
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
+// kRO 285. rAthena PRs 10114–10131, client tables 2026-09-30.
+// Trait and BaseLv scaling are provisional. Keep AP out of solo combat.
 const upperAttack={
+ DK_SERVANT_W_CLEAVE:[300,750,5], IG_SHIELD_SLAM:[1000,4000,5],
+ BO_RAMPANT_VINE:[1000,700,5], ABC_PHANTOM_DAGGER:[7000,1150,5],
+ AG_WRAITH_DASH:[3000,4000], IQ_BROKENHEAVEN:[2450,1100,5],
+ WH_FRAGMENT_BOLT:[3000,800,5], WH_SOLIDTRAP_ATK:[0,3950,5],
+ WH_DEEPBLINDTRAP_ATK:[0,3950,5], WH_SWIFTTRAP_ATK:[0,3950,5], WH_FLAMETRAP_ATK:[0,3950,5],
+ TR_FUGUE_DES_FLECHES:[300,250], SS_KAGEGEKIRYU:[0,650],
+ SKE_SEVENTH_KICK:[0,7000,5], HN_WIND_CUTTER_TURBO:[0,550,5], HN_HIGH_MAGNUM_BREAK:[0,1600,5],
  WM_GREAT_ECHO:[250,500],KO_SETSUDAN:[0,100],SS_SHIMIRU:[0,700,5],SS_TOKEDASU:[0,700,5],KO_KAIHOU:[2000,0],
 
  // TW ROCalculator skills.json. Mastery terms use learned ranks at cast time.
@@ -117,8 +126,7 @@ const upperPrerequisites={
  SR_CURSEDCIRCLE:"咒縛未開放",
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
- IQ_FIRST_FAITH_POWER:"大纏崩墜免耗氣彈。已常駐免耗，無須施放章節或接技",IQ_JUDGE:"大纏崩墜與閃光連擊（未開放）免耗氣彈。已常駐免耗，無須施放章節或接技",
- IQ_THIRD_EXOR_FLAME:"大纏崩墜、閃光連擊（未開放）與虎砲免耗氣彈。已常駐免耗，無須施放章節或接技",
+
  GN_REMODELING_CART:"推車傷害採計算機的改良 Lv.5 預設，實際學習等級用於解鎖技能",
  ...Object.fromEntries(["GN_TRAINING_SWORD","GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
@@ -126,7 +134,7 @@ const upperPrerequisites={
  ...Object.fromEntries(["GN_CHANGEMATERIAL","GN_MIX_COOKING","GN_S_PHARMACY","BO_BIONIC_PHARMACY"]
    .map(key=>[key,"尚未開放製作系統"])),
  BO_THE_WHOLE_PROTECTION:"未開放化學保護",BO_ADVANCE_PROTECTION:"未開放化學保護",
- BO_WOODENWARRIOR:"未開放召喚",BO_WOODEN_FAIRY:"未開放召喚",BO_CREEPER:"未開放召喚",BO_HELLTREE:"未開放召喚",
+ BO_WOODENWARRIOR:"未開放召喚",BO_WOODEN_FAIRY:"未開放召喚",BO_HELLTREE:"未開放召喚",
  RK_DEATHBOUND:"未開放特殊反擊",LG_REFLECTDAMAGE:"未開放反射",CR_REFLECTSHIELD:"未開放反射",
  LG_FORCEOFVANGUARD:"未開放憤怒計數",LG_PRESTIGE:"防禦與魔法迴避公式待核對",LG_BANDING:"需要隊友",
  LG_PIETY:"尚未支援聖屬性鎧甲",LG_TRAMPLE:"沒有可踩除的敵方陷阱",
@@ -148,6 +156,9 @@ function upperRangedBonus(ext){
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
 const upperBuff={
+ SHC_VENOMIGNITION:{venomIgnition:1},WH_PRIMED_TRAP:{primedTrap:1},
+ SS_SHINKIROU_GUNSHU:{},SS_NOBORU:{noboru:1},BO_CREEPER:{creeper:1},
+ IQ_FIRST_FAITH_POWER:{faithChapter:1},IQ_JUDGE:{judgeChapter:1},IQ_THIRD_EXOR_FLAME:{flameChapter:1},
  CG_MOONLIT:{moonlit:1},KO_YAMIKUMO:{cloudHide:1},KO_ZANZOU:{decoy:1},NV_HELPANGEL:{angel:1},WM_SIRCLEOFNATURE:{nature:1},WM_UNLIMITED_HUMMING_VOICE:{humming:1},
  KO_MEIKYOUSISUI:{calm:1},KO_IZAYOI:{izayoi:1},KG_KAGEMUSYA:{warrior:1},OB_ZANGETSU:{crescent:1},
  KO_KAHU_ENTEN:{fireCharm:1},KO_HYOUHU_HUBUKI:{waterCharm:1},KO_KAZEHU_SEIRAN:{windCharm:1},KO_DOHU_KOUKAI:{earthCharm:1},SS_FOUR_CHARM:{fourCharm:1},
@@ -282,8 +293,8 @@ function survivorRegisterUpper(){
   if(!upperPrerequisites[key]&&!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
   const passive=!row.target&&!control&&!attack;
   const kind=upperPrerequisites[key]?"highUtility":attack?"attack":passive?"upperPassive":"highSupport";
-  const ranged=!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
-  const icon=key.toLowerCase();
+  const ranged=row.kro?!!row.ranged:!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
+  const icon=row.kro?Object.keys(row.requires)[0].toLowerCase():key.toLowerCase();
   const area=windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
   survivorRenewal[id]={...row,upper:true,rank:max,kind,area,ranged,control,
     ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
@@ -294,6 +305,34 @@ function survivorRegisterUpper(){
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
+ const special={
+  BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
+  BO_BIONICS_M:"狂暴藤蔓每擊倍率 +"+40*r+"%。",
+  IQ_FIRST_FAITH_POWER:"破天擊 3 擊，可暴擊。攜帶多章時採最高章。",
+  IQ_JUDGE:"破天擊 4 擊，不暴擊。攜帶多章時採最高章。",
+  IQ_THIRD_EXOR_FLAME:"破天擊 2 擊，不暴擊並吸血。攜帶多章時採最高章。",
+  DK_SERVANT_W_CLEAVE:"需僕從武器。活力狀態改為每擊 "+(150+1050*r)+"% × 4。",
+  IG_SHIELD_SLAM:"防盾精熟每級 +300%。向目標突進，神聖防護下改為遠距。",
+  BO_RAMPANT_VINE:"仿生精熟每級 +40%。攜帶召喚爬行者時改為 5 擊。",
+  SHC_VENOMIGNITION:"入場常駐。HIT +"+(50+20*r)+"，命中物理傷害 +"+(25+15*r)+"%。普攻與技能均不能暴擊。",
+  ABC_PHANTOM_DAGGER:"每次有 "+15*r+"% 機率改為 4 擊。",
+  AG_WRAITH_DASH:"念屬性。攻擊後朝目標移動最多 7 格。",
+  IQ_BROKENHEAVEN:"首章 3 擊可暴擊，次章 4 擊，最終章 2 擊並吸血 "+3*r+"%（上限 50000）。需攜帶任一章。",
+  WH_PRIMED_TRAP:"入場常駐。可使用地、暗、風、火四種強化陷阱。",
+  TR_FUGUE_DES_FLECHES:"神秘交響曲下每擊 "+(200+350*r)+"%。學會舞台禮儀後依 CON 增傷。",
+  SS_SHINKIROU_GUNSHU:"取代原有分身，在身邊一次召喚 3 個分身，持續 20 秒。",
+  SS_NOBORU:"集滿 3 個分身後啟動。命中物傷與暴傷 +"+10*r+"%，近遠物傷 +"+30*r+"%。",
+  SS_KAGEGEKIRYU:"詭影舞動每級 +120%。盈月時每擊基礎倍率 "+850*r+"%。",
+  SKE_SEVENTH_KICK:"需天機合一。衛星持續 10 秒，累積 7 次後下一擊強化為 "+7770*(r+1)+"%。",
+  HN_HIGH_MAGNUM_BREAK:"自學策略每級 +15%。",HN_WIND_CUTTER_TURBO:"自學策略每級 +15%。"
+ };
+ if(s.kro||special[s.key]){
+  const p=upperAttack[s.key],a=survivorRenewalValue(s.area,r);
+  const text=special[s.key]??(s.key==="WH_FRAGMENT_BOLT"?"可暴擊。":"需強化陷阱準備，高階陷阱每級 +50%。");
+  if(!p)return text;
+  return (s.magic?"MATK ":"ATK ")+(p[0]+p[1]*r)+"% × "+s.hits+(a?"，範圍 "+(2*a+1)+"×"+(2*a+1):"")+
+   (p[2]?"，依 Base Lv 與 "+upperTrait(s.key,s)+" 增傷":"")+"。"+text;
+ }
  if(s.key==="WL_RECOGNIZEDSPELL")return "入場常駐。武器 MATK 浮動取最大值，過度精煉隨機加成另計，與同效果裝備不重複。";
  if(s.key==="WL_MARSHOFABYSS")return "單體，AGI、DEX 各降低 "+6*r+"%，移動每格耗時增加 "+10*r+"%，持續 30 秒。首領與狀態免疫目標無效。";
  if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
@@ -484,6 +523,7 @@ function archFieldEffect(g,point,s,r,fx){
   s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow);
 }
 function survivorUpperArt(s){
+ if(s.kro&&upperAttack[s.key])return ({Ghost:"str_abc_abyss_square_0",Fire:"str_wl_comet_1",Wind:"str_thunderstorm",Dark:"str_abc_abyss_square_0"})[s.element]??"str_dust";
  if(archFields[s.key])return archFields[s.key];
  const shared={ABC_ABYSS_SQUARE:"str_abc_abyss_square_0",GN_HELLS_PLANT:"str_invenom",GN_CRAZYWEED:"str_dust",
   WL_FROSTMISTY:"str_new_diamonddust",SR_RIDEINLIGHTNING:"str_thunderstorm"};
@@ -519,6 +559,7 @@ function survivorUpperApply(stats,s,r){
 }
 function survivorUpperDerived(stats,ctx){
  const ext=stats.ext,d=ext.renewalDerived,w=ctx.weaponType,x=ext.upper;
+ if(x?.venomIgnition)d.hit+=50+20*x.venomIgnition;
  if(ext.sight)d.hit+=Math.floor(d.hit*.03*ext.sight);
  if(!x)return;
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
@@ -568,6 +609,12 @@ function archAuraMode(key,climax){
  return climax===1&&key==="AG_CRYSTAL_IMPACT"||climax===4&&key==="AG_DESTRUCTIVE_HURRICANE";
 }
 function survivorUpperReady(g,s,r){
+ if(s.kro>=6626&&s.kro<=6629&&!upperActive(g,"WH_PRIMED_TRAP"))return false;
+ if(s.key==="DK_SERVANT_W_CLEAVE"&&!upperActive(g,"DK_SERVANTWEAPON"))return false;
+ if(s.key==="SKE_SEVENTH_KICK"&&!upperActive(g,"SKE_ENCHANTING_SKY"))return false;
+ if(s.key==="IQ_BROKENHEAVEN"&&!["IQ_FIRST_FAITH_POWER","IQ_JUDGE","IQ_THIRD_EXOR_FLAME"].some(k=>upperActive(g,k)))return false;
+ if(s.key==="SS_NOBORU"&&!(g.mirages?.filter(m=>m.until>g.time).length>=3))return false;
+ if(s.key==="SS_SHINKIROU_GUNSHU"&&g.mirages?.filter(m=>m.until>g.time).length>=3)return false;
  if(s.key==="SS_AKUMUKESU"&&!g.enemiesInRadius(g.player.x,g.player.y,224).some(e=>e.nightmareUntil>g.time&&!e.dead&&!e.removed))return false;
  if(s.key==="KO_YAMIKUMO"&&(g.hiddenUntil>g.time||!g.priorityEnemies(1,192).length))return false;
  if(s.key==="KO_ZANZOU"&&g.lure)return false;
@@ -707,6 +754,7 @@ function upperOutgoing(g,e,h,amount){
   }
   const basic=h.src===g.basicAttack&&!h.part&&!h.survivorSecondary,physical=h.survivorAttackKind==="weapon"||basic;
   if(physical){
+   if(x.noboru)amount*=1+.30*x.noboru;
    if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
    if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))amount+=x.ranger;
    if(x.fang&&["RA_WUGBITE","RA_WUGSTRIKE","RA_WUGDASH"].includes(k))amount+=x.fang;
@@ -904,6 +952,13 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "ABC_CHASING_SHOT":if(chase){profile=[1500,700,10];hits=3}break;
   case "ABC_CHAIN_REACTION_SHOT":if(second)profile=[800,2550,15];break;
   case "ABC_HIT_AND_SLIDING":if(wp==="Bow"){profile=[0,3500,3];ranged=true}break;
+  case "DK_SERVANT_W_CLEAVE":if(active("DK_VIGOR")){profile=[150,1050,5];hits=4}break;
+  case "IG_SHIELD_SLAM":ranged=active("IG_HOLY_SHIELD");break;
+  case "BO_RAMPANT_VINE":if(active("BO_CREEPER"))hits=5;break;
+  case "IQ_BROKENHEAVEN":hits=active("IQ_THIRD_EXOR_FLAME")?2:active("IQ_JUDGE")?4:3;break;
+  case "TR_FUGUE_DES_FLECHES":if(active("TR_MYSTIC_SYMPHONY"))profile=[200,350];break;
+  case "SS_KAGEGEKIRYU":if(active("SS_NOBORU"))profile=[0,850];break;
+  case "SKE_SEVENTH_KICK":if(upperStacks(g,k)>=7)profile=[7770,7770,5];break;
   case "SKE_MIDNIGHT_KICK":if(active("SKE_ENCHANTING_SKY"))profile=[1750,1750,5];break;
   case "SKE_ALL_IN_THE_SKY":if(human||race==="Demon")hits=3;break;
  }
@@ -919,6 +974,16 @@ function upperRatio(g,s,r,profile,race,marked=false){
  // entries below use its own BLV/100 convention, including at Base 99.
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
+ if(s.kro){
+  if(k==="AG_WRAITH_DASH")return value/100;
+  if(k==="SS_KAGEGEKIRYU")return (value+120*learned("SS_KAGENOMAI"))/100;
+  if(k==="IG_SHIELD_SLAM")value+=300*learned("IG_SHIELD_MASTERY");
+  if(k==="BO_RAMPANT_VINE")value+=40*learned("BO_BIONICS_M");
+  if(k==="TR_FUGUE_DES_FLECHES"&&learned("TR_STAGE_MANNER"))value+=5*(ctx.traitValues?.CON??0);
+  if(s.kro>=6626&&s.kro<=6629)value+=50*learned("WH_ADVANCED_TRAP");
+  if(k.startsWith("HN_"))value+=15*learned("HN_SELFSTUDY_TATICS");
+  return renewal(value);
+ }
  switch(k){
   case "WM_GREAT_ECHO":value=2*(value+50*learned("WM_LESSON"));break;
   case "WM_SEVERE_RAINSTORM":value+=(stats.dex+stats.agi)/2+(ctx.weaponType==="Whip"?20*r:0);break;
@@ -1047,6 +1112,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const crowRank=k==="GC_DARKCROW"?r:k==="SHC_FATAL_SHADOW_CROW"?(ctx.upperRanks?.ro_gc_darkcrow??0):0;
  const wounded=crowRank?new Set():null;
  const profiles=new Map(),normal=upperProfile(g,s,r);
+ if(k==="ABC_PHANTOM_DAGGER"&&ge()<.15*r)normal.hits=4;
  if(k==="ABC_FRENZY_SHOT"&&ge()<r/20)normal.hits=3;
  const chain=k==="ABC_CHAIN_REACTION_SHOT"?upperProfile(g,s,r,"",false,true):null;
  let ticks=chain?2:normal.hits;
@@ -1055,7 +1121,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
   if(k==="TR_METALIC_FURY"&&e.upperSoundBlendUntil>g.time)p.hits=2;
   if(k==="IQ_EXPOSION_BLASTER"&&e.upperOil?.until>g.time)p.ratio=upperRatio(g,s,r,[450,3550,15]);
-  if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
+  if(k==="ABC_FRENZY_SHOT"||k==="ABC_PHANTOM_DAGGER")p.hits=normal.hits;
   if(k==="HN_SPIRAL_PIERCE_MAX"){
    const size=survivorOriginalMonster(e)?.Size;
    const bonus=({Small:.5,Medium:.3,Large:.2})[size];
@@ -1063,6 +1129,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
+ if(k==="SKE_SEVENTH_KICK"){
+  const n=upperStacks(g,k);
+  upperPush(g,k,n>=7?0:n+1,10);
+ }
+ let drainLeft=50000;
  // Per-cast pulse list. Calculator counts take precedence over duration-derived defaults.
  const meteor=k==="HN_METEOR_STORM_BUSTER",nova=k==="HN_JACK_FROST_NOVA",gravity=k==="HN_GROUND_GRAVITATION";
  const fieldHits=meteor?(r===10?7:1+Math.floor(upperDuration(s,r)*2)):nova?Math.min(10,r+2):gravity?10:0;
@@ -1152,6 +1223,14 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(k==="IQ_BROKENHEAVEN"&&e.hp<hpBefore){
+    e.judgementBrandUntil=g.time+5;
+    if(normal.hits===2&&drainLeft>0){
+     const heal=Math.min(drainLeft,Math.floor((hpBefore-Math.max(0,e.hp))*.03*r));
+     if(heal)g.healPlayer(heal);
+     drainLeft-=heal;
+    }
+   }
    if(["SS_KAGEGARI","SS_FUUMASHOUAKU","SS_KUNAIWAIKYOKU","SS_ANTENPOU"].includes(k)&&e.hp<hpBefore&&!e.dead)e.nightmareUntil=g.time+5;
    if(twice&&!e.dead&&!e.removed)apply();
    if(g.mirages&&["SS_KAGENOMAI","SS_KUNAIWAIKYOKU","SS_SEKIENHOU","SS_REIKETSUHOU","SS_RAIDENPOU","SS_KINRYUUHOU","SS_ANTENPOU"].includes(k)){
@@ -1353,6 +1432,13 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }else if(upperBuff[k]){
+  if(k==="SS_SHINKIROU_GUNSHU"){
+   const clones=[[0,-64],[64,32],[-64,32]].map(([x,y])=>({x:g.player.x+x,y:g.player.y+y,until:g.time+20}));
+   if(g.walk?.walkable&&clones.some(m=>!g.walk.walkable(m.x,m.y)))return false;
+   g.mirages=clones;
+   return true;
+  }
+  if(k==="SS_NOBORU")g.survivorPermanentSkills?.add(s.id);
   if(k==="IG_GUARDIAN_SHIELD")g.upperBarrier=Math.floor(Math.floor(g.stats.maxHp*.3)*.25*r)+15*(g.stats.ext.renewalLoadout?.traitValues?.STA??0);
   if(k==="LG_EXEEDBREAK")g.upperNext=true;
   if(k==="CG_MOONLIT")upperMoonlit(g);
@@ -1445,6 +1531,14 @@ function survivorUpperCast(g,w,s,aim){
      if(Math.hypot(t.x-point.x,t.y-point.y)<=radius)t.detonate?.();
     }
     release();
+    if(k==="AG_WRAITH_DASH"||k==="IG_SHIELD_SLAM"){
+     const p=g.player,dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy);
+     for(let dist=k==="AG_WRAITH_DASH"?224:len-32;len&&dist>0;dist-=32){
+      const x=p.x+dx*dist/len,y=p.y+dy*dist/len;
+      if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+      Object.assign(p,{x,y});break;
+     }
+    }
     if(k==="SS_SHIMIRU"||k==="SS_TOKEDASU")upperNinjaMove(g,e,k);
    }
   }

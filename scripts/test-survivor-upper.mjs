@@ -47,7 +47,7 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
 assert.deepEqual(checked,new Set(Object.keys(rows)));
-assert.equal(count,514);
+assert.equal(count,537);
 console.log('Checked',count,'route-specific skill paths');
 
 import {remainingJobPoints,saveCurrentJob,progressionJob,promoteUpper} from './survivor-ro-job-progress.mjs';

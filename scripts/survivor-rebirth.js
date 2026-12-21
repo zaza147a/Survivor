@@ -290,17 +290,17 @@ function survivorTraitPanel(c,save,loadout){
     name.innerHTML='<span>'+key+'</span><span class="trait-value" style="font-size:18px">'+base+' <span style="color:#225bcc">'+signed(bonus)+'</span></span><small style="margin-left:auto;border-radius:8px;padding:2px 6px;background:#e2ecff;color:#214e9b">合計 '+total[key]+'</small>';
     const detail=document.createElement("small");
     detail.style.cssText="color:#345588;margin-top:4px";
-    detail.textContent="配點 "+base+"/110 · 職業 "+signed(job)+" · 裝備與卡片 "+signed(bonus-job);
+    detail.textContent="配點 "+base+"/120 · 職業 "+signed(job)+" · 裝備與卡片 "+signed(bonus-job);
     const note=document.createElement("small");
     note.style.cssText="display:block;color:#475e8c;margin:4px 0";
     note.textContent=labels[key];
     const buttons=document.createElement("div");
     buttons.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:auto";
     row.append(name,detail,note,buttons);
-    for(const delta of [-10,-1,1,10,110]){
+    for(const delta of [-10,-1,1,10,120]){
       const button=document.createElement("button");
       button.type="button";button.className="ro-btn small";button.style.cssText="padding:4px 0;min-width:0";
-      button.textContent=delta===110?"最大":delta>0?"+"+delta:String(delta);
+      button.textContent=delta===120?"最大":delta>0?"+"+delta:String(delta);
       button.setAttribute("aria-label",key+" "+button.textContent);
       button.disabled=!adjustTrait(c,key,delta);
       button.onclick=()=>{const next=adjustTrait(c,key,delta);if(next)save(next)};

@@ -4420,7 +4420,7 @@ verifyDirectExpeditionRewards();
   }
   for(const [diff,percent] of [[-80,100],[-31,100],[-6,100],[0,100],[2,100],[3,105],[10,140],[15,115],[16,100],[70,100]]){
     assert.equal(q.expPercent(90,90+diff),percent);
-    assert.equal(wiki.levelExpRates[275+diff],percent);
+    assert.equal(wiki.levelExpRates[285+diff],percent);
     const run=new q.Iw({level:90,job:"wizard"});
     run.kill(90+diff,100,200,77);
     assert.deepEqual([run.base,run.job],[percent+77,percent*2]);

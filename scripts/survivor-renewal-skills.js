@@ -4590,6 +4590,7 @@ function survivorSupportSelection(character,ranks){
 function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
  if(!s)return false;
+ if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
  if(s.kind==="highSupport")return !s.key.endsWith("STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
  return ["spear_quicken","fury"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
 }

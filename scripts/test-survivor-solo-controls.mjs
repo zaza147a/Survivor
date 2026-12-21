@@ -509,8 +509,8 @@ test("all six upper routes reject early changes and preserve prior ranks across 
     assert.equal(c.jobExp,0);
     assert.equal(c.priorJobLevel,70);
     assert.equal(upperPromotion(c),null);
-    assert.equal(baseCap(c),275);
-    assert.equal(jobCap(c),60);
+    assert.equal(baseCap(c),285);
+    assert.equal(jobCap(c),65);
     assert.equal(jobCost(59,c),13194183036);
     const parked=switchJob({...c,level:274,exp:430803653340,jobLevel:59,jobExp:13194183035},parent);
     const low=new CharacterExperience(parked);
@@ -570,13 +570,19 @@ test("traits respect the active route, Base budget, saved point caps and refunds
     assert.deepEqual(back.traits,c.traits);
     c.level=275;
     for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,110);
-    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[110,110,71]);
+    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[116,110,65]);
     assert.equal(traitAllocation(c).free,0);
-    for(const POW of [-1,1.5,111,"100",Infinity]){
+    for(const POW of [-1,1.5,121,"100",Infinity]){
       assert.equal(traitBonuses({...c,traits:{POW}}).atk,0);
     }
     assert.equal(traitBonuses({...c,level:200,traits:{POW:8}}).atk,0);
     assert.equal(adjustTrait(c,"STR",1),null);
+    c.level=285; c.traits={};
+    for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,120);
+    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[120,120,90]);
+    assert.equal(adjustTrait(c,"POW",1),null);
+    const stored=JSON.parse(JSON.stringify(switchJob(c,parent)));
+    assert.deepEqual(traitAllocation(switchJob(stored,star?third:job,!star)).values,c.traits);
   }
   assert.equal(traitResistanceDamage(1000,0),1000);
   assert.equal(traitResistanceDamage(1000,100),840);

@@ -102,6 +102,14 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ // kRO 285 draft, 237 Base, 55 POW, 37 CON and maxed prerequisites.
+ DK_SERVANT_W_CLEAVE:r=>lv(575+750*r),IG_SHIELD_SLAM:r=>lv(4275+4000*r),
+ BO_RAMPANT_VINE:r=>lv(1675+700*r),ABC_PHANTOM_DAGGER:r=>lv(7275+1150*r),
+ AG_WRAITH_DASH:r=>3000+4000*r,IQ_BROKENHEAVEN:r=>lv(2725+1100*r),
+ WH_FRAGMENT_BOLT:r=>lv(3185+800*r),TR_FUGUE_DES_FLECHES:r=>lv(485+250*r),
+ SS_KAGEGEKIRYU:r=>650*r+1200,SKE_SEVENTH_KICK:r=>lv(7000*r+275),
+ HN_WIND_CUTTER_TURBO:r=>lv(550*r+425),HN_HIGH_MAGNUM_BREAK:r=>lv(1600*r+425),
+ ...Object.fromEntries(["SOLID","DEEPBLIND","SWIFT","FLAME"].map(t=>["WH_"+t+"TRAP_ATK",r=>lv(3950*r+435)])),
  WM_GREAT_ECHO:r=>(750+500*r)*2*2.37,KO_SETSUDAN:r=>100*r*2.37,KO_KAIHOU:()=>2000*2.37,SS_SHIMIRU:r=>(700*r+185)*2.37,SS_TOKEDASU:r=>(700*r+185)*2.37,
  CG_ARROWVULCAN:r=>(500+100*r)*2.37,WM_METALICSOUND:r=>(600+120*r)*2.37,WM_REVERBERATION:r=>(700+300*r)*2.37,
  WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(1045+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
@@ -347,7 +355,7 @@ for(const key of Object.keys(upperAttack)){
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
   if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
-  const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
+  const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
   const pulses=({SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;

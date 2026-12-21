@@ -190,7 +190,7 @@ function mobPage(r){
  (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
- '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
+ '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="285" value="'+Math.min(285,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  (r.templateMob===20891?note('目前套用不明生物的技能組，起手至少間隔 8 秒（含 3 秒預警），原版技能待核實。'):'')+
  (r.actions.length?title(r.capsule?'首領技能':'普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
@@ -384,7 +384,7 @@ function controls(r){
      const key=curve.value||r.curve,costs=db.curves[key]||r.costs;
      const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(costs[$('#jobLv').value-1])+' EXP';
      const start=key==='sky_emperor'?200:key==='star_emperor'?99:1;
-     const cap=start===200?275:start===99?200:99;
+     const cap=start===200?285:start===99?200:99;
      levelSelect('#baseLv',cap-1,start,show,start);
      levelSelect('#jobLv',costs.length,key||r.parent?1:11,show);show();
    };curve.onchange();
@@ -392,8 +392,8 @@ function controls(r){
  if(type==='mobs'){
    const node=$('#level');
    node.oninput=()=>{
-     if(!node.value||!node.validity.valid){$('#earned').textContent='請填 1～275 級';return}
-     const rate=db.levelExpRates[275+r.lv-Number(node.value)];
+     if(!node.value||!node.validity.valid){$('#earned').textContent='請填 1～285 級';return}
+     const rate=db.levelExpRates[285+r.lv-Number(node.value)];
      const exp=n=>n>0?Math.max(1,Math.floor(n*rate/100)):0;
      $('#earned').textContent=rate+'% · Base +'+fmt((exp(r.base)+r.mvp)*db.expeditionExpRate)+' · Job +'+fmt(exp(r.job)*db.expeditionExpRate)+'（已含遠征倍率，等級差不扣經驗）';
    };node.oninput();

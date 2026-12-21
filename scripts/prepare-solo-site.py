@@ -1036,6 +1036,7 @@ function survivorCriticalBase(stats){
 function survivorCriticalChance(game,enemy,hit,monster=null,mode="skill"){
   const stats=game.stats,ctx=stats.ext?.renewalLoadout;
   const basic=mode==="basic",key=mode==="rune"?"RK_STORMBLAST":basic?"":survivorRenewal[hit.src]?.key;
+  if(stats.ext?.upper?.venomIgnition||key==="IQ_BROKENHEAVEN"&&(stats.ext?.upper?.judgeChapter||stats.ext?.upper?.flameChapter))return 0;
   if(mode==="skill"&&(!survivorSkillCanCrit(hit.src)||!survivorCriticalEnabled(game,key)))return 0;
   if(key==="LG_PINPOINTATTACK"||key==="KN_AUTOCOUNTER")return 1;
   if(key==="NJ_KIRIKAGE")return (25+5*(hit.survivorCritRank??game.loadout?.survivorAttackRanks?.[hit.src]??1))/100;
@@ -1201,11 +1202,11 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(split&&stats.ext.runePower)factor*=1+stats.ext.runePower/100;
     let bonusRate=0;
     if(critical){
-      const bonus=(split?(stats.ext.runePower??0)/100:0)+(stats.critMult??1.4)-1.4+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0);
+      const bonus=(split?(stats.ext.runePower??0)/100:0)+(stats.critMult??1.4)-1.4+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0)+.10*(stats.ext?.upper?.noboru??0);
       bonusRate=bonus*(accuracy?1:.5);
       finalCrit=renewalCriticalMultiplier(traits?.crate??0);
     }
-    const hitDamage=twHitDamageRate(ctx?.damageRates?.hitDamage,physical,critical,accuracy?null:survivorRenewal[hit.src]?.key);
+    const hitDamage=twHitDamageRate((ctx?.damageRates?.hitDamage??0)+(stats.ext?.upper?.venomIgnition?25+15*stats.ext.upper.venomIgnition:0)+10*(stats.ext?.upper?.noboru??0),physical,critical,accuracy?null:survivorRenewal[hit.src]?.key);
     hit={...hit,survivorSpecialRate:special??0,survivorCritRate:bonusRate,survivorHitDamage:hitDamage};
     if(accuracy&&survivorPhysicalRanged(hit.src)&&hit.survivorWeaponRange!=="ranged")factor*=Math.max(0,1+((ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(stats.ext))/100);
     if(game.survivorPlayerStatuses?.curse>game.time&&(accuracy||hit.survivorAttackKind==="weapon"))factor*=.75;

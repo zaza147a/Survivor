@@ -1477,10 +1477,10 @@ try{
    }
    assert.deepEqual(await p.evaluate(()=>qa.grow(200)),[200,200,70,70]);
    await promote(fourth);
-   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,60,body]);
-   assert.deepEqual(await p.evaluate(()=>qa.grow(275)),[275,275,60,60]);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,65,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.grow(285)),[285,285,65,65]);
    await open();
-   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,275,60,60,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,285,65,65,body]);
    await p.evaluate(()=>qa.tree());
    if(body==="biolo"){
      const groups=p.locator("#cp-trees details[data-skill-group]");

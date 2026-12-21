@@ -33,8 +33,8 @@ for(const [job,gender,third,fourth,limit] of [
  assert.equal(promoteUpper({...mid,level:200,jobLevel:69},fourth),null);
  const end=promoteUpper({...mid,level:200,jobLevel:70},fourth);
  assert.equal(upperPromotion(end),null);
- assert.equal(jobCap(end),60);
- assert.equal(baseCap(end),275);
+ assert.equal(jobCap(end),65);
+ assert.equal(baseCap(end),285);
  assert.equal(traitAllocation(end).budget,7);
  const parked=switchJob(end,"mage");
  assert.deepEqual(parked.roSkills,{});
