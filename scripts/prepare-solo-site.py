@@ -5153,12 +5153,12 @@ def pack_startup(client: Path):
     preload = entry[start:end]
     entry = entry[:start-1] + ";" + entry[end:]
     preload = replace_once(preload,',[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets(',
-        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>survivorLoadBattleSheets(re,')
+        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,sceneSheets=survivorMapSheets(s,survivorExpedition),stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>survivorLoadBattleSheets(re,sceneSheets,')
     preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
         ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
     entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
     # Give the actual expedition's sprites priority over the regional fallback set.
-    entry = replace_once(entry, '[...x,...k,...survivorMapSheets(s,survivorExpedition),', '[...survivorMapSheets(s,survivorExpedition),...x,...k,')
+    entry = replace_once(entry, '[...x,...k,...survivorMapSheets(s,survivorExpedition),', '[...sceneSheets,...x,...k,')
     entry = replace_once(entry, 'if(new URLSearchParams(location.search),W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>W===T&&ve("loading"))}',
         'H.holdSceneAudio?.();if(W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>{if(W===T){H.holdSceneAudio?.();ve("loading")}})}')
     # Reuse the stage list when only the selected destination changes.

@@ -49,14 +49,24 @@ async function survivorStageAssets(id,name,map,load,timeout=45000){
   }
 }
 
-async function survivorLoadBattleSheets(manager,ids){
-  if(typeof H!=="undefined")H.warmScene?.(ids);
+async function survivorLoadBattleSheets(manager,sceneSheets,ids=sceneSheets){
+  // Start alongside terrain and character downloads. Never delay a ready scene
+  // more than 350ms for optional audio, even if a request stalls.
+  const priority=sceneSheets.length?sceneSheets:ids;
+  const audio=typeof H!=="undefined"&&H.warmScene?.(priority,true);
+
   const pending=[...new Set(ids)].filter(id=>manager.sheetInfo(id)?.loaded===false);
   await manager.loadSheets(pending);
   // A lazy texture may resolve without an image after a failed download.
   const missing=pending.filter(id=>!manager.sheetInfo(id)?.loaded);
   if(missing.length)throw Error("Missing textures: "+missing.join(","));
-  await survivorPrimeBattleTextures(manager,pending);
+  await survivorPrimeBattleTextures(manager,priority);
+  if(audio){
+    let timer;
+    try{await Promise.race([audio,new Promise(resolve=>{timer=setTimeout(resolve,350)})])}
+    catch(error){console.warn("Scene audio",error)}
+    finally{clearTimeout(timer)}
+  }
 }
 
 function survivorWaitForAssets(label,message,attempt){

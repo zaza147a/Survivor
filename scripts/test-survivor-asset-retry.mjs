@@ -94,3 +94,12 @@ test("scene transition holds only speculative audio and resumes the current queu
   timers.keys().next().value();
   assert.deepEqual(calls,["a","b","player","c"]);
 });
+test("map audio starts before sheet loading and cannot block entry",async()=>{
+  const log=[];
+  const env=vm.createContext({H:{warmScene(ids,preload){log.push([ids.join(),preload]);return new Promise(()=>{})}},
+    setTimeout(fn,ms){log.push(ms);queueMicrotask(fn)},clearTimeout(){}});
+  vm.runInContext(src,env);
+  const manager={sheetInfo:id=>({loaded:true}),async loadSheets(){log.push("sheets")}};
+  await env.survivorLoadBattleSheets(manager,["poring"],["poring","elsewhere"]);
+  assert.deepEqual(log,[["poring",true],"sheets",350]);
+});
