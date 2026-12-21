@@ -1216,12 +1216,37 @@ test("Frontier pair: +12 and A bonus checkpoints for every class",()=>{
    assert.deepEqual(f,capsuleGearEffects({},pieces.reverse(),{}));
  }
 });
+test("Persistent Frontier bonuses use live status and learned ranks without an extra timer",()=>{
+ for(const [job,id,skills] of [
+  ["biolo","ro_bo_researchreport",["ro_bo_explosive_powder"]],
+  ["sky_emperor","ro_ske_enchanting_sky",["ro_ske_sky_sun","ro_ske_sunset_blast"]]
+ ]){
+  const upperRanks=Object.fromEntries(skills.map(key=>[key,5]));
+  const ctx={capsuleProcs:{frontierSet:{job,refine:12}},upperRanks};
+  const g={time:3600,survivorRenewalBuffs:new Map([[id,{until:Infinity}]])};
+  const bonus=()=>{
+   const stats={ext:{renewalLoadout:ctx}};
+   capsuleProcStats(g,stats,()=>({}));
+   const fx=stats.ext.renewalLoadout;
+   return job==="biolo"?fx.damageRates?.meleeDamage:fx.traits?.crate;
+  };
+  assert.equal(bonus(),job==="biolo"?96:10);
+  for(const key of skills){
+   upperRanks[key]=4;assert.equal(bonus(),undefined);
+   upperRanks[key]=5;
+  }
+  g.survivorRenewalBuffs.delete(id);
+  assert.equal(bonus(),undefined);
+ }
+});
 test("Temporary set buffs expire without changing the permanent loadout",()=>{
  for(const job of ["biolo","windhawk","inquisitor","sky_emperor","arch_mage"]){
   const ctx={capsuleProcs:{frontierSet:{job,refine:12}},traits:{crate:2},capsuleCri:4};
   const run=time=>{
     const stats={ext:{renewalLoadout:ctx}};
-    capsuleProcStats({time,capsuleUntil:{frontierSet:15}},stats,()=>({}));
+    const id={biolo:"ro_bo_researchreport",sky_emperor:"ro_ske_enchanting_sky"}[job];
+    ctx.upperRanks={ro_bo_explosive_powder:5,ro_ske_sky_sun:5,ro_ske_sunset_blast:5};
+    capsuleProcStats({time,capsuleUntil:{frontierSet:id?Infinity:15},survivorRenewalBuffs:new Map([[id,{until:15}]])},stats,()=>({}));
     return stats.ext.renewalLoadout;
   };
   const x=run(14);

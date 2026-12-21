@@ -654,6 +654,7 @@ export function verifyPrizeCombat(q,app,events,map){
             stats:{...g.stats,ext:{...g.stats.ext,renewalLoadout:{...g.stats.ext.renewalLoadout,upperRanks:ranks}}},
             damageEnemy(t,amount,h){assert.ok(amount>0&&Number.isFinite(amount));hits.push(h.src)},
             enemiesInRadius(){return [target]},schedule(delay,fn){fn()},fxRoom(){return false}});
+          proxy.survivorRenewalBuffs=new Map();
           const cast=key=>q.frontierAfterCast(proxy,key,target);
           const cases={
             dragon_knight:["DK_HACKANDSLASHER",["dk_servantweapon",4]],
@@ -667,8 +668,16 @@ export function verifyPrizeCombat(q,app,events,map){
             cast(key);assert.equal(hits.length,0);
             for(const [id,level] of extra)ranks["ro_"+id]=level;
             if(upper==="biolo"||upper==="sky_emperor"){
-              cast(upper==="biolo"?"BO_RESEARCHREPORT":"SKE_ENCHANTING_SKY");
-              assert.equal(proxy.capsuleUntil.frontierSet,160);
+              const id=upper==="biolo"?"ro_bo_researchreport":"ro_ske_enchanting_sky";
+              proxy.survivorRenewalBuffs=new Map([[id,{until:Infinity}]]);
+              proxy.time=610;
+              cast(key);
+              assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);
+              hits.length=0;
+              proxy.survivorRenewalBuffs.delete(id);
+              cast(key);
+              assert.equal(hits.length,0);
+              proxy.survivorRenewalBuffs.set(id,{until:Infinity});
             }
             cast(key);
             assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);

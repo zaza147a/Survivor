@@ -279,7 +279,7 @@ function upperEffectText(k,r){
  WM_FRIGG_SONG:"最大 HP +"+5*r+"%，每秒回復 "+(80+20*r)+" HP",
  WM_DANCE_WITH_WUG:"攻速 +"+5*r+"%，固定詠唱時間 -"+(20+10*r)+"%",
  WM_LERADS_DEW:"最大 HP 增加 "+(2+3*r)+"%，另依課程每級 +3%，額外最多 +25%",
- HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞 +120%，巨型音速投擲 +100%，螺旋擊刺Max +130%。",
+ HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞、渦輪風刃 +120%，巨型音速投擲、高階怒爆 +100%，螺旋擊刺Max +130%。",
  HN_RULEBREAK:"隕石術猛擊與地面重力 +50%，雷鳴術風暴、新霜凍術與地獄毀滅 +70%，念力連擊攻擊 +40%。",
  NV_BREAKTHROUGH:"最大 HP +"+(350*r+(r>=5?250:0))+"，ATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
  NV_TRANSCENDENCE:"最大 HP +"+(350*r+(r>=5?250:0))+"，MATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
@@ -348,7 +348,7 @@ function survivorUpperDescription(s,r){
   SS_NOBORU:"集滿 3 個分身後啟動。命中物傷與暴傷 +"+10*r+"%，近遠物傷 +"+30*r+"%。",
   SS_KAGEGEKIRYU:"詭影舞動每級 +120%。盈月時每擊基礎倍率 "+850*r+"%。",
   SKE_SEVENTH_KICK:"需天機合一。衛星持續 10 秒，累積 7 次後下一擊強化為 "+7770*(r+1)+"%。",
-  HN_HIGH_MAGNUM_BREAK:"自學策略每級 +15%。",HN_WIND_CUTTER_TURBO:"自學策略每級 +15%。"
+  HN_HIGH_MAGNUM_BREAK:"自學策略每級 +15%。突破極限期間傷害 +100%。",HN_WIND_CUTTER_TURBO:"自學策略每級 +15%。突破極限期間傷害 +120%。"
  };
  if(s.kro||special[s.key]){
   const p=upperAttack[s.key],a=survivorRenewalValue(s.area,r);
@@ -1381,7 +1381,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
     if(k==="TR_RHYTHMICAL_WAVE")ratio=upperRatio(g,s,r,[450,4650],undefined,true);
    }
    if(k.startsWith("HN_")){
-    if(stats.ext.upper?.breakingLimit)ratio*=({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
+    // rAthena #10131, battle.cpp SC_BREAKINGLIMIT (kRO 285).
+    if(stats.ext.upper?.breakingLimit)ratio*=({HN_WIND_CUTTER_TURBO:2.2,HN_HIGH_MAGNUM_BREAK:2,HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
     if(stats.ext.upper?.ruleBreak)ratio*=({HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})[k]??1;
    }
    if(e.nightmareUntil>g.time&&["SS_HITOUAKUMU","SS_KAGEAKUMU","SS_ANKOKURYUUAKUMU"].includes(k))ratio*=1.5;
@@ -1501,8 +1502,7 @@ function frontierAfterCast(g,k,e){
  if(!set&&!weapon&&!depth&&!radiant)return;
  const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
  const start=seconds=>{
-  const duration=g.survivorPermanentSkills?.has(upperId(k))?Infinity:seconds;
-  (g.capsuleUntil??={}).frontierSet=g.time+duration;
+  (g.capsuleUntil??={}).frontierSet=g.time+seconds;
   g.recomputeStats();
  };
  const strike=(key,rank,self=false,granted=false)=>{
@@ -1592,12 +1592,10 @@ function frontierAfterCast(g,k,e){
   case "inquisitor":if(k==="IQ_MASSIVE_F_BLASTER")start(15);break;
   case "windhawk":if(k==="WH_WILD_WALK")start(30);break;
   case "biolo":
-   if(k==="BO_RESEARCHREPORT"&&learned("BO_EXPLOSIVE_POWDER")>=5)start(150);
-   if(k==="BO_DUST_EXPLOSION"&&g.capsuleUntil?.frontierSet>g.time)strike("BO_EXPLOSIVE_POWDER",5,true);
+   if(k==="BO_DUST_EXPLOSION"&&capsuleFrontierActive(g,ctx))strike("BO_EXPLOSIVE_POWDER",5,true);
    break;
   case "sky_emperor":
-   if(k==="SKE_ENCHANTING_SKY"&&learned("SKE_SKY_SUN")>=5&&learned("SKE_SUNSET_BLAST")>=5)start(150);
-   if(k==="SKE_NOON_BLAST"&&g.capsuleUntil?.frontierSet>g.time){
+   if(k==="SKE_NOON_BLAST"&&capsuleFrontierActive(g,ctx)){
     strike("SKE_SKY_SUN",5);strike("SKE_SUNSET_BLAST",5);
    }
    break;

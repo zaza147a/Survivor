@@ -1710,16 +1710,26 @@ export function capsuleExpire(game){
   }
   if(refresh)game.recomputeStats();
 }
+// Status-bound sets share the live skill entry, including refreshes and early removal.
+export function capsuleFrontierActive(game,ctx){
+  const set=ctx.capsuleProcs?.frontierSet;
+  if(!set)return false;
+  const active=id=>game.survivorRenewalBuffs?.get(id)?.until>game.time;
+  const mastered=id=>ctx.upperRanks?.[id]>=5;
+  if(set.job==="biolo")return active("ro_bo_researchreport")&&mastered("ro_bo_explosive_powder");
+  if(set.job==="sky_emperor")return active("ro_ske_enchanting_sky")&&mastered("ro_ske_sky_sun")&&mastered("ro_ske_sunset_blast");
+  return game.capsuleUntil?.frontierSet>game.time;
+}
 export function capsuleProcStats(game,stats,traitFn){
   const ctx=stats.ext?.renewalLoadout;
   if(ctx&&capsuleWindActive(game))stats.ext.cardFlee=(stats.ext.cardFlee??0)+9;
   if(!ctx)return;
   const moon=ctx.capsuleProcs?.dimension?.id===540115&&game.survivorRenewalBuffs?.get("ro_ske_enchanting_sky")?.until>game.time;
-  if(!game.capsuleUntil&&!moon)return;
+  const set=capsuleFrontierActive(game,ctx)&&ctx.capsuleProcs.frontierSet;
+  if(!game.capsuleUntil&&!moon&&!set)return;
   const active=k=>game.capsuleUntil?.[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
-  const set=active("frontierSet");
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
   const skillWeapons=weapon||set?.job==="cardinal"?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;

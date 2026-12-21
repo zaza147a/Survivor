@@ -39,6 +39,24 @@ function setup(key,ex){
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
 }
+// Buff-gated 285 variants stay active across a long run and revert on removal.
+for(const [key,status] of [
+ ["DK_SERVANT_W_CLEAVE","DK_VIGOR"],["IG_SHIELD_SLAM","IG_HOLY_SHIELD"],
+ ["BO_RAMPANT_VINE","BO_CREEPER"],["CD_LEX_EXPIATRIX","CD_COMPETENTIA"],
+ ["IQ_BROKENHEAVEN","IQ_JUDGE"],["IQ_BROKENHEAVEN","IQ_THIRD_EXOR_FLAME"],
+ ["TR_FUGUE_DES_FLECHES","TR_MYSTIC_SYMPHONY"],["SS_KAGEGEKIRYU","SS_NOBORU"]
+]){
+ const g=setup(key,false),id=rows[status].id;
+ const profile=()=>upperProfile(g,rows[key],rows[key].max);
+ const base=profile();
+ g.survivorRenewalBuffs.set(id,{until:Infinity});
+ const enhanced=profile();
+ assert.notDeepEqual(enhanced,base,key);
+ g.time=3600;
+ assert.deepEqual(profile(),enhanced,key);
+ g.survivorRenewalBuffs.delete(id);
+ assert.deepEqual(profile(),base,key);
+}
 // The TW calculator normal entry uses the Lv10 coefficient at all ranks.
 // The aura entry scales the HP and SP contributions by the learned rank.
 for(const aura of [false,true]){
@@ -340,6 +358,25 @@ for(const [key,enhanced] of [["BO_EXPLOSIVE_POWDER",5],["BO_MAYHEMIC_THORNS",4]]
    for(const hits of events)assert.deepEqual(hits,Array(active?enhanced:3).fill(damage),key+" rank "+r+" time "+time);
   }
  }
+}
+// rAthena #10131. Check each actual hit after the original buff duration.
+for(const [key,mult] of [["HN_HIGH_MAGNUM_BREAK",2],["HN_WIND_CUTTER_TURBO",2.2]]){
+ const s=rows[key],g=setup(key,false),e={x:10,y:0};
+ g.player={x:0,y:0};
+ g.time=1800;
+ g.stats.atk=10000;
+ const run=active=>{
+  g.stats.ext.upper={};
+  if(active)survivorUpperApply(g.stats,rows.HN_BREAKINGLIMIT,1);
+  const hits=[];
+  g.damageEnemy=(_,n)=>hits.push(n);
+  upperStrike(g,{mod:()=>({})},s,s.max,[e],e,128,e);
+  return hits;
+ };
+ const base=run(false);
+ assert.ok(base.length>0&&base.every(n=>n>0));
+ assert.deepEqual(run(true),base.map(n=>Math.round(n*mult)),key);
+ assert.deepEqual(run(false),base,key);
 }
 let split=1,casts=0;
 helpers.survivorDisplaySplitHit=(_,parts,apply)=>{
