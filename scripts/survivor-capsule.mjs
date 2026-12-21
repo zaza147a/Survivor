@@ -658,7 +658,13 @@ export function capsuleGearEffects(character,equipped,traits){
       for(const cid of cards??[]){
         for(const crownId of [400723,400724]){
           const list=frontierById[crownId].cardSkills[cid];
-          if(list?.length)skill(list.join(" "),r+(grade(crownId)===4&&ref(crownId)>=10?12*ref(crownId):0));
+          if(!list?.length)continue;
+          // TW 218160 grants weapon refine per card. pc_checkcombo (1c330583)
+          // activates each distinct crown/card set once across all sockets.
+          // Solo rule: +10 is the baseline. Only +11 through +20 add 12% each.
+          const levels=Math.max(0,Math.min(20,ref(crownId))-10);
+          const bonus=grade(crownId)===4&&once(+cid)?12*levels:0;
+          skill(list.join(" "),r+bonus);
         }
       }
     }

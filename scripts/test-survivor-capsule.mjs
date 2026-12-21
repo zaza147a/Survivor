@@ -1278,7 +1278,7 @@ test("幽靈船的船長獨立卡池與原卡保底",()=>{
  let k=0;
  assert.deepEqual(rollRenewalDrops(m,items,{rng:()=>k++%2?.04:.9}).cards,ids.filter((_,i)=>!(i%2)));
 });
-test("兩頂耶斯卡夫冠冕、武器精煉與 A 階 +10 套卡、權能觸發",()=>{
+test("兩頂耶斯卡夫冠冕、武器精煉與 A 階超過 +10 套卡、權能觸發",()=>{
  for(const magic of [false,true]){
   const itemId=magic?400724:400723,card=magic?300593:300585,key=magic?"AG_ALL_BLOOM":"DK_HACKANDSLASHER";
   const calc=(refine,equipmentGrade="A",cid=card,enchantments=[])=>capsuleGearEffects({level:250},[
@@ -1286,8 +1286,8 @@ test("兩頂耶斯卡夫冠冕、武器精煉與 A 階 +10 套卡、權能觸發
     {slot:"weapon",inst:{itemId:1102,refine:8,cards:[cid]}}],{});
   assert.equal(calc(9).extra.skills[key],8);
   assert.equal(calc(10,"B").extra.skills[key],8);
-  assert.equal(calc(10).extra.skills[key],128);
-  assert.equal(calc(12).extra.skills[key],152);
+  assert.equal(calc(10).extra.skills[key],8);
+  assert.equal(calc(12).extra.skills[key],32);
   assert.equal(calc(12,"A",magic?300585:300593).extra.skills[magic?"DK_HACKANDSLASHER":"AG_ALL_BLOOM"],8);
   const fx=calc(12,"A",card,[4704,313417,magic?313427:313426]);
   assert.equal(fx.extra.hp,1800);assert.equal(fx.extra.fixed,500);
@@ -1646,4 +1646,32 @@ test("700127 kRO D grade adds 10 critical damage independently of +7",()=>{
   assert.equal(bow(7,"").rates.criticalDamage,20);
   for(const grade of ["D","C","B","A"])assert.equal(bow(20,grade).rates.criticalDamage,30);
   assert.equal(bow(20,"A").special.patk,10);
+});
+test("耶斯卡夫同款卡片逐張計武器精煉，頭冠套裝只生效一次",()=>{
+ const crowns=depthItems.filter(t=>t.cardSkills);
+ for(const crown of crowns){
+  const calc=(cards,r=12,grade="A",weapon=8)=>capsuleGearEffects({},[
+    {slot:"head_top",inst:{itemId:crown.id,refine:r,equipmentGrade:grade}},
+    {slot:"weapon",inst:{itemId:1102,refine:weapon,cards}}
+  ],{}).extra.skills??{};
+  const active=Object.keys(crown.cardSkills).map(Number).filter(k=>crown.cardSkills[k].length);
+  for(const id of active){
+   for(const key of crown.cardSkills[id]){
+    assert.equal(calc([id,id],9)[key],16);
+    assert.equal(calc([id,id],10,"B")[key],16);
+    assert.equal(calc([id,id],10)[key],16);
+    assert.equal(calc([id],11)[key],20);
+    assert.equal(calc([id],12,"B")[key],8);
+    assert.equal(calc([id],20,"A",0)[key],120);
+    assert.equal(calc([id],20,"A",20)[key],140);
+    assert.equal(calc([id])[key],32);
+    assert.equal(calc([id,id])[key],40);
+    assert.equal(calc([id,id,id])[key],48);
+    assert.equal(calc([id,id,id],20,"A",20)[key],180);
+    const other=active.find(x=>x!==id);
+    assert.equal(calc([other,id,id])[key],40);
+    for(const otherKey of crown.cardSkills[other])assert.equal(calc([other,id,id])[otherKey],32);
+   }
+  }
+ }
 });

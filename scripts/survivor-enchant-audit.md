@@ -18,7 +18,7 @@
 
 2026-12-20 依台服[頭冠](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218159)、[附魔](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218161)、[配套卡片](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160)與[附魔槽](https://ragnaplace.com/zh-t/ro/tw/item/400723)核對。兩頂冠冕共用三槽，每次消耗吉芬魔法大賽硬幣 1 枚。第 1 槽 STR、VIT、INT、LUK 各至 +5，第 2 槽五種能力各至 Lv.4，第 3 槽二選一。聰慧依 313414、313416、313415、313417 升級。權能依 [Renewal db/re 1c33058](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_db_etc.yml#L85879-L85892) 命中有 5% 機率觸發 10 秒，審判官對應物理，執行官對應魔法。
 
-單人版將兩冠放入 MVP 轉蛋，18 張卡由海洋迷宮 22370 各自基礎 5% 掉落，套用掉寶加成。頭冠精煉 +10 且 A 階時按頭冠精煉值加成，卡片本體按所在武器精煉值加成。未開放技能列在卡片說明。男女外觀、物品圖與 18 張卡面皆取自玩家提供的 data.grf。
+單人版將兩冠放入 MVP 轉蛋，18 張卡由海洋迷宮 22370 各自基礎 5% 掉落，套用掉寶加成。依單人版指定，A 階頭冠只計超過 +10 的精煉次數，每級 +12%，到 +20 共 +120%。同款卡片的頭冠加成只計一次。卡片本體按所在武器精煉值逐張加成，每級 +1%。未開放技能列在卡片說明。男女外觀、物品圖與 18 張卡面皆取自玩家提供的 data.grf。
 
 ## 初版紀錄
 

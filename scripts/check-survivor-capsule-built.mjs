@@ -143,7 +143,7 @@ export function verifyCapsuleGear(q){
     wear(c,1102,8,[cid]);
     const x=q.K5(c).ext.renewalLoadout;
     assert.ok(x.complete);
-    assert.equal(x.skillWeapons.skills[key],152);
+    assert.equal(x.skillWeapons.skills[key],32);
     assert.equal(x[itemId===400723?"shadowResPierce":"shadowMresPierce"],10);
     assert.ok(x.capsuleProcs[itemId===400723?"arbiter":"bailiff"]);
   }
