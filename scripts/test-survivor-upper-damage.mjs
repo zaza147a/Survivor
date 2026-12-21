@@ -277,7 +277,23 @@ for(const key of ["GN_CRAZYWEED","GN_HELLS_PLANT"]){
   g.damageEnemy=(e,n,hit)=>events.push([e.x,e.y,g.time,n,hit.stunChance]);
   assert.ok(survivorUpperReady(g,s,r));
   geneticField(g,{mod:()=>({})},s,r,{x:120,y:80},64);
-  if(plant)assert.equal(survivorUpperReady(g,s,r),false);
+  if(plant){
+   // Readiness checks active fields only. The scheduler owns the delay.
+   assert.ok(survivorUpperReady(g,s,r));
+   const second=setup(key,false);
+   second.player={x:0,y:0};second.stats.atk=100;
+   const pulses=[];
+   second.schedule=(delay,fn)=>pulses.push([second.time+delay,fn]);
+   second.enemiesInRadius=g.enemiesInRadius;
+   let count=0;
+   second.damageEnemy=()=>count++;
+   for(const t of [1,2])pulses.push([t,()=>geneticField(second,{mod:()=>({})},s,r,{x:120,y:80},64)]);
+   while(pulses.length){
+    pulses.sort((a,b)=>a[0]-b[0]);
+    const [t,fn]=pulses.shift();second.time=t;fn();
+   }
+   assert.equal(count,2*Math.floor(s.duration[r-1]/333));
+  }
   while(queue.length){
    const [time,fn]=queue.shift();g.time=time;g.player.x++;fn();
    assert.ok(events.length<=541);
