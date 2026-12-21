@@ -403,6 +403,23 @@ const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 import {unpackTerrain} from "./survivor-mesh.mjs";
 const manifest=json('manifest.json');
+{
+ const items=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='radiance');
+ const catalog=json('capsule/catalog.json');
+ const {createHash}=await import('node:crypto');
+ assert.equal(items.length,25);
+ for(const t of items){
+  const entry=manifest.items[t.id],source=catalog[t.id];
+  assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
+  assert.equal(wiki.gear[t.id].image,'assets/'+entry.art);
+  for(const [path,kind,w,h] of [[entry.icon,'item',24,24],[entry.art,'collection',75,100]]){
+   const png=readFileSync(new URL(path,prefix));
+   assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
+   assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
+   if(t.slot==='頭上')assert.equal(source[kind],catalog[401339][kind]);
+  }
+ }
+}
 for(const [id,path] of Object.entries(manifest.maps)){
   const scene=json(path),folder=path.slice(0,path.lastIndexOf("/")+1);
   if(id==="prontera_plaza")assert.equal(path,"maps/prontera_plaza/map.json");

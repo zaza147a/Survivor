@@ -1242,5 +1242,130 @@
     "fallback": "22071",
     "item": "4d37cbc1f76f60dcf6f6b7c8f653e604f9bec5df0088600034f85ff1e4fa34eb",
     "collection": "4869fde20ae4c83290d1df5b7c7fb40528f8bfaa6871f3c639e6a55620ac3daf"
+  },
+  "401339": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "530087": {
+    "resource": "radiance_530087",
+    "item": "2049299cd37e332b7644de182018dd9b5338d88d154be85b11c7f8f81e381c64",
+    "collection": "9fa8e9926d77282f14c4ce04894d7cc540612651a548ce2dd4272a1668046240"
+  },
+  "401391": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "550215": {
+    "resource": "radiance_550215",
+    "item": "1f1ce984777c2174296f80614b4e6d194f888162514db510774b115b84a69089",
+    "collection": "efb3bbf0675f9cb52a307b69970df28ecc5b345791f1db9e86bf99d33a6e1fbe"
+  },
+  "401393": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "500159": {
+    "resource": "radiance_500159",
+    "item": "4849bf678a1f6a126e1403ac8a01e364b4e4310b5829713aee780e68724d49e9",
+    "collection": "65e640115c416188d58f130d77fa733264d5acecd2e3150a83a11fe226767c39"
+  },
+  "401401": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "700142": {
+    "resource": "radiance_700142",
+    "item": "2daf9ab87f1331e65e6ab824e835c4f34f1f3bbaf02cd142e693ac872be58062",
+    "collection": "36b268cb89aaf9df6c9f17ecceb3cc68140d26a187822138ef80af934c29b27a"
+  },
+  "401448": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "540142": {
+    "resource": "radiance_540142",
+    "item": "629ef4fdd1fb78130b28d68581d5552ef9b89ba6a0838967f3067e42c025689a",
+    "collection": "d98f907620a06155f4c296698e069d874908d8afea0cdc9a891d4c1e9f4a4823"
+  },
+  "401523": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "510234": {
+    "resource": "radiance_510234",
+    "item": "07196951c5873322866ebe0374ac450fe2705442b5b742da9fbcc0c29a151e9e",
+    "collection": "c4ad08e90ea64d2892fa7ab5a5f1aa2cb59e81c6c84a67656d63bc3a3c7ad3f0"
+  },
+  "510235": {
+    "resource": "radiance_510235",
+    "item": "444bcf61445e7f493c0f5f925b11e99d8670c91c724a02d2eaa5d0aef25df015",
+    "collection": "c2741d55a216667b32e586c91997eab9e84bf232a05097020b924bd67133c6c5"
+  },
+  "401525": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "650067": {
+    "resource": "radiance_650067",
+    "item": "21170b00ca8ebbe008ad88e63800c79048929dfe9f7fc56be8625049ff2087d0",
+    "collection": "fdda46528cbbffa18f99897c9a09ff03fad08a33b922f093da0ddad78af36640"
+  },
+  "401551": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "600088": {
+    "resource": "radiance_600088",
+    "item": "2eabdc2b60fb80657677bc1e4a1b2557da5c025e74e4d2a1ebaac22b185ddd66",
+    "collection": "7ee9081fead51a0946c4aab05bc0426627f7b934ff7c3e9c2dca34127d1501d4"
+  },
+  "401552": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "700145": {
+    "resource": "radiance_700145",
+    "item": "2d734148cf7b8ca089f494752de45aaaa4035309e8315f9a147b639e9723cbfc",
+    "collection": "41b1689ada5c296eb8e44908a54ae98ce09529097dd33e721fae7aa74cf10e65"
+  },
+  "401553": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "560102": {
+    "resource": "radiance_560102",
+    "item": "395ffca699bdfff3ed262af901068ba26c9d33f0752bec25a69200ced4c9380b",
+    "collection": "cacedf765b59a26216416eac4659aecf658b942283f00dc930ce2dd151f7f505"
+  },
+  "986616": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "986716": {
+    "resource": "radiance_590140",
+    "item": "f46d79712575311fbe23d790e8fdf2af7480df200bbee3eb907d8f5a66576b43",
+    "collection": "b61e7402589ffe04d2e8eb4c7c21aa8f247b98f59e16fe7eccd59b5bdfe311e4"
+  },
+  "986617": {
+    "resource": "radiance_401339",
+    "item": "0bc35f96332011a71bb934d6c0725e26ffb937d86e760c9c6dce94acf5671145",
+    "collection": "d53d83a6fc4e0bc83aa5afd026e9be312fb9d428c30a850ca451465926e11e51"
+  },
+  "986817": {
+    "resource": "radiance_580108",
+    "item": "9cc42762479b16e666bcfb4b9987aaae88af70e1cd853e8690793e2916468f77",
+    "collection": "beeaf8abbbd59113ccb7e242b3f5de09bcc57fba830d09d388bf7f5af04be4dd"
   }
 }

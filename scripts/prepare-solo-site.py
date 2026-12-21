@@ -4575,12 +4575,6 @@ for (const [id, node] of Object.entries(Js)) {
     capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
     for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
-        if prize.get("iconSource") and key not in capsule_art:
-            source_id = str(prize["iconSource"])
-            for suffix in (".png", "_art.png"):
-                folder = "capsule" if source_id in capsule_art else "items"
-                shutil.copyfile(client / "assets" / folder / (source_id + suffix), client / "assets/capsule" / (key + suffix))
-            capsule_art[key] = {}
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})
         entry.update(name=prize["name"], slots=prize["sockets"], icon=f"capsule/{key}.png",
