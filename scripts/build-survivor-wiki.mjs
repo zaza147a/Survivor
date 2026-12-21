@@ -206,8 +206,9 @@ for(const m of Object.values(mobs))for(const drop of m.drops){
   const rank=m.capsule?'MVP':m.boss?'BOSS':'一般';
   if(!sources.includes(rank))sources.push(rank);
 }
+const fourthJobs=new Set(Object.values(upperRoutes).map(([,fourth])=>fourth));
 for(const [id,c] of Object.entries(classes)){
-  c.stage=({highSecond:'進階二轉',star_emperor:'三轉',sky_emperor:'四轉'})[c.curve]??(c.parent?'二轉':'一轉');
+  c.stage=fourthJobs.has(id)?'四轉':({highSecond:'進階二轉',star_emperor:'三轉'})[c.curve]??(c.parent?'二轉':'一轉');
 }
 const enchants={},recipes={},stones={};
 for(const [id,recipe] of Object.entries(enchantDB.targets)){

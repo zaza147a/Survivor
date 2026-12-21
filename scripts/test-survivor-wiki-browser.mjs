@@ -30,9 +30,15 @@ try{
   assert.equal(await rows.locator('i[data-rank="MVP"]').count(),await rows.count());
   for(const tab of ['classes','skills']){
    await p.locator('nav a[href="#'+tab+'"]').click();
-   for(const [stage,n] of [['一轉',9],['二轉',15],['進階二轉',8],['三轉',9],['四轉',9]]){
+   for(const [stage,n] of [['一轉',10],['二轉',18],['進階二轉',9],['三轉',10],['四轉',13]]){
     await facet(stage);
-    if(tab==='classes')assert.equal(await rows.count(),n);
+    if(tab==='classes'){
+      assert.equal(await rows.count(),n);
+      for(const job of ['shiranui','shinkiro','hyper_novice']){
+       assert.equal(await p.locator('#results a[href="#classes/'+job+'"]').count(),Number(stage==='四轉'));
+      }
+      assert.deepEqual(await p.locator('#curve option').allTextContents(),['本職','進階一轉','進階二轉','三轉','四轉']);
+    }
     else{
      const count=await p.evaluate(stage=>Object.values(db.skills).filter(r=>r.jobs.some(j=>db.classes[j].stage===stage)).length,stage);
      assert.equal(await rows.count(),count);

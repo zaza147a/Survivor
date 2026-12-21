@@ -40,6 +40,7 @@ const wikiPage=readFileSync(new URL("wiki.html",output),"utf8");
 const wiki=JSON.parse(wikiPage.match(/<script type="application\/json" id="data">(.+?)<\/script>/s)[1]);
 assert.match(readFileSync(new URL("index.html",output),"utf8"),/id="wiki-btn" href="\.\/wiki\.html"/);
 assert.doesNotMatch(wikiPage,/全區巡迴|coffee/i);
+for(const id of ['shiranui','shinkiro','hyper_novice'])assert.equal(wiki.classes[id].stage,'四轉',id);
 assert.equal(wiki.table[wiki.mobs.lunatic.rank].Ghost[wiki.mobs.lunatic.element],50);
 assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
