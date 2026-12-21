@@ -22,6 +22,7 @@ warmScene(ids){
     state.common=[...Ma.sounds.keys()].filter(key=>!actors.has(key));
   }
   const pump=()=>{
+    if(state.hold)return;
     while(state.active<2&&(state.scene.length||state.common.length)){
       const key=state.scene.shift()??state.common.shift();
       if(this.loading.has(key)||this.buffers.has(key))continue;
@@ -30,4 +31,12 @@ warmScene(ids){
     }
   };
   pump();
+}
+
+// Keep speculative downloads off the first playable frames. Playback bypasses this queue.
+holdSceneAudio(){
+  const state=this.sceneAudio;
+  if(!state)return;
+  clearTimeout(state.hold);
+  state.hold=setTimeout(()=>{state.hold=null;this.warmScene()},4500);
 }

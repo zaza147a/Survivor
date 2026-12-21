@@ -63,7 +63,7 @@ test("audio prioritizes current mobs and skips other maps even on quick changes"
   const sheets=new Map([["poring",sheet("pink")],["drops",sheet("orange")],["crab",sheet("sea")]]);
   const Ma={sheets,sheetInfo:id=>sheets.get(id),sounds:new Map(["sea","pink","orange","hit","bell"].map(k=>[k,k]))};
   const method=readFileSync(new URL("survivor-map-audio.inc",import.meta.url),"utf8");
-  const player=vm.runInNewContext("({"+method+"})",{Ma});
+  const player=vm.runInNewContext("new (class {"+method+"})()",{Ma});
   const calls=[],pending=[];
   Object.assign(player,{loading:new Map(),buffers:new Map(),loadBuffer(id){
     calls.push(id);
@@ -78,4 +78,19 @@ test("audio prioritizes current mobs and skips other maps even on quick changes"
   pending.shift()();await new Promise(setImmediate);
   assert.deepEqual(calls,["pink","hit","orange","bell"]);
   for(const done of pending)done();
+});
+test("scene transition holds only speculative audio and resumes the current queue",async()=>{
+  const calls=[],timers=new Map();
+  const Ma={sheets:new Map(),sounds:new Map(["a","b","c"].map(k=>[k,k]))};
+  const src=readFileSync(new URL("survivor-map-audio.inc",import.meta.url),"utf8");
+  const audio=vm.runInNewContext("new (class {"+src+"})()",{Ma,setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)}});
+  Object.assign(audio,{ctx:{},buffers:new Map(),loading:new Map(),async loadBuffer(key){calls.push(key)}});
+  audio.warmScene();
+  audio.holdSceneAudio();audio.holdSceneAudio();
+  await new Promise(setImmediate);
+  assert.deepEqual(calls,["a","b"]);
+  assert.deepEqual([...timers.values()],[4500]);
+  await audio.loadBuffer("player");
+  timers.keys().next().value();
+  assert.deepEqual(calls,["a","b","player","c"]);
 });

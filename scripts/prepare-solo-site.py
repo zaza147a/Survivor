@@ -5157,6 +5157,10 @@ def pack_startup(client: Path):
     preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
         ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
     entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
+    # Give the actual expedition's sprites priority over the regional fallback set.
+    entry = replace_once(entry, '[...x,...k,...survivorMapSheets(s,survivorExpedition),', '[...survivorMapSheets(s,survivorExpedition),...x,...k,')
+    entry = replace_once(entry, 'if(new URLSearchParams(location.search),W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>W===T&&ve("loading"))}',
+        'H.holdSceneAudio?.();if(W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>{if(W===T){H.holdSceneAudio?.();ve("loading")}})}')
     # Reuse the stage list when only the selected destination changes.
     entry = replace_once(entry, 'x=Tt(info.face);return`<button class="stg-card', 'x=survivorMapFace(info.face);return`<button class="stg-card')
     entry = replace_once(entry, '<span class="stg-face">${x?`<img src="${x}" alt="">`:"?"}</span>', '<span class="stg-face">${x}</span>')
