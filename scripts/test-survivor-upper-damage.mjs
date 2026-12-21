@@ -558,11 +558,13 @@ for(let r=1;r<=5;r++){
  helpers.re.strs=new Map([["str_abc_abyss_square_0",{data:{ready:true}}]]);
  helpers.xt=(...args)=>({args,update:()=>false});
  Object.assign(g,{time:0,fxRoom:()=>true,addFx:effect=>art.push(effect)});
- assert.ok(upperAutoSquare(g,e,()=>.19999));
+ const savedScale=helpers.survivorAreaScale;
+ helpers.survivorAreaScale=()=>1.25;
+ try{assert.ok(upperAutoSquare(g,e,()=>.19999))}finally{helpers.survivorAreaScale=savedScale}
  assert.equal(hits.length,2);
  assert.equal(queue.length,9);
  assert.equal(art.length,1);
- assert.deepEqual(art[0].args,["str_abc_abyss_square_0",30,0,1,0,3000]);
+ assert.deepEqual(art[0].args,["str_abc_abyss_square_0",30,0,1.25,0,3000]);
  g.time=2.99;assert.equal(art[0].update(16),false);
  g.time=3;assert.equal(art[0].update(16),true);
  g.fxRoom=()=>false;

@@ -878,9 +878,9 @@ function upperAutoSquare(g,e,random=ge){
  if(!rank||random()>=.20)return false;
  const skill=survivorRenewal[id],center={x:e.x,y:e.y};
  const w={id,mod:shadowBasicMod};
- const radius=skill.area*32*survivorAreaScale(g,w);
+ const scale=survivorAreaScale(g,w),radius=skill.area*32*scale;
  const targets=g.enemiesInRadius(center.x,center.y,radius);
- archFieldEffect(g,center,skill,rank,survivorUpperArt(skill));
+ archFieldEffect(g,center,skill,rank,survivorUpperArt(skill),scale);
  // No cast gate or timer changes for the separately triggered field.
  upperStrike(g,w,skill,rank,targets,center,radius,e);
  return true;
