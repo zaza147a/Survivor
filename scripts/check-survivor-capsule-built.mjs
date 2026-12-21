@@ -78,12 +78,12 @@ export function verifyCapsuleGear(q){
       if(id)wear(c,id,id===22202?20:0);
       const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
       const rows=new Map(q.survivorStatusRows(stats)),preview=new Map(q.zA(stats));
-      for(const [label,n] of [["近戰 ATK",stats.atk+ctx.equipAtk],["遠程 ATK",stats.atkRanged+ctx.equipAtk],["基礎魔攻",stats.matk+ctx.otherMatk]]){
+      for(const [label,n] of [["近戰 ATK",stats.atk],["遠程 ATK",stats.atkRanged],["基礎魔攻",stats.matk]]){
         assert.equal(rows.get(label),Math.round(n),id+" "+label);
         assert.equal(preview.get(label),String(Math.round(n)));
       }
       const hit=q.survivorTaiwanBasicDamage({stats,time:0},{def:{id:"poring"}},{src:"atk_sword"},{critical:false,profile:{multiplier:1}});
-      return {ctx,hit};
+      return {ctx,hit,stats};
     }
     const below=inspect(22202,{str:107}),at=inspect(22202,{str:108});
     assert.equal(below.ctx.equipAtk,0);
@@ -96,10 +96,14 @@ export function verifyCapsuleGear(q){
     }
     for(const [key,a,m] of [["str",5,0],["agi",3,0],["vit",2,2],["int",0,5],["dex",2,2],["luk",0,3]]){
       for(const n of [7,8,108,112]){
-        const base={[key]:n},{ctx,hit}=inspect(410254,base),steps=Math.floor(n/8);
+        const base={[key]:n},{ctx,hit,stats}=inspect(410254,base),steps=Math.floor(n/8);
+        const naked=inspect(0,base);
+        assert.equal(stats.atk-naked.stats.atk,a*steps);
+        assert.equal(stats.atkRanged-naked.stats.atkRanged,a*steps);
+        assert.equal(stats.matk-naked.stats.matk,m*steps);
         assert.equal(ctx.equipAtk,a*steps);
         assert.equal(ctx.otherMatk,m*steps);
-        assert.equal(hit-inspect(0,base).hit,a*steps);
+        assert.equal(hit-naked.hit,a*steps);
       }
     }
   }
@@ -202,7 +206,7 @@ export function verifyCapsuleGear(q){
     const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
     assert.ok(ctx.complete&&ctx.equipmentIds.includes(id),String(id));
     const panel=new Map(q.survivorStatusRows(stats));
-    for(const [label,value] of [["近戰 ATK",stats.atk+ctx.capsuleAtk],["遠程 ATK",stats.atkRanged+ctx.capsuleAtk],["基礎魔攻",stats.matk+ctx.capsuleMatk]]){
+    for(const [label,value] of [["近戰 ATK",stats.atk],["遠程 ATK",stats.atkRanged],["基礎魔攻",stats.matk]]){
       assert.equal(panel.get(label),Math.round(value),id+" "+label);
     }
     for(const item of expected[id].split(" ")){
