@@ -69,6 +69,7 @@ window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
  return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
 }));
 window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
+window.qaInReach=()=>ce.npcs.filter(n=>Math.hypot(n.x-ce.player.x,n.y-ce.player.y)<T0).map(n=>n.id).sort();
 window.qaSpots=()=>ce.npcs.map(n=>[n.id,n.x-ce.center.x,n.y-ce.center.y]);
 window.stallNextCity=()=>{
  const load=re.loadMap.bind(re);
@@ -136,9 +137,9 @@ try{
   if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
   console.log("TOWN_NPCS",JSON.stringify(spots));
   const groups=[
-    ["infiniteGuide","hardGuide","smith","vendor"],
-    ["raidGuide","captain","sealed","rebirth"],
-    ["stylist","petkeeper",...(hasCloud?["postman"]:[]),"capsule"]
+    ["stylist","petkeeper","smith","vendor"],
+    ["sealed","captain","hardGuide","rebirth"],
+    [...(hasCloud?["postman"]:[]),"infiniteGuide","raidGuide","capsule"]
   ];
   assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
   assert.ok(statSync(resolve(root,"wiki.html")).size>0);
@@ -152,6 +153,9 @@ try{
       if(index)assert.ok(x-lane[index-1][1]>=120,id+" too close to neighbor");
     }
   }
+  const reachable=await page.evaluate(()=>window.qaInReach());
+  assert.deepEqual(reachable,["captain","hardGuide","infiniteGuide","raidGuide"]);
+  console.log("TOWN_DEPARTURES_OK",reachable);
   const labels=await page.evaluate(()=>window.qaLabels());
   const wiki=await page.locator("#town-wiki").boundingBox();
   assert.ok(labels.vendor.top> wiki.y+wiki.height,"Wiki overlaps merchant");
@@ -159,7 +163,7 @@ try{
   for(const [i,row] of grid.entries()){
     for(const [j,label] of row.entries()){
       assert.equal(label.interaction,"function");
-      const col=i===2&&!hasCloud&&j===2?3:j;
+      const col=i===2&&!hasCloud?j+1:j;
       assert.ok(Math.abs(label.x-grid[0][col].x)<6,"column alignment");
       assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
     }

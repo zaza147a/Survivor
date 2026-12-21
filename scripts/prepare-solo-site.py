@@ -3543,11 +3543,12 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const am=a=>document.getElementById(a),S=', 'const S=')
     # Coordinates relative to the south bridge in Amatsu, 32 units per GAT cell.
     # Compensate for perspective at the default camera. Nameplates target
-    # two 163 px column gaps and 157 px row spacing at 1280x720.
+    # four evenly spaced columns, with the departure NPCs within talking
+    # distance of the spawn at (0,147). Keep the central walkway clear.
     rows = [
-        (-142, 98, [("infiniteGuide",-366),("hardGuide",-203),("smith",203),("vendor",366)]),
-        (87, 105, [("raidGuide",-333),("captain",-185),("sealed",185),("rebirth",333)]),
-        (279, 110, [("stylist",-306),("petkeeper",-169),("postman",169),("capsule",305)]),
+        (-142, 98, [("stylist",-366),("petkeeper",-122),("smith",122),("vendor",366)]),
+        (87, 105, [("sealed",-333),("captain",-111),("hardGuide",111),("rebirth",333)]),
+        (279, 110, [("postman",-306),("infiniteGuide",-102),("raidGuide",102),("capsule",305)]),
     ]
     source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
