@@ -1,3 +1,4 @@
+import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";
 // TW names: OpenKore tables/twRO/items.txt blob 3a7bd88c8cd3f3f443abf43570940a976952adeb.
 // Include Renewal Sealed Drake (#4496). No Japanese variants or duplicate bound cards.
 export const sealedCost=200;
@@ -183,6 +184,15 @@ export function recyclerDraw(w,pools,entries=null,rng=Math.random,target=null){
   cards[id]=sealedCount(sealedCount(cards[id]??0)+1);
   return {prize:{id,active:true,jackpot,pity},wallet:{...w,cards,capsuleState:state}};
 }
+export const vtCardIds=[300916,300931,300932,300930,300915];
+export const vtCardPrice=200000000;
+export function purchaseVtCard(w,id){
+ if(!vtCardIds.includes(id))throw Error("沒有這張商品卡");
+ const next={...w};
+ if(!spendZeny(next,vtCardPrice))throw Error("Zeny 不足");
+ const count=sealedCount(sealedCount(w.cards?.[id]??0)+1);
+ return {...next,cards:{...w.cards,[id]:count}};
+}
 function sealedTown(){
  if(document.getElementById("sealed-shop"))return;
  const panel=document.createElement("dialog");
@@ -195,7 +205,7 @@ function sealedTown(){
  #sealed-shop button{cursor:pointer;font-weight:600}#sealed-shop button:disabled{opacity:.5;cursor:default}
  #sealed-shop header,#sealed-shop footer,#sealed-shop label,#sealed-shop .exchange{display:flex;align-items:center;justify-content:space-between;gap:8px}
  #sealed-shop header{font-size:20px;font-weight:750}#sealed-shop header button{font-size:14px}
- #sealed-shop nav{display:grid;grid-template-columns:repeat(3,1fr);background:#dfe9fd;gap:3px;border-radius:13px;padding:4px;margin:12px 0}
+ #sealed-shop nav{display:grid;grid-template-columns:repeat(4,1fr);background:#dfe9fd;gap:3px;border-radius:13px;padding:4px;margin:12px 0}
  #sealed-shop nav button{background:transparent;border:none;padding:8px 0;font-size:clamp(13px,3.6vw,15px)}
  #sealed-shop button[aria-pressed=true],#sealed-shop [data-draw],#sealed-shop [data-confirm]{background:#315fbe;color:white;border-color:#315fbe}
  #sealed-shop .exchange,#sealed-shop details,#sealed-shop [data-review]{background:white;border:1px solid #ccdaf1;border-radius:12px;padding:12px;margin:10px 0}
@@ -224,11 +234,17 @@ function sealedTown(){
  #sealed-shop [data-list]{max-height:33dvh}
  #sealed-shop .award strong{overflow-wrap:anywhere}
  #sealed-shop [data-quote]{margin-bottom:9px}
+ #sealed-shop [data-vt] .award{grid-template-columns:clamp(65px,20%,94px) minmax(0,1fr);margin-top:9px;background:white;border:1px solid #c3d4f5;padding:10px;border-radius:12px}
+ #sealed-shop [data-vt] button{background:#2456ac;color:white;padding:6px 12px}
+ #sealed-shop [data-vt] footer{flex-wrap:wrap;margin-top:6px;font-size:14px}
+ #sealed-shop [data-vt] strong{color:#183f85}
+ @media(max-width:440px){#sealed-shop nav{grid-template-columns:1fr 1fr}}
  </style>
  <header>卡片回收員<button data-close>關閉</button></header>
- <nav aria-label="回收方式"><button>封印王卡</button><button>BOSS 卡</button><button>MVP 換抽</button></nav>
+ <nav aria-label="卡片服務"><button>封印王卡</button><button>BOSS 卡</button><button>MVP 換抽</button><button>販賣卡片</button></nav>
  <div class="exchange"><div><strong data-count></strong><small data-rule></small></div><button data-draw></button></div>
  <div role="status" aria-live="polite"></div>
+ <div data-vt hidden></div>
  <div data-goal hidden><footer><strong>自選大獎 · 20%</strong><b data-pity></b></footer><progress max="5"></progress><div data-preview></div><small>連續 4 抽未中，第 5 抽必得。換卡保留進度，抽中大獎後重置。一般抽其餘卡均分 80%。</small></div>
  <details><summary></summary><small data-odds></small><div data-find></div><section data-list></section></details>
  <div data-select><strong data-title></strong><small data-help></small>
@@ -305,9 +321,47 @@ function sealedTown(){
   el("[data-summary]").textContent="已選 "+(Number.isSafeInteger(total)?total:"—")+(mode===2?" / 5":"")+" 張";
   el("[data-recycle]").disabled=!total||rows.some(r=>!r.input.checkValidity())||mode===2&&(total!==5||!target);
  }
+ function sale(w){
+  const store=el("[data-vt]"),price=vtCardPrice.toLocaleString("en-US")+" Zeny";
+  store.replaceChildren();
+  el("[data-count]").textContent="持有 "+(w.zeny??0).toLocaleString("en-US")+" Zeny · 代幣 "+(w.zenyTokens??0)+" 枚（不足時自動兌換）";
+  el("[data-rule]").textContent="VT 朝聖祭 · 頭具卡片 · 每張 "+price;
+  for(const id of vtCardIds){
+   const line=tile({id,active:true},w),copy=line.lastElementChild;
+   const controls=document.createElement("footer"),buy=document.createElement("button");
+   buy.dataset.buy=id;buy.textContent="購買 1 張";
+   buy.disabled=zenyAvailable(w)<vtCardPrice;
+   controls.append(buy.disabled?"餘額不足":price,buy);
+   buy.onclick=()=>{
+    if(mode!==3)return;
+    const confirm=document.createElement("button"),cancel=document.createElement("button");
+    confirm.dataset.purchase=id;confirm.textContent="確認購買";
+    cancel.textContent="取消";cancel.onclick=()=>render();
+    controls.replaceChildren("扣除 "+price+"，購買 1 張？",confirm,cancel);
+    confirm.onclick=()=>{
+     if(mode!==3||confirm.disabled||!confirm.isConnected)return;
+     confirm.disabled=true;
+     try{
+      const next=purchaseVtCard(Pt(),id);
+      capsuleSave(next);
+      if(Pt().cards[id]!==next.cards[id])throw Error("卡片存檔失敗");
+      status.textContent="已購買 "+name(id)+" × 1，已存入卡冊。";
+     }catch(e){status.textContent=e.message}
+     render();panel.scrollTop=0;
+    };
+   };
+   copy.append(controls);store.append(line);
+  }
+ }
  function render(){
   const w=Pt(),shards=w.capsuleState?.shards??0,mvp=mode===2;
   tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
+  el("[data-vt]").hidden=mode!==3;
+  el("details").hidden=mode===3;
+  if(mode===3){
+   for(const selector of ["[data-draw]","[data-select]","[data-goal]"])el(selector).hidden=true;
+   sale(w);return;
+  }
   el("[data-count]").textContent=mvp?"5 張 MVP 卡換抽 1 張":"卡片碎片 × "+shards;
   el("[data-rule]").textContent=["普通卡每張回收 1 片","僅抽 BOSS 階級，不含 MVP","野外、副本皆可投入，僅抽野外 MVP 卡"][mode];
   const draw=el("[data-draw]"),cost=mode===0?sealedCost:50;

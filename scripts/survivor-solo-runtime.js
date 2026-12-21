@@ -18,14 +18,17 @@ function survivorMaterialLabel(counts){
 }
 function survivorCapsuleBadge(){
   const tokens=Pt().zenyTokens??0;
-  return (tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。所有角色共用，在城鎮 MVP 轉蛋機選擇頭獎。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  return (tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖與黑炎王座每隻 MVP 1 顆，其他副本每場每擊敗 3 隻首領 1 顆。所有角色共用，在城鎮 MVP 轉蛋機選擇頭獎。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
   for(const id of mvps??[])if(!counts.has(id))counts.set(id,1);
   let n=0;
   for(const [id,count] of counts)if(Number.isSafeInteger(count)&&count>0&&!id.startsWith("raid_")&&survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)n+=count;
-  for(const route of survivorRaids)n+=Math.floor(route.bosses.filter(id=>counts.get(id)>0).length/3);
+  for(const route of survivorRaids){
+    const cleared=route.bosses.filter(id=>counts.get(id)>0).length;
+    n+=route.material===980099?cleared:Math.floor(cleared/3);
+  }
   return n;
 }
 function survivorSettleMvpCards(character,result,wallet=Pt()){
@@ -1468,7 +1471,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 固定 1% 從 12 件裝備中等機率掉落一件，無品質、精煉 +0，不受掉寶加成影響。每 3 隻王獲得 1 顆轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 固定 1% 從 12 件裝備中等機率掉落一件，無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
     ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
@@ -1489,7 +1492,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
     if(source.raid){
-      dropRow.innerHTML="<strong>每 3 隻王獲得 1 顆轉蛋，王卡無保底 · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons(source.raid.bossOnly?source.mvps:[...source.monsters.map(r=>r.id),...source.mvps]);
+      dropRow.innerHTML="<strong>"+(source.raid.material===980099?"每層擊敗 MVP 獲得 1 顆 MVP 轉蛋":"每 3 隻王獲得 1 顆轉蛋，王卡無保底")+" · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons(source.raid.bossOnly?source.mvps:[...source.monsters.map(r=>r.id),...source.mvps]);
       return;
     }
     dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean),source.id);

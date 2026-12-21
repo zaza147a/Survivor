@@ -49,17 +49,20 @@ test("two jobs, one item, no duplicate stock after save, enhancement",()=>{
  const other={...c,job:"knight",rebirthJob:"knight",upperJob:"dragon_knight"};
  let w={raidMaterials:{24792:1,1001253:6},capsuleState:{bag:{23926:2,23436:2}}};
  const stock=()=>shadowStock(w,c)[0];
+ assert.throws(()=>shadowEnchant(w,c,stock(),0,"STR +5"),/精煉/);
+ shadowHammer(w,c,stock(),true);assert.equal(stock().r,9);
+ assert.throws(()=>shadowEnchant(w,c,stock(),0,"STR +5"),/精煉/);
+ assert.equal(w.raidMaterials[1001253],6);
+ shadowHammer(w,c,stock());
  shadowEnchant(w,c,stock(),0,"STR +5");shadowEnchant(w,c,stock(),1,"POW +3");
  assert.equal(w.raidMaterials[1001253],0);
- shadowHammer(w,c,stock(),true);assert.equal(stock().r,9);
  shadowChange(w,c,"weapon",stock());w=JSON.parse(JSON.stringify(w));
  assert.equal(shadowGear(w,other).weapon,undefined);
  shadowChange(w,other,"weapon",shadowStock(w,other)[0]);
  assert.equal(shadowGear(w,c).weapon.uid,shadowGear(w,other).weapon.uid);
  shadowChange(w,c,"weapon",null);
- assert.equal(shadowGear(w,other).weapon.r,9);
+ assert.equal(shadowGear(w,other).weapon.r,10);
  assert.throws(()=>shadowHammer(w,c,stock(),true));
- shadowHammer(w,c,stock());
  assert.equal(shadowGear(w,other).weapon.r,10);
  assert.deepEqual(stock().lines,["STR +5","POW +3"]);
  assert.throws(()=>shadowHammer(w,c,stock()));
@@ -79,7 +82,7 @@ test("all pieces and available lines evaluate, no SP costs, clear without refund
      }
    }
  }
- const w={raidMaterials:{1270095:1,1001253:15}},first=()=>shadowStock(w,c)[0];
+ const w={raidMaterials:{1001253:15},capsuleState:{shadowStock:{"1270095-10":1}}},first=()=>shadowStock(w,c)[0];
  assert.throws(()=>shadowEnchant(w,c,first(),1,"POW +5"));
  shadowEnchant(w,c,first(),0,"CRI +5");shadowEnchant(w,c,first(),1,"POW +5");
  shadowEnchant(w,c,first(),0,null);assert.deepEqual(first().lines,[null,"POW +5"]);

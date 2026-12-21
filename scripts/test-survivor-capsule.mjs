@@ -649,6 +649,10 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
+    const convert=refine=>capsuleUpgrade({...w,inventory:[{...w.inventory[0],refine}]},uid,worn);
+    if(["頭中","頭下","飾品"].includes(base.slot))assert.equal(convert(0).inventory[0].itemId,row.id);
+    else assert.throws(()=>convert(9),/須精煉至/);
+    assert.equal(convert(10).inventory[0].itemId,row.id);
     assert.throws(()=>capsuleUpgrade(w,uid,new Set([uid])));
     assert.throws(()=>capsuleUpgrade({...w,capsuleState:{}},uid,worn));
     const next=capsuleUpgrade(w,uid,worn);
@@ -881,6 +885,8 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
       assert.throws(()=>run(w,1001256));
       assert.throws(()=>run({...w,raidMaterials:{}},p.plan));
       assert.throws(()=>capsuleUpgrade(w,"a",new Set(["a"]),p.plan));
+      assert.throws(()=>run({...w,inventory:[{...item,refine:9}]},p.plan),/須精煉至/);
+      assert.equal(run({...w,inventory:[{...item,refine:10}]},p.plan).inventory[0].itemId,p.id);
       const next=run(w,p.plan);
       assert.deepEqual(next.inventory[0],{...item,itemId:p.id,cards:p.id===510106?[]:item.cards});
       if(p.id===510106)assert.deepEqual(next.cards,{4001:1});
@@ -1677,4 +1683,66 @@ test("耶斯卡夫同款卡片逐張計武器精煉，頭冠套裝只生效一�
    }
   }
  }
+});
+
+import {purchaseVtCard,vtCardIds} from "./survivor-sealed.mjs";
+test("VT shop charges exactly 200M once per card, rejects invalid requests",()=>{
+ assert.deepEqual(vtCardIds,[300916,300931,300932,300930,300915]);
+ let w={zeny:1e9,cards:{300915:2},capsuleState:{shards:81}};
+ assert.throws(()=>purchaseVtCard(w,4001));
+ for(const id of vtCardIds){
+   const next=purchaseVtCard(w,id);
+   assert.equal(next.zeny,w.zeny-2e8);
+   assert.equal(next.cards[id],(w.cards[id]??0)+1);
+   w=next;
+ }
+ assert.equal(w.cards[300915],3);assert.equal(w.zeny,0);assert.equal(w.capsuleState.shards,81);
+ assert.throws(()=>purchaseVtCard({...w,zeny:199999999},300916),/不足/);
+});
+test("VT headgear thresholds are independent and use the hosting item",()=>{
+ for(const [id,stat,read] of [
+   [300916,"luk",f=>[f.flat.critical??0,f.rates.criticalDamage??0]],
+   [300931,"vit",f=>[f.extra.delay??0]],
+   [300932,"dex",f=>[f.rates.hitDamage??0]],
+   [300930,"str",f=>[f.affinity.damageElement?.all??0]],
+   [300915,"int",f=>[f.affinity.magicDamageElement?.all??0]]
+ ]){
+  for(const value of [98,99])for(const refine of [11,12]){
+   const fx=capsuleGearEffects({stats:{[stat]:value}},[{inst:{itemId:1,refine,cards:[id]}},{inst:{itemId:2,refine:20}}],{});
+   const n=Number(value===99)+Number(refine===12);
+   assert.deepEqual(read(fx),id===300916?[3*n,5*n]:id===300931?[3*(value===99)+4*(refine===12)]:[5*n]);
+  }
+ }
+});
+test("grade requires +10 even for direct upgrade requests",()=>{
+ for(const refine of [0,9,10,11]){
+   const wallet={inventory:[{uid:"cap",itemId:490818,refine}],zeny:1e7};
+   const upgrade=()=>capsuleUpgrade(wallet,"cap",new Set(),"grade");
+   if(refine<10){assert.throws(upgrade);assert.equal(wallet.zeny,1e7)}
+   else assert.equal(upgrade().inventory[0].equipmentGrade,"D");
+ }
+});
+
+import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";
+test("token payments use cash first and never partially debit",()=>{
+ const wallet={zeny:120,zenyTokens:3};
+ assert.equal(zenyAvailable(wallet),300000120);
+ for(const cost of [300000121,-1,NaN,1.5]){
+   assert.equal(spendZeny(wallet,cost),false);
+   assert.deepEqual(wallet,{zeny:120,zenyTokens:3});
+ }
+ assert.equal(spendZeny(wallet,120),true);
+ assert.deepEqual(wallet,{zeny:0,zenyTokens:3});
+ assert.equal(spendZeny(wallet,100000001),true);
+ assert.deepEqual(wallet,{zeny:99999999,zenyTokens:1});
+ assert.throws(()=>purchaseVtCard(wallet,300916),/不足/);
+ wallet.zeny++;
+ const next=purchaseVtCard(wallet,300916);
+ assert.equal(next.zenyTokens,0);assert.equal(next.zeny,0);
+ assert.equal(wallet.zenyTokens,1);
+ const inventory=[{uid:"cap",itemId:490818,refine:10}];
+ const grade=w=>capsuleUpgrade({...w,inventory},"cap",new Set(),"grade");
+ const paid=grade({zeny:123,zenyTokens:2});
+ assert.equal(paid.zenyTokens,1);
+ assert.equal(paid.zeny,grade({zeny:100000123}).zeny);
 });

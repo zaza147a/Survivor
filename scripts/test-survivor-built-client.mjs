@@ -2160,7 +2160,7 @@ function verifyStartingCombatAndMonsterStats() {
       const regional=!card&&Object.hasOwn(regionalNotes,id);
       const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
-      if([300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
+      if([300915,300916,300930,300931,300932,300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
       if(regional){
         item.refine=def.refineable===false?0:12;
@@ -3782,7 +3782,7 @@ function verifyRunPaceAndEnemySwings(){
  const trial=make();
  try{
    const items={},pool=q.towerPool(),seen=new Set();
-   const expected=new Set([...Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat(),...q.survivorRaids.filter(r=>!r.bossOnly).flatMap(r=>r.bosses)]);
+   const expected=new Set([...Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat(),...q.survivorRaids.flatMap(r=>r.bosses)]);
    assert.deepEqual(new Set(pool),expected);
    const wild=new Set(Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat().map(id=>q.survivorMonsterMapping[id]));
    const exchange=q.recyclerPools(q.survivorMonsterCatalog,q.survivorOriginalDropItems,wild,id=>!!q.Zt[id]);
@@ -3799,8 +3799,11 @@ function verifyRunPaceAndEnemySwings(){
    assert.deepEqual(new Set(exchange.field),prizeIds);
    assert.deepEqual(q.towerPool(),pool);
    assert.equal(pool[4],"orc_hero");
-   assert.equal(pool[147],"ch2_antirrhinum2");
-   for(const [start,n] of [[100,81],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[1000,2]]){
+   const depthIds=new Set(q.survivorRaids.filter(r=>r.bossOnly).flatMap(r=>r.bosses));
+   assert.equal(depthIds.size,7);
+   assert.equal(pool.length,187);
+   assert.equal(pool.filter(id=>!depthIds.has(id))[147],"ch2_antirrhinum2");
+   for(const [start,n] of [[100,88],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[1000,2]]){
      const floors=Array.from({length:100},(_,i)=>q.towerDraw({pool,cleared:start+i-1}));
      assert.deepEqual([...new Set(floors)],pool.slice(-n));
    }
@@ -5192,9 +5195,9 @@ function verifyExpeditionFinales() {
             // A headless run has no player to accept the level-up or chest dialog.
             if(["levelup","reveal"].includes(g.state))g.state="playing";
             const target=g.bosses[0];
-            assert.match(wiki.mobs[id].raidReduction,route.bossOnly?/革新減傷 99[.]99999%/:/革新減傷 90%.*台服未核實/);
+            assert.match(wiki.mobs[id].raidReduction,route.bossOnly?/革新減傷 99[.]9999%/:/革新減傷 90%.*台服未核實/);
             if(route.bossOnly){
-              assert.equal(q.survivorRaidDamage(target,100000000,g),10);
+              assert.equal(q.survivorRaidDamage(target,100000000,g),100);
               assert.ok(g.enemies.every(m=>m.dead||m.def.boss==="mvp"));
               const probe={stats:{ext:{runDrop:500}},runLoot:[]},mob=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
               q.survivorDropMonsterLoot(probe,target,mob,()=>.01);
@@ -5225,7 +5228,7 @@ function verifyExpeditionFinales() {
           const t={stage,time:g.time,source:options,rolls:g.survivorRolls,mvps:g.mvpsKilled,killsBy:Object.fromEntries(g.killsBy),classId:g.classDef.id};
           const run=q.survivorOfflineRun(t);
           const offline=q.survivorSettleMvpCards({id:"test"},run,{});
-          assert.equal(offline.mvpCapsules,Math.floor(route.bosses.length/3));
+          assert.equal(offline.mvpCapsules,route.bossOnly?7:Math.floor(route.bosses.length/3));
           assert.equal(offline.raidMaterials[route.material],1+(run.raidDrops??[]).filter(id=>id===route.material).length);
           if(["levelup","reveal"].includes(g.state))g.state="playing";
           g.time=g.closeAt;g.tick(1/30);
@@ -5234,11 +5237,11 @@ function verifyExpeditionFinales() {
           assert.equal(rewards(false,g.mvpsKilled).raidMaterials,undefined);
           assert.equal(rewards(true,g.mvpsKilled.slice(1)).raidMaterials,undefined);
           const paid=rewards(true,g.mvpsKilled);
-          assert.equal(paid.mvpCapsules,Math.floor(route.bosses.length/3));
+          assert.equal(paid.mvpCapsules,route.bossOnly?7:Math.floor(route.bosses.length/3));
           assert.equal(paid.mvpPity,undefined);
           for(let count=0;count<=route.bosses.length;count++){
             const partial=rewards(false,route.bosses.slice(0,count));
-            assert.equal(partial.mvpCapsules??0,Math.floor(count/3));
+            assert.equal(partial.mvpCapsules??0,route.bossOnly?count:Math.floor(count/3));
             assert.equal(partial.raidMaterials,undefined);
           }
           if(route.previousCount){

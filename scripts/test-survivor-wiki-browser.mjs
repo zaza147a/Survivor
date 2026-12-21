@@ -17,11 +17,18 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',4],['一般',532]]){
+  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',4],['一般',537]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
   }
+  await facet("一般");
+  const vt=rows.filter({hasText:"VT朝聖祭"});
+  assert.equal(await vt.count(),5);
+  await vt.first().click();
+  await p.getByText(/天津卡片回收員.*200,000,000 Zeny/).waitFor();
+  assert.match(await p.locator("article").innerText(),/≥ 99.*≥ \+12/s);
+  await check();
   await facet('MVP');
   assert.equal(await rows.filter({hasText:'狄瓦伊'}).count(),1);
   const name=await rows.first().locator('b').innerText();

@@ -20,7 +20,7 @@ test("tower uses the highest outgoing matchup at all 40 defense combinations",()
  assert.equal(ctx.towerMaxRate("unknown",1),null);
 });
 test("tower supplies only consume the chosen meal and one combat drug",()=>{
- const env=vm.createContext({});
+ const env=vm.createContext({spendZeny});
  for(const file of ["survivor-consumables.js","survivor-infinite-tower.js"])vm.runInContext(readFileSync(new URL(file,import.meta.url),"utf8"),env);
  const wallet={zeny:5000000,capsuleState:{bag:{power:1,gum:1,exp:1,life:1},ready:{power:true,gum:true}}};
  assert.equal(env.towerSupplies(wallet,35,false).meal,undefined);
@@ -36,10 +36,10 @@ test("tower precision, cycles and independent rewards",()=>{
     assert.equal(ctx.towerDamage(floor,1000000),expected);
     assert.equal(ctx.towerDamage(floor,0),0);
   }
-  const pool=Array.from({length:180},(_,i)=>i+1);
+  const pool=Array.from({length:187},(_,i)=>i+1);
   const boss=floor=>ctx.towerDraw({pool,cleared:floor-1});
-  for(let i=1;i<=180;i++)assert.equal(boss(i),i);
-  for(const [start,count] of [[100,81],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[800,2],[10000,2]]){
+  for(let i=1;i<=187;i++)assert.equal(boss(i),i);
+  for(const [start,count] of [[100,88],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[800,2],[10000,2]]){
     const ids=Array.from({length:100},(_,i)=>boss(start+i));
     assert.deepEqual([...new Set(ids)],pool.slice(-count));
     for(let i=0;i<100;i++)assert.equal(boss(start+i),ids[i]);
@@ -69,8 +69,8 @@ test("tower shares a download without unloading the next boss texture",async()=>
 });
 test("tower only reports personal records",async()=>{
   let best=8,sent=0;
-  const client={account:{id:1},towerBoard:async()=>({best}),towerSubmit:async(_,n)=>{sent++;best=n;return n}};
-  for(const n of [0,7,8,9,9,10,1])await ctx.towerReport(client,1,"hero",n);
+  const client={account:{id:1},towerBoard:async()=>({best}),towerSubmit:async(_,n,job)=>{assert.equal(job,"天帝");sent++;best=n;return n}};
+  for(const n of [0,7,8,9,9,10,1])await ctx.towerReport(client,1,"hero",n,"天帝");
   await ctx.towerReport(client,2,"hero",11);
   assert.equal(sent,2);assert.equal(best,10);
 });
@@ -86,9 +86,10 @@ test("isolated PostgreSQL tower ranking and permissions",{skip:!existsSync(pg)||
     sql("create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;insert into auth.users values (md5('1')::uuid),(md5('2')::uuid);");
     sql(readFileSync(new URL("survivor-infinite-tower.sql",import.meta.url),"utf8"));
     const as=n=>"set role authenticated;select set_config('test.uid',md5('"+n+"'),false);";
-    sql(as(1)+"select survivor_tower_submit('one',10);select survivor_tower_submit('old',2);");
+    sql(as(1)+"select survivor_tower_submit('one',10,'天帝');select survivor_tower_submit('old',2,'夜行使');select survivor_tower_submit('tie',10,'夜行使');");
     sql(as(2)+"select survivor_tower_submit('two',20);");
     const board=JSON.parse(sql(as(1)+"select survivor_tower_board();").split("\n").at(-1));
+    assert.equal(board.job,"天帝");assert.deepEqual(board.leaders.map(x=>x.job),[null,"天帝"]);
     assert.equal(board.best,10);assert.equal(board.position,2);
     assert.deepEqual(board.leaders.map(x=>x.hero),["two","one"]);
     assert.throws(()=>sql("set role anon;select survivor_tower_submit('x',20);"),/permission denied/);
@@ -159,4 +160,22 @@ test("tower retries only missing MVP files after repeated timeouts",async()=>{
     assert.deepEqual(attempts,[0,1,2,3]);
     assert.equal(cache.length,2);
   }finally{env.towerRelease(cache)}
+});
+
+import {spendZeny} from "./survivor-solo-controls.mjs";
+
+test("leaderboard renders the recorded job even when viewing as a different job",async()=>{
+ const node=(tag,textContent="")=>({tag,textContent,style:{},children:[],append(...nodes){this.children.push(...nodes)},showModal(){}});
+ const body=node("body");
+ const board={best:15,position:1,job:"天帝",leaders:[{hero:"甲",position:1,job:"天帝",cleared:15},{hero:"乙",position:2,cleared:9}]};
+ const env=vm.createContext({coffeeTraining:null,ce:null,coffeeElement:node,coffeeButton:node,
+   document:{body,createElement:node,querySelector:()=>null},survivorCloud:{client:{account:{id:1},towerBoard:async()=>board}}});
+ vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),env);
+ env.towerLobby({upperJob:"night_watch"});
+ await new Promise(resolve=>setImmediate(resolve));
+ const rank=body.children[0].children.at(-1);
+ assert.match(rank.textContent,/天帝/);
+ const [first,old]=rank.children[0].children;
+ assert.match(first.children[0].textContent,/甲 · 天帝/);
+ assert.match(old.children[0].textContent,/職業未記錄/);
 });

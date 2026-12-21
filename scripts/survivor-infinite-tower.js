@@ -16,7 +16,7 @@ function towerReduction(floor){
   return "99"+(decimal?"."+decimal:"")+"%";
 }
 function towerPool(){
-  const ids=new Set(survivorRaids.filter(route=>!route.bossOnly).flatMap(route=>route.bosses));
+  const ids=new Set(survivorRaids.flatMap(route=>route.bosses));
   for(const region of new Set(survivorRegionCandidates.map(row=>row.region)))
     for(const map of survivorReadyMaps(region))
       for(const row of sourceMapFinalCandidates(map))if(row.kind==="mvp")ids.add(row.id);
@@ -38,7 +38,7 @@ function towerDraw(run,floor=run.cleared+1){
   if(floor<100)return pool[(floor-1)%pool.length];
   // Keep the strongest remaining ranks. Every player uses the same floor index.
   const band=Math.floor(floor/100);
-  const count=Math.min(pool.length,[0,81,40,20,10,5,3][band]??2);
+  const count=Math.min(pool.length,[0,Math.max(1,pool.length-99),40,20,10,5,3][band]??2);
   return pool[pool.length-count+floor%100%count];
 }
 function towerReward(id,cleared,rng=ge){
@@ -206,12 +206,12 @@ function towerSpawn(game,id){
 function towerClient(){
   return typeof survivorCloud!=="undefined"&&survivorCloud?.client?.account?survivorCloud.client:null;
 }
-async function towerReport(client,account,hero,cleared){
+async function towerReport(client,account,hero,cleared,job){
   if(!client||client.account?.id!==account)return "未登入原帳號，本次不列入排行榜。";
   const best=(await client.towerBoard()).best;
   if(cleared<=best)return "個人最高 "+best+" 層";
   if(client.account?.id!==account)throw Error("帳號已變更");
-  const updated=await client.towerSubmit(hero,cleared);
+  const updated=await client.towerSubmit(hero,cleared,job);
   return "個人最高 "+updated+" 層";
 }
 function towerPanel(){
@@ -231,7 +231,7 @@ function towerLobby(c){
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
-    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 5 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層 MVP 固定。第 100 層起保留最強 81 隻，第 200 層起保留 40 隻，之後每百層依序縮至 20、10、5、3、2 隻。可到 Wiki 的遊戲指南查詢各層首領。不疊加其他地圖或首領減傷。"),
+    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 5 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層 MVP 固定。第 100 層起淘汰前 99 隻，第 200 層起保留 40 隻，之後每百層依序縮至 20、10、5、3、2 隻。可到 Wiki 的遊戲指南查詢各層首領。不疊加其他地圖或首領減傷。"),
     coffeeElement("p","可在選擇寶箱時勾選自動剋屬，套用至本次挑戰結束。"),
     coffeeElement("p","每 10 層提高減傷，超過 181 層仍持續增加。每多一位 9，增幅縮為原本的 1/10。"),
     coffeeElement("div",[1,11,91,181,191,271,281].map(n=>"第 "+n+" 層 "+towerReduction(n)).join("、")+"，依此類推。"),
@@ -243,10 +243,10 @@ function towerLobby(c){
   rank.textContent=client?"讀取中…":"登入後可查看排行榜及上傳紀錄。";
   if(client)client.towerBoard().then(board=>{
     const list=document.createElement("ol");
-    rank.textContent=board.best?"個人最高 "+board.best+" 層 · 第 "+board.position+" 名":"尚無個人紀錄";
+    rank.textContent=board.best?"個人最高 "+board.best+" 層 · 第 "+board.position+" 名 · "+(board.job||"職業未記錄"):"尚無個人紀錄";
     for(const row of board.leaders){
       const li=document.createElement("li");
-      li.append(coffeeElement("span",row.position+"　"+row.hero),coffeeElement("b",row.cleared+" 層"));
+      li.append(coffeeElement("span",row.position+"　"+row.hero+" · "+(row.job||"職業未記錄")),coffeeElement("b",row.cleared+" 層"));
       list.append(li);
     }
     rank.append(list);
@@ -375,7 +375,7 @@ function towerRelease(cache){
 }
 async function towerEnter(character){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
-  const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
+  const c=structuredClone(character),recordJob=Ju(c),client=towerClient(),account=client?.account?.id;
   const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:1};
   const cache=[];
   let game,hud,tick,ending=false;
@@ -406,7 +406,7 @@ async function towerEnter(character){
       coffeeButton("返回主城",()=>panel.close()));
     panel.onclose=()=>{panel.remove();void exit()};
     if(!client||!run.cleared){message.textContent="";return}
-    const report=()=>towerReport(client,account,c.name,run.cleared)
+    const report=()=>towerReport(client,account,c.name,run.cleared,recordJob)
       .then(text=>message.textContent=text).catch(()=>message.replaceChildren("紀錄未同步。",coffeeButton("重試",report)));
     void report();
   };

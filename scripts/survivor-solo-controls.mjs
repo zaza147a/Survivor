@@ -685,6 +685,23 @@ export function retryLootSnapshot(previous,game,sale,shadowBook={}) {
 
 // Keep redeemed cash spendable until the next actual income, even across reloads.
 const zenyTokenValue=100000000,zenyThreshold=1000000000;
+export function zenyAvailable(wallet){
+  const cash=wallet.zeny??0,tokens=wallet.zenyTokens??0;
+  if(!Number.isSafeInteger(cash)||cash<0||!Number.isSafeInteger(tokens)||tokens<0)return -1;
+  return Math.min(Number.MAX_SAFE_INTEGER,cash+tokens*zenyTokenValue);
+}
+export function spendZeny(wallet,cost){
+  if(!Number.isSafeInteger(cost)||cost<0||cost>zenyAvailable(wallet))return false;
+  if(!cost)return true;
+  const gap=cost-(wallet.zeny??0);
+  if(gap>0){
+    wallet.zenyTokens-=Math.ceil(gap/zenyTokenValue);
+    wallet.zeny=(zenyTokenValue-gap%zenyTokenValue)%zenyTokenValue;
+  }else wallet.zeny=gap===0?0:-gap;
+  if(wallet.zeny<=zenyThreshold)delete wallet.redeemedCash;
+  else if(wallet.redeemedCash>wallet.zeny)wallet.redeemedCash=wallet.zeny;
+  return true;
+}
 export function bankSurplusZeny(account){
   const cash=account.zeny??0,tokens=account.zenyTokens??0;
   if(!Number.isSafeInteger(cash)||cash<0||!Number.isSafeInteger(tokens)||tokens<0)throw RangeError("存檔金額超出範圍");

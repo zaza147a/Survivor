@@ -5,7 +5,7 @@ import {renewalApplyPlayerStatus} from "./survivor-renewal-stats.mjs";
 let chosen=0,balance=0,commits=0;
 const api=runInNewContext(readFileSync(new URL("survivor-skill-hp.js",import.meta.url),"utf8")+readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
  "\n;({survivorStartWithMeal,survivorTakeMeal,survivorSpeedPotions,survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
- survivorExpeditionSettings:()=>({meal:chosen}),Pt:()=>({zeny:balance}),
+ spendZeny, survivorExpeditionSettings:()=>({meal:chosen}),Pt:()=>({zeny:balance}),
  capsuleSave:w=>{balance=w.zeny;commits++},yg:(_c,meal)=>({applyStats:()=>meal.value}),
  ge:()=>0,survivorOriginalEquipment:{1:{Weight:1000,WeaponLevel:4,Attack:100}},
  survivorEnemyStatusImmune:e=>!!e.boss,survivorOriginalMonster:()=>({Vit:10}),
@@ -76,4 +76,13 @@ console.log("Rune slots, cooldowns, shield overflow and all 8 poison selections 
 
 for(const [job,level,rates] of [["rogue",39,[10]],["rogue",40,[10,15]],["rogue",84,[10,15]],["rogue",85,[10,15,20]],["priest",265,[10]],["monk",265,[10,15]],["hunter",265,[10,15]],["knight",85,[10,15,20]]]){
  assert.deepEqual(Array.from(api.survivorSpeedPotions({job,level})).filter(o=>o.allowed).map(o=>o.rate),rates);
+}
+
+import {spendZeny} from "./survivor-solo-controls.mjs";
+
+{
+ const wallet={zeny:4000000,zenyTokens:1};
+ for(let n=0;n<13;n++)assert.equal(api.survivorTakeMeal(wallet,35).cost,8000000);
+ assert.deepEqual(wallet,{zeny:0,zenyTokens:0});
+ assert.equal(api.survivorTakeMeal(wallet,35),undefined);
 }

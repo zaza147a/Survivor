@@ -133,11 +133,44 @@ function costumeSlot(btn,c,key){
    costumeIcon(btn.firstChild,rows[id]);
  }).catch(console.warn);
 }
+function costumeDialog(view,render,labels){
+ if(!view.modal){
+   const dialog=document.createElement("dialog"),avatar=Se("cp-avatar");
+   const marker=document.createComment("character preview");
+   avatar.before(marker);
+   dialog.id="costume-dialog";
+   dialog.setAttribute("aria-labelledby","costume-title");
+   dialog.innerHTML='<header><strong id="costume-title">時裝</strong><button class="ro-btn" type="button" data-close>關閉</button></header>'+
+     '<nav aria-label="時裝部位"></nav><section><aside><div class="costume-stage"></div><div class="costume-info"><div id="costume-current"></div><div id="costume-choice"></div></div></aside><div id="costume-list"></div></section>';
+   const find=selector=>dialog.querySelector(selector);
+   view.modal={dialog,cur:find("#costume-current"),cmp:find("#costume-choice"),list:find("#costume-list")};
+   find(".costume-stage").append(avatar);
+   for(const key of ["head_top","head_mid","head_low","garment"]){
+     const b=document.createElement("button");
+     b.type="button";b.className="ro-btn";b.dataset.part=key;b.textContent=labels[key];
+     b.onclick=()=>{
+       if(view.slot===key)return;
+       Object.assign(view,{slot:key,page:0,query:"",tab:"look"});render();
+     };
+     find("nav").append(b);
+   }
+   find("[data-close]").onclick=()=>dialog.close();
+   dialog.onkeydown=e=>e.stopPropagation();
+   dialog.onclose=()=>{
+     marker.replaceWith(avatar);dialog.remove();delete view.modal;
+     Object.assign(view,{slot:view.returnSlot||"weapon",page:0,query:"",tab:"look"});render();
+   };
+   document.body.append(dialog);dialog.showModal();
+ }
+ for(const b of view.modal.dialog.querySelectorAll("[data-part]"))
+   b.setAttribute("aria-pressed",String(b.dataset.part===view.slot));
+ return view.modal;
+}
 async function costumePanel(c,view,render,preview,cur,cmp,list,title){
  const {slot,version,tab}=view,isStone=tab!=="look",pos=tab==="double"?"double":slot;
  const w=Pt(),{outfit={},stones={}}=costumeState(w,c),current=isStone?stones[pos]:outfit[pos];
  cur.replaceChildren();cmp.replaceChildren();list.replaceChildren();
- const heading=Se("cp-eq-list-title");
+ const heading=view.modal.dialog.querySelector("#costume-title");
  heading.textContent="時裝 · "+title;
  function button(el,label,run,disabled=false){
    const b=document.createElement("button");b.type="button";b.className="ro-btn";b.textContent=label;
@@ -154,7 +187,7 @@ async function costumePanel(c,view,render,preview,cur,cmp,list,title){
  }
  const tabs=document.createElement("div");tabs.className="costume-tabs";cur.append(tabs);
  for(const [id,label] of [["look","外觀"],["stone","附魔石"],...(slot==="garment"?[["double","雙重石"]]:[])]){
-   button(tabs,label,()=>{view.tab=id;view.query="";view.page=0;render()},tab===id);
+   button(tabs,label,()=>{view.tab=id;view.query="";view.page=0;render()},tab===id).setAttribute("aria-pressed",String(tab===id));
  }
  const rows=isStone?null:await costumeCatalog();
  if(view.version!==version)return;
@@ -169,7 +202,7 @@ async function costumePanel(c,view,render,preview,cur,cmp,list,title){
  }else cmp.textContent="點選試穿，按穿戴後儲存。未分類頭飾可放在頭上、中、下。";
  const bar=document.createElement("div"),grid=document.createElement("div"),search=document.createElement("input");
  bar.className="costume-tabs";grid.className="costume-grid";list.append(bar,grid);
- search.type="search";search.placeholder="搜尋名稱或編號";search.value=view.query??"";bar.append(search);
+ search.type="search";search.setAttribute("aria-label","搜尋時裝或附魔石");search.placeholder="搜尋名稱或編號";search.value=view.query??"";bar.append(search);
  const prev=button(bar,"‹",()=>{view.page--;show()}),status=document.createElement("span");bar.append(status);
  const next=button(bar,"›",()=>{view.page++;show()});
  function show(){
@@ -178,16 +211,20 @@ async function costumePanel(c,view,render,preview,cur,cmp,list,title){
    view.page=Math.max(0,Math.min(view.page||0,pages-1));
    prev.disabled=view.page===0;next.disabled=view.page>=pages-1;status.textContent=(view.page+1)+"/"+pages;
    heading.textContent=title+" · "+(isStone?"附魔石":"免費時裝")+"（"+matches.length+"）";
-   grid.replaceChildren();
+   grid.replaceChildren();grid.scrollTop=0;
+   if(!matches.length)grid.textContent="沒有符合的款式";
    for(const [key,row] of matches.slice(view.page*24,view.page*24+24)){
      const name=row[0]+(row[1]==="hat"?"（未分類）":"");
      const cell=button(grid,name,()=>{
+       for(const other of grid.querySelectorAll("[aria-pressed]"))other.removeAttribute("aria-pressed");
+       cell.setAttribute("aria-pressed","true");
        cmp.textContent=name+" · "+(isStone?costumeStones.get(key).text:"試穿中");
        if(!isStone){view.preview=true;preview({...outfit,[slot]:key})}
        if(isStone)cmp.append(materialCost(1001253,1,stock));
        button(cmp,isStone?(current?"替換":"插入"):"穿戴",()=>save(key),key===current||isStone&&stock<1);
        if(!isStone)button(cmp,"取消試穿",render);
      });
+     if(key===current)cell.classList.add("worn");
      cell.title=name;cell.dataset.costume=key;
      if(!isStone){const icon=document.createElement("span");cell.prepend(icon);costumeIcon(icon,row)}
    }

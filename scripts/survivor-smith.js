@@ -37,21 +37,23 @@ const f=()=>{
  target.onchange=()=>{goal=Number(target.value)};
  xo("smith-protect").onchange=event=>{protect=event.target.checked;f()};
  go.textContent="精煉至 +"+q.target;go.disabled=stock<q.quantity;
- count.oninput=()=>{auto.disabled=(go.disabled&&(!(price>0)||wallet.zeny<(q.quantity-stock)*price))||!count.value||!count.validity.valid;if(!auto.disabled)limit=count.valueAsNumber};
+ count.oninput=()=>{auto.disabled=(go.disabled&&(!(price>0)||zenyAvailable(wallet)<(q.quantity-stock)*price))||!count.value||!count.validity.valid;if(!auto.disabled)limit=count.valueAsNumber};
  count.oninput();
  go.onclick=()=>request(item,current,current+1,1);
  auto.onclick=()=>request(item,current,goal,limit,true);
 };
 // Use the smith's existing list, selection, confirmation and wallet refresh.
-let smithMode="refine",mineDesign;
+let smithMode="refine",upgradeChoice;
 const smithTabs=xo("smith-tabs");
 function smithCandidates(){
  const worn=Zm();
  return t.inventory.filter(item=>{
-   if(worn.has(item.uid)||(!Lo(t,item)&&smithMode!=="mine"))return false;
+   if(worn.has(item.uid))return false;
+   if(smithMode==="lt"&&mineRecipes(item).length)return true;
+   if(!Lo(t,item))return false;
    if(smithMode==="enchant")return enchantSlots(item).length>0;
    const plan=capsulePlan(item,null,smithMode==="grade");
-   return plan&&(smithMode==="grade"?plan.grade:smithMode==="mine"?plan.design:plan.target&&!plan.design);
+   return plan&&(smithMode==="grade"?plan.grade:plan.target);
  });
 }
 function smithBowPreview(item,bow){
@@ -152,14 +154,17 @@ function smithEnchantDetail(){
 }
 function smithUpgradeDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
- const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT／邊界／異次元改造";
+ const grading=smithMode==="grade",mining=!grading&&!!item&&mineRecipes(item).length>0,title=grading?"評級":mining?"礦山改造":"改造";
  const recipes=item&&!mining&&!grading?frontierRecipes(item.itemId):[];
  const choices=mining&&item?mineRecipes(item):recipes;
- const selected=recipes.length?recipes.find(t=>t.id===mineDesign)?.id:choices.find(t=>t.plan===mineDesign)?.plan;
+ const selected=recipes.length?recipes.find(t=>t.id===upgradeChoice)?.id:choices.find(t=>t.plan===upgradeChoice)?.plan;
  const plan=item&&capsulePlan(item,selected,grading);
- const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
- const balance=plan?.frontier?"精煉 +"+(item.refine??0):mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條、相容附魔與保護狀態。";
+ const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?zenyAvailable(wallet):(wallet.capsuleState?.bag?.[1001256]??0);
+ const balance=plan?.frontier?"精煉 +"+(item.refine??0):mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny（含代幣）":"伊美樂心臟能量碎片 × "+stock;
+ const blocked=!grading&&item&&conversionBlocked(item);
+ const requirement=grading?"":!item?"可精煉裝備須達 +10 才可改造，不可精煉裝備免此限制。":!conversionRequiresRefine(item)?"此裝備不可精煉，免 +10 限制。":blocked?"需精煉至 +10 才可改造（目前 +"+(item.refine??0)+"）":"已達精煉 +10 改造門檻。";
+ const hint=requirement?'<div class="'+(blocked?'ref-warn':'base-stats')+'"><b>'+requirement+'</b></div>':"";
+ const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"僅列出精煉 +10 以上且可評級的五級武器與二級防具。每次提升一階，保留精煉。":"礦山改造消耗對應設計圖 1 張。邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條、相容附魔與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -167,7 +172,7 @@ function smithUpgradeDetail(){
    return '<span class="'+(done?'done':rank===plan?.grade?'next':'')+'">'+rank+' 階<b>'+capsuleCosts[j]/10000+' 萬</b></span>';
  }).join("")+'</div>':"";
  if(!plan||grading!==!!plan.grade||mining!==!!plan.design){
-   box.innerHTML=n+'<div class="empty-note">請選擇要'+title+'的裝備</div>'+ladder+
+   box.innerHTML=n+'<div class="empty-note">請選擇要'+title+'的裝備</div>'+hint+ladder+
     '<div class="smith-plan"><b>持有 '+balance+'</b><small>請先卸下裝備。'+note+'</small></div>';
    return;
  }
@@ -177,7 +182,7 @@ function smithUpgradeDetail(){
  const warning=target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
  go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
-   '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+
+   '<div class="base-stats">'+Ns(change)+'</div></div></div>'+hint+n+ladder+
    '<div class="ref-ore sel smith-cost">'+(mining||plan.frontier?"":grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
    '<span class="cand-info"><b>'+(plan.frontier?"精煉 +10 · 免材料":mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
    (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
@@ -192,11 +197,11 @@ function smithUpgradeDetail(){
      const label=plan.frontier?(x.dimension?"異次元":"邊界")+" · "+x.name+" · "+upperNames[x.upper]:x.name+" · 持有 "+(wallet.raidMaterials?.[x.plan]??0)+" 張";
      select.add(new Option(label,plan.frontier?x.id:x.plan,false,x.id===target));
    }
-   select.onchange=()=>{mineDesign=Number(select.value);smithUpgradeDetail()};
+   select.onchange=()=>{upgradeChoice=Number(select.value);smithUpgradeDetail()};
    select.style.cssText="width:100%;max-width:100%;padding:5px";
    box.prepend(select);
  }
- go.disabled=!ok;
+ go.disabled=!!blocked||!ok;
  const uid=item.uid,snapshot=JSON.stringify(item),mode=smithMode;
  go.onclick=()=>ga(title,Ns(ea(item))+"<br>"+Ns(plan.label)+"<br>"+warning,"確認"+title,()=>{
    if(!i||mode!==smithMode||s!==uid)return;
@@ -230,7 +235,7 @@ for(const tab of smithTabs.querySelectorAll("button")){
 function shadowEnchantPanel(box,item,w){
  const count=w.raidMaterials?.[1001253]??0;
  box.innerHTML='<b>影子附魔能源石 × '+count+'</b> · 依序自選，附魔必成。清除不退材料。<br>'+n;
- if(!item){box.append("請選擇已卸下且可附魔的影子裝備。");return}
+ if(!item){box.append("只列出已卸下、精煉 +10 且可附魔的影子裝備。");return}
  const perform=(index,label)=>{
    if(!i||smithMode!=="shadowEnchant")return;
    try{
@@ -273,7 +278,7 @@ function shadowEnchantPanel(box,item,w){
  box.insertAdjacentHTML("beforeend","<br>"+shadowInfo(item));
 }
 function shadowSmith(){
- const wallet=Pt(),items=shadowStock(wallet,t).filter(x=>smithMode==="shadow"||shadowOptions(x,0).length),list=xo("smith-list"),box=xo("smith-detail"),go=xo("smith-go");
+ const wallet=Pt(),items=shadowStock(wallet,t).filter(x=>smithMode==="shadow"||x.r===10&&shadowOptions(x,0).length),list=xo("smith-list"),box=xo("smith-detail"),go=xo("smith-go");
  xo("smith-filters").textContent="影子裝備 · 請先卸下";
  list.replaceChildren();
  for(const item of items){
@@ -333,13 +338,14 @@ function request(item,start,target,max,auto=false){
   if(!selected||!h().includes(selected)||selected.itemId!==item.itemId||(selected.refine??0)!==start)return g();
   const wallet=Pt();
   if(auto&&smithOrePrice(pb(Ae[selected.itemId]))!==price)return g();
-  const result=runSmithBatch({unitPrice:price,zeny:wallet.zeny,current:start,target,limit:max,materials:wallet.materials,
+  const result=runSmithBatch({unitPrice:price,zeny:zenyAvailable(wallet),current:start,target,limit:max,materials:wallet.materials,
     quote:rank=>offer(selected,rank,guard),ore:pb(Ae[selected.itemId])});
   if(!result)return;
   if(result.tries){
+   if(!spendZeny(wallet,result.cost??0))return g();
    if(result.destroyed){selected.cards=selected.cards.map(()=>null);J5(t,uid)}
    else selected.refine=result.refine;
-   Yo({...wallet,zeny:wallet.zeny-(result.cost??0),inventory:t.inventory,cards:t.cards});
+   Yo({...wallet,inventory:t.inventory,cards:t.cards});
    if(result.destroyed)sd(Tn().map(row=>row.id===a?t:row));
    H.ui(result.refine>start?"bs_refinesuccess":"bs_refinefailed",.6);
   }

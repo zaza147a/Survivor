@@ -230,12 +230,15 @@ function shadowPanel(c,view,render,preview){
       btn.className="equip-slot"+(key===slot?" sel":"");
       btn.innerHTML='<div class="ico">'+(x?shadowItemIcon(x.id):"◇")+'</div><div><span class="lbl">'+labels[key]+'</span><br>'+(x?"+"+x.r+" "+shadowBook[x.id].name.slice(2):fashion?"時裝":"未裝備")+'</div>';
       if(fashion)costumeSlot(btn,c,key);
-      btn.onclick=()=>{view.slot=key;view.page=0;view.query="";view.tab="look";render()};box.append(btn);
+      btn.onclick=()=>{if(fashion)view.returnSlot=slot;view.slot=key;view.page=0;view.query="";view.tab="look";render()};box.append(btn);
     }
   }
   const cur=Se("cp-eq-current"),cmp=Se("cp-eq-cmp"),list=Se("cp-eq-list");
   if(slot.startsWith("head")||slot==="garment"){
-    costumePanel(c,view,render,preview,cur,cmp,list,labels[slot]).catch(e=>{if(view.back&&view.slot===slot)cmp.textContent=e.message});
+    const modal=costumeDialog(view,render,labels);
+    costumePanel(c,view,render,preview,modal.cur,modal.cmp,modal.list,labels[slot]).catch(e=>{
+      if(view.modal===modal&&view.slot===slot)modal.cmp.textContent=e.message;
+    });
     return true;
   }
   const change=item=>{
@@ -316,6 +319,7 @@ export function shadowOptions(item,index){
 export function shadowEnchant(w,c,item,index,label){
   const current=shadowStock(w,c).find(x=>x.id===item.id&&x.r===item.r&&x.uid===item.uid);
   if(!current||JSON.stringify(current.lines)!==JSON.stringify(item.lines)||!shadowOptions(item,index).length)throw Error("請重新選擇裝備");
+  if(current.r!==10)throw Error("影子裝備需精煉至 +10 才能附魔");
   const lines=[...(current.lines??[null,null])];
   if(label===null){
     if(!lines[index])throw Error("該槽未附魔");

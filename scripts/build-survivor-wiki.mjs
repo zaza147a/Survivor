@@ -199,7 +199,9 @@ for(const [id,recipe] of Object.entries(enchantBook.targets)){
 import enchantDB from "./survivor-enchants.json" with {type:"json"};
 import {enchantChance,enchantText} from "./survivor-enchant.mjs";
 // Classify by the actual drop source, never by words in the card description.
-for(const card of Object.values(cards))card.sources=card.sealed?['封印王卡']:[];
+for(const [id,info] of Object.entries(manifest.cards))if(info.vtShop)
+  cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,vtShop:true};
+for(const card of Object.values(cards))card.sources=card.vtShop?["一般"]:card.sealed?['封印王卡']:[];
 for(const m of Object.values(mobs))for(const drop of m.drops){
   if(drop.type!=='cards')continue;
   const sources=cards[drop.key].sources;

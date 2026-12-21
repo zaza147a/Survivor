@@ -102,8 +102,8 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     async towerBoard(){
       return call("/rest/v1/rpc/survivor_tower_board",{method:"POST",token:await token(),body:{}});
     },
-    async towerSubmit(hero_name,floors){
-      return call("/rest/v1/rpc/survivor_tower_submit",{method:"POST",token:await token(),body:{hero_name,floors}});
+    async towerSubmit(hero_name,floors,hero_job){
+      return call("/rest/v1/rpc/survivor_tower_submit",{method:"POST",token:await token(),body:{hero_name,floors,hero_job}});
     },
     async mail(character){
       return call("/rest/v1/survivor_mail?select=id,character_name,subject,summary&claimed_at=is.null&order=sent_at.desc,id.desc&character_id=eq."+encodeURIComponent(character),{token:await token()});

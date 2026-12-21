@@ -54,7 +54,7 @@ async function checkMachine(p){
  await panel.locator("[data-detail] img").evaluate(img=>img.decode());
  assert.match(await panel.locator("[data-effects]").innerText(),/深淵湖水龍寶寶.*尚未開放/);
  await search.fill("邊界符文冠冕");
- assert.equal(await panel.locator("[data-prize]:visible").count(),9);
+ assert.equal(await panel.locator("[data-prize]:visible").count(),14);
  await search.fill("");
  await panel.locator("[data-filters]").getByText("披肩",{exact:true}).click();
  await search.fill("時光超越者斗篷");
@@ -136,7 +136,7 @@ async function capeProbe(){
 
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
-   .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
+   .replace('const effect = xt("str_thunderstorm", x, y, .7*survivorAreaScale(game,weapon), 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
   await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.reloadMachineGear=()=>{const gear=JSON.parse(JSON.stringify(Pt().inventory.slice(-2)));WI(gear,[]);return gear};window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.seedTowerSupplies=()=>Yo({...Pt(),zeny:8000000,capsuleState:{bag:{power:2,drop:3},ready:{power:true,drop:true}}});window.readTowerSupplies=()=>[Pt().zeny,Pt().capsuleState.bag.power,Pt().capsuleState.bag.drop,towerGame().loadout.survivorMeal,towerGame().stats.ext.renewalLoadout.capsulePower];window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
@@ -561,7 +561,7 @@ try{
  const serve=async route=>{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
-   if(path.endsWith("soul_linker-JI7_ZzFw.js")&&process.argv.includes("--shadow")){
+   if(path.endsWith("soul_linker-JI7_ZzFw.js")&&(process.argv.includes("--shadow")||process.argv.includes("--wardrobe"))){
      return route.fulfill({contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.testActor=pV;"});
    }
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
@@ -676,8 +676,8 @@ try{
        const paid=enter();
        if(paid.survivorMeal!==35||Pt().zeny!==0||enter(paid).survivorMeal!==35||!enter().mealSkipped)throw Error("meal entry, restore or retry");
        food.value="0";food.onchange();
-       const cash=limit===4?1000000000:limit===5?8000000:0;
-       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:cash});
+       const cash=limit===4?1000000000:limit===5?100000000:0;
+       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:limit===5?0:cash,zenyTokens:limit===5?1:0});
        if(limit===4){
          survivorUi.update({speed,autoSellQuality:-1});
          const select=va("solo-battle-sell");
@@ -721,7 +721,7 @@ try{
        if(startOnly)return {token:session.token,start:session.start};
        const start=performance.now();
        const result=await survivorClaimOffline(session.token,()=>{},session.start+90000000);
-       if(limit===5&&(!(result.mealRuns>0&&result.mealRuns<result.count)||result.mealCost!==8000000*result.mealRuns))throw Error("offline meal funds");
+       if(limit===5&&(!(result.mealRuns>=12&&result.mealRuns<result.count)||result.mealCost!==8000000*result.mealRuns))throw Error("offline meal funds");
        result.wallMs=performance.now()-start;
        result.size=ds.getItem(xa(Ir)).length;
        result.map=map.id;
@@ -800,7 +800,7 @@ try{
            Yo(w);
            const receipt=await survivorClaimOffline(token,()=>{},start+719999);
            const saved=Pt();
-           if(receipt.count!==2||saved.mvpCapsules!==before+2*Math.floor(route.bosses.length/3)||
+           if(receipt.count!==2||saved.mvpCapsules!==before+2*(route.material===980099?route.bosses.length:Math.floor(route.bosses.length/3))||
              receipt.raidMaterials[route.material]!==2||saved.raidMaterials[route.material]!==prior+2||
              receipt.cards!==0||route.bosses.some(id=>saved.mvpPity[survivorMonsterMapping[id]]!==499))throw Error("raid receipt "+route.name);
          }
@@ -1120,7 +1120,7 @@ try{
      },
      shadowInit(){
        const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[]};
-       sd([c]);Yo({inventory:[],cards:{},materials:{},raidMaterials:{1001253:15,1270095:1},zeny:123,capsuleState:{bag:{clear:1,dawn:1,master:1,23436:10,23926:1}}});
+       sd([c]);Yo({inventory:[],cards:{},materials:{},raidMaterials:{1001253:15},zeny:123,capsuleState:{shadowStock:{"1270095-10":1},bag:{clear:1,dawn:1,master:1,23436:10,23926:1}}});
        capsuleTown();
      },
      shadowOpen(){LG(id,{})},
@@ -1287,14 +1287,14 @@ try{
        return item.uid;
      },
      ringResult(){const w=Pt(),x=w.inventory[0];return [x.itemId,x.cards[0],x.safe,w.capsuleState.bag[1001256],w.zeny]},
-     oreResult(){const w=Pt();return [w.inventory[0].refine,w.zeny,w.materials[Ut.elunium]??0]},
+     oreResult(){const w=Pt();return [w.inventory[0].refine,w.zeny,w.materials[Ut.elunium]??0,w.zenyTokens??0]},
      armorPreview(ore=false){
        const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:ore?0:12}));
        const c={...survivorPreviewCharacter("rogue"),id,level:265,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:items};
        sd([c]);Yo({inventory:items,cards:{},materials:{},raidMaterials:{},zeny:123});
        WU(id,()=>{});
        if(ore){
-         Yo({...Pt(),zeny:1000000});
+         Yo({...Pt(),zeny:0,zenyTokens:1});
          return [items[0].uid,survivorTradePrice(id,survivorNpcBasePrice(Ut.elunium,"buy",hb[Ut.elunium]),"buy")];
        }
        return items.map(item=>[item.itemId,item.uid]);
@@ -1321,8 +1321,8 @@ try{
        const w=Pt(),item=w.inventory.find(i=>i.itemId===700121);
        return [item?.refine,item?.safe,item?.cards?.[0],item?.equipmentGrade,w.zeny];
      },
-     minePreview(){
-       const item={...Lh(28771,2),owner:id,refine:14,cards:[4005,null],safe:true};
+     minePreview(refine=14){
+       const item={...Lh(28771,2),owner:id,refine,cards:[4005,null],safe:true};
        const c={...survivorPreviewCharacter("assassin"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"assassin",upperJob:"shadow_cross",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
        sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{102126:1},zeny:123});
        WU(id,()=>{});
@@ -1526,11 +1526,99 @@ try{
    assert.ok(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
    if(process.argv.includes("--bow-preview"))await preview.screenshot({path:resolve(root,"..","bow-"+p.viewportSize().width+".png")});
    await p.locator("#smith-go").click({timeout:3000});
-   await p.locator("#npc-options").getByText("確認LT／邊界／異次元改造",{exact:true}).click({timeout:3000});
+   await p.locator("#npc-options").getByText("確認改造",{exact:true}).click({timeout:3000});
    assert.deepEqual(await p.evaluate(()=>qa.dimensionResult()),[12,true,4005,"A",123]);
    console.log("DIMENSION_SMITH_OK");
  };
- if(process.argv.includes("--shadow")){
+ async function checkMineConversion(){
+   await open();
+   await p.addStyleTag({content:"#splash{display:none!important}"});
+   const mineUid=await p.evaluate(()=>qa.minePreview());
+   await p.locator('#smith-tabs [data-mode="lt"]').click({timeout:3000});
+   await p.locator('#smith-list [data-uid="'+mineUid+'"]').click({timeout:3000});
+   const confirmMine=p.locator("#smith-go");
+   assert.ok(await confirmMine.isDisabled());
+   await p.locator('#smith-detail select[aria-label="改造目標"]').selectOption("102126",{timeout:3000});
+   assert.ok(await confirmMine.isEnabled());
+   await confirmMine.click({timeout:3000});
+   await p.locator("#npc-options button").first().click({timeout:3000});
+   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[undefined,undefined,undefined,undefined,1,123]);
+   await confirmMine.click({timeout:3000});
+   await p.locator("#npc-options").getByText("確認礦山改造",{exact:true}).click({timeout:3000});
+   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
+   console.log("MINE_SMITH_OK");
+ }
+ async function checkWardrobe(width,click){
+     await click("#cp-slots-left button:has-text('頭上')");
+     const modal=p.locator("#costume-dialog");
+     await modal.locator(".costume-grid button").last().waitFor({timeout:5000});
+     await p.waitForFunction(()=>document.querySelectorAll("#costume-list img").length===24,null,{timeout:12000});
+     await p.screenshot({path:resolve(root,"..","modal-"+width+".png")});
+     assert.ok(await modal.isVisible());
+     const choosePart=async key=>{
+       await click('#costume-dialog [data-part="'+key+'"]');
+       assert.equal(await modal.locator('[aria-pressed=true][data-part]').getAttribute("data-part"),key);
+       await modal.locator(".costume-grid button").first().waitFor({timeout:5000});
+     };
+     for(const key of ["head_mid","head_low","head_top"])await choosePart(key);
+     await modal.locator("input").fill("hat_hans_18574");
+     await click("[data-costume=hat_hans_18574]");
+     await click("#costume-choice button:has-text('穿戴')");
+     await click("#costume-current button:has-text('附魔石')");
+     await click('[data-costume="攻擊石(頭上)"]');
+     await click("#costume-choice button:has-text('插入')");
+     await choosePart("garment");
+     await click(".costume-grid button:first-child");
+     await click("#costume-choice button:has-text('穿戴')");
+     const avatar=await modal.locator("#cp-avatar").boundingBox(),grid=await modal.locator(".costume-grid").boundingBox();
+     assert.ok(grid.height>200&&avatar.width>80&&(avatar.x+avatar.width<=grid.x||avatar.y+avatar.height<=grid.y));
+     assert.ok(await modal.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+     await p.screenshot({path:resolve(root,"..","wardrobe-"+width+".png")});
+     const [look,hats,robe]=await p.evaluate(()=>qa.fashionArt());
+     assert.ok(look.head_top&&look.garment&&hats&&robe);
+     await click("#costume-current button:has-text('雙重石')");
+     await click('.costume-grid button:first-child');
+     await click("#costume-choice button:has-text('插入')");
+     await p.screenshot({path:resolve(root,"..","outfit-"+width+".png")});
+     await choosePart("head_top");
+     await click("#costume-current button:has-text('卸下外觀')");
+     const worn=await p.evaluate(()=>qa.outfit());
+     assert.ok(worn.stones.double&&worn.stones.head_top&&!worn.outfit.head_top);
+     assert.equal((await p.evaluate(()=>qa.shadowResult()))[1][1001253],3);
+     await click("#costume-dialog [data-close]");
+     await p.locator(".equip-center #cp-avatar").waitFor({timeout:3000});
+ }
+ if(process.argv.includes("--wardrobe")){
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const click=sel=>p.locator(sel).first().click({timeout:5000});
+     await p.evaluate(()=>qa.shadowInit());
+     await click("#mvp-machine [data-close]");
+     await p.evaluate(()=>{qa.shadowMaterialsTest();qa.shadowOpen()});
+     await click('#charpanel [data-tab="equip"]');
+     await click("#shadow-flip");
+     await checkWardrobe(width,click);
+     console.log("WARDROBE_OK",width);
+   }
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--payments")){
+   await checkMineConversion();
+   await open();
+   await p.addStyleTag({content:"#splash{display:none!important}"});
+   const lowUid=await p.evaluate(()=>qa.minePreview(9));
+   await p.locator('#smith-tabs [data-mode="lt"]').click();
+   await p.locator('#smith-list [data-uid="'+lowUid+'"]').click();
+   await p.locator('#smith-detail select[aria-label="改造目標"]').selectOption("102126");
+   assert.match(await p.locator("#smith-detail").innerText(),/需精煉至 \+10/);
+   assert.ok(await p.locator("#smith-go").isDisabled());
+   await open();
+   const result=await p.evaluate(()=>qa.offline(3999,3,5));
+   assert.ok(result.mealRuns>=12);
+   console.log("MINE_GATE_AND_OFFLINE_TOKENS_OK",result.mealRuns);
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--shadow")){
    p.on("dialog",d=>d.accept());
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
@@ -1604,26 +1692,7 @@ try{
      await click('#charpanel [data-tab="equip"]');
      await click("#shadow-flip");
      assert.equal(await p.locator("#shadow-flip").getAttribute("aria-pressed"),"true");
-     await click("#cp-slots-left button:has-text('頭上')");
-     await click("[data-costume=hat_hans_18574]");
-     await click("#cp-eq-cmp button:has-text('穿戴')");
-     await click("#cp-eq-current button:has-text('附魔石')");
-     await click('[data-costume="攻擊石(頭上)"]');
-     await click("#cp-eq-cmp button:has-text('插入')");
-     await click("#cp-slots-left button:has-text('披肩')");
-     await click(".costume-grid button:first-child");
-     await click("#cp-eq-cmp button:has-text('穿戴')");
-     const [look,hats,robe]=await p.evaluate(()=>qa.fashionArt());
-     assert.ok(look.head_top&&look.garment&&hats&&robe);
-     await click("#cp-eq-current button:has-text('雙重石')");
-     await click('.costume-grid button:first-child');
-     await click("#cp-eq-cmp button:has-text('插入')");
-     await p.screenshot({path:resolve(root,"..","outfit-"+width+".png")});
-     await click("#cp-slots-left button:has-text('頭上')");
-     await click("#cp-eq-current button:has-text('卸下外觀')");
-     const worn=await p.evaluate(()=>qa.outfit());
-     assert.ok(worn.stones.double&&worn.stones.head_top&&!worn.outfit.head_top);
-     assert.equal((await p.evaluate(()=>qa.shadowResult()))[1][1001253],3);
+     await checkWardrobe(width,click);
      console.log("SHADOW_OK",width);
    }
  }else if(process.argv.includes("--enchant")){
@@ -1632,7 +1701,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1335);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1366);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1667,7 +1736,7 @@ try{
      await p.locator("#smith-limit").fill("1");
      await p.locator("#smith-auto").click({timeout:3000});
      await p.locator("#npc-options").getByText("確認精煉",{exact:true}).click({timeout:3000});
-     assert.deepEqual(await p.evaluate(()=>qa.oreResult()),[1,1000000-price,0]);
+     assert.deepEqual(await p.evaluate(()=>qa.oreResult()),[1,100000000-price,0,0]);
      assert.match(await p.locator("#smith-detail").innerText(),/自動補購 1 個/);
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
@@ -1675,7 +1744,7 @@ try{
      await p.locator('#smith-tabs [data-mode="lt"]').click({timeout:3000});
      await p.locator('#smith-list [data-uid="'+ringUid+'"]').click({timeout:3000});
      await p.locator("#smith-go").click({timeout:3000});
-     await p.locator("#npc-options").getByText("確認LT／邊界／異次元改造",{exact:true}).click({timeout:3000});
+     await p.locator("#npc-options").getByText("確認改造",{exact:true}).click({timeout:3000});
      assert.deepEqual(await p.evaluate(()=>qa.ringResult()),[490452,27322,true,1,123]);
      console.log("ENCHANT_OK",width,armors.length,"AUTO_ORE",price,"MOROCC_LT_OK");
    }
@@ -1870,22 +1939,7 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.wizardOptions()),[4,4,2,2,4]);
    console.log("CLIMAX_MENU_OK");
    await verifyBow();
-   await open();
-   await p.addStyleTag({content:"#splash{display:none!important}"});
-   const mineUid=await p.evaluate(()=>qa.minePreview());
-   await p.locator('#smith-tabs [data-mode="mine"]').click({timeout:3000});
-   await p.locator('#smith-list [data-uid="'+mineUid+'"]').click({timeout:3000});
-   const confirmMine=p.locator("#smith-go");
-   assert.ok(await confirmMine.isDisabled());
-   await p.locator('#smith-detail select[aria-label="改造目標"]').selectOption("102126",{timeout:3000});
-   assert.ok(await confirmMine.isEnabled());
-   await confirmMine.click({timeout:3000});
-   await p.locator("#npc-options button").first().click({timeout:3000});
-   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[undefined,undefined,undefined,undefined,1,123]);
-   await confirmMine.click({timeout:3000});
-   await p.locator("#npc-options").getByText("確認礦山改造",{exact:true}).click({timeout:3000});
-   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
-   console.log("MINE_SMITH_OK");
+   await checkMineConversion();
    await open();
    await p.evaluate(()=>qa.start("swordsman"));
    await click("轉為騎士");await click("確認轉職");

@@ -85,6 +85,10 @@ export const expeditionQA = {
     if(seed)Yo({...beforeMachine,cards:{4001:201,4148:3,4494:2},capsuleState:{misses:149}});
     sealedTown();
   },
+  prepareShop(){
+    Yo({...beforeMachine,zeny:0,zenyTokens:2,cards:{300916:1},capsuleState:{shadowStock:{"24792-9":1,"24792-10":1}},
+      inventory:[9,10].map(refine=>({...Lh(490818,1),uid:"grade"+refine,refine}))});
+  },
   recycleState(){return Pt()},
   seedAlbum(){Yo({...beforeMachine,cards:{4001:2,4148:1,4157:2,4494:1},capsuleState:{sealedCollection:{4489:3}}})},
   openMachine(seed=false) {
@@ -97,7 +101,7 @@ export const expeditionQA = {
   },
   smith(){WU(js()[0].id,()=>{})},
   workshop(){
-    const ring=Lh(2936,1);
+    const ring={...Lh(2936,1),refine:10};
     Yo({...beforeMachine,zeny:190000000,inventory:[...beforeMachine.inventory,{...ring,safe:true}],mvpCapsules:1,capsuleState:{misses:149}});
     capsuleTown();return ring.uid;
   },
@@ -495,7 +499,7 @@ export const expeditionQA = {
     const tabs=page.locator("#smith-tabs"),go=page.locator("#smith-go");
     const item=page.locator('#smith-list [data-uid="'+ringUid+'"]');
     const tab=mode=>tabs.locator('[data-mode="'+mode+'"]');
-    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT／邊界／異次元改造","礦山","附魔","影子精煉","影子附魔"]);
+    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","改造","附魔","影子精煉","影子附魔"]);
     assert.equal(await tab("refine").getAttribute("aria-pressed"),"true");
     await tab("grade").click();assert.equal(await item.count(),0);
     await tab("lt").click();await item.click();
@@ -551,6 +555,36 @@ export const expeditionQA = {
     await recycler.locator("[data-close]").click();
     await recycler.waitFor({state:"detached"});
     console.log("SEALED_SHOP_OK");
+    await page.evaluate(()=>{expeditionQA.prepareShop();expeditionQA.openRecycler()});
+    await recycler.getByRole("button",{name:"販賣卡片"}).click();
+    await page.setViewportSize({width:390,height:760});
+    assert.equal(await recycler.locator("[data-buy]").count(),5);
+    for(const stat of ["LUK","VIT","DEX","STR","INT"]){
+      assert.equal(await recycler.locator("[data-vt] small").filter({hasText:stat+" ≥ 99"}).count(),1);
+    }
+    await recycler.locator("[data-vt] img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    assert.ok(await recycler.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await recycler.locator("[data-buy='300916']").click();
+    await recycler.getByRole("button",{name:"取消",exact:true}).click();
+    assert.equal(await page.evaluate(()=>expeditionQA.recycleState().zenyTokens),2);
+    await recycler.locator("[data-buy='300916']").click();
+    await recycler.locator("[data-purchase='300916']").click();
+    assert.equal(await recycler.locator("[data-buy]:disabled").count(),5);
+    const bought=await page.evaluate(()=>expeditionQA.recycleState());
+    assert.equal(bought.cards[300916],2);assert.equal(bought.zeny,0);assert.equal(bought.zenyTokens??0,0);
+    await recycler.locator("[data-close]").click();
+    await page.setViewportSize({width:960,height:700});
+    await page.evaluate(()=>expeditionQA.smith());
+    await tab("grade").click();
+    assert.equal(await page.locator("#smith-list [data-uid=grade9]").count(),0);
+    assert.equal(await page.locator("#smith-list [data-uid=grade10]").count(),1);
+    await tab("shadowEnchant").click();
+    assert.equal(await page.locator("#smith-list .cand").count(),1);
+    assert.match(await page.locator("#smith-list").innerText(),/\+10/);
+    await tab("shadow").click();
+    assert.equal(await page.locator("#smith-list .cand").count(),2);
+    await page.locator("#smith-close").click();
+    console.log("VT_STORE_AND_GATES_OK");
     await page.evaluate(()=>window.expeditionQA.seedAlbum());
     await page.locator("#lobby-char").click();
     await page.locator('button[data-tab="stats"]:visible').click();

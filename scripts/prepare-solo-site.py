@@ -405,7 +405,7 @@ function survivorChooseWaveMonster(game,pool){
         if type(rate) is not int or not 0 <= rate <= 100:
             raise ValueError(f"Invalid raid damage rate for {mid}")
         if mob.get("BlackFlame"):
-            mob.update(RaidDamageTaken=0.00001, RaidDamageSource="深層測試")
+            mob.update(RaidDamageTaken=0.0001, RaidDamageSource="深層測試")
             continue
         mob["RaidDamageTaken"] = rate
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
@@ -438,7 +438,7 @@ function survivorChooseWaveMonster(game,pool){
                 mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(monster_catalog, ensure_ascii=False, separators=(",", ":"))
@@ -539,6 +539,11 @@ function survivorChooseWaveMonster(game,pool){
     sealed_meta = json.loads((capsule_dir / "survivor-sealed-active.json").read_text())
     sealed_cards = {row["record"]["AegisName"]:row["record"] for row in sealed_meta}
     equipment.update(sealed_cards)
+    vt_cards = json.loads((capsule_dir / "survivor-vt-cards.json").read_text(encoding="utf8"))
+    for cid, info in vt_cards.items():
+        key = "VT_Festival_" + cid
+        equipment[key] = {"Id":int(cid), "Type":"Card", "Name":info["name"], "AegisName":key,
+                          "Locations":{"Head_Top":True}, "Script":"// VT festival conditions evaluated in capsuleGearEffects"}
     card_slots = {}
     for row in equipment.values():
         if row["Type"] != "Card":
@@ -2885,6 +2890,9 @@ function survivorTradePrice(characterId,price,direction){
     shop = replace_once(shop, 'function KU(a,e){', 'function KU(a,e){let priceFor=survivorTradeQuote(e);const tradeGear=item=>priceFor(Kd(item),"sell"),tradeCard=id=>priceFor(Vd(id),"sell");')
     shop = replace_once(shop, 'const M=survivorNpcBasePrice(k,"buy",hb[k]),', 'const M=survivorTradePrice(e,survivorNpcBasePrice(k,"buy",hb[k]),"buy"),')
     shop = replace_once(shop, 'C=survivorNpcBasePrice(M,"buy",hb[M])*E', 'C=survivorTradePrice(e,survivorNpcBasePrice(M,"buy",hb[M]),"buy")*E')
+    shop = replace_once(shop, 'v.zeny>=M*C', 'zenyAvailable(v)>=M*C')
+    shop = replace_once(shop, 'if($.zeny<C)return;', 'if(zenyAvailable($)<C)return;')
+    shop = replace_once(shop, '$.zeny-=C,$.materials', 'if(!spendZeny($,C))return;$.materials')
     # Reuse the vendor's real price, card return and shared wallet paths.
     shop = replace_once(shop, 'function KU(a,e){', '''function KU(a,e,bag=false){
       const root=Xt("shop");
@@ -2975,12 +2983,12 @@ function survivorTradePrice(characterId,price,direction){
     armory = replace_once(armory, 'function VU(a){', 'function VU(a){const price=id=>survivorTradePrice(a,survivorNpcBasePrice(id,"buy",Ml),"buy");')
     armory = replace_once(armory, '<small>${d("Arma de inicio")}</small>',
                           '<small>${m===13158?"格林機槍":m===13160?"榴彈發射器":d("Arma de inicio")}</small>')
-    armory = replace_once(armory, 'l.zeny<Ml', 'l.zeny<price(m)')
+    armory = replace_once(armory, 'l.zeny<Ml', 'zenyAvailable(l)<price(m)')
     armory = replace_once(armory, 'Wd(Ml)} ${"Zeny"}</button>', 'Wd(price(m))} ${"Zeny"}</button>')
     armory = replace_once(armory, 'who:`<b>${Rl(e.name)}</b>`,price:`<b>${Wd(Ml)} ${"Zeny"}</b>`', 'who:`<b>${Rl(e.name)}</b>`,price:"依武器標示價格"')
     armory = replace_once(armory, 'price:`<b>${Wd(Ml)} ${"Zeny"}</b>`', 'price:`<b>${Wd(price(l))} Zeny</b>`')
-    armory = replace_once(armory, 'Pt().zeny<Ml', 'Pt().zeny<price(l)')
-    armory = replace_once(armory, 'c.zeny-=Ml', 'c.zeny-=price(l)')
+    armory = replace_once(armory, 'Pt().zeny<Ml', 'zenyAvailable(Pt())<price(l)')
+    armory = replace_once(armory, 'c.zeny-=Ml,c.inventory', 'if(!spendZeny(c,price(l)))return;c.inventory')
     source = source[:armory_start] + armory + source[armory_end:]
 
 
@@ -3769,7 +3777,7 @@ try{
                           "enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);enemy.hiddenUntil=survivorVisibleDeadline(game,enemy);")
     source = replace_once(source,"enemy.hiddenUntil = enemy.survivorConcealedUntil;",
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
-    source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
+    source += (capsule_dir / "survivor-sealed.mjs").read_text().replace('import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     source += "const depthGear="+json.dumps([w for w in frontier if w.get("series")],ensure_ascii=False)+";const frontierGear="+json.dumps([w for w in frontier if not w.get("series")],ensure_ascii=False)+";\n"
     source += "const shadowBook="+(capsule_dir / "survivor-shadow.json").read_text()+";\n"
     source += (capsule_dir / "survivor-shadow.mjs").read_text().split("\n",1)[1].replace("export function ", "function ").replace("export const ", "const ")
@@ -3832,7 +3840,7 @@ function survivorPersistRepair(wallet,heroes){
   return true;
 }
 """)
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";','').replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3921,6 +3929,7 @@ function survivorPersistRepair(wallet,heroes){
     apostles = {"27322":"魔神使徒阿哈特卡片","27323":"魔神使徒許乃任卡片"}
     card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
+    card_defs.extend('de(%s,"vt_%s","headgear",1,[]);' % (cid,cid) for cid in vt_cards)
     card_defs.append('de(27262,"raid_2564","accessory",1,[]);')
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
@@ -4159,7 +4168,7 @@ for (const [id, node] of Object.entries(Js)) {
               <button type="button" id="gear-front" aria-pressed="true">一般裝備</button>
               <button type="button" id="shadow-flip" aria-pressed="false">影子與時裝</button>
             </div>''')
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button><button class="tab-btn" data-mode="enchant">附魔</button><button class="tab-btn" data-mode="shadow">影子精煉</button><button class="tab-btn" data-mode="shadowEnchant">影子附魔</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">改造</button><button class="tab-btn" data-mode="enchant">附魔</button><button class="tab-btn" data-mode="shadow">影子精煉</button><button class="tab-btn" data-mode="shadowEnchant">影子附魔</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -4225,7 +4234,39 @@ for (const [id, node] of Object.entries(Js)) {
         #charpanel .grade-A{color:#824400;background:#fff0c5;border-color:#cf8b29}
         #charpanel .grade-B{color:#6534a2;background:#f4ebff;border-color:#ac83dc}
         #charpanel .grade-C{color:#13568d;background:#e5f3ff;border-color:#75aee0}
-        #cp-eq-list:has(.costume-grid){display:block}.costume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(87px,1fr));gap:4px}.costume-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:4px 0}.costume-tabs input{width:80px;flex:1;min-width:0}.costume-tabs .ro-btn,.costume-grid .ro-btn{padding:5px;font-size:13px;overflow-wrap:anywhere;white-space:normal;min-width:0}.costume-grid .ro-btn span{display:block;height:29px}
+        #costume-dialog{box-sizing:border-box;width:min(990px,96vw);height:min(740px,94dvh);max-width:none;max-height:none;margin:auto;padding:0;border:1px solid #7597da;border-radius:16px;background:#f4f7ff;color:#24375e;box-shadow:0 20px 64px #0b1d4d66;font:15px/1.45 system-ui;overflow:hidden}
+        #costume-dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+        #costume-dialog::backdrop{background:#0e1d42a1}
+        #costume-dialog header,#costume-dialog nav,#costume-dialog .costume-tabs{display:flex;align-items:center;gap:6px}
+        #costume-dialog header{background:linear-gradient(#5d85d2,#305598);color:white;padding:7px 14px;justify-content:space-between;font-size:17px}
+        #costume-dialog nav{padding:10px 14px}
+        #costume-dialog .ro-btn{min-width:0;padding:6px 10px;font-size:14px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+        #costume-dialog nav button,#costume-current .costume-tabs button{flex:1}
+        #costume-dialog [aria-pressed=true]{background:#305da9;color:white;opacity:1;border-color:#214477}
+        #costume-dialog section{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px;padding:0 14px 14px;min-height:0}
+        #costume-dialog aside,#costume-list{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+        #costume-dialog .costume-stage{background:radial-gradient(ellipse at 50% 78%,#fff 0%,#e1edff 60%,#ccdffd);display:grid;place-items:center;border-radius:12px;min-height:0;flex:0 1 260px}
+        #costume-dialog #cp-avatar{position:static;inset:auto;height:min(240px,31dvh);width:auto;max-width:100%;object-fit:contain;cursor:pointer}
+        #costume-dialog .costume-info{overflow:auto;background:white;border:1px solid #c8d8f3;padding:10px;border-radius:10px;flex:1;overflow-wrap:anywhere}
+        #costume-current>div+div,#costume-choice{margin-top:9px}
+        #costume-choice{border-top:1px solid #dde7f9;padding-top:9px}
+        #costume-choice button,#costume-current>div:not(.costume-tabs) button{margin:4px}
+        #costume-list input{flex:1;min-width:0;padding:8px;border:1px solid #9db9e7;background:white;color:#233963;border-radius:8px;font-size:16px}
+        #costume-list .costume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));align-content:start;overflow:auto;gap:7px;padding:2px 3px 6px;overscroll-behavior:contain}
+        #costume-list .costume-grid button{height:auto;min-height:68px;max-height:none;font-size:14px;padding:7px}
+        #costume-list .costume-grid button span{display:block;height:30px}
+        #costume-list .worn:after{content:" ✓";font-weight:bold}
+        @media(max-width:700px){
+          #costume-dialog{width:98vw;height:96dvh;font-size:13px}
+          #costume-dialog section{grid-template-columns:100%;grid-template-rows:min(28dvh,200px) minmax(0,1fr);gap:8px;padding:0 8px 8px}
+          #costume-dialog aside{display:grid;grid-template-columns:32% minmax(0,1fr);gap:5px}
+          #costume-dialog #cp-avatar{height:auto;width:100%}
+          #costume-dialog nav{padding:7px 8px}
+          #costume-dialog .costume-info{padding:6px}
+          #costume-dialog .ro-btn{padding:6px 4px;font-size:13px}
+          #costume-list .costume-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+          #costume-list .costume-grid button{font-size:13px;padding:7px 4px;min-height:78px}
+        }
         .material-cost{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;background:#fff4cd;border:1px solid #d1a34c;border-left:4px solid #b97a14;color:#70420a;border-radius:7px;margin:5px 0;padding:6px 9px;font-size:14px;line-height:1.4;font-weight:700}
         .material-cost img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}.material-cost span{margin-left:auto;white-space:nowrap}.material-cost.short{background:#fff0ef;color:#a01c1c;border-color:#ce4437}
         #smith-detail .enchant-slot{display:grid;gap:5px;margin:8px 0;padding:9px;border:1px solid #a7bdec;border-radius:9px;overflow-wrap:anywhere}#smith-detail .enchant-slot select{width:100%;min-width:0;max-width:100%}#smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:wrap;flex-shrink:0}
@@ -4987,6 +5028,8 @@ for (const [id, node] of Object.entries(Js)) {
     })
     for card_id, note in json.loads((ROOT / "scripts/survivor-map-card-notes.json").read_text()).items():
         asset_catalog["cards"][card_id]["description"] = [note]
+    for cid, info in vt_cards.items():
+        asset_catalog["cards"][cid] = {**info, "image":f"cards/{cid}.png", "vtShop":True}
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:

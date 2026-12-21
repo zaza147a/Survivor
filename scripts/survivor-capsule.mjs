@@ -1,3 +1,4 @@
+import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";
 import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
 import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
@@ -268,6 +269,22 @@ export function capsuleGearEffects(character,equipped,traits){
   const set=ref(450175)+ref(480076),boots=has(22202),cloak=has(480076);
   const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]).map(Number));
   const card=(...ids)=>ids.some(id=>cardIds.has(id));
+  // VT 朝聖祭 300915–300932, supplied TW descriptions. Base stat and host refine are separate conditions.
+  for(const {inst} of equipped){
+    const refined=Number(inst.refine>=12);
+    for(const id of inst.cards??[]){
+      switch(id){
+        case 300916:{
+          const count=Number(l>=99)+refined;
+          add(flat,"critical",3*count);add(rates,"criticalDamage",5*count);break;
+        }
+        case 300931:add(extra,"delay",(v>=99?3:0)+4*refined);break;
+        case 300932:add(rates,"hitDamage",5*(Number(d>=99)+refined));break;
+        case 300930:group("damageElement",5*(Number(s>=99)+refined));break;
+        case 300915:group("magicDamageElement",5*(Number(i>=99)+refined));break;
+      }
+    }
+  }
   // TWRO item_desc_twro 300220 and 300147. Count each set once.
   if(card(300220)&&card(300223))add(rates,"meleeDamage",8);
   if(card(300147)&&card(4089))pct(0,3);
@@ -1914,7 +1931,7 @@ function capsuleSave(next){
   Yo(next);
   const actual=Pt();
   if(JSON.stringify(actual.capsuleState)!==JSON.stringify(next.capsuleState)||
-    JSON.stringify(actual.raidMaterials)!==JSON.stringify(next.raidMaterials)||actual.zeny!==next.zeny||actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
+    JSON.stringify(actual.raidMaterials)!==JSON.stringify(next.raidMaterials)||actual.zeny!==next.zeny||(actual.zenyTokens??0)!==(next.zenyTokens??0)||actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
     throw Error("儲存失敗，請檢查瀏覽器空間後重試");
 }
 function capsuleStart(game){
@@ -1943,6 +1960,14 @@ const capsuleCosts=[10000000,30000000,50000000,100000000];
 function mineRecipes(item){
   return typeof survivorMineWeapons==="undefined"?[]:Object.values(survivorMineWeapons).filter(t=>t.fromId&&t.fromId===item.itemId);
 }
+function conversionRequiresRefine(item){
+  if(typeof au==="function"&&typeof Ae!=="undefined")return !!au(Ae[item.itemId]);
+  const base=baseGear.find(g=>g.id===item.itemId)??frontierById[item.itemId];
+  return !["頭中","頭下","飾品"].includes(base?.slot)&&item.itemId!==490088;
+}
+function conversionBlocked(item){
+  return conversionRequiresRefine(item)&&(!Number.isInteger(item.refine)||item.refine<10);
+}
 function capsulePlan(item,design,grading=false){
   const options=frontierRecipes(item.itemId);
   if(!grading&&options.length){
@@ -1958,6 +1983,7 @@ function capsulePlan(item,design,grading=false){
   const target=ltGear.find(g=>g.from===item.itemId)??depthGear.find(g=>g.from&&g.from===item.itemId);
   if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
   if(frontierById[item.itemId]?.series==="morocc")return null;
+  if(!Number.isInteger(item.refine)||item.refine<10)return null;
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
   if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
@@ -1969,8 +1995,8 @@ export function capsuleUpgrade(wallet,uid,worn,design){
   if(!plan)throw Error("這件裝備無法再提升");
   const updated={...item},next={...wallet,inventory:wallet.inventory.map(x=>x===item?updated:x)};
   if(plan.target){
+    if(conversionBlocked(item))throw Error("裝備須精煉至 +10 才可改造");
     if(plan.frontier){
-      if(!Number.isSafeInteger(item.refine)||item.refine<10)throw Error("侵蝕武器須精煉至 +10");
       if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
     }else if(plan.design){
       if(design!==plan.design)throw Error("請選擇對應設計圖");
@@ -1997,8 +2023,7 @@ export function capsuleUpgrade(wallet,uid,worn,design){
     updated.itemId=plan.target.id;
     updated.cards=Array.from({length:plan.target.sockets},(_,n)=>item.cards[n]??null);
   }else{
-    if(!Number.isSafeInteger(wallet.zeny)||wallet.zeny<plan.cost)throw Error("Zeny 不足");
-    next.zeny-=plan.cost;
+    if(!spendZeny(next,plan.cost))throw Error("Zeny 不足");
     updated.equipmentGrade=plan.grade;
   }
   return next;

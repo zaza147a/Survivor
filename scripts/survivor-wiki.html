@@ -180,7 +180,7 @@ function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m
 function mapPage(r){
  return hero(r,r.region+' · 主力 Lv.'+r.mainLevel+' · '+range(r),r.code+'　地圖配置','<img class="scene '+(r.code.startsWith("moc_prydn")?"nightmare":"")+'" src="'+r.atlas+'" alt="區域小地圖">')+
  (r.bossOnly?note('無小怪與局內強化。每隻 MVP 固定 1% 等機率抽取一件黑炎防具或黑龍戒指。'):title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k))))+
- title('終局首領')+(r.bossOnly?'<p>進場依序連戰，通關獲得黑炎龍 × 1。</p>':r.material?'<p>10 分鐘後依序連戰，通關固定獲得 '+r.material+' × 1。</p>':'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>')+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
+ title('終局首領')+(r.bossOnly?'<p>每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，七層共 7 顆。通關另獲得黑炎龍 × 1。</p>':r.material?'<p>10 分鐘後依序連戰，通關固定獲得 '+r.material+' × 1。</p>':'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>')+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
  title('本圖卡片')+grid([...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))].map(k=>tile('cards',k)));
 }
 function mobPage(r){
@@ -189,7 +189,7 @@ function mobPage(r){
  (r.black?note("固定 1% 隨機掉落 1 件，12 件等機率，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
  (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
- '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
+ '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.black?'擊敗本層 MVP 必得 1 顆 MVP 轉蛋。':r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="285" value="'+Math.min(285,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  (r.templateMob===20891?note('目前套用不明生物的技能組，起手至少間隔 8 秒（含 3 秒預警），原版技能待核實。'):'')+
  (r.actions.length?title(r.capsule?'首領技能':'普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
@@ -274,8 +274,8 @@ function itemPage(r){
  return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
  title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+(recipe?slotSummary(recipe):'')+
- (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「LT／邊界／異次元改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT／邊界／異次元改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
- (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
+ (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
+ (r.vtShop?title('取得方式')+'<p>天津卡片回收員 → 販賣卡片 · 每張 200,000,000 Zeny</p>':r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function enchantPage(r){
  return hero(r,'裝備附魔 · '+r.slot,'共 '+db.recipes[r.recipe].length+' 槽 · 至忽克連卸下裝備後依序附魔')+

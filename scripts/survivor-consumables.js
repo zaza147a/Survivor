@@ -55,7 +55,7 @@ function survivorMealSelector(c){
  const refresh=()=>{
   const meal=survivorMealByValue(Number(select.value));
   note.textContent=!meal?"":(meal.sticks?"另加 ATK、MATK、CRI 各 11。":"")+
-   (meal.cost?"錢包 "+Pt().zeny.toLocaleString()+" Zeny。再戰與離線逐場扣款，餘額不足時該場不吃。":"");
+   (meal.cost?"可用 "+zenyAvailable(Pt()).toLocaleString()+" Zeny（含代幣）。再戰與離線逐場扣款，現金不足自動兌換，餘額不足時該場不吃。":"");
  };
  select.onchange=()=>{survivorRememberExpedition(c.id,{meal:Number(select.value)});refresh()};
  refresh();
@@ -66,8 +66,7 @@ function survivorMealByValue(value){
 }
 function survivorTakeMeal(wallet,value){
  const meal=survivorMealByValue(value);
- if(!meal||!Number.isSafeInteger(wallet.zeny)||wallet.zeny<meal.cost)return;
- wallet.zeny-=meal.cost;
+ if(!meal||!spendZeny(wallet,meal.cost))return;
  return meal;
 }
 function survivorStartWithMeal(character,loadout,save,create){
