@@ -67,7 +67,7 @@ for(const aura of [false,true]){
    const p=upperProfile(g,rows[key],r);
    assert.equal(p.hits,-2);
    assert.equal(p.ranged,true);
-   assert.equal(p.ratio*100,aura?2625+2625*r:23125);
+   assert.ok(Math.abs(p.ratio*100-(aura?2625+(2625+.035*9987*2.5)*r:29365))<1e-8);
  }
 }
 const failures=[];
@@ -266,6 +266,30 @@ for(const [key,active,rank,chain] of [
  if(active)g.survivorRenewalBuffs.set("ro_ske_enchanting_sky",{until:Infinity});
  survivorUpperCast(g,{id:s.id,rank:5,mod:()=>({})},s,{e:target});
  assert.deepEqual(hits,[key,...chain].map(k=>rows[k].id));
+}
+// Compare damage sent to the combat pipeline before monster mitigation.
+// Same stats, no consumable SP in the live case, explicit zero in the old case.
+function spHit(key,old,aura=false){
+ const g=setup(key,aura),s=rows[key],enemy={x:40,y:0,Level:285},hits=[];
+ Object.assign(g.stats,{atk:10000,atkRanged:10000,maxHp:500000,vit:200});
+ Object.assign(g.stats.ext.renewalLoadout,{level:285,traitValues:{POW:120},traits:{patk:0}});
+ Object.assign(g,{hp:500000,player:{x:0,y:0},enemiesInRadius:()=>[enemy],damageEnemy:(_,n)=>hits.push(n)});
+ if(old){g.sp=0;g.stats.maxSp=0}else{delete g.sp;delete g.stats.maxSp}
+ upperStrike(g,{mod:()=>({})},s,s.max,[enemy],enemy,120,enemy);
+ assert.ok(hits.length,key);
+ return hits.reduce((a,b)=>a+b,0);
+}
+for(const key of ["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","DK_DRAGONIC_BREATH","SR_TIGERCANNON","SR_GATEOFHELL"]){
+ for(const aura of key==="DK_DRAGONIC_BREATH"?[false,true]:[false]){
+  const old=spHit(key,true,aura),now=spHit(key,false,aura);
+  console.log("SP_COMPARE",key,aura,old,now);
+  const reference={
+   RK_DRAGONBREATH:[467400,584063],RK_DRAGONBREATH_WATER:[467400,584063],
+   DK_DRAGONIC_BREATH:aura?[26291250,27287453]:[19063700,19775100],
+   SR_TIGERCANNON:[10701300,10809971],SR_GATEOFHELL:[1427850,1458354]
+  };
+  assert.deepEqual([old,now],reference[key],key);
+ }
 }
 function strike(key){
  const g=setup(key,false),s=rows[key];
@@ -994,7 +1018,11 @@ for(const [radiance,cast,key] of [
  g.manualDestructUntil=4;
  assert.equal(survivorUpperCast(g,w,destruct,survivorUpperAim(g,w,destruct)),true);
  assert.equal(g.survivorMado,"off");
- assert.equal(hits.at(-1),21111+Math.floor(4*12*84*237/100));
+ assert.equal(hits.at(-1),21111+Math.floor(4*12*(84+802)*237/100));
+ delete g.sp;delete g.stats.maxSp;
+ g.survivorMado="on";g.manualDestructUntil=4;
+ assert.equal(survivorUpperCast(g,w,destruct,survivorUpperAim(g,w,destruct)),true);
+ assert.equal(hits.at(-1),21111+Math.floor(4*12*(84+9661)*237/100));
 }
 
 {

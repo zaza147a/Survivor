@@ -4966,9 +4966,18 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
            damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
          const weapon={id,rank,element:"neutral",mod:()=>({dmg:0})};
          assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true);
-         const expected=id==="chain_combo"?(250+50*rank)*(fist?2:1):id==="combo_finish"?650+230*rank:id==="finger_offensive"?900+300*rank:1050+150*rank;
+         const expected=id==="chain_combo"?(250+50*rank)*(fist?2:1):id==="combo_finish"?650+230*rank:id==="finger_offensive"?900+300*rank:102730+150*rank;
          assert.equal(hits.length,1);assert.equal(hits[0].damage,expected);
-         if(id==="asura_strike")assert.equal(hits[0].hit.ignoreDefense,true);
+         if(id==="asura_strike"){
+           assert.equal(hits[0].hit.ignoreDefense,true);
+           game.stats.atk=10000;
+           for(const [sp,ratio] of [[undefined,1024.8],[0,8],[60000,5000]]){
+             game.sp=sp;
+             assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true);
+             assert.equal(hits.at(-1).damage,Math.round(10000*ratio)+250+150*rank);
+             assert.equal(game.sp,sp);
+           }
+         }
          if(id==="chain_combo"||id==="combo_finish"){
            game.time+=3;
            assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true);

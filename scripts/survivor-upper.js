@@ -434,7 +434,7 @@ function survivorUpperDescription(s,r){
   EM_ELEMENTAL_INTEGRATION:"普攻命中時有 25% 機會追加 3 段魔法。可在場內切換已學屬性，對應高階精靈每段另加 700%。",
   NW_P_F_I:"使用槍械時 P.ATK +"+(r+2)+"。",
   NW_INTENSIVE_AIM:"進場 10 層。瞄準增傷技一次消耗全部層數，每 0.5 秒恢復 1 層，最多 10 層。戰術重定位成功後立即補滿。",
-  NC_SELFDESTRUCTION:"僅限手動。解除魔導機甲，造成當前 HP 加上（技能等級 + 1）×（主體改造等級 + 8）× VIT 的範圍傷害。後項於 Base 100 以上依等級調整，SP 以 0 計。",
+  NC_SELFDESTRUCTION:"僅限手動。解除魔導機甲，造成當前 HP 加上（技能等級 + 1）×（主體改造等級 + 8）×（VIT + SP）的範圍傷害。後項於 Base 100 以上依等級調整，估算 SP "+survivorDamageSp.meister+"。",
   RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
   RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
   RL_HAMMER_OF_GOD:"消耗全部硬幣。每枚增加 150 個百分點，主目標有血色烙印時每枚增加 400 個百分點，再依 Base 等級調整。",
@@ -529,7 +529,7 @@ function survivorUpperDescription(s,r){
  if(profile){
   const [fixed,step,scale]=profile;
   if(k==="IQ_THIRD_FLAME_BOMB")parts.push("每段物理（最大 HP ÷ 5 無條件捨去 + "+650*r+" + POW × 10）% × Base 等級 ÷ 100，可直接施放");
-  else if(k==="SR_TIGERCANNON")parts.push("物理（最大 HP × "+(10+2*r)+"% + 最大 SP × "+(5+r)+"%）÷ 4，依 Base 等級調整。無 SP 時以 0 計");
+  else if(k==="SR_TIGERCANNON")parts.push("物理（最大 HP × "+(10+2*r)+"% + 最大 SP × "+(5+r)+"%）÷ 4，依 Base 等級調整。估算 SP "+survivorDamageSp.inquisitor);
   else if(k==="SR_WINDMILL")parts.push("物理（Base 等級 + DEX）%，依 Base 等級調整");
   else if(k==="SR_RIDEINLIGHTNING")parts.push("每段物理 "+40*r+"%，拳套改為 "+90*r+"%，依 Base 等級調整");
   else if(k==="GN_CART_TORNADO")parts.push("計算機固定倍率 2250% + 向下取整〔10500 ÷（150 − 總 STR）〕%，STR 最高計 120，滿載且改良 Lv.5");
@@ -541,9 +541,9 @@ function survivorUpperDescription(s,r){
   else if(k==="AG_CRIMSON_ARROW")parts.push("火屬性 "+400*r+"% + SPL × 3，爆炸 "+750*r+"% + SPL × 5，依 Base 等級調整");
   else if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
   else if(k==="RK_WINDCUTTER")parts.push("雙手劍每擊 "+250*r+"% × 2，矛為遠距 "+400*r+"% × 1，其他武器 "+300*r+"% × 1，依 Base 等級調整");
-  else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，尚無可消耗的 SP，SP 項為 0");
+  else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，估算 SP "+survivorDamageSp.dragon);
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
-  else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
+  else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。估算最大 SP "+survivorDamageSp.dragon);
   else if(k==="TR_ROSEBLOSSOM")parts.push("首擊 "+(200+2000*r)+"%，0.5 秒後範圍傷害 "+(250+2800*r)+"%。混聲烙印期間兩段各增加 "+200*r+" 個百分點。依 CON、舞台禮儀與 Base 等級調整");
   else if(k==="TR_SOUNDBLEND")parts.push("標記敵人 "+upperDuration(s,r)+" 秒，期間強化指定樂舞技能，每次施放各自在標記期滿時造成（"+120*r+" + SPL × 5）% 魔法傷害，依 Base 等級調整");
   else if(k==="KO_BAKURETSU")parts.push("依 DEX、投擲修練、Base 與 Job 等級計算");
@@ -564,7 +564,7 @@ function survivorUpperDescription(s,r){
   if(k==="WL_FROSTMISTY")parts.push("命中後 10 秒內強化凍僵術");
   if(k==="WL_JACKFROST")parts.push("寒冰濃霧標記期間改為 "+(1200+600*r)+"%，依 Base 等級調整");
   if(k==="SR_TIGERCANNON")parts.push("另加 "+240*r+" + 目標等級 × 40");
-  if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，無目前 SP 時 SP 項為 0");
+  if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，另加估算 SP "+survivorDamageSp.inquisitor+" × "+(1+Math.floor(r/5)));
   if(k==="SR_GENTLETOUCH_QUIET")parts.push("另加 DEX，未開放沉默");
   if(k==="SR_SKYNETBLOW")parts.push("另加 AGI ÷ 6 無條件捨去");
   if(k==="SR_EARTHSHAKER")parts.push("等級調整後另加 STR × 2");
@@ -1272,7 +1272,7 @@ function upperBreath(g,r){
  const training=g.loadout.survivorPassiveRanks?.ro_rk_dragontraining??0;
  // Solo has no consumable SP pool. Avoid applying P.ATK and Dragon Training twice.
  const patk=1+(ctx.traits?.patk??0)/100;
- return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??0)/4))*r*upperLevel(g)/100*
+ return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
@@ -1453,7 +1453,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SS_KAGENOMAI":value+=70*r*learned("SS_KAGEGARI");break;
   case "SS_KAGEGISSEN":value+=150*r*learned("SS_KAGENOMAI");break;
   case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
-  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??0)*(.05+.01*r))*.25;break;
+  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
   case "WL_SOULEXPANSION":case "WL_DRAINLIFE":return (value+stats.int)*level/10000;
   case "WL_CHAINLIGHTNING":return value*level/10000+8;
@@ -1502,7 +1502,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_RISING_SUN":case "SKE_RISING_MOON":case "SKE_SUNSET_BLAST":case "SKE_STAR_CANNON":
    return renewal(value+5*r*learned("SKE_SKY_MASTERY"));
   case "DK_DRAGONIC_BREATH":{
-   const sp=stats.maxSp??0,hp=survivorSkillMaxHp(stats);
+   const sp=stats.maxSp??survivorDamageSp.dragon,hp=survivorSkillMaxHp(stats);
    if(upperActive(g,"DK_DRAGONIC_AURA"))return (50+(350+.0175*hp+.035*sp)*r+10*(ctx.traitValues?.POW??0))*level/10000;
    return Math.ceil((value+Math.floor(hp/8)+Math.floor(sp/4))*level/100)/100;
   }
@@ -1679,7 +1679,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
-   if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??0)*(1+Math.floor(r/5)));
+   if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
@@ -1929,7 +1929,7 @@ function survivorUpperCast(g,w,s,aim){
   if(!(g.manualDestructUntil>g.time))return false;
   g.manualDestructUntil=0;
   const ctx=g.stats.ext.renewalLoadout,level=upperLevel(g);
-  const raw=(r+1)*((ctx.upperRanks?.ro_nc_mainframe??0)+8)*g.stats.vit;
+  const raw=(r+1)*((ctx.upperRanks?.ro_nc_mainframe??0)+8)*(g.stats.vit+(g.sp??survivorDamageSp.meister));
   const damage=g.hp+(level>100?Math.floor(raw*level/100):raw);
   const {x,y}=g.player,radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
   for(const e of g.enemiesInRadius(x,y,radius))if(!e.dead&&!e.removed&&(!g.walk?.lineClear||g.walk.lineClear(x,y,e.x,e.y)))

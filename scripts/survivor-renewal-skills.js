@@ -74,7 +74,7 @@ const survivorNativeDescriptions = {
   potion_pitcher: "投擲藥水回復生命。",
   call_spirits: "聚集氣彈。",
   fury: "爆氣提升暴擊 7.5＋2.5 × 技能等級，持續 180 秒。",
-  asura_strike: "對單一目標造成無屬性重擊，無視防禦與迴避。傷害依 ATK 與技能等級計算，SP 消耗為 0。",
+  asura_strike: "對單一目標造成無屬性重擊，無視防禦與迴避。傷害依 ATK 與技能等級計算，估算 SP "+survivorDamageSp.inquisitor+"，SP 消耗為 0。",
   combo_finish: "猛龍誇強可直接施放。",
   chain_combo: "連環全身掌可直接施放。",
   finger_offensive: "消耗氣彈遠距離攻擊。",
@@ -3717,7 +3717,7 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
-// User-approved ROCalculator ZERO ratios; Asura omits SP. Source timing remains pinned Renewal.
+// User-approved ROCalculator ZERO ratios; Asura SP term and cap from 1c330583 asurastrike.cpp. Source timing remains pinned Renewal.
 function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   const id=weapon.id, mod=weapon.mod(game), player=game.player;
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
@@ -3734,7 +3734,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   if(id==="chain_combo")deal(target,atk*(250+50*rank)/100*(fist?2:1)*spirit,fist?6:4);
   else if(id==="combo_finish")deal(target,atk*(450+230*rank+5*(game.stats.str??0))/100*spirit);
   else if(id==="finger_offensive")deal(target,atk*(900+300*rank)/100,5);
-  else if(id==="asura_strike")deal(target,atk*8+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
+  else if(id==="asura_strike")deal(target,atk*Math.min(500000,800+10*(game.sp??survivorDamageSp.inquisitor))/100+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
   else {
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
     if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,{x,y},"str_holyhit",duration,undefined,false,survivorAreaScale(game,weapon));
