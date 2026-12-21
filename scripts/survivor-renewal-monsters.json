@@ -54061,6 +54061,9 @@
       "Modes": {},
       "RaceGroups": {},
       "AegisName": "CH1_WA",
+      "FrontierWeapons": [
+        580086
+      ],
       "Name": "M.WA-5598",
       "AttackRange": 2,
       "SkillRange": 10,
@@ -54787,6 +54790,9 @@
       "Modes": {},
       "RaceGroups": {},
       "AegisName": "CH1_WA_1",
+      "FrontierWeapons": [
+        580086
+      ],
       "Name": "M.WA-0001",
       "AttackRange": 2,
       "SkillRange": 10,

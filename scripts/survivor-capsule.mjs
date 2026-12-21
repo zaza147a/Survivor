@@ -1814,7 +1814,7 @@ export function capsuleFrontierActive(game,ctx){
   const mastered=id=>ctx.upperRanks?.[id]>=5;
   if(set.job==="elemental_master")return active("ro_so_spellfist")&&game.loadout?.survivorAttackRanks?.napalm>=10&&["firebolt","coldbolt","lightning"].some(id=>game.loadout.survivorAttackRanks[id]>0);
   if(set.job==="night_watch")return active("ro_nw_hidden_card");
-  if(set.job==="troubadour")return active("ro_tr_mystic_symphony");
+  if(set.job==="troubadour"||set.job==="trouvere")return active("ro_tr_mystic_symphony");
   if(set.job==="biolo")return active("ro_bo_researchreport")&&mastered("ro_bo_explosive_powder");
   if(set.job==="sky_emperor")return active("ro_ske_enchanting_sky")&&mastered("ro_ske_sky_sun")&&mastered("ro_ske_sunset_blast");
   return game.capsuleUntil?.frontierSet>game.time;
@@ -1832,7 +1832,7 @@ export function capsuleProcStats(game,stats,traitFn){
   if(active("recordBook"))affinity.resistClass={...affinity.resistClass,normal:(affinity.resistClass?.normal??0)+15};
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
-  const skillWeapons=weapon||["cardinal","troubadour","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
   if(weapon){
     const n=weapon.refine;
     switch(weapon.id){
@@ -1858,7 +1858,7 @@ export function capsuleProcStats(game,stats,traitFn){
       case "elemental_master":
         capsuleMerge(skillWeapons.skills,{MG_NAPALMBEAT:75*n,MG_SOULSTRIKE:7*n});
         capsuleMerge(skillWeapons.cooldowns,{MG_NAPALMBEAT:2000});break;
-      case "troubadour":
+      case "trouvere":case "troubadour":
         capsuleMerge(skillWeapons.cooldowns,{WM_SEVERE_RAINSTORM:-1500});
         capsuleMerge(skillWeapons.skills,{TR_ROSEBLOSSOM:20,WM_SEVERE_RAINSTORM:150+75*n});
         capsuleMerge(rates,{hitDamage:2*n,rangedDamage:8*n});break;

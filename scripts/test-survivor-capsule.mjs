@@ -958,8 +958,8 @@ import frontierItems from "./survivor-frontier.json" with {type:"json"};
 import frontierMobs from "./survivor-renewal-monsters.json" with {type:"json"};
 test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   const rows=Object.values(frontierMobs.monsters).filter(m=>m.FrontierWeapons);
-  assert.equal(rows.length,26);
-  for(const [a,b,pool] of [[22510,22528,[700117,810048]],[22520,22546,[570086]],[22517,22543,[620038]]]){
+  assert.equal(rows.length,28);
+  for(const [a,b,pool] of [[22510,22528,[700117,810048]],[22520,22546,[570086]],[22523,22549,[580086]],[22517,22543,[620038]]]){
     for(const id of [a,b])assert.deepEqual(frontierMobs.monsters[id].FrontierWeapons,pool);
   }
   assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
@@ -975,7 +975,7 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
 });
 test("Fourteen selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
   const weapons=frontierItems.filter(w=>w.hat);
-  assert.equal(weapons.length,14);
+  assert.equal(weapons.length,15);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
     assert.equal(result.wallet.inventory[0].itemId,hat);

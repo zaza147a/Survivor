@@ -2176,5 +2176,159 @@
     "jobs": [
       "gunslinger"
     ]
+  },
+  {
+    "id": 580086,
+    "name": "被侵蝕的鞭子",
+    "slot": "鞭子",
+    "sockets": 2,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "note": "被無秩序且異質魔力侵蝕的鞭子。無法發揮任何能力。",
+    "grades": [],
+    "subtype": "Whip",
+    "atk": 50,
+    "matk": 0,
+    "jobs": [
+      "dancer"
+    ]
+  },
+  {
+    "id": 580087,
+    "name": "邊界舞靈皮鞭",
+    "slot": "鞭子",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "note": "施放充分次元魔力完成改造的鞭子。P.ATK+5、節奏射擊傷害+5%。精煉每+2， ATK+25、ATK+1%。精煉每+3，節奏射擊傷害+5%。精煉+9時，P.ATK+7、遠距離物理傷害+15%。精煉+11時，節奏射擊傷害再+15%。精煉+12時，節奏射擊傷害再+20%、玫瑰箭矢傷害+25%。搭配「邊界符文冠冕(天籟頌者&樂之舞靈)」時，玫瑰箭矢傷害+25%、命中物理傷害+15%。",
+    "grades": [
+      "P.ATK+7、遠距離物理傷害+10%。",
+      "節奏射擊傷害+10%。",
+      "命中物理傷害+15%。",
+      "精煉每+2， P.ATK+3。"
+    ],
+    "subtype": "Whip",
+    "atk": 250,
+    "matk": 0,
+    "jobs": [
+      "dancer"
+    ],
+    "upper": "trouvere",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "special.patk",
+        3,
+        4,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        5,
+        0
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.TR_RHYTHMSHOOTING",
+        10,
+        2
+      ],
+      [
+        "extra.skills.TR_ROSEBLOSSOM",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.TR_ROSEBLOSSOM",
+        25,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        5,
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "crown",
+        0
+      ],
+      [
+        "special.patk",
+        7,
+        1
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        3
+      ],
+      [
+        "rates.rangedDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        1
+      ]
+    ],
+    "hat": 400986,
+    "fromId": 580086,
+    "crown": 400986
   }
 ]

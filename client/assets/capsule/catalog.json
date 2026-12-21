@@ -1656,5 +1656,15 @@
     "resource": "temporary_800042",
     "item": "bfd7a802bb1b264062503cc2b6512d4bba8e93b911bf45d0fdfc09315f7c9ec0",
     "collection": "2547eb24629d27b96e0f4a58950b0e65216b30b60691f4e59d950ff31e12a298"
+  },
+  "580086": {
+    "resource": "Encroached_Whip",
+    "item": "c69dc56e414624006fccd4e8c7adcfc7c60273421a7d8b5448dc10054d7e4ff4",
+    "collection": "782b1ec2d22c698ccba4ab1c94aa76a28102cf6793f27223f713d095d3858b29"
+  },
+  "580087": {
+    "resource": "Frontier_TR_Rope",
+    "item": "244e506bf65fc7ef3003579f7b0468e45ae99d1a527cf74b62cc83998c7ed05c",
+    "collection": "8465e6bd8c94aa9c2a3d98e65fe46e8099dd09144d027e76cdd718741345cf7c"
   }
 }

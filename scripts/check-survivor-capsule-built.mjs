@@ -692,7 +692,7 @@ export function verifyPrizeCombat(q,app,events,map){
             }
             cast(key);
             assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);
-          }else if(upper==="elemental_master"||upper==="troubadour"){
+          }else if(upper==="elemental_master"||upper==="troubadour"||upper==="trouvere"){
             const buff=upper==="elemental_master"?"ro_so_spellfist":"ro_tr_mystic_symphony";
             proxy.loadout={survivorAttackRanks:{napalm:10,firebolt:1}};
             const active=()=>q.capsuleFrontierActive(proxy,proxy.stats.ext.renewalLoadout);

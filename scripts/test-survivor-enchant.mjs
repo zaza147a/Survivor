@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,226);
+  assert.equal(Object.keys(book.targets).length,227);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -276,7 +276,7 @@ test("九職邊界及時間次元冠冕逐槽升滿，寶石全十級",()=>{
  }
 });
 test("邊界武器依序消耗三個零件，第三槽可重選第二槽同一能力",()=>{
- for(const itemId of [600071,530072,590107,610085,510192,640064,560081,700119,540111]){
+ for(const itemId of [600071,530072,590107,610085,510192,640064,560081,700119,540111,570087,580087]){
   let w={inventory:[{uid:"b",itemId}],raidMaterials:{6752:3}};
   const slots=enchantSlots(w.inventory[0]);
   assert.equal(slots.length,3);assert.deepEqual(slots[1],slots[2]);
