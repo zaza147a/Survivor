@@ -4552,8 +4552,7 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
-    asset_catalog["cards"]["27262"] = {"name":"狄瓦伊卡片", "image":"cards/sealed-back.png",
-        "description":["無屬性、暗屬性魔法傷害 +20%。"]}
+    asset_catalog["cards"]["27262"] = {"name":"狄瓦伊卡片", "image":"cards/sealed-back.png", "description":[]}
     for cid, name in (captain_cards | apostles).items():
         asset_catalog["cards"][cid]={"name":name,"image":f"cards/{cid}.png","description":[]}
     for row in sealed_meta:

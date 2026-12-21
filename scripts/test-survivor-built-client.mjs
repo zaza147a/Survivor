@@ -2287,7 +2287,7 @@ function verifyStartingCombatAndMonsterStats() {
       const entry=manifest.cards[card],record=q.survivorOriginalCards[card];
       assert.ok(record?.Script&&existsSync(new URL(entry.image,prefix)),"Missing script or art "+card);
       assert.match(entry.name,/卡片$/);
-      assert.ok(entry.description.length&&!entry.description.some(line=>/其他效果依|Compound on|Weight:/.test(line)));
+      assert.ok(entry.description.length&&!entry.description.some(line=>/其他效果依|Compound on|Weight:/.test(line)),entry.name+" #"+card);
       assert.deepEqual(q.survivorCardLines(card).map(line=>line.text(1)),entry.description);
       for(const key of Object.keys(record.Locations))assert.equal(q.Zt[card].compound,slots[key],"Slot "+card);
       const wrong=gear(openGear.find(i=>q.ig(i,2)&&q.LE(q.Ae[i].slot)!==q.Zt[card].compound));
