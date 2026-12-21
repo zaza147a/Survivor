@@ -30,14 +30,34 @@ try{
   assert.equal(await rows.locator('i[data-rank="MVP"]').count(),await rows.count());
   for(const tab of ['classes','skills']){
    await p.locator('nav a[href="#'+tab+'"]').click();
-   for(const [stage,n] of [['一轉',9],['二轉',15],['進階二轉',8],['三轉',9],['四轉',9]]){
+   for(const [stage,n] of [['一轉',10],['二轉',18],['進階二轉',10],['三轉',11],['四轉',14]]){
     await facet(stage);
-    if(tab==='classes')assert.equal(await rows.count(),n);
+    if(tab==='classes'){
+      assert.equal(await rows.count(),n);
+      for(const job of ['shiranui','shinkiro','hyper_novice']){
+       assert.equal(await p.locator('#results a[href="#classes/'+job+'"]').count(),Number(stage==='四轉'));
+      }
+      assert.deepEqual(await p.locator('#curve option').allTextContents(),['本職','進階一轉','進階二轉','三轉','四轉']);
+    }
     else{
      const count=await p.evaluate(stage=>Object.values(db.skills).filter(r=>r.jobs.some(j=>db.classes[j].stage===stage)).length,stage);
      assert.equal(await rows.count(),count);
     }
     await check();
+   }
+   if(tab==='classes'){
+    for(const job of ['shiranui','shinkiro','hyper_novice']){
+     await p.locator('#results a[href="#classes/'+job+'"]').click();
+     await p.waitForSelector('.path a.active[href="#classes/'+job+'"]');
+     assert.equal(await p.locator('#curve').inputValue(),'sky_emperor');
+     assert.equal(await p.locator('#baseLv').inputValue(),'200');
+     assert.equal(await p.locator('#baseLv option').last().getAttribute('value'),'284');
+     const cost=await p.locator('#cost').innerText();
+     await p.locator('#curve').selectOption('star_emperor');
+     assert.equal(await p.locator('#baseLv').inputValue(),'99');
+     await p.locator('#curve').selectOption('');
+     assert.equal(await p.locator('#cost').innerText(),cost);
+    }
    }
    if(tab==='skills'){
     await p.locator('#filter').selectOption({label:'天帝'});
@@ -57,7 +77,9 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),179);
+  assert.equal(await rows.count(),185);
+  for(const id of [400537,400983,540081,550130,550156,550176])
+   assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
   assert.equal(await p.locator('.recipe[open] section').count(),10);

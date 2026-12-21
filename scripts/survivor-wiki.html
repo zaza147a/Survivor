@@ -330,7 +330,7 @@ function classPage(r){
  return hero(r,r.stage,r.parent?'前置職業　'+db.classes[r.parent].name+' '+(r.gate||'Job Lv.40'):'創角時可選擇 · 起始 Job Lv.11')+
  (r.gate?note('請在角色職業頁配點，轉職由城鎮的轉職天使辦理。'):'<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>')+
  jobPath(id)+(next.length?grid(next.map(([k,j])=>tile('classes',k,j.gate||'Job Lv.40 可轉職'))):'')+
- title('升級所需經驗')+'<div class="line"><label>職階 <select id="curve"><option value="">本職</option><option value="highFirst">進階一轉</option><option value="highSecond">進階二轉</option><option value="star_emperor">三轉／拳皇</option><option value="sky_emperor">四轉／天帝</option></select></label><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
+ title('升級所需經驗')+'<div class="line"><label>職階 <select id="curve"><option value="">本職</option><option value="highFirst">進階一轉</option><option value="highSecond">進階二轉</option><option value="star_emperor">三轉</option><option value="sky_emperor">四轉</option></select></label><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
  title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
 }
 function skillPage(r){
@@ -379,9 +379,10 @@ function controls(r){
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){
-   const curve=$('#curve');curve.value=r.curve||'';
+   const curve=$('#curve'),nativeCurve=r.stage==='四轉'?'sky_emperor':r.curve;
+   curve.value=db.curves[nativeCurve]?nativeCurve:'';
    curve.onchange=()=>{
-     const key=curve.value||r.curve,costs=db.curves[key]||r.costs;
+     const key=curve.value||nativeCurve,costs=db.curves[key]||r.costs;
      const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(costs[$('#jobLv').value-1])+' EXP';
      const start=key==='sky_emperor'?200:key==='star_emperor'?99:1;
      const cap=start===200?285:start===99?200:99;

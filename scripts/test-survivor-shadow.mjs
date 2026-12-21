@@ -189,3 +189,55 @@ test("general and exchange items at every refine level",()=>{
    for(const k of ["defRace","mdefRace"])assert.equal(pair.extra.pen[k]?.all??0,r===10?200:0);
  }
 });
+test("聖潔與光芒雙石三條必成、保留精煉、各槽扣款與實際套用",()=>{
+ for(const id of [24882,1270049]){
+  const w={raidMaterials:{1001253:30},capsuleState:{shadowStock:{[id+"-10"]:1}}},current=()=>shadowStock(w,c)[0];
+  assert.throws(()=>shadowEnchant(w,c,current(),2,"POW +5"));
+  for(const [i,label] of ["ATK +15","P.ATK +5","對首領魔物物理傷害% +10"].entries()){
+   shadowEnchant(w,c,current(),i,label);
+   assert.equal(w.raidMaterials[1001253],[25,15,0][i]);
+  }
+  const item=current(),fx=capsuleGearEffects(c,[],{}),plain=effects([id]);
+  assert.equal(item.r,10);assert.equal(item.lines.length,3);
+  shadowApply(c,[item],fx);
+  assert.equal(fx.extra.atk-(plain.extra.atk??0),15);
+  assert.equal(fx.special.patk-(plain.special.patk??0),5);
+  assert.equal(fx.affinity.damageClass.boss-(plain.affinity.damageClass?.boss??0),10);
+  assert.equal(shadowOptions(item,2).length,12);
+  shadowEnchant(w,c,current(),1,null);assert.equal(current().lines[2],item.lines[2]);
+  assert.throws(()=>shadowEnchant(w,c,current(),1,"POW +5"));
+ }
+});
+test("職業咒語新滿值與舊存檔並存，非石頭不開第三槽",()=>{
+ for(const [id,d] of Object.entries(book)){
+  if(d.ball!=="clear"&&d.ball!=="dawn")assert.equal(shadowOptions({id,r:10},2).length,0);
+  if(d.group!=="job4"&&d.ball!=="master")continue;
+  assert.equal(shadowOptions({id,r:10},1).filter(x=>x.cost===10&&x.n===5).length,12);
+  if(d.group==="job4"){
+   const fx=capsuleGearEffects(c,[],{});shadowApply({...c,level:285,upperJob:d.job},[{id:+id,r:0,lines:[null,"RES +15"]}],fx);
+   assert.equal(fx.special.res,15);
+  }
+ }
+});
+test("一般影子套裝、全能與無極逐件驗證兩欄滿值、扣費、精煉和效果",()=>{
+ const ids=[24339,24340,24386,24733,24661,24662,24663,24664,24665,24666,24667,24668,24675,24676,24677,24678,24679,24680,24681,24682,24763,24764,24765,24766];
+ for(const id of ids){
+  const w={raidMaterials:{1001253:15},capsuleState:{shadowStock:{[id+"-10"]:1}}},item=()=>shadowStock(w,c)[0];
+  const first=shadowOptions(item(),0),second=shadowOptions(item(),1);
+  assert.equal(first.filter(x=>x.paths.length).length,20);
+  assert.ok(first.every(x=>x.cost===5)&&second.every(x=>x.cost===10));
+  assert.deepEqual(second.map(x=>x.label),["C.RATE +5","H.PLUS +10","POW +5","CON +5","WIS +5","SPL +5","CRT +5","STA +5","P.ATK +2","S.MATK +2","RES +15","MRES +15"]);
+  assert.deepEqual(shadowOptions(item(),2),[]);
+  assert.throws(()=>shadowEnchant(w,c,item(),1,"RES +15"));
+  shadowEnchant(w,c,item(),0,"ATK +15");
+  assert.equal(w.raidMaterials[1001253],10);
+  assert.throws(()=>shadowEnchant(w,c,item(),1,"RES +5"));
+  shadowEnchant(w,c,item(),1,"RES +15");
+  assert.equal(w.raidMaterials[1001253],0);
+  assert.equal(item().r,10);
+  const fx=capsuleGearEffects(c,[],{}),plain=effects([id]);
+  shadowApply(c,[item()],fx);
+  assert.equal(fx.extra.atk-(plain.extra.atk??0),15);
+  assert.equal(fx.special.res-(plain.special.res??0),15);
+ }
+});

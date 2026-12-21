@@ -1559,3 +1559,44 @@ test("光輝套裝檢查雙 A、精煉總和、技能與副手",()=>{
  assert.equal(fx([401391,550215],{ro_ag_destructive_hurricane:5}).affinity.magicDamageRace.all,30);
  assert.equal(fx([401393,500159],{ro_hn_shield_chain_rush:10}).extra.radiance,500159);
 });
+
+import {recyclerPools,recyclerDraw} from "./survivor-sealed.mjs";
+test("BOSS 碎片排除 MVP，副本與野外王卡可混搭，獎品限野外",()=>{
+ const mob=(Id,mvp,...ids)=>({Id,Class:"Boss",Modes:{Mvp:mvp},Drops:ids.map(Item=>({Item}))});
+ const ms=[mob(1,false,41,42,4480),mob(2,true,42),mob(3,true,43),mob(4,true,44),mob(5,true,42),mob(6,true)];
+ const items=Object.fromEntries([41,42,43,44,4480].map(Id=>[Id,{Id,category:"card"}]));
+ const pools=recyclerPools(ms,items,new Set([2,4,5,6]),()=>true);
+ assert.deepEqual(pools.boss,[41]);assert.deepEqual(pools.field,[42,44]);
+ const w={capsuleState:{shards:50,misses:149},cards:{41:5,42:2,43:5,4480:5}};
+ const b=recyclerDraw(w,pools);
+ assert.deepEqual(b.wallet.capsuleState,{shards:0,misses:149});assert.equal(b.wallet.cards[41],6);
+ assert.throws(()=>recyclerDraw(b.wallet,pools));
+ const a=recyclerDraw(w,pools,[[42,2,2],[43,3,5]],()=>.999,42);
+ assert.deepEqual(a.wallet.cards,{41:5,43:2,44:1,4480:5});assert.equal(a.wallet.capsuleState.shards,50);
+ assert.equal(recyclerDraw(w,pools,[[43,5,5]],()=>0,42).prize.id,42);
+ for(const entries of [[],[[43,4,5]],[[43,5,6]],[[41,5,5]],[[4480,5,5]],[[43,2,5],[43,3,5]],[[43,5,5],[42,1,2]]])
+   assert.throws(()=>recyclerDraw(w,pools,entries,()=>0,42));
+ assert.throws(()=>recyclerDraw(w,{...pools,field:[]},[[43,5,5]]));
+ assert.deepEqual(w.cards,{41:5,42:2,43:5,4480:5});
+});
+
+test("野外 MVP 大獎每抽 20%，換卡保留，獨立第五次必中",()=>{
+ const pools={field:[1,2,3],inputs:new Set([9])};
+ const start={cards:{9:25},capsuleState:{misses:74,shards:99,target:777}};
+ const draw=(w,target,r)=>recyclerDraw(w,pools,[[9,5,w.cards[9]]],()=>r,target);
+ assert.throws(()=>draw(start,null,0));assert.throws(()=>draw(start,9,0));
+ let w=start;
+ for(let i=0;i<4;i++){
+  const t=i%2+1,result=draw(w,t,.2);
+  assert.notEqual(result.prize.id,t);w=result.wallet;
+  assert.equal(w.capsuleState.mvpExchangeMisses,i+1);
+ }
+ const fifth=draw(w,3,.999999);
+ assert.equal(fifth.prize.pity,true);assert.equal(fifth.prize.id,3);
+ assert.deepEqual(fifth.wallet.capsuleState,{...start.capsuleState,mvpExchangeTarget:3,mvpExchangeMisses:0});
+ assert.equal(draw(w,1,.3).prize.id,1);
+ const counts=[0,0,0,0];
+ for(let i=0;i<1000;i++)counts[draw(start,2,(i+.5)/1000).prize.id]++;
+ assert.deepEqual(counts,[0,400,200,400]);
+ assert.equal(draw(start,1,.199999).wallet.capsuleState.mvpExchangeMisses,0);
+});

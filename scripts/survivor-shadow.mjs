@@ -39,6 +39,11 @@ export function shadowApply(c,items,fx){
       if(!label)continue;
       const entry=shadowOptions({id,r},i).find(x=>x.label===label);
       if(entry)for(const path of entry.paths)add(path,entry.n);
+      else if(i===1&&o.group==="job4"){
+        // Keep the precise value of already saved lines, including pre-update RES.
+        const prior=shadowFour[1].find(([k,n])=>label===k+" +"+n);
+        if(prior)add(prior[2],prior[1]);
+      }
     }
     if(o.group==="universal"){
       if(o.magic){
@@ -269,14 +274,36 @@ const shadowFour=[
   [["C.RATE",5,"special.crate"],["H.PLUS",10,"special.hplus"],...["POW","CON","WIS","SPL","CRT","STA"].map(k=>[k,5,"traits."+k]),
     ["P.ATK",2,"special.patk"],["S.MATK",2,"special.smatk"],["RES",15,"special.res"],["MRES",15,"special.mres"]]
 ];
+// 聖潔石 102629、光芒石 104596、影子四轉與上位職業屬性咒語 105605。
+// Solo: choose the maximum roll. Only the two stones grant a third line.
+const shadowStoneThird=[
+  ["對一般魔物魔法傷害%",10,"affinity.magicDamageClass.normal"],
+  ["對首領魔物魔法傷害%",10,"affinity.magicDamageClass.boss"],
+  ["對一般魔物物理傷害%",10,"affinity.damageClass.normal"],
+  ["對首領魔物物理傷害%",10,"affinity.damageClass.boss"],
+  ...shadowFour[1].slice(2,10).map(([k,,path])=>[k,5,path])
+];
 export function shadowOptions(item,index){
   const o=shadowBook[item.id],r=item.r;
-  if(!o||![0,1].includes(index))return [];
-  if(["job4","universal"].includes(o.group))return shadowFour[index].map(([label,n,path])=>({label:label+" +"+n,cost:index?10:5,paths:path?[path]:[],n}));
+  const stone=o?.ball==="clear"||o?.ball==="dawn";
+  if(!o||![0,1,2].includes(index)||index===2&&!stone)return [];
   const master=o.ball==="master";
-  if(!master&&o.group!=="job3")return [];
-  if(!index||master){
-    const basic=master&&!index,n=basic?5:3;
+  // 101177、101260、101264、101308、101311、101564 共用兩欄滿值。
+  const standard=o.group==="universal"||[24661,24665,24763,24679,24675].includes(o.base)||[24339,24340,24386,24733].includes(Number(item.id));
+  if(stone||master||o.group==="job4"||standard){
+    const options=(index===2?shadowStoneThird:shadowFour[index]).map(([label,value,path])=>{
+      const n=index===1&&!standard?5:value;
+      return {label:label+" +"+n,cost:(index+1)*5,paths:path?[path]:[],n};
+    });
+    if(!master)return options;
+    // Keep the distinct master recipe alongside the class spell.
+    const old=(index?["POW","STA","WIS","SPL","CON","CRT"]:["STR","AGI","VIT","INT","DEX","LUK"]).map(k=>({
+      label:k+" +"+(index?3:5),n:index?3:5,cost:index?5:1,paths:[index?"traits."+k:"stats."+k.toLowerCase()]}));
+    return [...old,...options];
+  }
+  if(o.group!=="job3")return [];
+  if(!index){
+    const basic=false,n=3;
     return (basic?["STR","AGI","VIT","INT","DEX","LUK"]:["POW","STA","WIS","SPL","CON","CRT"]).map(k=>({
       label:k+" +"+n,n,cost:index?5:1,paths:[basic?"stats."+k.toLowerCase():"traits."+k]}));
   }
@@ -288,12 +315,12 @@ export function shadowOptions(item,index){
 }
 export function shadowEnchant(w,c,item,index,label){
   const current=shadowStock(w,c).find(x=>x.id===item.id&&x.r===item.r&&x.uid===item.uid);
-  if(!current||JSON.stringify(current.lines)!==JSON.stringify(item.lines)||![0,1].includes(index))throw Error("請重新選擇裝備");
+  if(!current||JSON.stringify(current.lines)!==JSON.stringify(item.lines)||!shadowOptions(item,index).length)throw Error("請重新選擇裝備");
   const lines=[...(current.lines??[null,null])];
   if(label===null){
     if(!lines[index])throw Error("該槽未附魔");
   }else{
-    if(lines[index]||index&&!lines[0])throw Error("請依序附魔或先清除該槽");
+    if(lines[index]||Array.from({length:index},(_,i)=>!lines[i]).some(Boolean))throw Error("請依序附魔或先清除該槽");
     const choice=shadowOptions(item,index).find(x=>x.label===label);
     if(!choice?.paths.length)throw Error("無效的附魔");
     const n=w.raidMaterials?.[1001253];
