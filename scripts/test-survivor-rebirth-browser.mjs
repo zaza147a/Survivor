@@ -1553,8 +1553,23 @@ try{
      await click('#smith-detail button:has-text("高級鎚")');
      await click("#smith-close");
      await p.evaluate(()=>qa.shadowOpen());
+     const tabs=p.locator("#cp-tab-equip .gear-switch");
+     assert.deepEqual(await tabs.locator("button").allTextContents(),["一般裝備","影子與時裝"]);
+     assert.equal(await tabs.locator("svg").count(),0);
+     const checkEquipmentTabs=async id=>{
+       assert.equal(await tabs.locator('[aria-pressed="true"]').getAttribute("id"),id);
+       assert.ok(await tabs.evaluate(group=>{
+         const [a,b]=Array.from(group.children,el=>el.getBoundingClientRect());
+         const box=group.getBoundingClientRect(),panel=group.parentElement.getBoundingClientRect();
+         return Math.abs(box.left+box.right-panel.left-panel.right)<3 &&
+           Math.abs(a.width-b.width)<1 && a.top===b.top && a.height===b.height &&
+           getComputedStyle(group.querySelector('[aria-pressed="true"]')).color==="rgb(255, 255, 255)";
+       }));
+     };
+     await checkEquipmentTabs("gear-front");
      assert.equal(await p.locator('#charpanel [data-tab="cos"]').count(),0);
      await click("#shadow-flip");
+     await checkEquipmentTabs("shadow-flip");
      await click('#cp-eq-list button:has-text("純淨")');
      await click("#cp-eq-cmp button");
      await click('#cp-slots-right button:has-text("神盾")');
