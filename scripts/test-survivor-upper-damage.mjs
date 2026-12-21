@@ -18,8 +18,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {shadowBasicMod,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({shadowBasicMod,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -558,11 +558,13 @@ for(let r=1;r<=5;r++){
  helpers.re.strs=new Map([["str_abc_abyss_square_0",{data:{ready:true}}]]);
  helpers.xt=(...args)=>({args,update:()=>false});
  Object.assign(g,{time:0,fxRoom:()=>true,addFx:effect=>art.push(effect)});
- assert.ok(upperAutoSquare(g,e,()=>.19999));
+ const savedScale=helpers.survivorAreaScale;
+ helpers.survivorAreaScale=()=>1.25;
+ try{assert.ok(upperAutoSquare(g,e,()=>.19999))}finally{helpers.survivorAreaScale=savedScale}
  assert.equal(hits.length,2);
  assert.equal(queue.length,9);
  assert.equal(art.length,1);
- assert.deepEqual(art[0].args,["str_abc_abyss_square_0",30,0,1,0,3000]);
+ assert.deepEqual(art[0].args,["str_abc_abyss_square_0",30,0,1.25,0,3000]);
  g.time=2.99;assert.equal(art[0].update(16),false);
  g.time=3;assert.equal(art[0].update(16),true);
  g.fxRoom=()=>false;
@@ -784,4 +786,27 @@ for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHA
  for(let i=0;i<6;i++)cast();
  g.time+=11;cast();assert.equal(hits.at(-1),lv(35275));
  console.log("Base Lv scaling and seventh kick cycle OK");
+}
+
+// Granted follow-ups are independent of the caster's normal skill tree.
+for(const [radiance,cast,key] of [
+ [500159,"HN_SHIELD_CHAIN_RUSH","IG_SHIELD_SHOOTING"],
+ [540142,"SKE_NOON_BLAST","SKE_SKY_SUN"],
+ [650067,"SS_KAGEGISSEN","SS_KAGEGEKIRYU"],
+ [986817,"TR_METALIC_FURY","TR_RHYTHMICAL_WAVE"],
+ [600088,"DK_SERVANT_W_CLEAVE","DK_SERVANTWEAPON"]
+]){
+ const g=setup(key,false),e={x:8,y:0},hits=[],ctx=g.stats.ext.renewalLoadout;
+ helpers.survivorRenewal[rows[key].id]=rows[key];
+ ctx.capsuleProcs={radiance};
+ ctx.upperRanks=radiance===500159?{}:{[rows[key].id]:rows[key].max};
+ Object.assign(g.stats,{atk:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n,h)=>hits.push([n,h.src])});
+ if(radiance===540142){
+  frontierAfterCast(g,cast,e);
+  assert.equal(hits.length,0);
+  g.survivorRenewalBuffs.set("ro_ske_enchanting_sky",{until:10});
+ }
+ frontierAfterCast(g,cast,e);
+ assert.ok(hits.some(([n,src])=>n>0&&src===rows[key].id),key);
 }
