@@ -907,7 +907,7 @@ function survivorPump(clock){
   if(game!==W||game.state==="over")return survivorStopClock();
   const now=performance.now(),elapsed=Math.max(0,(now-clock.last)/1000);
   clock.last=now;
-  if(game.world3d?.loading||er){
+  if(game.world3d?.loading||er||game.world3d?.survivorOpening){
     survivorWake(clock,100);
     return;
   }

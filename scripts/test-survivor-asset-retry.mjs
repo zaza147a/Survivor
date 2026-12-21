@@ -48,15 +48,32 @@ test("map faces use the packed portrait without requesting the actor sheet",()=>
   assert.match(env.survivorMapFace("poring"),/assets\/faces.webp/);
   assert.equal(env.survivorMapFace("unknown"),"?");
 });
-test("battle uploads are bounded and remain optional",async()=>{
-  const uploaded=[];
-  const env=vm.createContext({document:{hidden:false},requestAnimationFrame(){},performance:{now:()=>0},Es:{renderer:{texture:{initSource:s=>uploaded.push(s)}}}});
+test("map stays covered through the first world and HUD draw, without ticking combat",async()=>{
+  let now=10;
+  const calls=[];
+  const game={world3d:{whenReady:async()=>{},renderer:{getContext:()=>gl}},renderWorld(){
+    assert.ok(this.world3d.survivorOpening);calls.push("world");
+  }};
+  const gl={fenceSync:()=>1,flush(){},isContextLost:()=>false,TIMEOUT_EXPIRED:1,
+    clientWaitSync(f,flags,timeout){assert.equal(timeout,0);return now<42?1:2},deleteSync(){calls.push("cleanup")}};
+  const clock={game,seconds:2};
+  const env=vm.createContext({W:game,document:{hidden:false},performance:{now:()=>now},survivorClock:clock,
+    setTimeout(fn,ms){now+=ms;fn()},H:{},gt:()=>calls.push("show"),ve:()=>calls.push("hide"),
+    yt:{update:()=>calls.push("hud")},Es:{render:()=>calls.push("overlay")}});
   vm.runInContext(src,env);
-  const manager={sheetInfo:id=>({frames:[{source:id}]})};
-  await env.survivorPrimeBattleTextures(manager,[1,1,2,3,4,5,6,7,8,9]);
-  assert.deepEqual(uploaded,[1,2,3,4,5,6,7,8]);
-  env.Es.renderer.texture.initSource=()=>{throw Error("renderer unavailable")};
-  await env.survivorPrimeBattleTextures(manager,[1]);
+  await env.survivorOpenMap(game);
+  assert.deepEqual(calls,["show","world","hud","overlay","cleanup","hide"]);
+  assert.equal(clock.last,42);assert.equal(clock.skip,true);assert.equal(clock.seconds,2);
+  assert.equal(game.world3d.survivorOpening,false);
+  calls.length=0;
+  const entering=env.survivorOpenMap(game);env.W=null;
+  await entering;
+  assert.deepEqual(calls,["show"]);
+  assert.equal(game.world3d.survivorOpening,false);
+  gl.clientWaitSync=()=>1;
+  await env.survivorWaitForDraw(gl);
+  assert.ok(now>=1542&&now<1560);
+  assert.equal(calls.at(-1),"cleanup");
 });
 test("audio prioritizes current mobs and skips other maps even on quick changes",async()=>{
   const sheet=key=>({actions:{attack:{sounds:{0:key,1:key}}}});

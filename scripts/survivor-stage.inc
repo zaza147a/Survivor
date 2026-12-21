@@ -60,7 +60,6 @@ async function survivorLoadBattleSheets(manager,sceneSheets,ids=sceneSheets){
   // A lazy texture may resolve without an image after a failed download.
   const missing=pending.filter(id=>!manager.sheetInfo(id)?.loaded);
   if(missing.length)throw Error("Missing textures: "+missing.join(","));
-  await survivorPrimeBattleTextures(manager,priority);
   if(audio){
     let timer;
     try{await Promise.race([audio,new Promise(resolve=>{timer=setTimeout(resolve,350)})])}
@@ -110,22 +109,44 @@ function survivorMapFace(id,size=60){
   return `<span aria-hidden="true" style="display:block;width:${size}px;height:${size}px;image-rendering:pixelated;background:url('assets/${atlas.file}') -${x*size}px -${y*size}px / ${atlas.cols*size}px ${atlas.rows*size}px no-repeat"></span>`;
 }
 
-// Prime only the first few battle sheets, while the loading screen is still visible.
-// The normal renderer handles unsupported backends, background tabs and slow uploads.
-async function survivorPrimeBattleTextures(manager,ids){
-  const textures=typeof Es!=="undefined"&&Es.renderer?.texture;
-  if(!textures?.initSource||document.hidden||typeof requestAnimationFrame!=="function")return;
-  const started=performance.now(),seen=new Set();
-  let slice=started;
-  for(const id of ids){
-    if(document.hidden||seen.size>=8||performance.now()-started>120)return;
-    const source=manager.sheetInfo(id)?.frames?.[0]?.source;
-    if(!source||seen.has(source))continue;
-    seen.add(source);
-    try{textures.initSource(source)}catch{return}
-    if(performance.now()-slice>=4){
-      await new Promise(resolve=>setTimeout(resolve,0));
-      slice=performance.now();
+// Map sprites are drawn by the world renderer, not the Pixi HUD. Draw the
+// actual scene once before the simulation starts so both programs and visible
+// terrain buffers are prepared in the context that will use them.
+async function survivorWaitForDraw(gl){
+  if(!gl?.fenceSync||document.hidden||gl.isContextLost())return;
+  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!fence)return;
+  try{
+    gl.flush();
+    const end=performance.now()+1500;
+    while(!document.hidden&&performance.now()<end&&!gl.isContextLost()){
+      if(gl.clientWaitSync(fence,0,0)!==gl.TIMEOUT_EXPIRED)break;
+      await new Promise(resolve=>setTimeout(resolve,16));
+    }
+  }finally{gl.deleteSync(fence)}
+}
+async function survivorOpenMap(game){
+  game.world3d.survivorOpening=true;
+  gt("loading");
+  try{
+    await game.world3d.whenReady();
+    if(game!==W||document.hidden)return;
+    game.renderWorld();
+    yt?.update();
+    Es.render();
+    await Promise.all([survivorWaitForDraw(game.world3d.renderer?.getContext?.()),survivorWaitForDraw(Es.renderer?.gl)]);
+  }catch(error){
+    console.warn("First map frame",error);
+  }finally{
+    game.world3d.survivorOpening=false;
+    if(game===W){
+      if(survivorClock?.game===game){
+        survivorClock.last=performance.now();
+        // The ticker delta spans the loading screen. Preserve only saved backlog.
+        survivorClock.skip=true;
+      }
+      H.holdSceneAudio?.();
+      ve("loading");
     }
   }
 }
