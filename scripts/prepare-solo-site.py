@@ -5072,7 +5072,9 @@ def pack_startup(client: Path):
     """Keep all startup data together with the exact manifest that references it."""
     root = client / "assets"
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    paths = {"manifest.json", *manifest["icons"].values(), *manifest["str"].values(),
+    # UI icons use their original URLs. Only direct combat texture consumers need eager decoding.
+    combat_icons = ("gem_blue", "gem_yellow", "gem_red", "meat", "card", "jewel_g", "crit_burst")
+    paths = {"manifest.json", *(manifest["icons"][key] for key in combat_icons), *manifest["str"].values(),
              *manifest["fxTextures"].values(), *manifest["sprites"].values()}
     paths.update(item["icon"] for item in manifest["items"].values())
     for key, path in manifest["sprites"].items():
@@ -5111,7 +5113,7 @@ def pack_startup(client: Path):
         flush(entries)
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
-    loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
+    loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs)).replace("__COMBAT_ICONS__", json.dumps(combat_icons))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
     # Bound real requests so a stalled download releases its texture queue slot.
     source = replace_once(source, "const response = await fetch(url);",
@@ -5120,6 +5122,14 @@ def pack_startup(client: Path):
                           "const a=await Vo.get().fetch(t,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
     source = replace_once(source, "o.src=t,o.complete?r(o):(o.onload=()=>{r(o)},o.onerror=i)",
                           'o.src=t;if(o.complete&&o.naturalWidth)return r(o);const timer=setTimeout(()=>{o.src="";i(Error("Image timeout"))},30000);o.onload=()=>{clearTimeout(timer);r(o)};o.onerror=e=>{clearTimeout(timer);i(e)}')
+    # All deferred frames share this immutable 1x1 placeholder. A resize
+    # subscription per frame makes each swap scan the entire game's listeners.
+    # Keep normal TextureSource behavior for the actual sheets and other events.
+    source = replace_once(source, 'Uv=new Ds({width:1,height:1,label:"sheet-pending"})',
+        'Uv=new class extends Ds{on(event,fn,context){if(event==="resize"&&context instanceof Ra)return this;return super.on(event,fn,context)}}({width:1,height:1,label:"sheet-pending"})')
+    audio = (ROOT / "scripts/survivor-map-audio.inc").read_text(encoding="utf-8")
+    source = replace_once(source, 'const a=[...Ma.sounds.keys()],o=()=>{const s=a.shift();return s===void 0?Promise.resolve():this.loadBuffer(s).then(o)};o(),o()', 'this.warmScene()')
+    source = replace_once(source, 'loadBuffer(e){const a=this.loading.get(e);', audio+'loadBuffer(e){const a=this.loading.get(e);')
     source = replace_once(source, "fetch(o).then(r=>r.arrayBuffer()).then(r=>s.decodeAudioData(r))",
         'fetch(o).then(r=>o.endsWith(".wav.pack")?new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():r.arrayBuffer()).then(r=>s.decodeAudioData(r))')
     plaza = root / "maps/prontera_plaza"
@@ -5176,10 +5186,19 @@ def pack_startup(client: Path):
     preload = entry[start:end]
     entry = entry[:start-1] + ";" + entry[end:]
     preload = replace_once(preload,',[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets(',
-        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>survivorLoadBattleSheets(re,')
+        ',stageMap=survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,sceneSheets=survivorMapSheets(s,survivorExpedition),stageAssets=await survivorStageAssets(a.id,Th(s),stageMap,[()=>Ta(Cn(a),a.look,Qs(a)),()=>re.loadMap(stageMap),()=>survivorLoadBattleSheets(re,sceneSheets,')
     preload = replace_once(preload,',survivorPreloadCombatEffects(survivorCombatLoadout)]);',
         ',()=>survivorPreloadCombatEffects(survivorCombatLoadout)]);if(!stageAssets)return;const [M]=stageAssets;')
     entry = replace_once(entry,'const g=n?Xf:null;Xf=null;',preload+'const g=n?Xf:null;Xf=null;')
+    # Give the actual expedition's sprites priority over the regional fallback set.
+    entry = replace_once(entry, '[...x,...k,...survivorMapSheets(s,survivorExpedition),', '[...sceneSheets,...x,...k,')
+    entry = replace_once(entry, 'if(new URLSearchParams(location.search),W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>W===T&&ve("loading"))}',
+        'H.holdSceneAudio?.();if(survivorNormalRun(W)&&!i&&!n&&!h){await survivorOpenMap(W)}else if(W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>{if(W===T){H.holdSceneAudio?.();ve("loading")}})}')
+    entry = replace_once(entry, 'if(document.hidden&&survivorNormalRun(W))return;', 'if(W.world3d?.survivorOpening||document.hidden&&survivorNormalRun(W))return;')
+    # Reuse the stage list when only the selected destination changes.
+    entry = replace_once(entry, 'x=Tt(info.face);return`<button class="stg-card', 'x=survivorMapFace(info.face);return`<button class="stg-card')
+    entry = replace_once(entry, '<span class="stg-face">${x?`<img src="${x}" alt="">`:"?"}</span>', '<span class="stg-face">${x}</span>')
+    entry = replace_once(entry, 'survivorRememberExpedition(a.id,{stage:We[o].id}),u()', 'survivorRememberExpedition(a.id,{stage:We[o].id}),va("stg-list").querySelector(".sel")?.classList.remove("sel"),p.classList.add("sel"),ve("skill-tip"),c()')
     entry = (ROOT / "scripts/survivor-stage.inc").read_text(encoding="utf-8") + "\n" + entry
     guard = (ROOT / "scripts/survivor-town.inc").read_text(encoding="utf-8")
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
