@@ -57,7 +57,7 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),178);
+  assert.equal(await rows.count(),179);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
   assert.equal(await p.locator('.recipe[open] section').count(),10);

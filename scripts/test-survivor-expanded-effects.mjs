@@ -10,7 +10,7 @@ const rows=JSON.parse(read("upper.json")),skills={};
 const api=runInNewContext(read("upper.js")+`
 survivorRegisterUpper();
 ({upperPerformance,upperResistance,upperDebuff,upperCoinCast,upperCharm,upperTarot,upperIncoming,upperOutgoing,
- survivorUpperDescription,survivorUpperCast,survivorUpperAim,survivorUpperReady,upperRatio,upperAttack})`,{
+ upperSetups,survivorUpperDescription,survivorUpperCast,survivorUpperAim,survivorUpperReady,upperRatio,upperAttack})`,{
  survivorUpperData:rows,survivorRenewal:skills,survivorWeaponAttackKeys:new Set(),we:{bash:{}},re:{icons:new Set()},
  survivorOriginalEquipment:{1:{Attack:100}},survivorEnemyStatusImmune:e=>!!e.def.boss,survivorOriginalMonster:e=>e,
  survivorBaseSkillRank:(g,w)=>w.rank,survivorAreaScale:()=>1,survivorExtraTargetCount:()=>0,
@@ -113,4 +113,27 @@ test("Tarot non-SP effects, failed roll, no reroll for SP card",()=>{
  play(0,0);assert.equal(e.hp,e.maxHp);
  play(0,.83);assert.equal(e.hp,e.maxHp-4444);
  play(0,.90);assert.equal(e.tarotWorld,30);
+});
+
+// Target selection is a preference, never a new combo prerequisite.
+for(const [key,rule] of api.upperSetups)test("AI setup "+key,()=>{
+ const {g,e}=setup(),s=skills[rows[key].id];
+ e.nightmareUntil=0;
+ const w={id:s.id,rank:5,reach:()=>320},aim=()=>api.survivorUpperAim(g,w,s)?.e;
+ const a={id:rule.ids[0],timer:0,aim:()=>({e})};
+ assert.ok(skills[a.id]);assert.ok(!api.upperSetups.has(skills[a.id].key));
+ g.weapons=[w];g.survivorCanAttack=()=>true;
+ assert.equal(aim(),e);
+ g.weapons.push(a);
+ a.timer=.2;assert.equal(aim(),e);
+ a.timer=0;g.survivorCanAttack=()=>false;assert.equal(aim(),e);
+ g.survivorCanAttack=()=>true;a.aim=()=>({e:{}});assert.equal(aim(),e);
+ a.aim=()=>({e});w.casting=true;assert.equal(aim(),e);
+ w.casting=false;assert.equal(aim(),undefined);assert.equal(aim(),e);
+ if(a.id==="ro_tr_soundblend"){
+  e.upperSoundBlendUntil=20;
+  assert.equal(aim(),e);
+  assert.equal(api.survivorUpperAim(g,w,skills[a.id]),null);
+  g.time=20;assert.equal(aim(),undefined);
+ }
 });

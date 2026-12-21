@@ -222,7 +222,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
-    for(const kind of ["arrow","converter"]){
+    for(const kind of ["wind","arrow","converter"]){
       const element=savedElements?.[kind]??saved[kind];
       if(typeof element==="string"&&survivorSelectAttackElement(game,kind,element)&&element!==saved[kind])
         survivorRememberExpedition(characterId,{[kind]:element});
@@ -280,10 +280,16 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     selector.hidden=!options.length;
     selector.replaceChildren();
     if(kind==="arrow"&&!game[field]){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="箭矢：原始屬性";placeholder.disabled=true;selector.append(placeholder);}
-    for(const element of options){const option=document.createElement("option");option.value=element;option.textContent=label+"："+names[element];selector.append(option);}
+    if(kind==="wind")selector.title="戰鬥中可隨時切換已學會的屬性，優先於肯貝特生效。";
+    for(const [index,element] of options.entries()){
+      const option=document.createElement("option");
+      option.value=element;
+      option.textContent=label+"："+names[element]+(kind==="wind"?" Lv."+(index+1):"");
+      selector.append(option);
+    }
     selector.value=game[field]??"";
     selector.onchange=()=>{
-      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&(kind==="converter"||kind==="arrow")&&game.survivorSettingsId)
+      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&game.survivorSettingsId)
         survivorRememberExpedition(game.survivorSettingsId,{[kind]:selector.value});
       selector.value=game[field]??"";
     };

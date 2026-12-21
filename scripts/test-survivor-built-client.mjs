@@ -45,7 +45,8 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,139);
+assert.equal(machineRows.length,141);
+for(const id of [22071,470354])assert.ok(wiki.gear[id].capsule&&wiki.gear[id].name.startsWith("尼羅河貴族高跟鞋"));
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
@@ -3183,6 +3184,32 @@ verifyStartingCombatAndMonsterStats();
  assert.equal(digits[0].v+digits[1].v,digits[2].v);
  assert.equal(digits[2].v,before-enemy.hp);
  assert.equal(new Set(digits.map(n=>n.lift)).size,3);
+ g.destroy();
+}
+// Put the consumer first. The actual combat loop must still set the mark first.
+{
+ const c={...paceCharacter(q,"dancer","trouvere"),level:200,jobLevel:1};
+ const whip={uid:"ai-whip",itemId:580005,quality:2,refine:0,cards:[]};
+ c.inventory=[whip];c.equipped={};q.X5(c,whip.uid,"weapon");
+ const shoot="ro_tr_rhythmshooting",blend="ro_tr_soundblend";
+ const load=q.yg(c);
+ load.survivorAttackRanks={[shoot]:5,[blend]:5};
+ load.learned=[shoot,blend];
+ const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+ g.spawnHold=true;g.god=true;g.expNext=1e12;g.walk.lineClear=g.walk.walkable=()=>true;
+ const enemy=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+25,y:g.player.y});
+ enemy.hp=enemy.maxHp=1e12;
+ const actions=[],commit=g.survivorCommitAttack;
+ g.survivorCommitAttack=w=>{
+  commit(w);
+  if(w.id===shoot||w.id===blend)actions.push([w.id,enemy.upperSoundBlendUntil>g.time]);
+ };
+ g.weapons.sort((a,b)=>Number(b.id===shoot)-Number(a.id===shoot));
+ for(const w of g.weapons)w.timer=0;
+ for(let i=0;i<30*12;i++){enemy.x=g.player.x+25;enemy.y=g.player.y;g.tick(1/30)}
+ console.log("BLEND_AI",g.weapons.map(w=>w.id).join(","),JSON.stringify(actions.slice(0,4)));
+ assert.deepEqual(actions.slice(0,2),[[blend,true],[shoot,true]]);
+ assert.equal(actions.filter(([id])=>id===blend).length,1);
  g.destroy();
 }
 // Exercise real casts, timers and basic attacks together, including inherited buffs.

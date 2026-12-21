@@ -684,6 +684,23 @@ for(const [key,total,step] of [["WM_SEVERE_RAINSTORM",12,.3],["SS_FUUMASHOUAKU",
  const cast=key=>upperStrike(g,{mod:()=>({})},rows[key],5,[e],e,128,e);
  cast("TR_SOUNDBLEND");
  assert.equal(hits.length,0);assert.equal(queue[0][0],20);
+ // Landgris TR_RHYTHMSHOOTING and TR_RHYTHMSHOOTING(ex), same cast on two targets.
+ upperStrike(g,{mod:()=>({})},rows.TR_RHYTHMSHOOTING,5,[e,other],e,128,e);
+ const drain=()=>{for(const [,fn] of queue.splice(1))fn();return hits.splice(0)};
+ const pair=(a,b)=>[[10,Math.round(a*2.37)],[25,Math.round(b*2.37)]];
+ const arrows=pair(850+1050*5+37*35,550+950*5+37*25);
+ assert.deepEqual(drain(),[...arrows,...arrows,...arrows]);
+ const both=key=>{upperStrike(g,{mod:()=>({})},rows[key],5,[e,other],e,128,e);return drain()};
+ const metal=pair(600+156*5,600+120*5);
+ assert.deepEqual(both("WM_METALICSOUND"),[...metal,...metal]);
+ const fury=pair(4650*5+41*10,3850*5+41*7.5);
+ assert.deepEqual(both("TR_METALIC_FURY"),[...fury,fury[0]]);
+ const wave=250+3650*5+820,ex=450+4650*5+41*35;
+ assert.equal(rows.TR_RHYTHMICAL_WAVE.hits,-5);
+ assert.deepEqual(both("TR_RHYTHMICAL_WAVE"),pair(wave,wave));
+ (g.stats.ext.upper??={}).mystic=true;
+ assert.deepEqual(both("TR_RHYTHMICAL_WAVE"),pair(ex,ex));
+ g.stats.ext.upper.mystic=false;
  cast("TR_ROSEBLOSSOM");
  assert.equal(queue[1][0],.5);queue[1][1]();
  assert.deepEqual(hits,[[10,Math.round((200+2200*5+555)*2.37)],[10,Math.round((250+3000*5+555)*2.37)],[25,Math.round((250+2800*5+555)*2.37)]]);

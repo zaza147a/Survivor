@@ -238,7 +238,7 @@ function upperEffectText(k,r){
  KO_GENWAKU:"與魔物換位，有機率混亂",OB_AKAITSUKI:"將目標治療轉為傷害",SS_AKUMUKESU:"消除範圍內敵人的惡夢",
  KO_LEFT:"雙持短劍時左手傷害 "+(50+10*r)+"%",
  KO_RIGHT:"雙持短劍時右手傷害 "+(70+10*r)+"%",
- TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏音波。",
+ TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏戰波。",
  TR_KVASIR_SONATA:"攜帶時，普隆德拉進行曲、暮色小夜曲、音樂劇插曲的能力加成與葛帔尼亞夜曲、礦工狂想曲的減抗加倍。移速不加倍。",
  TR_PRON_MARCH:upperSongText("P.ATK +",3*r),
  TR_MUSICAL_INTERLUDE:upperSongText("RES +",5+5*r),
@@ -590,15 +590,50 @@ function survivorUpperReady(g,s,r){
    return !upperActive(g,key==="IG_GUARD_STANCE"?"IG_ATTACK_STANCE":"IG_GUARD_STANCE");
  return true;
 }
+const upperBlendProfiles={TR_ROSEBLOSSOM:[200,2200],TR_RHYTHMSHOOTING:[850,1050],TR_METALIC_FURY:[0,4650],WM_METALICSOUND:[600,156],WM_REVERBERATION:[700,390]};
+const upperSetups=new Map();
+function upperSetup(attacks,providers,active){
+ for(const key of attacks)upperSetups.set(key,{ids:providers.map(upperId),active});
+}
+upperSetup(Object.keys(upperBlendProfiles),["TR_SOUNDBLEND"],(g,e)=>e.upperSoundBlendUntil>g.time);
+upperSetup(["WL_JACKFROST"],["WL_FROSTMISTY"],(g,e)=>e.mistyFrostUntil>g.time);
+upperSetup(["IQ_EXPOSION_BLASTER"],["IQ_OLEUM_SANCTUM"],(g,e)=>e.upperOil?.until>g.time);
+upperSetup(["IQ_BLAZING_FLAME_BLAST"],["IQ_MASSIVE_F_BLASTER"],g=>g.massiveFlameUntil>g.time);
+upperSetup(["SS_HITOUAKUMU","SS_KAGEAKUMU","SS_ANKOKURYUUAKUMU"],
+ ["SS_KAGEGARI","SS_FUUMASHOUAKU","SS_KUNAIWAIKYOKU","SS_ANTENPOU"],(g,e)=>e.nightmareUntil>g.time);
+upperSetup(["GC_CROSSRIPPERSLASHER","SHC_IMPACT_CRATER"],["GC_ROLLINGCUTTER"],g=>upperStacks(g,"spin")>0);
+for(const [provider,attacks] of [
+ ["IG_GRAND_JUDGEMENT",["LG_CANNONSPEAR","LG_BANISHINGPOINT","IG_RADIANT_SPEAR","IG_IMPERIAL_CROSS"]],
+ ["LG_MOONSLASHER",["LG_OVERBRAND"]],["ABC_ABYSS_DAGGER",["SC_FATALMENACE"]],
+ ["ABC_HIT_AND_SLIDING",["ABC_UNLUCKY_RUSH","ABC_CHASING_BREAK","ABC_CHASING_SHOT"]]
+])upperSetup(attacks,[provider],g=>upperActive(g,provider)||upperStacks(g,provider)>0);
+// Yield only at cast selection, never interrupt a cast or wait for a cooldown.
+// Providers are direct attacks, never consumers. One yield avoids starving on misses.
+const upperYielded=new WeakMap();
+function upperPreferSetup(g,w,key,e){
+ const rule=upperSetups.get(key);
+ if(!rule||w.casting||!g.weapons)return false;
+ const last=upperYielded.get(w);
+ upperYielded.delete(w);
+ if(last===e||rule.active(g,e))return false;
+ for(const other of g.weapons){
+  if(!rule.ids.includes(other.id)||other.casting||other.timer>0||!g.survivorCanAttack?.(other))continue;
+  if(other.aim(g)?.e!==e)continue;
+  upperYielded.set(w,e);
+  return true;
+ }
+ return false;
+}
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+   (s.key!=="TR_SOUNDBLEND"||!(e.upperSoundBlendUntil>g.time))&&
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
- return e?{kind:"enemy",e}:null;
+ return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
 }
 function upperDebuff(g,e,key,r,duration){
  const data=upperControl[key];
@@ -1021,6 +1056,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
+  if(k==="TR_METALIC_FURY"&&e.upperSoundBlendUntil>g.time)p.hits=2;
   if(k==="IQ_EXPOSION_BLASTER"&&e.upperOil?.until>g.time)p.ratio=upperRatio(g,s,r,[450,3550,15]);
   if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
   if(k==="HN_SPIRAL_PIERCE_MAX"){
@@ -1062,8 +1098,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
    const marked=e.upperSoundBlendUntil>g.time;
-   if(marked&&index===0){
-    const boosted=({TR_ROSEBLOSSOM:[200,2200],TR_RHYTHMSHOOTING:[850,1050],TR_METALIC_FURY:[0,4650],TR_RHYTHMICAL_WAVE:[450,4650],WM_METALICSOUND:[600,156],WM_REVERBERATION:[700,390]})[k];
+   if(marked){
+    const boosted=upperBlendProfiles[k];
     if(boosted)ratio=upperRatio(g,s,r,boosted,undefined,true);
    }
    if(k==="AG_ALL_BLOOM"&&climax===5&&index===ticks-1)ratio=upperRatio(g,s,r,[85000,0]);
@@ -1105,7 +1141,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    }
    if(stats.ext.upper?.mystic){
     if(["TR_ROSEBLOSSOM","TR_RHYTHMSHOOTING","TR_SOUNDBLEND"].includes(k))ratio*= ["Fish","DemiHuman"].includes(survivorOriginalMonster(e)?.Race)?3:2;
-    if(k==="TR_RHYTHMICAL_WAVE")ratio+=(200+1000*r)*upperLevel(g)/10000;
+    if(k==="TR_RHYTHMICAL_WAVE")ratio=upperRatio(g,s,r,[450,4650],undefined,true);
    }
    if(k.startsWith("HN_")){
     if(stats.ext.upper?.breakingLimit)ratio*=({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
