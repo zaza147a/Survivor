@@ -1017,6 +1017,21 @@ assert.equal(q.yg(shieldPreview).shield,true);
     survivorWeaponFrontRate:1,survivorWeaponRearRate:1};
   assert.equal(q.survivorDamageAfterDefense(game,enemy,1876,staged),3065,"rear card stages round to 1430 and ATK% contributes 103 before skill scaling");
   assert.equal(q.survivorDamageAfterDefense(game,enemy,1876,{...staged,survivorWeaponRearRate:.75}),2299,"rear element reduction rounds up before skill scaling");
+  // Rune 22540 adds 30 points to size and range, not a separate 1.3x multiplier.
+  for(const [range,field] of [["melee","meleeDamage"],["ranged","rangedDamage"]]){
+    const g={...game,damageMultiplier:()=>1,petrifiedMult:()=>1,player:{x:0,y:0}};
+    const strike=()=>q.survivorTargetDamage(g,enemy,{raw:1876,critical:false,
+      hit:{...staged,coffeeExtra:true,survivorIgnoreElement:true,survivorWeaponRange:range}}).damage;
+    ctx.damageRates={[field]:209};
+    ctx.affinityRates={damageSize:{all:45}};
+    stats.ext.runePower=30;
+    const runed=strike();
+    delete stats.ext.runePower;
+    ctx.damageRates={[field]:239};
+    ctx.affinityRates={damageSize:{all:75}};
+    assert.ok(runed>0);
+    assert.equal(runed,strike(),range+" rune shares the equipment buckets");
+  }
   ctx.damageRates={};
   ctx.affinityRates={};
   // Dual wield skill: same right-hand and common bonuses, different left weapon ATK.

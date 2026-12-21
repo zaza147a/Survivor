@@ -1201,7 +1201,6 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     // the separate final multiplier. Already-settled hits never enter here.
     const physical=accuracy||hit.survivorAttackKind==="weapon";
     const special=hit.survivorAttackKind==="magic"?traits?.smatk:physical?traits?.patk:0;
-    if(split&&stats.ext.runePower)factor*=1+stats.ext.runePower/100;
     let bonusRate=0;
     if(critical){
       const bonus=(split?(stats.ext.runePower??0)/100:0)+(stats.critMult??1.4)-1.4+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0)+.10*(stats.ext?.upper?.noboru??0);
@@ -1312,7 +1311,10 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(split&&adjusted<=0)return 0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
-  const rangeRate=range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext):range==="melee"?ctx?.damageRates?.meleeDamage:0;
+  // Rune 22540 shares the range bonus with equipment.
+  const runeRange=split?(game.stats.ext.runePower??0):0;
+  const rangeRate=range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext)+runeRange:
+    range==="melee"?(ctx?.damageRates?.meleeDamage??0)+runeRange:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
   const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true):kind==="weapon"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Res,false),false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
