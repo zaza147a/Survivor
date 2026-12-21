@@ -10,7 +10,7 @@
 
 前四隻取自 [21555](https://www.divine-pride.net/database/monster/21555)、[21579](https://www.divine-pride.net/database/monster/21579)、[21571](https://www.divine-pride.net/database/monster/21571)、[21563](https://www.divine-pride.net/database/monster/21563)，使用 data.grf 動作。高攻擊力的後三隻依雙抗遞增排列，資料見 [21935](https://www.divine-pride.net/database/monster/21935)、[21927](https://www.divine-pride.net/database/monster/21927)、[21943](https://www.divine-pride.net/database/monster/21943)，使用玩家提供的三張動作圖，缺 ACT 的方向和幀間隔為暫定。各王缺少的動作時間參考 ProvisionalStats 所指原型，專屬技能表未核實，依指定採通用 MVP 技能。
 
-單人副本限定測試減傷 99.999%，每隻王獨立 1% 從 12 件中等機率抽取 1 件，不套用掉寶加成。通關發 1 個黑炎龍。沒有小怪與局內升級。無盡塔不加入這七隻王。
+單人副本限定減傷 99.99%，每隻王獨立 1% 從 12 件中等機率抽取 1 件，不套用掉寶加成。通關發 1 個黑炎龍。沒有小怪與局內升級。無盡塔不加入這七隻王。
 
 [普通連通之環 490088](https://divine-pride.net/database/item/490088) 採 twRO 說明，與 LT 共用玩家提供的圖示。普通版加入轉蛋，LT 由普通版消耗一顆伊美樂心臟能量碎片改造，保留原卡。阿哈特的 MSP 與未開放的精髓不計入能力。
 

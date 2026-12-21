@@ -405,7 +405,7 @@ function survivorChooseWaveMonster(game,pool){
         if type(rate) is not int or not 0 <= rate <= 100:
             raise ValueError(f"Invalid raid damage rate for {mid}")
         if mob.get("BlackFlame"):
-            mob.update(RaidDamageTaken=0.001, RaidDamageSource="深層測試")
+            mob.update(RaidDamageTaken=0.01, RaidDamageSource="黑炎王座")
             continue
         mob["RaidDamageTaken"] = rate
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
@@ -4225,6 +4225,7 @@ for (const [id, node] of Object.entries(Js)) {
         .gear-switch button{box-sizing:border-box;min-width:0;min-height:36px;padding:0 4px;appearance:none;border:1px solid transparent;border-radius:8px;background:transparent;color:#365282;cursor:pointer;font:inherit;font-size:14px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
         .gear-switch button[aria-pressed="true"]{background:linear-gradient(#507bca,#3058a4);border-color:#3259a2;color:#fff;box-shadow:inset 0 1px #ffffff47,0 1px 3px #24477d38}
         .gear-switch button[aria-pressed="false"]:hover{background:#fff;color:#244785}
+        img[src*="capsule/9801"]{mix-blend-mode:multiply;filter:contrast(1.06);background:transparent}
         .gear-switch button:focus-visible{outline:2px solid #c77a13;outline-offset:1px}
         @media(max-width:550px),(pointer:coarse){.gear-switch button{min-height:44px}}
         @media(max-width:550px){
