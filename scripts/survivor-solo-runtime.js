@@ -1481,13 +1481,23 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
 function survivorFixedRewards(mapId,monsters,raid,finalId){
   const ids=raid?.bossOnly?[]:monsters.map(row=>row.id);
   ids.push(...(raid?.bosses??[finalId]));
-  return !ids.some(id=>{
+  // Zeny-only maps still scale. Hide controls only when a fixed reward
+  // exists and no ordinary card or gear in the selected encounter can scale.
+  let fixed=mapId==="shadow_only";
+  const scalable=ids.some(id=>{
     const m=survivorMapLootMonster(survivorMonsterCatalog[survivorMonsterMapping[id]],mapId);
-    if(!m||m.BlackFlame)return false;
+    if(!m)return false;
+    if(m.BlackFlame){fixed=true;return false}
+    if(m.GlacierGear?.length)fixed=true;
     if((m.MineWeapons??m.FrontierWeapons??m.DepthWeapons)?.length)return true;
-    return [...(m.Drops??[]),...(m.Modes?.Mvp?m.MvpDrops??[]:[])].some(drop=>
-      difficultyDrop(m,drop,survivorOriginalDropItems[drop.Item]));
+    return [...(m.Drops??[]),...(m.Modes?.Mvp?m.MvpDrops??[]:[])].some(drop=>{
+      const item=survivorOriginalDropItems[drop.Item];
+      if(difficultyDrop(m,drop,item))return true;
+      if(item?.category==="card"||item?.category==="equipment")fixed=true;
+      return false;
+    });
   });
+  return fixed&&!scalable;
 }
 function survivorDifficultyPanel(dialog){
   const sliders=dialog.querySelector(".diff-sliders");
