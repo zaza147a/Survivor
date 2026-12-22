@@ -2081,7 +2081,9 @@ try{
      await p.locator('#stg-list [data-map="bl_depth2"]').click();
      assert.match(await p.locator("#stg-detail").innerText(),/次元武器/);
      assert.equal(await p.locator('#stg-detail .stg-mob[data-loot-map="bl_depth2"]').count(),10);
-     await p.locator("#stg-hard-tabs button").last().click();
+     await p.locator("#stg-hard-tabs").getByRole("button",{name:"99.99% 次元進階",exact:true}).click();
+     assert.deepEqual(await hardMaps(),Array.from({length:10},(_,i)=>"bio_adv_"+(51+i)));
+     await p.locator("#stg-hard-tabs").getByRole("button",{name:"99% 減傷",exact:true}).click();
      assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1","shadow_only"]);
      await p.locator('#stg-list [data-map="shadow_only"]').click();
      assert.match(await p.locator("#stg-detail").innerText(),/能源石/);
@@ -2121,7 +2123,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      await p.evaluate(()=>qa.raidGuide(true));
-     await p.locator("#stg-hard-tabs button").last().click();
+     await p.locator("#stg-hard-tabs").getByRole("button",{name:"99% 減傷",exact:true}).click();
      await search.fill("靈魂引渡者卡片");
      assert.deepEqual(await hardMaps(),["moc_akhet"]);
      await search.fill("被侵蝕的弓");
