@@ -1960,26 +1960,63 @@ function survivorDropPreview(id,mapId){
   return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }
 
-function survivorWornSections(item){
-  const base=Am(item,true);
-  const lines=Array.from(enchantSlots(item).keys(),i=>{
-    const en=enchantEntry(item,i);
-    return '<li><span>'+(i+1)+'</span><div>'+(en?'<b>'+Tc(en.name)+'</b><small>'+Tc(enchantText(en))+'</small>':'未附魔')+'</div></li>';
-  });
-  const sections=base?'<section class="wear-effects"><h4>裝備效果</h4>'+base+'</section>':'';
-  return (lines.length?'<section class="wear-enchants"><h4>附魔</h4><ol>'+lines.join("")+'</ol></section>':'')+sections;
+function survivorCardEffectRows(id){
+ return survivorCardLines(id).map(l=>l.text()).filter(t=>!t.startsWith("插槽："))
+  .flatMap(t=>t.split(/(?<=。)|\n/)).filter(t=>t.trim())
+  .map(t=>'<span class="card-effect-line">'+t+'</span>').join("");
+}
+function survivorCardSlots(slots,interactive=false){
+ return Array.from(slots,(id,i)=>{
+  if(!id||!Zt[id])return '<span class="sv-socket vacant"><em>'+(i+1)+'</em>空槽'+(interactive?' · 點選插卡':'')+'</span>';
+  return '<span class="sv-socket"><img alt="" src="'+Ca(id)+'"><span><b>'+(i+1)+' · '+Tc(jt(id))+'</b><small>'+survivorCardEffectRows(id)+'</small></span></span>';
+ }).join("");
+}
+function survivorGearSection(kind,title,body){
+ return body?'<section class="wear-'+kind+'"><h4>'+title+'</h4>'+body+'</section>':'';
+}
+function Am(item,view="detail"){
+ const base=[survivorCapsuleDescription(item.itemId)];
+ if(["A","B","C","D"].includes(item.equipmentGrade)){
+  base.push(frontierById[item.itemId]?.grades?.length?frontierGradeText(item):"<li>評級 "+item.equipmentGrade+"</li>");
+ }
+ const lines=Array.from(enchantSlots(item).keys(),i=>{
+  const en=enchantEntry(item,i);
+  return '<li aria-label="附魔 '+(i+1)+'"><span>'+(i+1)+'</span><div>'+(en?'<b>'+Tc(en.name)+'</b><small>'+Tc(enchantText(en))+'</small>':'未附魔')+'</div></li>';
+ });
+ const affixes=Ri(item).map(bonus=>'<li class="bon-affix">'+Tc(bonus.text(1))+'</li>');
+ const jewels=[];
+ for(let i=0;i<ub(item.tier,item.quality);i++){
+  const n=item.jewels?.[i]?na(item.jewels[i]):null;
+  jewels.push(n?'<li class="bon-jewel"><img alt="" src="'+(re.icons.get(_s[n.color].icon)??"")+'">'+Tc(Yn(n))+' · '+Tc(yi(n,Eh(item.itemId)))+'</li>':'<li>空寶石槽</li>');
+ }
+ const list=rows=>rows.join("")?'<ul class="bon-list">'+rows.join("")+'</ul>':"";
+ const slots=item.cards??[],click=view==="inventory";
+ const cards=slots.length&&view!=="worn"?survivorGearSection("cards","卡片　"+slots.filter(Boolean).length+" / "+slots.length,
+  (click?'<button type="button" id="cp-inv-sockets" aria-label="管理卡片" class="bon-card">':'<div class="bon-card">')+
+  survivorCardSlots(slots,click)+(click?'</button>':'</div>')):"";
+ const html=survivorGearSection("effects","裝備效果",list(base))+
+  survivorGearSection("enchants","附魔",lines.length?'<ol>'+lines.join("")+'</ol>':"")+
+  cards+survivorGearSection("affixes","詞條",list(affixes))+survivorGearSection("jewels","寶石",list(jewels));
+ return html?'<div class="gear-details">'+html+'</div>':"";
+}
+function survivorWornSections(item){return Am(item,"worn")}
+function survivorTipScroll(root,tip,getTarget){
+ if(root.survivorWheel)root.removeEventListener("wheel",root.survivorWheel);
+ root.survivorWheel=event=>{
+  if(event.ctrlKey||tip.classList.contains("hidden")||!getTarget()?.contains(event.target))return;
+  const before=tip.scrollTop;
+  tip.scrollTop+=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?tip.clientHeight:1);
+  if(before!==tip.scrollTop)event.preventDefault();
+ };
+ root.addEventListener("wheel",root.survivorWheel,{passive:false});
 }
 function survivorSocketPanel(item){
   const slots=item?.cards??[],used=slots.filter(Boolean).length;
   const title='<div class="socket-summary">已插卡片<small>'+used+' / '+slots.length+'</small></div>';
   if(!slots.length)return title+'<div class="empty-note">'+(item?'這件裝備沒有卡槽。':'這個部位尚未穿戴裝備。')+'</div>';
-  const rows=Array.from(slots,(id,i)=>{
-    if(!id)return '<span class="sv-socket vacant"><em>'+(i+1)+'</em>空槽 · 點選插卡</span>';
-    const lines=survivorCardLines(id).map(l=>l.text()).filter(t=>!t.startsWith("插槽："));
-    return '<span class="sv-socket"><img alt="" src="'+Ca(id)+'"><span><b>'+(i+1)+' · '+Tc(jt(id))+'</b><small>'+lines.join(" · ")+'</small></span></span>';
-  });
+  const rows=survivorCardSlots(slots,true);
   const actions='<div class="btn-row"><button class="ro-btn small" id="cp-add-cards">插卡</button>'+(used?'<button class="ro-btn small" id="cp-strip-cards">卸下卡片</button>':'')+'</div>';
-  return title+actions+'<button type="button" id="cp-cur-sockets" title="管理卡片">'+rows.join("")+'</button>';
+  return title+actions+'<button type="button" id="cp-cur-sockets" title="管理卡片">'+rows+'</button>';
 }
 
 function survivorPeerBody(look){

@@ -1848,15 +1848,16 @@ try{
      await click("#smith-close");
      await p.evaluate(()=>qa.shadowOpen());
      const tabs=p.locator("#cp-tab-equip .gear-switch");
-     assert.deepEqual(await tabs.locator("button").allTextContents(),["一般裝備","影子與時裝"]);
+     assert.deepEqual(await tabs.locator("button").allTextContents(),["一般裝備","影子與時裝","匯出圖片"]);
      assert.equal(await tabs.locator("svg").count(),0);
      const checkEquipmentTabs=async id=>{
        assert.equal(await tabs.locator('[aria-pressed="true"]').getAttribute("id"),id);
        assert.ok(await tabs.evaluate(group=>{
-         const [a,b]=Array.from(group.children,el=>el.getBoundingClientRect());
+         const [a,b,exportRect]=Array.from(group.children,el=>el.getBoundingClientRect());
          const box=group.getBoundingClientRect(),panel=group.parentElement.getBoundingClientRect();
          return Math.abs(box.left+box.right-panel.left-panel.right)<3 &&
            Math.abs(a.width-b.width)<1 && a.top===b.top && a.height===b.height &&
+           exportRect.top===a.top && exportRect.right<=box.right+1 &&
            getComputedStyle(group.querySelector('[aria-pressed="true"]')).color==="rgb(255, 255, 255)";
        }));
      };
@@ -1872,6 +1873,9 @@ try{
      assert.equal(await p.locator("#cp-eq-cmp .shadow-enchants").count(),2);
      await click("#cp-eq-list .shadow-candidate button");
      await p.screenshot({path:resolve(root,"..","shadow-"+width+".png")});
+     const [picture]=await Promise.all([p.waitForEvent("download"),click("#gear-export")]);
+     assert.match(picture.suggestedFilename(),/裝備一覽\.png$/);
+     assert.equal(await picture.failure(),null);
      const [bag,stock,gear,res,mres,items]=await p.evaluate(()=>qa.shadowResult());
      assert.deepEqual([bag.clear,bag.dawn,bag.master,bag[23436],bag[23926],stock[1001253],gear.weapon.r,res,mres],[0,0,0,9,0,0,9,50,50]);
      assert.equal(items.find(x=>x.id===1270095).lines.filter(Boolean).length,2);
@@ -1883,7 +1887,7 @@ try{
      await click('#charpanel [data-tab="inv"]');
      assert.doesNotMatch(await p.locator("#cp-inv-filters").innerText(),/海神之憤怒|增幅設計圖|參宿四靈魂/);
      await click('#cp-inv-filters [data-f="shadow"]');
-     const shadowStack=p.locator('#cp-inventory button[title$=" × 7"]').first();
+     const shadowStack=p.locator('#cp-inventory button[aria-label$=" × 7"]').first();
      assert.equal(await shadowStack.innerText(),"7");
      await shadowStack.click();
      assert.match(await p.locator("#cp-inv-detail").innerText(),/持有 7 件/);

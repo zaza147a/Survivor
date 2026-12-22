@@ -236,9 +236,8 @@ function shadowEnchantSummary(item,title){
   return box;
 }
 function shadowInfo(x){
-  const o=shadowBook[x.id];
-  return shadowItemIcon(x.id)+'<b>'+shadowLabel(x)+'</b> · Lv.'+o.level+'<br>'+(x.lines?.some(Boolean)?x.lines.filter(Boolean).join(' · ')+'<br>':'')+o.description+
-    (/SP|魔力礦石|擊退|霸體/.test(o.description)?'<br><small>本模式未套用 SP、耗石、霸體及防擊退效果。</small>':'');
+  const slots=shadowEnchantSummary(x,"影裝附魔");
+  return '<div class="gear-details">'+shadowWearDetail(x)+slots.outerHTML+'</div>';
 }
 function shadowPanel(c,view,render,preview){
   if(view.preview){preview();view.preview=false}
@@ -402,8 +401,8 @@ function shadowInventory(grid,detail,character){
     const button=document.createElement("button");
     button.type="button";
     button.className="item-cell";
-    button.title=shadowLabel(item)+" × "+item.count;
-    button.setAttribute("aria-label",button.title);
+    button.setAttribute("aria-label",shadowLabel(item)+" × "+item.count);
+    button.dataset.shadowDetail="";button.shadowDetail=item;
     button.innerHTML=shadowItemIcon(item.id)+'<span class="qty">'+(item.r?"+"+item.r:item.count)+'</span>';
     button.onclick=()=>{
       grid.querySelector(".sel")?.classList.remove("sel");

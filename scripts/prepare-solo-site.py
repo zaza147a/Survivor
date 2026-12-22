@@ -2667,9 +2667,6 @@ function survivorOriginalMvpBrain(enemy){
 
     # Show the same bonuses on drop tooltips as in the equipped stat calculation.
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
-    # Inventory and hover cards share Ri with combat. The title already includes +N.
-    source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];for(const [j] of enchantSlots(a).entries()){const en=enchantEntry(a,j);if(en)e.push("<li>附魔 "+(j+1)+" · "+Tc(en.name)+" · "+Tc(enchantText(en))+"</li>")}if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.grades?.length&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -3355,10 +3352,17 @@ function survivorRenderSkillTree(character,save){
     # Current equipment stays selected while browsing candidates.
     source = replace_section(source, ',T=I=>{const{gain:P,lose:X}=B7(', ';let q=null,j=null;const N=', '')
     source = replace_once(source, ',Z=N(),ae=q?Z.find(Ye=>Ye.g.uid===q):void 0;let pe=', ';let pe=')
-    # Keep hover/inventory details intact. Worn cards and actions belong to the middle panel.
-    source = replace_once(source, 'function Am(a){var t;const e=[];for(const [j]', 'function Am(a,worn=false){var t;const e=[];if(!worn)for(const [j]')
-    source = replace_once(source, 'for(const s of a.cards){const n=s?Zt[s]:void 0;if(!n)continue;const o=Tc(jt(s));', 'if(!worn)for(const s of a.cards){const n=s?Zt[s]:void 0;if(!n)continue;const o=Tc(jt(s));')
+    # Inventory and hover share Am() with the worn view. Only inventory allows socket edits.
+    source = replace_section(source, 'function Am(a){var t;', 'function LM(a)', '')
+    source = replace_section(source, '${a.cards.length?`<div class="muted">${d("Cartas")}: ${r.length?', '${e}`}function rd(', '')
+    source = replace_once(source,'${R7(survivorCardLines(a))}', '${survivorCardEffectRows(a)}')
+    source = replace_once(source,'${g(survivorCardLines(oe))}', '<div class="card-detail-lines">${survivorCardEffectRows(oe)}</div>')
+    source = replace_once(source,'${wn(survivorCardLines(Ce)).join(" · ")}','${survivorCardEffectRows(Ce)}')
+    source = replace_once(source, 'const s=Mi;a.onmousemove=', 'const s=Mi;survivorTipScroll(a,s,()=>d0);a.onmousemove=')
+    source = replace_once(source, 's.innerHTML=h,s.classList.remove("hidden")}const i=Xi()', 's.innerHTML=h,s.classList.remove("hidden"),s.scrollTop=0,s.style.maxHeight=(innerHeight-20)/Xi()+"px",s.style.maxWidth=Math.min(440,(innerWidth-20)/Xi())+"px"}const i=Xi()')
+    source = replace_once(source,'tn(Se("cp-inventory"),"[data-uid], [data-ore]",I=>{', 'tn(Se("cp-inventory"),"[data-uid], [data-ore], [data-shadow-detail]",I=>{if(I.shadowDetail)return shadowInfo(I.shadowDetail);')
     source = replace_section(source, '${p(P)}${Am(P)}${x(P,"cp-cur-sockets")}', '<button class="ro-btn small" id="cp-unequip">', '${p(P)}</div></div>${survivorWornSections(P)}<div class="wear-actions"><div><div class="btn-row">')
+    source = replace_section(source, '${p(P)}${Am(P)}', '${le}', '${p(P)}</div></div>${Am(P,Z?"detail":"inventory")}<div class="inventory-actions"><div>')
     source = replace_section(source, 'Se("cp-eq-cmp").innerHTML=', ';const le=document.getElementById("cp-add-cards")', 'Se("cp-eq-cmp").innerHTML=survivorSocketPanel(P)')
     source = replace_once(source, 'ae.onpointerenter=le=>{le.pointerType!=="mouse"||q===pe||(q=pe,D())},ae.onclick=', 'ae.onclick=')
     source = replace_once(source, 'ae.classList.add("sel"),D()},ae.ondblclick=', 'ae.classList.add("sel")},ae.ondblclick=')
@@ -3559,7 +3563,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -3863,7 +3867,7 @@ try{
     source = replace_once(source,'const i=e.promotion??e.job;s=await Ta(e.peco?`${i}_peco`:i,e,e.equip)', 's=await Ta(survivorPeerBody(e),e,e.equip)')
     source = replace_once(source,'return iI(a,s,e)}const my=', 'return {...iI(a,s,e),wardrobe:costumeState(Pt(),a).outfit}}const my=')
     source = replace_once(source,'const Wh=async I=>{const P=Qs(t,I),X=JSON.stringify(P);','const Wh=async (I,outfit)=>{const P=Qs(t,I);if(outfit)P.wardrobe=outfit;const X=JSON.stringify(P);')
-    source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
+    source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{const exportButton=Se("gear-export");exportButton.onclick=()=>survivorExportEquipment(t,h,exportButton);if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
     source = replace_once(source,"XI(a)&&(s=!0),s&&(Yo(a),sd(e)),e}",
@@ -4246,6 +4250,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, '<div id="cp-tab-equip" class="tab">', '''<div id="cp-tab-equip" class="tab"><div class="gear-switch" role="group" aria-label="切換裝備面板">
               <button type="button" id="gear-front" aria-pressed="true">一般裝備</button>
               <button type="button" id="shadow-flip" aria-pressed="false">影子與時裝</button>
+              <button type="button" id="gear-export" title="將一般裝備、影裝與時裝附魔石存成一張 PNG">匯出圖片</button>
             </div>''')
     html = replace_once(html, '<div id="smith-filters"', '<input id="smith-query" type="search" placeholder="搜尋裝備名稱、精煉值或 ID" aria-label="搜尋裝備" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #99b8ef;border-radius:8px;font:inherit;flex:none"><div id="smith-filters"')
     html = replace_once(html, '<div class="hud-portrait">', '<button type="button" class="hud-portrait" aria-label="展開局內角色數值" title="局內角色數值" style="pointer-events:auto;cursor:pointer;padding:0">')
@@ -4322,14 +4327,52 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-eq-cmp:has(.socket-summary){overflow:auto;min-width:0;order:0}
         .socket-summary{display:flex;justify-content:space-between;align-items:center;color:#214e99;font-weight:800;margin-bottom:6px}
         .socket-summary small{background:#e6efff;color:#234998;border-radius:10px;padding:2px 8px}
-        #cp-cur-sockets{display:grid;gap:5px;width:100%;padding:0;border:0;background:none;color:#20365b;text-align:left;font:inherit;cursor:pointer}
-        #cp-cur-sockets .sv-socket{display:grid;grid-template-columns:32px minmax(0,1fr);gap:7px;align-items:center;border:1px solid #c4d7fa;border-radius:8px;background:#f5f9ff;padding:4px 7px}
-        #cp-cur-sockets .sv-socket:hover{border-color:#5385d2}
-        .sv-socket img{width:28px;height:37px;object-fit:contain}
-        .sv-socket b,.sv-socket small{display:block;overflow-wrap:anywhere;line-height:1.4}
-        .sv-socket b{color:#174998;font-size:14px}.sv-socket small{font-size:13px}
-        #cp-cur-sockets .vacant{color:#526589;border-style:dashed;background:white;font-size:13px}
+        #gear-export{background:#e0f6f1;color:#116456;border-color:#87c6b9;font-weight:700}
+        #gear-export:hover{background:#c2eee4}
+        @media(max-width:410px){.gear-switch button{font-size:13px;padding:0 1px}}
+        .item-tip.tooltip{box-sizing:border-box;max-width:440px;overflow:auto;scrollbar-width:thin;line-height:1.55;font-size:13px;padding:12px 14px;overflow-wrap:anywhere}
+        .item-tip .tip-item>div{min-width:0;flex:1}
+        .item-tip .tip-item b{font-size:15px}
+        #cp-inv-detail,#cp-card-detail{min-width:0;overflow-wrap:anywhere}
+        .gear-details{min-width:0;font-size:13px;color:#203d60;line-height:1.55;text-align:left;overflow-wrap:anywhere}
+        .gear-details section{margin:9px 0 0}
+        .gear-details h4{font-size:14px;font-weight:700;margin:0 0 5px;border-left:3px solid #4677bc;padding:4px 8px;color:#244b87;background:#e8f1ff;border-radius:4px}
+        .gear-details .wear-enchants h4{color:#66349a;background:#f1eaff;border-color:#8752be}
+        .gear-details .wear-cards h4{color:#136456;background:#ddf4ee;border-color:#288775}
+        .gear-details .wear-affixes h4,.gear-details .wear-jewels h4{color:#88500c;background:#fff0d6;border-color:#c78522}
+        .gear-details ol,.gear-details .bon-list,.gear-details ul{list-style:none;margin:0;padding:0}
+        .gear-details li{padding:4px 2px;white-space:normal;line-height:1.55}
+        .gear-details li+li{border-top:1px solid #dce6f5}
+        .gear-details .wear-enchants li{display:flex;align-items:baseline;gap:8px}
+        .gear-details .wear-enchants li>span{flex:none;border-radius:5px;background:#eee4ff;color:#66349a;text-align:center;width:21px;font-weight:bold}
+        .gear-details .wear-enchants b{color:#58377f}
+        .gear-details .wear-enchants small{display:block;font-size:13px;color:#48405e}
+        .gear-details .bon-affix{color:#7e4d0e;font-weight:700}
+        .gear-details .bon-jewel img{width:20px;vertical-align:middle}
+        .gear-details .bon-card,#cp-cur-sockets{display:grid;gap:9px;width:100%;padding:0;border:0;background:none;color:#20365b;text-align:left;font:inherit}
+        #cp-inv-sockets,#cp-cur-sockets{cursor:pointer}
+        .gear-details .sv-socket,#cp-cur-sockets .sv-socket{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;min-width:0;border:1px solid #c7dfdc;border-radius:8px;background:#f8fdfc;padding:10px}
+        .sv-socket img{width:34px;height:45px;object-fit:contain}
+        .sv-socket b,.sv-socket small{display:block;overflow-wrap:anywhere;white-space:normal}
+        .sv-socket b{color:#155d55;font-size:14px;line-height:1.45}
+        .sv-socket small{font-size:13px;line-height:1.65;margin-top:4px}
+        .sv-socket.vacant{color:#586f88;border-style:dashed;background:white;font-size:13px}
         .sv-socket em{font-style:normal;text-align:center;color:#4868ad}
+        #cp-cur-sockets .sv-socket:hover,#cp-inv-sockets .sv-socket:hover{border-color:#408d87;background:#ebfaf5}
+        .card-effect-line{display:block;line-height:1.65;white-space:normal;overflow-wrap:anywhere;font-size:13px;text-align:left;color:#314e6a}
+        .card-effect-line+.card-effect-line{margin-top:4px}
+        #cp-card-detail .card-detail-lines{margin:10px 0;border-radius:8px;padding:10px;background:#f1f8fb}
+        #cp-card-detail .eq-item,.item-tip .tip-item:has(.tip-card){display:flow-root}
+        #cp-card-detail .card-art,.item-tip .tip-card{float:left;margin:0 12px 8px 0}
+        #cp-card-detail .card-detail-lines,.item-tip .tip-card+div>.card-effect-line:first-of-type{clear:both}
+        .sock-card .cand-info small:has(.card-effect-line){display:block;max-height:none;white-space:normal;overflow:visible;margin-top:4px}
+        .sock-card:has(.card-effect-line){align-items:start;padding:9px;gap:10px;grid-template-columns:30px minmax(0,1fr) auto;flex:none}
+        .sock-card:has(.card-effect-line) .cand-info b{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+        .gear-details .shadow-enchants .socket-summary{border-left:3px solid #8752be;padding:4px 8px;background:#f1eaff;color:#66349a;border-radius:4px}
+        @media(max-width:460px){
+          .gear-details .sv-socket,#cp-cur-sockets .sv-socket{grid-template-columns:26px minmax(0,1fr);gap:7px;padding:8px}
+          .sv-socket img{width:26px;height:35px}
+        }
         #cp-sock{box-sizing:border-box;padding:10px;overflow:hidden}
         #cp-sock .sock-window{box-sizing:border-box;width:min(560px,100%);max-height:100%;min-height:0;min-width:0}
         #cp-sock .ro-title,#cp-sock .sock-window>.btn-row{flex:none}
@@ -4341,7 +4384,7 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-sock-body .sock{width:auto;min-width:0;max-width:100%;flex:0 1 96px}
         #cp-sock-body .eq-info{line-height:1.55}
         #cp-sock-body .eq-info ul{padding-inline-start:1.2em}
-        .gear-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:center;flex:none;box-sizing:border-box;width:min(100%,300px);margin:4px auto 10px;padding:3px;border:1px solid #afc1e6;border-radius:11px;background:#eaf0fc}
+        .gear-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;flex:none;box-sizing:border-box;width:min(100%,450px);margin:4px auto 10px;padding:3px;border:1px solid #afc1e6;border-radius:11px;background:#eaf0fc}
         .gear-switch button{box-sizing:border-box;min-width:0;min-height:36px;padding:0 4px;appearance:none;border:1px solid transparent;border-radius:8px;background:transparent;color:#365282;cursor:pointer;font:inherit;font-size:14px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
         .gear-switch button[aria-pressed="true"]{background:linear-gradient(#507bca,#3058a4);border-color:#3259a2;color:#fff;box-shadow:inset 0 1px #ffffff47,0 1px 3px #24477d38}
         .gear-switch button[aria-pressed="false"]:hover{background:#fff;color:#244785}
