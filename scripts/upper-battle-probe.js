@@ -78,6 +78,8 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="EM_ELEMENTAL_BUSTER"&&!survivorSelectAttackElement(g,"spirit","high_fire"))throw Error("spirit unavailable");
    const startX=g.player.x;
    const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy(key==="AB_SILENTIUM"?"elder_willow":"lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
+   // Long rotations can run into a chest. Do not pause a cast for a reward dialog.
+   g.rollChest=()=>[];
    e.hp=e.maxHp=1e9;
    if(key==="RK_RUNEMASTERY"||key==="GC_RESEARCHNEWPOISON"){
      if(key==="RK_RUNEMASTERY"?!g.survivorRunes?.has(12731):load.survivorConsumables.research!==max)throw Error("item rank");

@@ -54,6 +54,7 @@ function survivorRegisterSourceSkills() {
   }
   if(typeof survivorRegisterHigh==="function")survivorRegisterHigh();
   survivorApplyRenewalDefinitions(we);
+  survivorRegisterWeaponRules(we);
 }
 
 let survivorPreview = null;
@@ -86,7 +87,7 @@ function survivorEquipPreviewWeapons(character, skills) {
   const needsShield = skills.some(id=>we[id]?.needsShield);
   if (!restrictions.length && !needsShield) return true;
   const accepts = item => !!item && survivorJobCanEquip(character,item) &&
-    restrictions.every(types=>types.includes(item.wtype)) && (!needsShield || !Vo(item));
+    skills.every(id=>survivorSkillGearFits(we[id],item.wtype,needsShield,item.id)) && (!needsShield || !Vo(item));
   const current = character.inventory.find(item=>item.uid===character.equipped.weapon);
   if (!accepts(current && Ae[current.itemId])) {
     const weapon = Object.values(Ae).find(item=>item.slot==="weapon"&&accepts(item));

@@ -707,6 +707,10 @@ function survivorGearJobNames(def){
 }
 function survivorUnavailableGear(def,character){
   const required=frontierById[def.id]?.upper;
+  if(def.slot==="weapon"){
+    const classes=survivorWeaponRecords.get(def.id)?.Classes;
+    if(classes?.Fourth&&!classes.All_Third&&!classes.Upper&&!Object.values(upperRoutes).some(pair=>pair[1]===character.upperJob))return "需四轉職業";
+  }
   if([400540,400986,491016,986617].includes(Number(def.id))&&!["troubadour","trouvere"].includes(character.upperJob))return "限天籟頌者或樂之舞靈";
   if(required&&![400540,400986,491016,986617].includes(Number(def.id))&&character.upperJob!==required&&!(required==="shinkiro"&&character.upperJob==="shiranui"))return "限"+upperNames[required];
   if(def.id===420323&&character.job!=="rogue")return "限流氓系列";
@@ -2083,7 +2087,7 @@ function survivorRefreshRenewalStats(stats){
                           'if(this.closeAt>=0||this.script.survivorRaid?.bossOnly||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
                           ':this.time>=this.timeUp&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
-    source = replace_once(source, "function yg(a){", "function yg(a,meal){")
+    source = replace_once(source, "function yg(a){", "function yg(a,meal){if(a.equipped?.shield&&Vo(Y5(a,'weapon'))){a={...a,equipped:{...a.equipped}};delete a.equipped.shield;}")
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a,meal);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'c.applyStats(t),Q0(t)', 'c.applyStats(t,this.charExp),Q0(t)')
@@ -3549,7 +3553,8 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "this.t3Loot,false);if(i===null)return", "this.t3Loot,false,this.offlineRandom);if(i===null)return")
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
-    for script in ("survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
+    for script in ("survivor-weapon-rules.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -5448,10 +5453,17 @@ def main():
     source = replace_once(source, 'badge:Ue[a.quality].name,name:ea(t)', 'badge:Ue[a.quality]?.name??"無品質",name:ea(t)')
     for key in ("s", "f"):
         source = replace_once(source, f"Ue[{key}.quality].name", f'(Ue[{key}.quality]?.name??"無品質")')
-    source = replace_once(source, 'function V5(a,e){var t;', 'function survivorHandJob(c){return c.job==="ninja"&&["kagerou","oboro","shinkiro","shiranui"].includes(c.upperJob)?c.upperJob:c.job}function V5(a,e){if(["kagerou","oboro","shinkiro","shiranui"].includes(a))return e?.slot==="weapon"&&e.wtype==="단검";var t;')
+    source = replace_section(source, 'const dI={assassin:', 'function W5(a,e,t)', '')
     source = replace_once(source, "uI(n,a.job)", "uI(n,survivorHandJob(a))")
     for var in ("t", "e", "character"):
         source = replace_once(source, "W5("+var+".job,", "W5(survivorHandJob("+var+"),")
+    # Use db/re hand slots, including for imported saves, UI and automatic equipment.
+    source = replace_once(source, "bf as Vo,", "")
+    source = replace_once(source, 'function survivorJobCanEquip(a,e){var t;', 'function survivorJobCanEquip(a,e){if(e.slot==="weapon")return survivorWeaponJobFits(a,e);var t;')
+    source = replace_once(source, 'const i=T1(a),r=e.weapons.includes(i??"")', 'const i=T1(a),r=survivorSkillGearFits(e,i,Dc(a),survivorMainHandId(a))')
+    source = replace_once(source, 'e.weapons.map(Hm)', 'e.weapons.map(w=>w?Hm(w):"空手")')
+    source = replace_once(source, 'we[s].needsShield&&!this.loadout.shield||we[s].weapons&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??"")', '!survivorSkillGearFits(we[s],this.loadout.weapon?.wtype,this.loadout.shield,this.loadout.weapon?.itemId)')
+    source += "\n" + (ROOT / "scripts/survivor-weapon-equipment.js").read_text(encoding="utf8")
     # Detailed gear panels use the collection art. Keep inventory slots on small icons.
     source += """
 function survivorGearDetailImage(id){

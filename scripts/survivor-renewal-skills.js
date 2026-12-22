@@ -4573,8 +4573,7 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
     // Shared skills such as Magic Crasher also belong to a non-rebirth expanded tree.
     if(survivorRenewal[id]?.advanced&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
-    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
-    if(we[id].needsShield&&!shield)continue;
+    if(!survivorSkillGearFits(we[id],weaponType,shield,survivorMainHandId(character)))continue;
     ranks[id]=Math.min(survivorRenewal[id].rank,points);
   }
   return ranks;
@@ -4588,8 +4587,7 @@ function survivorConfiguredPassives(character, weaponType, shield) {
 function survivorEquipPassive(game, id, level) {
   const def = we[id];
   if (!survivorRenewalAllowed(id) || def?.kind !== "passive") return;
-  if (def.weapons && !def.weapons.includes(game.loadout.weapon?.wtype ?? "")) return;
-  if (def.needsShield && !game.loadout.shield) return;
+  if (!survivorSkillGearFits(def,game.loadout.weapon?.wtype,game.loadout.shield,game.loadout.weapon?.itemId)) return;
   const rank = Math.min(survivorRenewal[id].rank, Math.max(1, Math.floor(Number(level) || 1)));
   game.passiveRank.set(id, rank);
   game.passives.set(id, rank);
@@ -4617,8 +4615,7 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   for(const [id,skill] of Object.entries(survivorRenewal)){
     const rank=grants[skill.key];
     if(!(rank>0)||!accept(id)||!we[id])continue;
-    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
-    if(we[id].needsShield&&!shield)continue;
+    if(!survivorSkillGearFits(we[id],weaponType,shield,survivorMainHandId(character)))continue;
     ranks[id]=Math.min(skill.rank,rank);
   }
   return ranks;
@@ -4752,8 +4749,7 @@ function survivorEquipLoadoutSupports(game){
   if(disabled.size){game.weapons=game.weapons.filter(w=>!disabled.has(w.id));game.slots=game.slots.filter(id=>!disabled.has(id));}
   for(const [id,level] of Object.entries(ranks)){
     if(!survivorAutomaticSupport(id))continue;
-    if(we[id].weapons&&!we[id].weapons.includes(game.loadout.weapon?.wtype??""))continue;
-    if(we[id].needsShield&&!game.loadout.shield)continue;
+    if(!survivorSkillGearFits(we[id],game.loadout.weapon?.wtype,game.loadout.shield,game.loadout.weapon?.itemId))continue;
     const rank=Math.min(survivorRenewal[id].rank,Math.max(1,Math.floor(Number(level)||1)));
     let weapon=game.weapons.find(w=>w.id===id);
     if(!weapon){game.addWeapon(id,false);weapon=game.weapons.find(w=>w.id===id);}

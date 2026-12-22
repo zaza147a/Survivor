@@ -281,12 +281,12 @@ export function verifyCapsuleGear(q){
     };
     const kiel=ctxFor(400710,4480);
     assert.equal(kiel.skillWeapons.delay-ctxFor(400710,null).skillWeapons.delay,refine===15?20:15);
-    const base=ctxFor(700008,null),turtle=ctxFor(700008,4494,true);
+    const base=ctxFor(1202,null),turtle=ctxFor(1202,4494,true);
     assert.equal(turtle.damageRates.atkRate-base.damageRates.atkRate,refine===15?15:10);
     assert.equal(turtle.affinityRates.damageClass.all,20);
     assert.equal(turtle.traitValues.POW-base.traitValues.POW,4);
     assert.ok(turtle.equipmentSkills.autocasts.some(r=>r.skill==="SM_MAGNUM"&&r.level===10&&r.rate===15));
-    const sword=ctxFor(700008,27210);
+    const sword=ctxFor(1202,27210);
     assert.equal(sword.sealedThanatos,true);
     for(const key of ["def","flee"])assert.equal(sword.bonuses[key]-base.bonuses[key],refine===15?-40:-60,key);
   }

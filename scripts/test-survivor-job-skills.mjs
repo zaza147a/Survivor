@@ -21,6 +21,7 @@ const manifest = read('../client/assets/manifest.json');
 const registry = {...we};
 const playedSounds = [];
 const scope = {
+  survivorSkillEquipment:read("./survivor-skill-equipment.json"),
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
   renewalEffectiveMonsterStats,renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
@@ -41,7 +42,7 @@ const scope = {
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
 const abilities = runInNewContext(
-  ['survivor-skill-hp.js', 'survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
+  ['survivor-weapon-rules.js', 'survivor-skill-hp.js', 'survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
     + '\n({survivorUsesSupportChannel, survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorPreloadCombatEffects, survivorRenewalAttack, survivorSphereMine, survivorDoubleAttackProfile, survivorTripleAttackProfile,  survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorConfiguredAttackRanks, survivorConfiguredSupportRanks, survivorCombatCopyRank, survivorRestoredLevelChoices, survivorExtraTargetCount, survivorMultiTargetSkill, survivorLevelCard, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorApplyNativeSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorRidingLearned, survivorManualRelocation, survivorRelocationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorMug, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorElementMagicBonus, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorEsRatio,  survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
   scope,
@@ -1035,6 +1036,12 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  test('Renewal original weapon catalog and size overrides use exact IDs',()=>{
  const items=read('./survivor-renewal-drop-items.json').items;
  const weapons=renewalWeaponCatalog(items);
+ const starters=renewalWeaponCatalog({});
+ assert.deepEqual([...starters.values()].filter(row=>row.Locations.Both_Hand).map(row=>row.Id),[1701,13101]);
+ for(const [id,row] of starters){
+   assert.deepEqual(row.Jobs,weapons.get(id).Jobs);
+   assert.deepEqual(row.Locations,weapons.get(id).Locations);
+ }
  assert.equal(weapons.size,431);
  assert.equal(weapons.get(13158).SubType,"Gatling");
  assert.equal(weapons.get(13160).SubType,"Grenade");

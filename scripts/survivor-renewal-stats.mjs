@@ -208,6 +208,16 @@ export function renewalWeaponSizeRate(type,size){
 }
 // Only exact original IDs may supply weapon data. Starter exceptions preserve
 // the original combat fields but permit Base Lv1, per Survivor rules.
+// db/re/item_db_equip.yml @ 1c330583, starter restrictions without a drop catalog.
+const starterJobs={
+  "1101": "Alchemist Assassin Blacksmith Crusader Knight Merchant Novice Rogue SuperNovice Swordman Thief",
+  "1201": "Alchemist Archer Assassin BardDancer Blacksmith Crusader Hunter KagerouOboro Knight Mage Merchant Ninja Novice Rogue Sage SoulLinker SuperNovice Swordman Thief Wizard",
+  "1601": "Acolyte Mage Monk Novice Priest Sage SoulLinker SuperNovice Wizard",
+  "1301": "Alchemist Assassin Blacksmith Crusader Knight Merchant Novice SuperNovice Swordman",
+  "1501": "Acolyte Alchemist Blacksmith Crusader Knight Merchant Monk Novice Priest SuperNovice Swordman",
+  "1701": "Archer BardDancer Hunter Rogue Thief",
+  "13101": "Gunslinger Rebellion"
+};
 const renewalStarterWeapons=[
   [1101,"Sword","1hSword",25,0,3,1,2],
   [1201,"Knife","Dagger",17,0,3,1,1],
@@ -225,7 +235,8 @@ export function renewalWeaponCatalog(items){
     records.set(item.Id,{...item});
   }
   for(const [Id,AegisName,SubType,Attack,MagicAttack,Slots,Range,EquipLevelMin] of renewalStarterWeapons){
-    const original=records.get(Id)??{Id,AegisName,Type:"Weapon",SubType,Attack,MagicAttack,Slots,Range,WeaponLevel:1,EquipLevelMin};
+    const original=records.get(Id)??{Id,AegisName,Type:"Weapon",SubType,Attack,MagicAttack,Slots,Range,WeaponLevel:1,EquipLevelMin,
+      Jobs:Object.fromEntries(starterJobs[Id].split(" ").map(key=>[key,true])),Locations:{[SubType==="Revolver"||SubType==="Bow"?"Both_Hand":"Right_Hand"]:true}};
     records.set(Id,{...original,originalEquipLevelMin:original.EquipLevelMin??EquipLevelMin,EquipLevelMin:1,starter:true});
   }
   return records;
