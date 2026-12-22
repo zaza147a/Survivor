@@ -172,7 +172,7 @@ const survivorHighText={
   LK_BERSERK:()=>"最大 HP +200%，物理普攻 +200%，提高攻速與移速，迴避減半，雙防歸零。每 10 秒消耗 5% 最大 HP。生效期間只能普攻，無法施放攻擊或輔助技能。道具封鎖、治療限制及結束後懲罰未開放。",
   LK_SPIRALPIERCE:()=>"使用劍或長矛連續攻擊五次。",LK_HEADCRUSH:()=>"攻擊敵人，有機率造成出血。",
   LK_JOINTBEAT:()=>"長矛限定。命中後有機率降低敵人移動速度。",
-  SN_SIGHT:r=>"全素質 +5，命中 +"+3*r+"%，暴擊率增加 "+r+"%，物理傷害提高 "+2*r+"%。",
+  SN_SIGHT:r=>"全素質 +5，命中 +"+3*r+"%，暴擊率增加 "+r+"%，普攻傷害 +"+2*r+"%，物理技能倍率增加 "+2*r+" 個百分點。",
   SN_WINDWALK:r=>"移速提升 "+2*r+"%，增加迴避。",
   SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成遠距離物理傷害。",
   SN_FALCONASSAULT:()=>"以獵鷹突擊為基礎，集中攻擊單一目標。",
@@ -244,7 +244,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="LK_TENSIONRELAX")s.regenStill+=2*Math.max(1,s.regen);
     if(key==="LK_BERSERK"){survivorModifyHp(s,hp=>hp*3);s.speedMult*=100/75;x.renewalBerserk=true}
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
-    if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
+    if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank}
     if(key==="SN_SIGHT")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=5;
     if(key==="HW_MAGICPOWER")s.matk*=1+.05*rank;
     if(key==="ASC_EDP")x.edpRank=rank;
