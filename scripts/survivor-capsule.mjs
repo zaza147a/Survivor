@@ -976,6 +976,46 @@ export function capsuleGearEffects(character,equipped,traits){
           if(CRT>=60)merge(special,{hplus:10,crate:10});if(A)fixed(500);
         }
         if(D)resist(30);if(C)power(5);if(B)pair("Size",15);break;
+      case 480341:
+      case 480939: {
+        const lt=id===480939,power=lt?2*x:3+3*y;
+        atk((lt?15:10)*x,0);merge(traits,{POW:power,CON:power});
+        group("damageSize",at(11,20)+(lt?4*y:0),"medium large");
+        group("damageElement",at(13,lt?12:15));
+        if(lt){
+          speed(at(7,10));add(rates,"hitDamage",at(9,8)+(D?8:0));crit(at(9,15)+(D?15:0));
+          if(C)phys(10);
+          if(B)group("damageRace",12);
+          if(A&&r>=14)extra.noSizeFix=true;
+        }else pct(at(9,20),0);
+        if(card(4403)){group("damageClass",20,"boss");if(!lt)delay(-15)}
+        if(card(4480)){group("damageClass",12,"boss");if(!lt)delay(-8)}
+        if(card(4403)&&card(4480)){delay(30);add(special,"patk",15)}
+        break;
+      }
+      case 480737:
+      case 480738: {
+        const lt=id===480738;
+        atk(10*x+(lt&&D?80:0),0);
+        add(rates,"hitDamage",(lt?8:4)*y);
+        group("damageElement",at(9,lt?12:10));
+        if(lt){
+          merge(traits,{POW:x,CON:x});pct(at(7,15),0);speed(at(7,10));
+          add(extra,"perfectHit",at(11,25)+(C?10:0));
+          if(B)group("damageSize",12);
+          if(A){delay(7);group("damageRace",at(13,12))}
+          if(has(470283)){
+            add(rates,"hitDamage",12);
+            skill("MT_ENERGY_CANNONADE MT_SPARK_BLASTER MT_MIGHTY_SMASH MT_POWERFUL_SWING",20);
+          }
+        }else{
+          add(extra,"perfectHit",at(7,8)+at(11,15));
+          if(has(470120))add(rates,"hitDamage",12);
+        }
+        if(["mechanic","meister"].includes(character.upperJob)){phys(15);add(rates,"hitDamage",15)}
+        if(card(27305)){add(extra,"perfectHit",30);group("damageClass",15,"boss");add(rates,"hitDamage",15)}
+        break;
+      }
       case 480312:
         atk(15*x);pct(4*y+at(7,7)+(D?5:0));add(flat,"critical",3*y);both(5*z);hp(5*z);speed(5*z);crit(5*z);delay(5*z);
         pair("Size",at(9,15));pair("Element",at(12,15));

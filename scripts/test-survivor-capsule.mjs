@@ -486,6 +486,10 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
       const actual=path.split(".").reduce((row,k)=>row?.[k],fx)??0;
       assert.equal(actual,expected,id+" +"+rank+" "+path);
     };
+    check(480341,"extra.atk",10*half);
+    check(480341,"affinity.damageSize.medium",rank>=11?20:0);
+    check(480737,"rates.hitDamage",4*third);
+    check(480737,"extra.perfectHit",rank>=11?23:rank>=7?8:0);
     check(450175,"extra.atk",rank<7?30:80);
     check(480076,"rates.criticalDamage",half+quarter*3);
     check(22202,"stats.luk",rank>=10?2:0);
@@ -645,7 +649,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,40);
+  assert.equal(ltGear.length,42);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -741,6 +745,8 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     480554:"extra.matk=90 affinity.magicAttackElement.all=58 extra.pen.mdefClass.all=30",
     480602:"affinity.magicAttackElement.poison=60 extra.skills.EM_VENOM_SWAMP=30",
     460115:"affinity.damageClass.all=9 flat.mdef=20 extra.delay=8",
+    480939:"extra.atk=90 rates.hitDamage=16 rates.criticalDamage=30 affinity.damageSize.large=36",
+    480738:"extra.atk=140 rates.hitDamage=32 extra.perfectHit=35 extra.delay=7",
     480650:"extra.atk=140 rates.rangedDamage=45 affinity.damageRace.dragon=24",
     480651:"extra.matk=140 affinity.magicAttackElement.all=45 affinity.magicDamageRace.dragon=24",
     490818:"special.smatk=12 extra.heal=30 extra.receivedHeal=30 stats.luk=12",
@@ -1749,4 +1755,51 @@ test("token payments use cash first and never partially debit",()=>{
  const paid=grade({zeny:123,zenyTokens:2});
  assert.equal(paid.zenyTokens,1);
  assert.equal(paid.zeny,grade({zeny:100000123}).zeny);
+});
+
+test("TW machine garments convert at +10 with one fragment and keep all three enchants",()=>{
+  for(const [itemId,target] of [[480341,480939],[480737,480738]]){
+    const item={uid:"cape",itemId,refine:9,cards:[4457],enchantments:[4881,311978,310922]};
+    const wallet={inventory:[item],capsuleState:{bag:{1001256:1}}};
+    assert.throws(()=>capsuleUpgrade(wallet,"cape",new Set()),/精煉至/);
+    item.refine=10;
+    const out=capsuleUpgrade(wallet,"cape",new Set());
+    assert.deepEqual(out.inventory[0],{...item,itemId:target});
+    assert.equal(out.capsuleState.bag[1001256],0);
+  }
+});
+test("Kiel cards, size penalty and propulsion wing job, boots and EL-A17T conditions",()=>{
+  const gear=(itemId,cards=[],boots=0,upperJob="knight",refine=14,equipmentGrade="A")=>{
+    const traits={};
+    const result=capsuleGearEffects({upperJob},[{inst:{itemId,refine,equipmentGrade}},
+      ...cards.map(id=>({inst:{itemId:1,cards:[id]}})),...(boots?[{inst:{itemId:boots}}]:[])],traits);
+    return {...result,traits};
+  };
+  for(const id of [480341,480939]){
+    const lt=id===480939;
+    for(const [cards,boss,delay] of [[[4403],20,-15],[[4480],12,-8],[[4403,4480],32,7]]){
+      const data=gear(id,cards);
+      assert.equal(data.affinity.damageClass.boss,boss);
+      assert.equal(data.extra.delay??0,lt?(cards.length===2?30:0):delay);
+      assert.equal(data.special.patk??0,cards.length===2?15:0);
+      assert.equal(data.traits.POW,lt?14:15);
+      assert.equal(data.traits.CON,data.traits.POW);
+      assert.equal(!!data.extra.noSizeFix,lt);
+    }
+  }
+  assert.ok(!gear(480939,[],0,"knight",13).extra.noSizeFix);
+  assert.ok(!gear(480939,[],0,"knight",14,"B").extra.noSizeFix);
+  for(const [id,boots,wrong,base] of [[480737,470120,470283,16],[480738,470283,470120,32]]){
+    assert.equal(gear(id,[],wrong).rates.hitDamage,base);
+    for(const job of ["mechanic","meister"]){
+      const data=gear(id,[27305],boots,job);
+      assert.equal(data.rates.hitDamage,base+42);
+      assert.equal(data.rates.meleeDamage,15);
+      assert.equal(data.rates.rangedDamage,15);
+      assert.equal(data.extra.perfectHit,id===480737?53:65);
+      assert.equal(data.affinity.damageClass.boss,15);
+      for(const skill of ["MT_ENERGY_CANNONADE","MT_SPARK_BLASTER","MT_MIGHTY_SMASH","MT_POWERFUL_SWING"])
+        assert.equal(data.extra.skills?.[skill]??0,id===480738?20:0);
+    }
+  }
 });

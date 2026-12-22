@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,227);
+  assert.equal(Object.keys(book.targets).length,231);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -368,5 +368,18 @@ test("二次元武器沿用同持武方式及傷害類型的邊界三槽配方",
     const result={};
     enchantApply({},[{inst:w.inventory[0]}],result);
     assert.equal(path.split(".").reduce((obj,key)=>obj[key],result),total,String(itemId));
+  }
+});
+
+// twRO notices 219317 and 218182, checked 2026-12-22.
+test("毀滅科技與機械瞄準推進翼原版和 LT 共用三槽披肩附魔",()=>{
+  for(const itemId of [480341,480939,480737,480738]){
+    const slots=enchantSlots({itemId});
+    assert.deepEqual(slots.map(slot=>slot.length),[10,6,6]);
+    assert.deepEqual(slots.map(slot=>slot.map(path=>path.length-1)),[
+      [3,3,3,5,5,5,5,5,5,5],[5,5,5,5,5,5],[3,3,3,3,3,3]
+    ]);
+    assert.ok(slots.flat().every(path=>path[0]===6671));
+    assert.deepEqual(slots,book.recipes[10037]);
   }
 });

@@ -1,4 +1,24 @@
 {
+  "480341": {
+    "resource": "C_Kyel_hyre_Ulti_TW",
+    "item": "4a6165fd194cdb4ac51e43e630534b8be393f4ccc78471b6ba1916391f328db2",
+    "collection": "fa0f72c9c1c8fdf38ae57c3efcab8bcc2f8a4babf80d329a9000ca1e39921727"
+  },
+  "480737": {
+    "resource": "Mecha_Engine_Wing",
+    "item": "9def63bf7cbb23a487d0c901eeaa3c05fa157b504ed62987cee088ebaad9bec5",
+    "collection": "adff6c05265a57dc5316a41951f78284435dfc04c9e2719cd48176af2c0491d4"
+  },
+  "480738": {
+    "resource": "Mecha_Engine_Wing-LT",
+    "item": "c184edf6335474539bca9d1a68a7014556b3d7f837c16cca5b6fd4bfa70ef9d1",
+    "collection": "ec7cc0c6c52bba020a0d254984d342a75ccee092b3bc1032d56c41a3653fce74"
+  },
+  "480939": {
+    "resource": "Kyel_hyre_Ulti_LT",
+    "item": "e76c7b116a3e6c0a59401836e825d25d75efd4fa050c5e905941af39241af9b5",
+    "collection": "01b041e2749419b40fac3a0334e093e050ce172dcd39113239222bc1fd99d57f"
+  },
   "410254": {
     "resource": "다이아뎀",
     "item": "4bb33e289abb6ea92ae89ecdd673c530fd99fb7a67969cc69ed90ecc1a0510d5",
