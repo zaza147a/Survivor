@@ -80,6 +80,18 @@ window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
  const r=n.label.getBoundingClientRect();
  return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
 }));
+window.qaRunStats=()=>{
+ const c=st("town-test"),stats=K5(c);
+ stats.str+=7;
+ const game={stats,weapons:[],time:0,state:"playing",loadout:yg(c),startStats:()=>K5(c),buffValue:()=>0};
+ const panel=new TR(game);
+ try{
+   panel.toggle();
+   return Object.fromEntries([...panel.body.querySelectorAll(".rs-k")].map(row=>[
+     row.textContent,[row.nextElementSibling.textContent,row.nextElementSibling.nextElementSibling.textContent,
+       row.nextElementSibling.nextElementSibling.nextElementSibling.textContent]]));
+ }finally{panel.destroy()}
+};
 window.qaConfigure=()=>Hg(st("town-test"),Object.keys(pt).find(id=>supportsTimedSoloExpedition(pt[id])&&survivorReadyMaps(id).length));
 window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
 window.qaDepartures=()=>ce.npcs.filter(n=>n.y<ce.player.y&&ce.player.y-n.y<=90&&Math.abs(n.x-ce.player.x)<=260).map(n=>n.id).sort();
@@ -181,6 +193,13 @@ try{
     assert.equal(page.context().pages().length,1);
   }
   console.log("TOWN_READERS_OK");
+  const rows=await page.evaluate(()=>window.qaRunStats());
+  for(const key of ["STR","AGI","VIT","INT","DEX","LUK","POW","STA","WIS","SPL","CON","CRT","ATK","MATK","DEF","MDEF"]){
+    assert.match(rows[key][0],/^\d+ [+−] [\d.]+$/,key);
+    assert.match(rows[key][2],/^\d+ [+−] [\d.]+$/,key);
+  }
+  assert.equal(rows.STR[1],"+7");
+  console.log("RUN_PANEL_OK",rows.STR,rows.ATK,rows.MATK);
   await page.evaluate(()=>window.qaConfigure());
   const source=page.locator("#solo-expedition-source");
   const selected=await source.inputValue({timeout:5000});

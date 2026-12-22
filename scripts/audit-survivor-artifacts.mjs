@@ -111,7 +111,7 @@ export function auditArtifacts(q,app,events){
     let seed=12345;
     const draw=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const averages=[];
-    assert.equal(items.length,50);
+    assert.equal(items.length,53);
     for(const item of Object.values(q.Rs)){
       if(item.id==="p_greed")continue;
       const mixed=["g_avarice","b_plenty"].includes(item.id);
@@ -159,6 +159,45 @@ export function auditArtifacts(q,app,events){
     game.runItems.slots.clear();
     game.recomputeStats();
     q.setChestUi({preferences:{chestRules:{},chestPriorities:{},skillRules:{},priorities:{}}});
+    const damage=()=>["melee","ranged"].map(range=>q.survivorDamageAfterDefense(game,target,500,
+      {src:"magnum",survivorAttackKind:"weapon",survivorWeaponRange:range})).concat(
+      ["Fire","Water","Neutral"].map(element=>q.survivorTaiwanMagicDamage(game,target,
+        {src:"firebolt",survivorAttackKind:"magic",survivorTaiwanRatio:2,element,survivorSkillMatk:500})));
+    const normal=damage();
+    assert.ok(normal.every(n=>n>0));
+    for(const [id,field,index] of [["e_melee","chestMelee",0],["e_ranged","chestRanged",1],["e_magic","chestMagic",2]]){
+      const item=q.Rs[id];
+      assert.equal(item.slot,"elixir");
+      assert.deepEqual([...item.range],[1/18,1/9]);
+      assert.match(item.text(2),/100%/);
+      game.runItems.slots.clear();
+      use(id,[.1]);
+      assert.equal(game.stats.ext[field],10);
+      assert.ok(!game.chestOpts().banished.has(id));
+      use(id,Array(15).fill(.1));
+      assert.equal(game.stats.ext[field],100);
+      assert.ok(game.chestOpts().banished.has(id));
+      const boosted=damage();
+      for(const [i,n] of normal.entries()){
+        if(Math.min(i,2)===index)assert.ok(boosted[i]>n,id+" "+i+" "+boosted+" vs "+normal);
+        else assert.equal(boosted[i],n,id+" leak "+i);
+      }
+      game.recomputeStats();
+      assert.deepEqual(damage(),boosted);
+      game.runItems.slots.clear();
+      game.recomputeStats();
+      assert.deepEqual(damage(),normal);
+    }
+    use("g_might",[15]);
+    const panel=new Map(q.survivorRunPanelRows(game.stats,game));
+    for(const key of ["str","agi","vit","int","dex","luk"]){
+      const base=c.stats[key],bonus=Math.round((game.stats[key]-base)*100)/100;
+      assert.equal(panel.get(key.toUpperCase()),base+" + "+bonus);
+    }
+    for(const key of ["POW","STA","WIS","SPL","CON","CRT","DEF","MDEF"])assert.match(panel.get(key),/^\d+ \+ \d+$/);
+    game.runItems.slots.clear();
+    game.recomputeStats();
+    console.log("CHEST_SPECIALISTS_AND_RO_STATS_OK");
     assert.deepEqual([...q.Rs.e_critdmg.range],[2/18,2/9]);
     const checkFallback=(blocked,next)=>{
       const job=game.classDef.id;

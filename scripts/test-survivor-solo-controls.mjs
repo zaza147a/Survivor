@@ -790,3 +790,28 @@ test("sell all ignores saved affix thresholds, still protects ineligible equipme
   assert.deepEqual(plan,{kept:protectedItems,zeny:100,count:5});
   assert.equal(readSoloSettings(memoryStorage({"survivor-solo.automation.v1":JSON.stringify({autoSellQuality:5})})).autoSellQuality,5);
 });
+
+for(const mode of ["smart","hunt"])test(mode+" reacquires distant MVP after dodge, ignoring loot and a previous shooter lock",()=>{
+  const player={x:0,y:0},shooter={x:-220,y:0,def:{ranged:true}};
+  const boss={x:1300,y:0,hp:100,def:{boss:"mvp"}};
+  const game={player,time:0,bounds:{x0:-3000,x1:3000,y0:-3000,y1:3000},
+    enemiesInRadius:()=>[shooter],pickups:[{x:-60,y:0}],bosses:[]};
+  const move=()=>soloMovement(game,mode);
+  assert.ok(move().x<0);
+  game.bosses.push({x:-100,y:0,def:{boss:"mini"}},boss);
+  assert.equal(move().x,1);
+  game.survivorBossWarnings=new Set([{x:36,y:0,r:120,enemy:boss}]);
+  for(let i=0;i<360;i++){
+    const v=move();
+    player.x+=v.x*5;player.y+=v.y*5;game.time+=1/30;
+    if(i===0)assert.ok(player.x<0);
+    if(i===40)game.survivorBossWarnings.clear();
+  }
+  assert.ok(Math.hypot(boss.x-player.x,player.y)<=55);
+  assert.deepEqual(move(),{x:0,y:0});
+  boss.dead=true;
+  assert.ok(move().x<0);
+  game.bosses=[];
+  shooter.x=player.x+240;
+  assert.ok(move().x>0);
+});

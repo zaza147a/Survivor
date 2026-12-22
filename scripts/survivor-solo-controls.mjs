@@ -253,13 +253,25 @@ export function soloChestPoint(game,x,y){
 }
 const pursuing=new WeakMap(),ignoredUntil=new WeakMap();
 const hunting = new WeakMap();
+// The encounter roster survives a dodge beyond the local enemy grid.
+function encounterBoss(game){
+  const last=hunting.get(game)?.target;
+  let best=null,priority=0,distance=Infinity;
+  for(const e of game.bosses??[]){
+    if(e.dead||e.removed||e.hp<=0||e.hiddenUntil>game.time)continue;
+    const rank=e===game.towerRun?.boss||e.def?.boss==="mvp"||e.def?.id&&e.def.id===game.script?.survivorSourcePlan?.final?.id?2:1;
+    const d=e===last?0:Math.hypot(e.x-game.player.x,e.y-game.player.y);
+    if(rank>priority||rank===priority&&d<distance){best=e;priority=rank;distance=d;}
+  }
+  return best;
+}
 function pursuitTarget(game, isRanged, hunt) {
   const {player, time} = game;
   const visible = e => visiblePoint(game.walk,player,e.x,e.y);
   const alive = e => !e.dead && !e.removed && !(e.hiddenUntil > time) && !(e.hp <= 0);
   const distance = e => Math.hypot(e.x-player.x,e.y-player.y);
   const saved = hunting.get(game);
-  const state = saved?.hunt === hunt ? saved : null;
+  const state = !saved?.boss && saved?.hunt === hunt ? saved : null;
   if (state?.target && alive(state.target) && distance(state.target) <= 560 && visible(state.target))
     return state.target;
   if (state && !state.target && time < state.next) return null;
@@ -353,12 +365,12 @@ function bossEscape(game){
 // Reuse the map's pathfinder. Keep a route through bends even when the
 // first leg leads away from a monster. Only follow fully visible segments.
 const navigation=new WeakMap();
-function terrainMove(game,isRanged,roaming){
+function terrainMove(game,isRanged,roaming,boss=null){
   const {walk,player:p,time,bounds:b}=game;
   if(!walk?.pathTo)return null;
   let state=navigation.get(game);
-  if(!state||state.walk!==walk||time-state.at>2||time<state.at){
-    state={walk,x:p.x,y:p.y,at:time,next:0};
+  if(!state||state.boss!==boss||state.walk!==walk||time-state.at>2||time<state.at){
+    state={walk,boss,x:p.x,y:p.y,at:time,next:0};
     navigation.set(game,state);
   }
   const dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
@@ -392,6 +404,12 @@ function terrainMove(game,isRanged,roaming){
     state.route={path,enemy,x:q.x,y:q.y,until:time+3};
     return follow();
   };
+  if(boss){
+    // Do not fall back to a nearby mob while the boss is behind a wall.
+    if(time<state.next)return null;
+    state.next=time+.35;
+    return plan(boss,boss);
+  }
   if(stalled){
     // Prefer an open exit over sliding back and forth along either wall.
     const exits=[];
@@ -446,8 +464,20 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   };
   const orbit = {x: Math.cos(game.time * 0.95), y: Math.sin(game.time * 0.95)};
   let desired = orbit;
-  const target = smart && pursuitTarget(game,isRanged,hunt);
-  if (target) {
+  const boss=smart&&encounterBoss(game);
+  const target = boss || smart && pursuitTarget(game,isRanged,hunt);
+  let look=24;
+  if(boss){
+    if(hunting.get(game)?.boss!==boss)hunting.set(game,{target:boss,boss});
+    pursuing.delete(game);
+  }
+  if(boss&&!visiblePoint(game.walk,player,boss.x,boss.y)){
+    const step=terrainMove(game,isRanged,true,boss);
+    if(!step)return ZERO;
+    desired=step;
+    look=Math.min(24,step.distance);
+  } else if (target) {
+    if(boss)navigation.delete(game);
     const dx = target.x-player.x, dy = target.y-player.y;
     // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
     if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) { navigation.delete(game); return ZERO; }
@@ -483,8 +513,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     else if(chosen!==last?.pickup||lootDistance<=last.distance-6)pursuing.set(game,{pickup:chosen,distance:lootDistance,at:game.time});
     desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
   }
-  let look=24;
-  if(smart){
+  if(smart&&!boss){
     if(game.survivorBossWarnings?.size)navigation.delete(game);
     else {
       const step=terrainMove(game,isRanged,desired===orbit);
@@ -492,6 +521,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     }
   }
   for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    if(boss&&turn===Math.PI)break;
     const cos = Math.cos(turn), sin = Math.sin(turn);
     const x = desired.x * cos - desired.y * sin, y = desired.x * sin + desired.y * cos;
     const tx = Math.max(center.x0, Math.min(center.x1, player.x + look * x));

@@ -10,6 +10,13 @@
     s.ext[key]=after;
     return after-before;
   }
+  // Skill critical damage applies at half strength. These always-on categories
+  // use that effective cap and the same quality progression as the crit elixir.
+  const specialist={
+    e_magic:["全屬性魔法傷害","chestMagic","e_cast"],
+    e_melee:["近戰物理傷害","chestMelee","e_dmg"],
+    e_ranged:["遠距離物理傷害","chestRanged","e_crit"]
+  };
   const effects={
     ordinary:["傷害 %",(s,v)=>s.damageMult+=grant(s,"chestDamage",v,300)/100],
     dmg:["獨立增傷 %",(s,v)=>extra(s,"artifactDamage",v/100)],
@@ -108,6 +115,11 @@
   change("b_cast","詠唱祝福",[["cast",100,100]]);
   change("e_dot","中毒靈藥",[["poison",100,150]]);
   change("e_critdmg","暴擊傷害靈藥",[["critical",100,200]]);
+  for(const [id,[label,key,art]] of Object.entries(specialist)){
+    xs[id]={id,slot:"elixir",icon:xs[art].icon,art};
+    effects[key]=[label+" %",(s,v)=>grant(s,key,v,100)];
+    change(id,label+"靈藥",[[key,100,100]]);
+  }
   // Keep the former average of fifteen rolls for previously unlimited items.
   // Flat stats retain integer rolls. Zeny alone stays unlimited.
   const limits={

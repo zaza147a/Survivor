@@ -71,7 +71,7 @@ def renewal_only_combat(source):
     source = replace_once(source, 't.damageMult*=1+lg*r,t.maxHp*=', 't.maxHp*=')
     source = replace_once(source, 'dg as lg,', '')
     source = replace_once(source, 'this.runItems.apply(t);',
-                          't.ext.skillMaxHp=t.maxHp,this.runItems.apply(t);')
+                          't.ext.skillMaxHp=t.maxHp,this.runItems.apply(t);survivorChestDamageRates(t.ext);')
     source = replace_once(source, 't.maxHp*=1+Qv*r,',
                           't.ext.skillMaxHp=Math.max(30,Math.round(t.ext.skillMaxHp)),t.maxHp*=1+Qv*r,')
     source = replace_section(source, 'gain:d("Nv {n}: +{d}% de daño', ',subtitle:d(i<a.maxSkills',
@@ -913,7 +913,8 @@ function survivorRenewalLoadout(character,meal){
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  const allocatedTraits=traitAllocation(character).values;
+  const prizeFx=capsuleGearEffects({...character,traits:allocatedTraits,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
   costumeApply(costumeState(Pt(),character).stones,prizeFx,upperRanks??(survivorSkillTree.jobs[character.job]?inheritedSkills(character):{}));
   if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
@@ -1042,7 +1043,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),allocatedStats:{...character.stats},allocatedTraits,traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1954,6 +1955,16 @@ function survivorDetailPanel(anchor,stats){
   };
   render();
 }
+// Recompute on a fresh per-run copy. Never write chest bonuses into equipped gear.
+function survivorChestDamageRates(ext){
+  const {renewalLoadout:ctx,chestMagic=0,chestMelee=0,chestRanged=0}=ext;
+  if(!ctx||!(chestMagic||chestMelee||chestRanged))return;
+  const rates=ctx.damageRates??{},affinity=ctx.affinityRates??{};
+  const elements=affinity.magicAttackElement??{};
+  ext.renewalLoadout={...ctx,
+    damageRates:{...rates,meleeDamage:(rates.meleeDamage??0)+chestMelee,rangedDamage:(rates.rangedDamage??0)+chestRanged},
+    affinityRates:{...affinity,magicAttackElement:{...elements,all:(elements.all??0)+chestMagic}}};
+}
 function survivorFixedAtk(stats,game){
   return (game?.nagaUntil>game?.time?20:0)+(game?.encyclopediaUntil>game?.time?200:0)+(stats.ext.renewalLoadout?.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
 }
@@ -1967,11 +1978,29 @@ function survivorPanelAttack(stats,game){
   const front=renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk;
   const rear=w=>Math.round((w?.itemAtk??0)+(w?.refineAtk??0)+survivorFixedAtk(stats,game));
   const bounds=main?twWeaponMatk({base:main.itemMatk,level:main.weaponLevel,refineMatk:main.refineMatk,overrefine:main.overrefine,maximize:capsuleMaxMatk(game??{stats})}):{damage:0,hi:0,overmax:0};
-  const fixed=twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0)+(ctx.otherMatk??0)+(ext.upperMatk??0)+(ext.impositio??0);
+  const magicFront=twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0);
+  const magicGear=(ctx.otherMatk??0)+(ext.upperMatk??0)+(ext.impositio??0);
+  const fixed=magicFront+magicGear;
   const matk=n=>twRate(fixed+n,1+(ctx.damageRates?.matkRate??0)/100);
-  const rows=[["ATK",front+" + "+rear(main)],["MATK",bounds?matk(bounds.damage)+" ~ "+matk(bounds.hi+bounds.overmax):"資料不足"]];
+  const rows=[["ATK",front+" + "+rear(main)],["MATK",magicFront+" + "+Math.round(magicGear+(main?.itemMatk??0)+(main?.refineMatk??0))],
+    ["MATK 浮動範圍",bounds?matk(bounds.damage)+" ~ "+matk(bounds.hi+bounds.overmax):"資料不足"]];
   if(left)rows.push(["副手 ATK",front+" + "+rear(left)]);
   return rows;
+}
+function survivorRunPanelRows(stats,game){
+  const ctx=stats.ext?.renewalLoadout,def=stats.ext?.renewalDerived;
+  const rows=[];
+  const pair=(front,rear)=>front+(rear<0?" − ":" + ")+Math.abs(Math.round(rear*100)/100);
+  const attribute=(label,base,total)=>rows.push([label,Number.isFinite(base)&&Number.isFinite(total)?pair(base,total-base):"資料不足"]);
+  for(const key of ["str","agi","vit","int","dex","luk"])attribute(key.toUpperCase(),ctx?.allocatedStats?.[key],stats[key]);
+  for(const key of traitKeys)attribute(key,ctx?.allocatedTraits?.[key],ctx?.traitValues?.[key]);
+  if(def){
+    for(const key of ["Def","Mdef"]){
+      const front=def["soft"+key],rear=def["hard"+key];
+      if(Number.isFinite(front)&&Number.isFinite(rear))rows.push([key.toUpperCase(),pair(front,rear)]);
+    }
+  }
+  return rows.concat(survivorStatusRows(stats,game));
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
@@ -1982,6 +2011,8 @@ function survivorStatusRows(stats,game=null){
   if(game){
     for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",(stats.ext?.dropPoints??0)/100],
       ["一般物品傷害",(stats.ext?.chestDamage??0)/100],["神器獨立增傷",stats.ext?.artifactDamage],
+      ["寶箱全屬性魔法傷害",(stats.ext?.chestMagic??0)/100],["寶箱近戰物理傷害",(stats.ext?.chestMelee??0)/100],
+      ["寶箱遠距離物理傷害",(stats.ext?.chestRanged??0)/100],
       ["一般物品暴擊傷害",(stats.ext?.chestCritical??0)/100],["一般物品掉寶",stats.ext?.runDrop],["神器掉寶",stats.ext?.artifactDrop],
       ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
@@ -2183,13 +2214,13 @@ const survivorPrimaryStatHelp={
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
     source = source[:start] + 'const traitStatus=L();survivorTraitPanel(t,values=>{t.traits=values;n();Ja()},traitStatus.ext.renewalLoadout);const Je=survivorStatusRows(traitStatus);' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
-                          'const total=new Map(survivorStatusRows(t,this.game)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??0;if(typeof value==="string"){const b=(o&1?" o":"")+(o&2?" p":"");n+=`<span class="rs-k${b}">${d(label)}</span><span class="rs-base${b}" style="white-space:normal">${d(String(base))}</span><span class="rs-gain${b}">—</span><span class="rs-total${b}" style="white-space:normal">${d(value)}</span>`;o++;continue}if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+                          'const total=new Map(survivorStatusRows(t,this.game)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??0;if(typeof value==="string"){const b=(o&1?" o":"")+(o&2?" p":"");const sum=x=>{const [a,op,z]=String(x).split(" ");return op==="+"?+a+ +z:op==="−"?a-z:NaN},delta=Math.round((sum(value)-sum(base))*100)/100;n+=`<span class="rs-k${b}">${d(label)}</span><span class="rs-base${b}" style="white-space:normal">${d(String(base))}</span><span class="rs-gain${b}">${delta?(delta>0?"+":"")+delta:"—"}</span><span class="rs-total${b}" style="white-space:normal">${d(value)}</span>`;o++;continue}if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
     source = replace_once(source,'e.target.closest("#run-stats-btn")','e.target.closest("#run-stats-btn,.hud-portrait")')
     for method in ("addEventListener","removeEventListener"):
         binding='document.getElementById("runitems").'+method+'("click",this.onClick)'
         source=replace_once(source,binding,binding+',document.getElementById("hud-portrait").parentElement.'+method+'("click",this.onClick)')
     source = replace_once(source,'const total=new Map(survivorStatusRows(t,this.game)),before=new Map(survivorStatusRows(e));',
-      'const attributes=x=>[...["str","agi","vit","int","dex","luk"].map(k=>[k.toUpperCase(),x[k]??0]),...Object.entries(x.ext?.renewalLoadout?.traitValues??{})],total=new Map([...attributes(t),...survivorStatusRows(t,this.game)]),before=new Map([...attributes(e),...survivorStatusRows(e)]);')
+      'const total=new Map(survivorRunPanelRows(t,this.game)),before=new Map(survivorRunPanelRows(e));')
     # Apply after additive chest and skill damage so the artifact retains its value.
     source = replace_once(source, 'damageMultiplier(){let e=this.stats.damageMult*',
                           'damageMultiplier(){let e=(1+(this.stats.ext?.artifactDamage??0))*this.stats.damageMult*')
@@ -4065,6 +4096,7 @@ function survivorPersistRepair(wallet,heroes){
     source = 'import {renewalBaseStats,renewalNaturalHpPerSecond} from "./survivor-renewal-stats.mjs";\n' + source
     run_items = (ROOT / "scripts/survivor-run-items.inc").read_text(encoding="utf-8")
     source = replace_section(source, ',Et={dmg:{curve:"damageMult"', 'for(const t of Object.values(xs))Wn(t,["name"]);', ';\n'+run_items)
+    source = replace_once(source, 't.img=`runitems/${t.id}.png`', 't.img=`runitems/${t.art??t.id}.png`')
     source = replace_section(source, 'mt({id:"b_double"', 'mt({id:"b_plenty"', '')
     source = replace_section(source, 'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");', 'e.onSkillCast(this),e.stats.fireMirror', 'return ')
     source = replace_once(source, 'this.echo&&(this.echo.left-=e)<=0&&this.fireEcho(a),', '')
