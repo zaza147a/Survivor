@@ -1734,7 +1734,7 @@ const survivorSpecialDrops=[
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   if(monster.BlackFlame){
-    if(rng()<.01)game.runLoot.push({id:throneDrops[Math.floor(rng()*throneDrops.length)],src:enemy.def.id,refine:0});
+    if(rng()<throneDrops.length/100)game.runLoot.push({id:throneDrops[Math.floor(rng()*throneDrops.length)],src:enemy.def.id,refine:0});
     return;
   }
   monster=survivorMapLootMonster(monster,game.script?.survivorExpedition?.sourceId);
@@ -4813,7 +4813,7 @@ for (const [id, node] of Object.entries(Js)) {
             if gear and gear.get("series"):
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
             if gear and gear.get("series")=="black":
-                description.append("深層・黑炎王座 · 每隻 MVP 固定 1% 隨機 1 件，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))
+                description.append("深層・黑炎王座 · 每隻 MVP 掉落此裝備的機率為 1%，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))
             elif gear and gear.get("series")=="bio":
                 description.append("使用 +10 以上對應侵蝕武器改造，共用邊界武器附魔。")
             elif gear and gear.get("series")=="glacier":

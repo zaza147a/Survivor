@@ -1473,7 +1473,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 固定 1% 從 22 件裝備中等機率掉落一件，無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
     ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }

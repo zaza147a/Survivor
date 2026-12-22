@@ -57,7 +57,7 @@ function monster(id){
   }
   if(m.BlackFlame){
     row.black=true;
-    for(const key of throneDrops)row.drops.push({type:"gear",key,rate:100/throneDrops.length});
+    for(const key of throneDrops)row.drops.push({type:"gear",key,rate:100});
   }else if(m.ProvisionalStats){
     row.requiredCri=m.RequiredCri;
     row.provisionalStats=m.ProvisionalStats;

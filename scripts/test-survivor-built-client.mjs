@@ -5386,10 +5386,12 @@ function verifyExpeditionFinales() {
               for(const item of pool)assert.ok(icons.includes("capsule/"+item+".png"),id+" drop icon "+item);
               assert.ok(g.enemies.every(m=>m.dead||m.def.boss==="mvp"));
               const probe={stats:{ext:{runDrop:500}},runLoot:[]},mob=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
-              q.survivorDropMonsterLoot(probe,target,mob,()=>.01);
+              assert.equal(pool.length,22);
+              for(const key of pool)assert.equal(wiki.mobs[id].drops.find(d=>d.type==="gear"&&d.key===key)?.rate,100);
+              q.survivorDropMonsterLoot(probe,target,mob,()=>.22);
               assert.equal(probe.runLoot.length,0);
               for(let j=0;j<pool.length;j++){
-                const rolls=[.00999,(j+.5)/pool.length];
+                const rolls=[.21999,(j+.5)/pool.length];
                 q.survivorDropMonsterLoot(probe,target,mob,()=>rolls.shift());
                 assert.deepEqual(probe.runLoot[j],{id:pool[j],src:id,refine:0});
               }

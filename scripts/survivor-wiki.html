@@ -33,7 +33,7 @@ h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin
 .note{color:#6c5026;background:#fff8e8;padding:12px 16px;border-radius:8px;font-size:14px;margin-top:15px}
 .line{margin:10px 0;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .scroll{overflow:auto}table{width:100%;border-spacing:3px;font-size:14px;text-align:center;white-space:nowrap}td,th{background:#f1f4f8;padding:9px 6px;border-radius:5px}th{color:#274b70;background:#e0eaf8}th:first-child{position:sticky;left:0}
-.up{color:#086748;background:#def5ea!important}.down{color:#993f33;background:#ffebe6!important}.zero{background:#5a6679!important;color:white}
+.up{color:#086748;background:#def5ea!important}.down{color:#993f33;background:#ffebe6!important}.zero{background:#5a6679!important;color:white}.values .zero small{color:inherit}
 @media(max-width:760px){.wrap,main{padding-inline:12px}header .wrap{gap:8px;padding-block:14px}header img{width:37px}h1{font-size:23px}h1 small{font-size:15px;margin-left:8px}header a{font-size:13px;padding:5px 8px}header a:first-of-type{margin-left:0}header h1{flex:1}nav{padding:10px 0}nav a{padding:7px 10px}main{grid-template-columns:minmax(0,1fr);gap:12px}aside{position:static}.filters{grid-template-columns:minmax(0,1fr) auto;padding:10px;gap:6px}.filters small{grid-column:1/-1}#results{max-height:135px}#results a{padding:7px 10px}article{padding:14px}h2{font-size:22px}.hero{padding:12px;gap:10px}.hero .thumb,.hero .scene{width:70px;height:75px}.grid{grid-template-columns:1fr}input,select{font-size:16px}}
 .bulletin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #c6d8ee;background:#f6faff;border-radius:10px;padding:10px 14px;margin-bottom:15px;color:#163e74}
 .bulletin b,.release-meta{font-size:13px;font-weight:700;color:#885406}
@@ -180,14 +180,14 @@ function hero(r,tag,sub,art=thumb(r)){
 function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m.finals.some(f=>f.id===k))}
 function mapPage(r){
  return hero(r,r.region+' · 主力 Lv.'+r.mainLevel+' · '+range(r),r.code+'　地圖配置','<img class="scene '+(r.code.startsWith("moc_prydn")?"nightmare":"")+'" src="'+r.atlas+'" alt="區域小地圖">')+
- (r.bossOnly?note('無小怪與局內強化。每隻 MVP 固定 1% 等機率抽取一件黑炎鎧甲、黑龍戒指、二次元世界鞋子或左耳環。'):title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k))))+
+ (r.bossOnly?note('無小怪與局內強化。每隻 MVP 有 22% 機率掉落一件裝備。黑炎鎧甲、黑龍戒指、二次元世界鞋子與左耳環共 22 件，每件 1%。'):title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k))))+
  title('終局首領')+(r.bossOnly?'<p>每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，七層共 7 顆。通關另獲得黑炎龍 × 1。</p>':r.material?'<p>10 分鐘後依序連戰，通關固定獲得 '+r.material+' × 1。</p>':'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>')+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
  title(r.bioCards?'次元進階掉落 · 每張獨立 0.2% · 全圖減傷 99.99%':'本圖卡片')+grid((r.bioCards??[...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))]).map(k=>tile('cards',k)));
 }
 function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  (r.raidReduction?'<p>'+r.raidReduction+'</p>':'')+
- (r.black?note("固定 1% 隨機掉落 1 件，22 件等機率，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
+ (r.black?note("22 件裝備每件掉率 1%，合計 22%，每次最多掉落 1 件，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
  (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.black?'擊敗本層 MVP 必得 1 顆 MVP 轉蛋。':r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
