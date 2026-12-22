@@ -2087,7 +2087,7 @@ test("Ninja ground, self and line spells apply one damage event per eligible tar
   assert.ok(lightning.every(hit => hit.damage === 600));
   const ice = cast("ro_nj_hyousyouraku", 5, {enemies: [center, corner, outside]});
   assert.equal(ice.length, 1);
-  assert.equal(ice[0].damage, 350);
+  assert.equal(ice[0].damage, 900);
   assert.equal(ice[0].effect.freezeChance, .6);
   assert.equal(ice[0].effect.freeze, 25);
   const ahead = {x: 250, y: 40, def: {}};
@@ -2179,8 +2179,8 @@ test('Improvised Defense hits all clear enemies within its circular area and gua
   assert.equal(weapon.fire(game), true);
   assert.deepEqual(game.hits.map(h => h.enemy), [east, north, center, diagonal]);
   for (const {damage, hit} of game.hits) {
-    assert.equal(damage, 300);
-    assert.equal(hit.knock, 128);
+    assert.equal(damage, 150);
+    assert.equal(hit.knock, 160);
     assert.equal(hit.fromX, 0);
   }
   assert.equal(game.survivorTatamiUntil, 7);
@@ -4422,7 +4422,7 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
    ["ro_nj_hyousensou",10,l=>l+2,l=>70,"water"],
    ["lightning_strike",10,l=>1+Math.floor(l/2),l=>150,"wind"],
    ["ro_nj_raigekisai",5,l=>1,l=>100+100*l,"wind"],
-   ["ro_nj_hyousyouraku",5,l=>1,l=>100+50*l,"water"],
+   ["ro_nj_hyousyouraku",5,l=>1,l=>150+150*l,"water"],
    ["ro_nj_kamaitachi",5,l=>1,l=>100+100*l,"wind"],
    ["ro_mo_investigate",5,l=>1,l=>100*l,"neutral"],
    ["mammonite",10,l=>1,l=>100+50*l,"neutral"],
@@ -4470,7 +4470,7 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
    ["ro_gs_dust",10,l=>1,l=>100+50*l],
    ["ro_gs_fullbuster",10,l=>1,l=>300+100*l],
    ["rapid_shower",10,l=>5,l=>500+50*l],
-   ["spread_attack",10,l=>1,l=>100+30*l],
+   ["spread_attack",10,l=>1,l=>200+30*l],
    ["tracking",10,l=>1,l=>200+100*l],
    ["bowling_bash",10,l=>2,l=>100+40*l],
    ["shield_boomerang",5,l=>1,l=>80*l],
@@ -4819,7 +4819,7 @@ test("all 313 Renewal entries classified; utility skills never create combat wea
      const weapon={id:"ro_nj_tatamigaeshi",rank,element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_tatamigaeshi,{}),true);
      assert.equal(hits.length,1);
-     assert.equal(hits[0].damage,200+20*rank);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
+     assert.equal(hits[0].damage,100+10*rank);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
      assert.equal(game.survivorTatamiUntil,4);
    });
  }

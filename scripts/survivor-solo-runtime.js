@@ -153,7 +153,19 @@ function survivorCardRun(game) {
     && !game.replayMoves && game.stageId !== coffeeTrainingId && !pt[game.stageId]?.arena;
 }
 
+function survivorOpenCardSettings(){
+ const dialog=document.getElementById("solo-card-dialog");
+ if(dialog.open)return;
+ survivorRenderSkillOptions();
+ dialog.showModal();
+}
 function survivorMount() {
+  const dialog=document.getElementById("solo-card-dialog");
+  document.body.append(dialog);
+  document.getElementById("solo-settings-close").onclick=()=>dialog.close();
+  dialog.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){event.preventDefault();event.stopPropagation();dialog.close();}
+  });
   survivorMountDropTips();
   document.addEventListener("sale-rule",()=>survivorEditSaleRule());
   document.querySelectorAll("[data-sale-rule]").forEach(b=>b.onclick=()=>survivorEditSaleRule());
@@ -178,6 +190,7 @@ function survivorMount() {
       if (survivorCardKind === button.dataset.soloKind) return;
       survivorCardKind = button.dataset.soloKind;
       document.getElementById("solo-skill-panel").scrollTop = 0;
+      document.getElementById("solo-options-pane").scrollTop = 0;
       survivorRenderSkillOptions();
     };
   }
@@ -530,14 +543,24 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
       if(peers.length)rerender();
     };
     name.insertBefore(survivorCarryLabel(enabled,true),description);
-    row.classList.add("solo-support");row.append(rank,name,level,survivorCastEditor(character,id,we[id].name,reset));list.append(row);
+    row.classList.add("solo-support");
+    row.append(list.id==="solo-skill-list"?survivorGridInput(rank,"順序"):rank,name,level);
+    if(!survivorPersistentBuff(id))row.append(survivorCastEditor(character,id,we[id].name,reset));
+    list.append(row);
   }
 }
 
+function survivorGridInput(input,title){
+  const label=document.createElement("label"),caption=document.createElement("span");
+  label.className="solo-grid-input";
+  caption.textContent=title;
+  label.append(caption,input);
+  return label;
+}
 function survivorCarryLabel(input,support){
   const label=document.createElement("label"),status=document.createElement("span");
   label.className="solo-carry";
-  const update=()=>status.textContent=input.checked?(support?"進場啟用":"進場 Lv.1"):"未攜帶";
+  const update=()=>status.textContent=input.checked?(support?"已攜帶":"攜帶 Lv.1"):"未攜帶";
   input.addEventListener("change",update);
   update();label.append(input,status);
   return label;
@@ -597,6 +620,64 @@ function survivorAspectEditor(job,id,name,save){
   render();return panel;
 }
 
+function survivorCardOverview(list,kind,character){
+  const search=document.getElementById("solo-card-search"),filter=document.getElementById("solo-card-filter");
+  const count=document.getElementById("solo-card-count");
+  const scope=JSON.stringify([kind,character?.id,character?.job]);
+  if(list.dataset.scope!==scope){
+    list.dataset.scope=scope;
+    delete list.dataset.expanded;
+    search.value="";
+    const choices=[["all","全部"]];
+    if(kind!=="chest")choices.push(["on","已攜帶"],["off","未攜帶"]);
+    if(kind!=="support")choices.push(["star","星標"],["allowed","可選"],["banned","已放逐"]);
+    filter.replaceChildren(...choices.map(([value,title])=>new Option(title,value)));
+  }
+  function refresh(){
+    const term=search.value.trim().toLowerCase();
+    let shown=0;
+    for(const row of list.children){
+      const marked=row.querySelector('.solo-star[aria-pressed=true]'), banned=row.classList.contains("solo-banished");
+      row.querySelector(".solo-expand").dataset.rank=row.querySelector("input[type=number]").value+(marked?" ★":"")+(banned?" 放逐":"");
+      const sel=filter.value,carry=row.querySelector(".solo-carry input");
+      const matches=sel==="all"||(sel==="on"&&carry?.checked)||(sel==="off"&&carry&&!carry.checked)
+        ||(sel==="star"&&row.querySelector('.solo-star[aria-pressed=true]'))
+        ||(sel==="allowed"&&!row.classList.contains("solo-banished"))||(sel==="banned"&&row.classList.contains("solo-banished"));
+      row.hidden=!matches||!row.dataset.title.toLowerCase().includes(term);
+      if(!row.hidden)shown++;
+    }
+    count.textContent=shown+" / "+list.children.length;
+    document.getElementById("solo-card-empty").hidden=!!shown||!list.children.length;
+  }
+  for(const row of list.children){
+    const name=row.querySelector(".solo-skill-name");
+    const button=document.createElement("button");
+    button.type="button";button.className="solo-expand";
+    for(const node of [...name.childNodes])if(node.nodeType===3||node.tagName==="IMG")button.append(node);
+    row.dataset.title=button.textContent;
+    name.prepend(button);
+    for(const note of name.querySelectorAll("small"))row.append(note);
+    const toggle=open=>{
+      row.classList.toggle("solo-open",open);
+      button.setAttribute("aria-expanded",String(open));
+    };
+    toggle(list.dataset.expanded===row.dataset.title);
+    button.onclick=()=>{
+      const open=!row.classList.contains("solo-open");
+      const prev=list.querySelector(".solo-open");
+      prev?.classList.remove("solo-open");
+      prev?.querySelector(".solo-expand").setAttribute("aria-expanded","false");
+      list.dataset.expanded=open?row.dataset.title:"";
+      toggle(open);
+      if(open)row.scrollIntoView({block:"nearest"});
+    };
+  }
+  search.oninput=filter.onchange=()=>{refresh();list.parentElement.scrollTop=0};
+  list.onchange=refresh;
+  list.onclick=e=>{if(e.target.closest(".solo-ban,.solo-star"))refresh()};
+  refresh();
+}
+
 function survivorRenderSkillOptions(focusId) {
   const help = document.getElementById("solo-skill-help");
   const panel = document.getElementById("solo-skill-panel");
@@ -612,7 +693,7 @@ function survivorRenderSkillOptions(focusId) {
   const rulesKey = chest ? "chestRules" : "skillRules";
   const label = support ? "輔助技能" : chest ? "寶箱物品" : "技能";
   const heading=panel.querySelector(".solo-skill-heading");
-  if(heading){heading.children[0].textContent=support?"順序":"選卡";heading.classList.toggle("solo-support",support);heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"":"星標";heading.children[4].textContent=support?"":"放逐";}
+  if(heading){heading.children[0].textContent=support?"順序":"選卡";heading.classList.toggle("solo-support",support);heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"":"星標";heading.children[4].textContent=support?"":"選卡狀態";}
   panel.classList.toggle("solo-chest",chest);
   if(chest)heading.children[4].textContent="狀態";
   document.getElementById("solo-card-name").textContent = label;
@@ -626,7 +707,7 @@ function survivorRenderSkillOptions(focusId) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
     return;
   }
-  if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);return;}
+  if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);survivorCardOverview(list,kind,character);panel.scrollTop=scrollTop;return;}
   const job = survivorSelectCardJob(character,(game?.classDef ?? Oc(character)).id);
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
@@ -745,14 +826,14 @@ function survivorRenderSkillOptions(focusId) {
       cap.value = limit ?? "";
       changeRule({cap: limit});
     };
-    row.append(rank, label, cap);
+    row.append(survivorGridInput(rank,"順位"),label,survivorGridInput(cap,"上限"));
     for (const [key, labelText, off, on] of [
-      ["star", "星標", "☆", "★"],
-      ["banned", "放逐", chest?"已啟用":"○", chest?"已放逐":"×"],
+      ["star", "星標", "☆ 星標", "★ 星標"],
+      ["banned", "放逐", "可選", "已放逐"],
     ]) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "ro-btn small" + (key === "star" ? " solo-star" : "");
+      button.className = "ro-btn small" + (key === "star" ? " solo-star" : " solo-ban");
       button.setAttribute("aria-label", skill.name + " " + labelText);
       const show = enabled => {
         button.setAttribute("aria-pressed", String(enabled));
@@ -776,6 +857,7 @@ function survivorRenderSkillOptions(focusId) {
     list.append(row);
     if (id === focusId) rank.focus();
   }
+  survivorCardOverview(list,kind,character);
   if (!focusId) panel.scrollTop = scrollTop;
 }
 
@@ -1506,16 +1588,22 @@ function survivorDifficultyPanel(dialog){
   note.className="diff-note";
   note.setAttribute("aria-live","polite");
   sliders.after(note);
+  let fixedPool=false;
   function refresh(){
+    if(fixedPool){note.textContent="怪物數量與事件頻率可調整，固定掉率不變。";return;}
     const d=Object.fromEntries([...sliders.querySelectorAll("input[data-key]")].map(el=>[el.dataset.key,Number(el.value)]));
     const bonus=Number(((survivorDifficultyFactor(d)-1)*100).toFixed(2));
     note.textContent="難度收益 +"+bonus+"% · Base／Job 經驗、Zeny（含保底）、一般卡裝。敵人傷害、血量、速度各占 ⅓，上限 +100%。MVP 卡及固定掉率不變。";
   }
   sliders.addEventListener("input",refresh);
   return fixed=>{
-    sliders.style.display=fixed?"none":"";
-    note.style.display=fixed?"none":"";
-    if(!fixed)refresh();
+    fixedPool=fixed;
+    for(const input of sliders.querySelectorAll("input[data-key]")){
+      const hide=fixed&&["damage","hp","speed"].includes(input.dataset.key);
+      input.closest(".diff-row").style.display=hide?"none":"";
+      input.disabled=hide;
+    }
+    refresh();
   };
 }
 function survivorAddExpeditionOptions(stageId,characterId) {

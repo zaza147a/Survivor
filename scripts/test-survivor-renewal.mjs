@@ -588,7 +588,7 @@ test("equipment skill grants are rebuilt from equipped items and merged by maxim
  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
  assert.match(skills,/const equipped=zo\(character\)/);
  assert.match(skills,/survivorEquipmentGrantedRanks\(character,weaponType,shield,survivorAttackCard\)/);
- assert.match(skills,/survivorEquipmentGrantedRanks\(character,weaponType,shield,survivorAutomaticSupport\)/);
+ assert.match(skills,/const accept=id=>survivorEntrySupports\.has\(id\)\|\|survivorAutomaticSupport\(id\);\s*const ranks=survivorEquipmentGrantedRanks\(character,weaponType,shield,accept\)/);
  assert.match(generator,/Object\.keys\(g\.loadout\?\.survivorAttackRanks\?\?\{\}\)/);
 });
 

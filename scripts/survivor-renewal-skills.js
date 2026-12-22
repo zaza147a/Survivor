@@ -91,8 +91,6 @@ const survivorRenewalDescriptions = {
   heal: "HP 低於 70% 時自動治療自己，回復量依基礎等級、INT、技能等級和 MATK 計算。",
   provoke: "暫時提高目標的攻擊力並降低防禦力。",
   decreaseAgi: "降低目標的敏捷與移動速度。",
-  blessing: "進場常駐提高 STR、INT 和 DEX。",
-  increaseAgi: "進場常駐提高敏捷和移動速度，攻擊速度 +10%。",
   angelus: "進場常駐提高由體質帶來的防禦。",
   concentrate: "進場常駐提升 AGI 與 DEX。",
   increasing: "消耗硬幣並提高命中與部分素質。",
@@ -161,7 +159,10 @@ const survivorIndependentKinds=new Set([
   "endure","energyCoat","hindsight","poisonReact","loud","gloria","impositio","kyrie"
 ]);
 const survivorIndependentNative=new Set(["spear_quicken","safety_wall","call_spirits","fury","sanctuary","kaahi","kaizel","kaupe","sprint"]);
+// Learned entry buffs use the passive stat pass, with carry choices from the support list.
+const survivorEntrySupports=new Set(["blessing","increase_agi","angelus","concentration"]);
 function survivorUsesSupportChannel(id){
+  if(survivorEntrySupports.has(id))return true;
   const skill=survivorRenewal[id];
   if(skill?.kind==="statusRecovery")return false;
   if(skill?.kind==="highSupport")return !skill.control;
@@ -388,6 +389,8 @@ function survivorSkillDetails(id, rank = 1) {
     return text+"　基礎倍率 "+summary+scaling;
   }
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(skill.kind==="blessing")return "勾選攜帶時 STR、INT、DEX 各 +"+rank+"，另加 HIT "+2*rank+"。不占用技能欄。";
+  if(skill.kind==="increaseAgi")return "勾選攜帶時 AGI +"+(rank+2)+"，攻擊速度 +"+rank+"%，提高移動速度。不占用技能欄。";
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
   if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
@@ -436,7 +439,7 @@ function survivorSkillDetails(id, rank = 1) {
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (id === "venom_knife") return "投擲毒刃，造成500％無屬性物理傷害，基礎中毒機率100％，持續18秒。目前不消耗飛刀。";
   if (id === "ro_al_cure") return "自身可施法時，自動解除黑暗與混亂，不回復HP，也不解除中毒。";
-  if (id === "ro_nj_tatamigaeshi") return "以自身為中心，半徑 " + (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) + " 格範圍攻擊，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
+  if (id === "ro_nj_tatamigaeshi") return "以自身為中心，半徑 " + (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) + " 格範圍攻擊，造成 " + (100 + 10 * rank) + "％武器傷害並擊退5格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if(id==="fire_wall")return "每格最多攻擊 "+(2+rank)+" 次，每擊 MATK 50%，持續 "+(4+rank)+" 秒。";
   if(id==="bowling_bash")return "每擊 "+(100+40*rank)+"%，通常 2 擊。雙手劍依範圍內敵人數增加至最多 4 擊。";
@@ -802,8 +805,8 @@ function survivorRenewalPassive(stats, rank, skill) {
   }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
-  if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; }
-  if (kind === "increaseAgi") { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=true; stats.speedMult += .25; }
+  if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; (stats.ext??={}).renewalBlessingHit=2*rank; }
+  if (kind === "increaseAgi") { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=rank; stats.speedMult += .25; }
   if (kind === "angelus") stats.def += stats.vit * .05 * rank;
   if (kind === "concentrate") { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; }
   if (kind === "owl") stats.dex += rank;
@@ -1159,12 +1162,12 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.applyStatus(target, {slow: seconds, src: weapon.id});
       break;
     case "blessing":
-      buff(stats => { stats.str += rank; stats.int += rank; stats.dex += rank; });
+      buff(stats => survivorRenewalPassive(stats,rank,skill));
       break;
     case "increaseAgi":
       if (game.hp <= 15) return false;
       game.hp -= 15;
-      buff(stats => { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=true; stats.speedMult += .25; });
+      buff(stats => survivorRenewalPassive(stats,rank,skill));
       break;
     case "angelus":
       buff(stats => { stats.def += stats.vit * .05 * rank; });
@@ -2130,10 +2133,12 @@ function survivorApplyEnemyElement(game,enemy,id){
   enemy.survivorElementChange={element:survivorEnemyElementIds[id],until:game.time+survivorRenewal[id].duration/1000};
   return true;
 }
-function survivorOutgoingRate(game,attack,target){
+function survivorOutgoingRate(game,attack,target,enemy){
   const rate=renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel);
-  if(!game.towerRun?.autoElement||rate==null)return rate;
-  return towerMaxRate(target.Element,target.ElementLevel);
+  if(rate==null)return null;
+  const weakness=enemy?.upperEffects?.GC_VENOMIMPRESS;
+  const base=game.towerRun?.autoElement?towerMaxRate(target.Element,target.ElementLevel):rate;
+  return attack==="Poison"&&weakness?.until>game.time?base+10*weakness.r:base;
 }
 function survivorEnemyElementOverride(game,enemy,original){
   if (enemy && survivorStoneActive(game, enemy)) return {Element: "Earth", ElementLevel: 1};
@@ -3687,12 +3692,25 @@ function survivorTurnUndead(game,weapon,enemy,rank,random=Math.random){
   if(game.fxRoom?.())coffeePlayImpact(game,enemy,"str_holyhit");
   return true;
 }
+// Validate both the path and the final cell before charging or dealing damage.
+function survivorDashLanding(game,target,reach,across=false,gap=32){
+  const p=game.player,w=game.walk,b=game.bounds;
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return null;
+  const dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy);
+  if(!Number.isFinite(len)||len>reach||across&&!len)return null;
+  const distance=across?len+32:Math.max(0,len-gap);
+  const x=p.x+(len?dx*distance/len:0),y=p.y+(len?dy*distance/len:0);
+  if(b&&(x<b.x0||x>b.x1||y<b.y0||y>b.y1))return null;
+  if(w?.lineClear&&(!w.lineClear(p.x,p.y,target.x,target.y)||!w.lineClear(p.x,p.y,x,y)))return null;
+  if(w?.walkable&&!w.walkable(x,y))return null;
+  return {x,y};
+}
 function survivorInvestigate(game,weapon,target,rank){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time||Math.hypot(target.x-game.player.x,target.y-game.player.y)>64)return false;
   const mod=weapon.mod(game),original=survivorOriginalMonster(target);
   const effective=original?(survivorEnemyElementOverride(game,target,original)??original):null;
   const element=survivorEndowedWeaponElement(game,weapon.element);
-  const rate=effective?survivorOutgoingRate(game,renewalCanonicalElement(element),effective):100;
+  const rate=effective?survivorOutgoingRate(game,renewalCanonicalElement(element),effective,target):100;
   const locked=survivorBladeStopActive(game)&&game.survivorBladeStop.enemy===target;
   const defender=survivorEffectiveMonster(game,target);
   const neutralRate=effective?survivorOutgoingRate(game,"Neutral",effective):100;
@@ -3876,9 +3894,15 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
   if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
   if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
-  if (weapon.id === "charge_attack" && !weapon.survivorExtraTarget && target && game.player && Number.isFinite(target.x) && Number.isFinite(target.y)) {
-    const dx=target.x-game.player.x,dy=target.y-game.player.y,len=Math.hypot(dx,dy);
-    if(len>24 && game.walk)survivorMoveSkill(game,dx,dy,len-24);
+  if ((weapon.id==="charge_attack"||skill.key==="NJ_KIRIKAGE")&&!weapon.survivorExtraTarget) {
+    const reach=weapon.reach?.(game)??Math.abs(survivorRenewalValue(skill.range,rank))*32;
+    const landing=survivorDashLanding(game,target,reach,false,24);
+    if(!landing)return false;
+    if(game.walk?.resolveSwept){
+      const dx=landing.x-game.player.x,dy=landing.y-game.player.y;
+      if(dx||dy)survivorMoveSkill(game,dx,dy,Math.hypot(dx,dy));
+    }else Object.assign(game.player,landing);
+    if(skill.key==="NJ_KIRIKAGE")survivorEndHiding(game);
   }
   if (weapon.id === "back_stab" && !weapon.survivorExtraTarget) {
     if (target.dead || target.removed || target.hiddenUntil > game.time) return false;
@@ -4579,7 +4603,8 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
   return ranks;
 }
 function survivorConfiguredPassives(character, weaponType, shield) {
-  const accept=id=>survivorRenewalAllowed(id)&&we[id]?.kind==="passive";
+  const selected=survivorSupportSelection(character,Object.fromEntries([...survivorEntrySupports].map(id=>[id,1])));
+  const accept=id=>survivorRenewalAllowed(id)&&we[id]?.kind==="passive"&&(!survivorEntrySupports.has(id)||selected[id]);
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,accept);
   for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,accept))) ranks[id]=Math.max(ranks[id]??0,rank);
   return ranks;
@@ -4595,9 +4620,12 @@ function survivorEquipPassive(game, id, level) {
 function survivorEquipLoadoutPassives(game) {
   const ranks = {...game.loadout.survivorPassiveRanks};
   for (const row of game.loadout.starts ?? []) {
-    if (we[row.skill]?.kind === "passive") ranks[row.skill] = Math.max(ranks[row.skill] ?? 0, row.level ?? 1);
+    if (we[row.skill]?.kind === "passive"&&!survivorEntrySupports.has(row.skill)) ranks[row.skill] = Math.max(ranks[row.skill] ?? 0, row.level ?? 1);
   }
-  for (const [id, rank] of Object.entries(ranks)) survivorEquipPassive(game, id, rank);
+  for (const [id, rank] of Object.entries(ranks)) {
+    if(survivorEntrySupports.has(id)&&game.loadout.survivorSupportRanks&&!game.loadout.survivorSupportRanks[id])continue;
+    survivorEquipPassive(game,id,rank);
+  }
 }
 
 // Original RO skill level belongs to the character; run rank is a separate upgrade counter.
@@ -4636,8 +4664,9 @@ function survivorAutomaticSupport(id) {
   return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
-  const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
-  for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,survivorAutomaticSupport)))
+  const accept=id=>survivorEntrySupports.has(id)||survivorAutomaticSupport(id);
+  const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,accept);
+  for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,accept)))
     ranks[id]=Math.max(ranks[id]??0,rank);
   return ranks;
 }
@@ -4683,20 +4712,26 @@ function survivorSupportSelection(character,ranks){
   return survivorResolveSongs(selected).active;
 }
 function survivorPersistentBuff(id){
+ if(survivorEntrySupports.has(id))return true;
  const s=survivorRenewal[id];
  if(!s)return false;
  if(["SA_CASTCANCEL","PF_MEMORIZE","PF_FOGWALL","SO_WARMER","SO_ELEMENTAL_SHIELD","NC_REPAIR","NC_F_SIDESLIDE","NC_B_SIDESLIDE"].includes(s.key))return false;
  if(["AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
  if(s.key==="NW_TACTICAL_REPOSITIONING"||s.key==="RL_RICHS_COIN")return false;
  if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
- if(s.kind==="highSupport")return !s.key.endsWith("STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
+ if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&(!s.key.endsWith("STANCE")||s.key==="IG_ATTACK_STANCE"||s.key==="IG_GUARD_STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
  return ["spear_quicken","fury","madness_canceller","ro_gs_adjustment"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
 }
 function survivorStartBuffs(game){
  const active=game.survivorPermanentSkills=new Set();
+ for(const id of survivorEntrySupports){
+  if(game.passives?.get(id)>0){active.add(id);game.addBuff("ro_"+id,1,Infinity,id);}
+  else game.buffs?.delete("ro_"+id);
+ }
  if(game.loadout.survivorConsumables)survivorStartRunes(game);
  // Apply entry buffs before Berserk, independent of the saved skill order.
- const entry=[...game.weapons].sort((a,b)=>Number(a.id==="ro_lk_berserk")-Number(b.id==="ro_lk_berserk"));
+ const priority=id=>id==="ro_lk_berserk"?2:id==="ro_ig_guardian_shield"?1:0;
+ const entry=[...game.weapons].sort((a,b)=>priority(a.id)-priority(b.id));
  for(const w of entry){
   if(w.id==="ro_gc_poisoningweapon"&&!game.loadout.survivorConsumables?.poison)continue;
   if(!survivorPersistentBuff(w.id)||!(game.loadout.survivorSupportRanks?.[w.id]>0))continue;
@@ -4704,7 +4739,10 @@ function survivorStartBuffs(game){
   active.add(w.id);
   if(game.survivorRenewalBuffs?.get(w.id)?.until===Infinity)continue;
   if(!(s.upper?survivorUpperCast(game,w,s,aim):survivorRenewalSupport(game,w,s,aim)))active.delete(w.id);
+  else if(!game.buffs?.has("ro_"+w.id)&&w.id!=="ro_shc_potent_venom")game.addBuff?.("ro_"+w.id,1,Infinity,w.id);
  }
+ // Potent Venom may be listed before EDP. Only display it when its requirement is active.
+ if(!game.stats?.ext?.edpRank)game.buffs?.delete("ro_ro_shc_potent_venom");
 }
 // The learned rank drives the formula. A new weapon starts at run rank 1.
 // Restoring a run must keep existing rolls and must not duplicate weapons.

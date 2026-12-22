@@ -200,12 +200,13 @@ export function capsuleApplyBuffs(game,stats){
 }
 // rAthena skill.cpp CD_MEDIALE_VOTUM, status.cpp SC_MEDIALE (2 s, +2%/rank).
 // Persistent equipment buffs come only from the active loadout.
-export function capsulePierce(ctx,magic){
+export function capsulePierce(ctx,magic,ext){
   const pierce=(ctx?.enchantPierce??0)+(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0)+(magic&&ctx?.frontierMagic?15:0)+(!magic&&ctx?.dimensionPierce?15:0);
-  return Math.min(50,pierce+(ctx?.[magic?"shadowMresPierce":"shadowResPierce"]??0));
+  const potent=!magic&&ext?.edpRank>0?ext.upper?.potentVenom??0:0;
+  return Math.min(50,potent+pierce+(ctx?.[magic?"shadowMresPierce":"shadowResPierce"]??0));
 }
-export function capsuleResistance(ctx,value,magic){
-  const pierce=capsulePierce(ctx,magic);
+export function capsuleResistance(ctx,value,magic,ext){
+  const pierce=capsulePierce(ctx,magic,ext);
   return pierce&&value>0?Math.floor(value*Math.max(0,100-pierce)/100):value;
 }
 export function capsuleLifeTick(game){

@@ -1162,8 +1162,8 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element??ctx.attackElement??"Neutral");
   const statusElement=renewalCanonicalElement(game.survivorMildWind??"Neutral");
-  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target)+survivorFourElementBonus(game,enemy,element);
-  const neutral=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,statusElement,target)+survivorFourElementBonus(game,enemy,statusElement);
+  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target,enemy)+survivorFourElementBonus(game,enemy,element);
+  const neutral=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,statusElement,target,enemy)+survivorFourElementBonus(game,enemy,statusElement);
   const sizeRate=item?renewalWeaponSizeRate(item.SubType,monster.Size):100;
   if(attr===null||neutral===null||sizeRate===null)return null;
   const ranged=survivorPhysicalRanged(hit.src)||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item?.SubType);
@@ -1174,7 +1174,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=survivorFixedAtk(stats,game);
   const fusion=survivorFusionWeaponHit(game,hit);
-  const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,property,target))/100;
+  const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,property,target,enemy))/100;
   const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
   const inputs={hitDamage:damageRates.hitDamage??0,piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:Math.max(0,weapon.damage+(game.crescentAtk??0))*(game.stats.ext.upper?.earthCharm?2.5:1),equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:survivorNoboruRangeBonus(stats.ext)+(ranged?(damageRates.rangedDamage??0)+upperRangedBonus(stats.ext):damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
@@ -1186,7 +1186,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     if(!leftGear)return null;
     const leftSize=renewalWeaponSizeRate(leftItem.SubType,monster.Size);
     const leftElement=renewalCanonicalElement(game.survivorMildWind??(hit.element&&element!==renewalCanonicalElement(ctx.attackElement??"Neutral")?hit.element:ctx.offhandElement??"Neutral"));
-    const leftAttr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,leftElement,target);
+    const leftAttr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,leftElement,target,enemy);
     if(leftSize===null||leftAttr===null)return null;
     const leftOver=leftGear.overrefine>0?1+Math.floor(ge()*leftGear.overrefine):0;
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
@@ -1279,7 +1279,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   if(!weapon)return null;
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element);
-  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target)+survivorFourElementBonus(game,enemy,element);
+  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target,enemy)+survivorFourElementBonus(game,enemy,element);
   if(attr===null)return null;
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
@@ -1329,7 +1329,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
     // Mastery and the two elemental parts are combined before skill scaling.
     const base=hit.survivorWeaponBaseAtk;
     const front=base*hit.survivorWeaponFrontShare;
-    const rateFor=el=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,el,affinityTarget))/100;
+    const rateFor=el=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,el,affinityTarget,enemy))/100;
     const edp=twEdpModifiers(game.stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,rateFor("Poison"),rateFor("Fire"));
     hit={...hit,survivorWeaponExtraRate:edp.weaponExtraRate};
     const rear=base-front-(hit.survivorSkillOffhandAtk??0)+survivorTaiwanSkillWeaponDelta(game,monster,hit);
@@ -1353,7 +1353,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const rangeRate=(range?survivorNoboruRangeBonus(game.stats.ext):0)+(range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext)+runeRange:
     range==="melee"?(ctx?.damageRates?.meleeDamage??0)+runeRange:0);
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
-  const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true):kind==="weapon"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Res,false),false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
+  const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true):kind==="weapon"?capsuleResistance(ctx,upperResistance(game,enemy,monster.Res,false),false,game.stats.ext):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
@@ -1627,7 +1627,7 @@ function survivorOriginalHitElement(game,enemy,hit){
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   const attack=hit.element!=null?renewalCanonicalElement(hit.element):kind==="weapon"?(ctx?.attackElement??"Neutral"):null;
-  const rate=attack?survivorOutgoingRate(game,attack,target):null;
+  const rate=attack?survivorOutgoingRate(game,attack,target,enemy):null;
   const extra=survivorFourElementBonus(game,enemy,attack);
   return rate===null?null:rate+extra+capsuleWindBonus(game,attack)+survivorCrystalElementBonus(game,enemy,kind,attack);
 }
@@ -1917,7 +1917,7 @@ function survivorDetailRows(stats){
   put(2,"固定詠唱減免（秒數）",cast.fixedMs/1000," 秒");put(2,"固定詠唱減免",100*(1-(cast.fixedCastRate??1)));
   put(2,"共通延遲減免（不含單招）",100*survivorDelayRate({stats},{mod:()=>({})}));
   put(2,"裝備 ASPD",bonus.aspdFlat,"");put(2,"裝備攻速加成",bonus.aspdRate);
-  put(0,"RES 穿透",capsulePierce(ctx,false));
+  put(0,"RES 穿透",capsulePierce(ctx,false,ext));
   put(0,"MRES 穿透",capsulePierce(ctx,true));
   put(2,"受到治癒量加成",cast.receivedHeal);put(2,"治癒術恢復量",cast.healOnly);
   put(2,"治癒量加成",100*((cast.healRate??1)-1));
@@ -2019,7 +2019,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
   if(stats.ext.runeDef){stats.ext.renewalDerived.hardDef+=stats.ext.runeDef;stats.ext.renewalDerived.hardMdef+=stats.ext.runeDef;}
   stats.ext.renewalDerived.softDef+=stats.ext.renewalSunComfort??0;
-  stats.ext.renewalDerived.hit+=stats.ext.runHit??0;
+  stats.ext.renewalDerived.hit+=(stats.ext.runHit??0)+(stats.ext.renewalBlessingHit??0);
   stats.ext.renewalDerived.flee+=stats.ext.runFlee??0;
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMoonComfort??0)+(stats.ext.songFlee??0);
   stats.ext.renewalDerived.perfectFleeTenths+=stats.ext.songPerfectFlee??0;
@@ -2054,7 +2054,7 @@ function survivorRefreshRenewalStats(stats){
   ext.renewalDerived.criticalTenths+=30*spear+(ext.renewalFury?75+25*ext.renewalFury:0);
   let fixed=quicken||rush?40:ext.renewalOnehandQuicken||spear?30:ext.renewalAdvancedAdrenaline?6:0;
   fixed=Math.max(fixed,ext.renewalBerserk?15:0,ext.survivorMadnessCancel?20:0);
-  const skillRate=fixed+(ext.upper?.crest==="wind2"?10:0)+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+5*(ext.upper?.wargDance??0)+(ext.renewalIncreaseAgi?10:0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
+  const skillRate=fixed+(ext.upper?.crest==="wind2"?10:0)+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+5*(ext.upper?.wargDance??0)+(ext.renewalIncreaseAgi??0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
   const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillRate,rune:ext.runeSpeed??0});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
@@ -2740,10 +2740,7 @@ function survivorOriginalMvpBrain(enemy){
         ('o.pace=Number(B.dataset.speed)||1;for(const z of document.querySelectorAll("#npc-text .diff [data-speed]"))',
          'o.pace=Number(B.dataset.speed)||1;survivorUi.update({speed:o.pace});for(const z of document.querySelectorAll("#npc-text .diff [data-speed]"))'),
         ('{id:"controls",label:"Controles"}],LA=', '{id:"controls",label:"Controles"},{id:"solo",label:"自動選卡"}],LA='),
-        ('const a=As("opt-body");if(ki==="sound")',
-         'const a=As("opt-body"),solo=ki==="solo";'
-         'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
-         'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
+        ('t&&(ki=t.dataset.optTab,du())', 't&&(t.dataset.optTab==="solo"?survivorOpenCardSettings(): (ki=t.dataset.optTab,du()))'),
         ('{id:"lang",label:"Idioma"},', ''),
         ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>[480175,480554].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
@@ -3516,7 +3513,7 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = replace_once(source, 'const IK="/splash/geffen.jpg",RK="/splash/geffen-mask.svg"',
                           'const IK="./splash/geffen.jpg",RK="./splash/geffen-mask.svg"')
 
-    source = replace_once(source, 'this.difficulty=Sn(e,!this.coop),', 'this.difficulty=Sn(this.script.fixedRewards?{...e,...An}:e,!this.coop),')
+    source = replace_once(source, 'this.difficulty=Sn(e,!this.coop),', 'this.difficulty=Sn(this.script.fixedRewards?{...e,damage:An.damage,hp:An.hp,speed:An.speed}:e,!this.coop),')
     source = replace_once(source, 'const m=n*L7*this.stats.zenyMult;', 'const m=n*L7*this.stats.zenyMult*survivorRewardFactor(this);')
     # Capture the precise script time of a chest choice, even between kills.
     source = replace_once(source, 'Mj(t.discovery),this.stats=t,', 'Mj(t.discovery),this.stats=t,survivorTrackZeny(this),')
@@ -3847,7 +3844,6 @@ try{
     source += "const ltGear=" + json.dumps(lt_gear,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
     source = replace_once(source, 'if(enemy.newPoison===12717)stats.flee-=', 'if(enemy.gospelDef>game.time)stats.hardDef=0;if(enemy.gospelFlee>game.time)stats.flee=0;if(enemy.newPoison===12717)stats.flee-=')
-    source = replace_once(source, 'if(s.kind==="highSupport")return !s.key.endsWith("STANCE")', 'if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&!s.key.endsWith("STANCE")')
     # Reveal ordinary concealment to this solo player without touching boss phase timers.
     source = replace_once(source,"enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);",
                           "enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);enemy.hiddenUntil=survivorVisibleDeadline(game,enemy);")
@@ -4501,7 +4497,98 @@ for (const [id, node] of Object.entries(Js)) {
                 top:calc(var(--col-t) + var(--col-w) + 145px);
             }
         }
-        #solo-options-pane { color:var(--ro-text); }
+        #solo-card-dialog {box-sizing:border-box;margin:auto;width:min(1080px,96vw);height:min(940px,94dvh);max-width:none;max-height:none;padding:0;overflow:hidden;border:1px solid #6687b5;border-radius:14px;background:#f1f5fc;color:#203859;font:inherit;box-shadow:0 18px 70px #10214866}
+        #solo-card-dialog::backdrop {background:#09183199}
+        #solo-card-dialog[open] {display:flex;flex-direction:column}
+        #solo-card-dialog header {display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#4879ba,#244981);color:white;padding:8px 16px;font-size:19px}
+        #solo-card-dialog header button {min-width:78px;min-height:40px}
+        #solo-options-pane {padding:12px 16px;min-height:0;flex:1;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:6px}
+        .solo-settings-controls {display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+        #solo-card-dialog .opt-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:0;gap:6px;min-height:40px;font-size:14px}
+        #solo-card-dialog #solo-card-kind {flex:none;gap:6px;margin:2px 0}
+        #solo-card-dialog #solo-card-kind button {flex:1;min-height:44px;font-size:16px}
+        #solo-card-dialog #solo-card-kind button[aria-pressed=true] {background:#28569e;border-color:#103b7c;color:white;text-shadow:none}
+        #solo-card-dialog #solo-skill-help {font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+        #solo-card-dialog #solo-skill-panel {flex:1;max-height:none;min-height:200px;background:#e5edf9;border:1px solid #adc1df;border-radius:9px;scrollbar-gutter:stable;overscroll-behavior:contain}
+        #solo-card-dialog #solo-skill-reset {align-self:flex-start;margin:0;min-height:40px}
+        #solo-card-dialog .solo-skill-grid {padding:10px 12px;gap:10px;font-size:16px;grid-template-columns:72px minmax(0,1fr) 96px 76px 96px}
+        #solo-card-dialog .solo-skill-grid.solo-support {grid-template-columns:72px minmax(0,1fr) 92px}
+        #solo-card-dialog .solo-skill-heading {font-size:14px;color:#38547f;text-align:center;padding:8px 12px}
+        #solo-card-dialog .solo-skill-heading span:nth-child(2){text-align:left}
+        #solo-card-dialog .solo-skill-name {font-weight:700;gap:8px}
+        #solo-card-dialog li.solo-support>span:last-of-type {text-align:center;color:#315285;font-weight:bold}
+        #solo-card-dialog li.solo-skill-grid {background:white;border-radius:8px;margin:0 5px 7px;box-shadow:0 1px 2px #23477316}
+        #solo-card-dialog li.solo-skill-grid:has(.solo-carry input:checked){box-shadow:inset 4px 0 #108367}
+        #solo-card-dialog li.solo-banished {background:#edf0f5}
+        #solo-card-dialog li.solo-banished .solo-skill-name {text-decoration:none}
+        #solo-card-dialog li.solo-banished .solo-skill-name img {filter:grayscale(1)}
+        #solo-card-dialog .solo-skill-description {font-size:14px;line-height:1.55;font-weight:400;color:#354d6b}
+        #solo-card-dialog .solo-skill-grid input[type=number],#solo-card-dialog .solo-skill-grid button,#solo-card-dialog #solo-chest-actions button,#solo-card-dialog .solo-aspects summary {box-sizing:border-box;min-height:44px;font-size:16px;text-align:center}
+        #solo-card-dialog .solo-skill-grid button {width:100%;padding:3px;font-size:14px;min-width:0}
+        #solo-card-dialog .solo-skill-grid .solo-star[aria-pressed=true]{background:#fff3c7;border-color:#c39031;color:#754900}
+        #solo-card-dialog .solo-skill-grid button.solo-ban[aria-pressed=true]{background:#ffebe6;border-color:#ce7c68;color:#8d3120}
+        #solo-card-dialog .solo-skill-grid button.solo-ban[aria-pressed=false]{background:#e3f4f1;color:#14604f;border-color:#82baac}
+        #solo-card-dialog .solo-skill-name img {width:30px;height:30px}
+        #solo-card-dialog .solo-grid-input {display:grid;gap:4px;min-width:0}
+        #solo-card-dialog .solo-grid-input span {display:none}
+        #solo-card-dialog .solo-cast-settings {gap:6px 20px;padding:8px 12px;font-size:14px}
+        #solo-card-dialog .solo-cast-settings label {flex-wrap:wrap}
+        #solo-card-dialog .solo-cast-settings input[type=number] {width:5rem}
+        #solo-card-dialog .solo-aspects {grid-column:1/-1}
+        #solo-card-dialog .solo-aspects summary{text-align:left;padding:10px}
+        #solo-card-dialog .solo-skill-grid .solo-carry,.solo-skill-grid.solo-support .solo-carry {box-sizing:border-box;margin-left:auto;justify-content:center;min-height:44px;min-width:116px;font-size:15px;background:#f4f6fa;color:#465671;border:1px solid #9eb0cb;border-radius:8px;padding:6px 10px}
+        #solo-card-dialog .solo-skill-grid .solo-carry:has(input:checked),.solo-skill-grid.solo-support .solo-carry:has(input:checked){background:#086b56;color:#fff;border-color:#065643}
+        #solo-card-dialog .solo-carry input,.solo-skill-grid.solo-support .solo-carry input {width:19px;height:19px;accent-color:#086b56}
+        #solo-card-dialog :focus-visible {outline:3px solid #d38b18;outline-offset:1px}
+        @media(max-width:760px),(max-height:580px){
+          #solo-card-dialog {width:100vw;height:100dvh;border-radius:0}
+          #solo-card-dialog header {padding:5px 10px}
+          #solo-options-pane {padding:6px;gap:4px;display:block}
+          #solo-card-dialog .solo-settings-controls {gap:2px 10px}
+          #solo-card-dialog #solo-card-kind {position:sticky;top:-6px;z-index:3;background:#f1f5fc;padding:5px 0}
+          #solo-card-dialog #solo-skill-panel {overflow:visible;border:0;min-height:0;background:transparent}
+          #solo-card-dialog .solo-skill-heading {display:none}
+          #solo-card-dialog li.solo-skill-grid {margin:8px 0;border:1px solid #c8d6e9}
+          #solo-card-dialog #solo-skill-panel .solo-skill-grid:not(.solo-support) {grid-template-columns:1fr 1fr 1.1fr 1.25fr;align-items:end;padding:12px 10px;gap:8px}
+          #solo-card-dialog li:not(.solo-support)>.solo-skill-name {grid-column:1/-1;grid-row:1}
+          #solo-card-dialog .solo-grid-input span{display:block;text-align:center;font-size:13px;color:#405c84}
+          #solo-card-dialog .solo-skill-grid.solo-support {grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 10px}
+          #solo-card-dialog li.solo-support>.solo-skill-name {grid-column:1/-1;grid-row:1}
+          #solo-card-dialog li.solo-support>.solo-grid-input {display:flex;align-items:center;gap:10px}
+          #solo-card-dialog li.solo-support>.solo-grid-input input {width:68px}
+          #solo-card-dialog .solo-skill-grid input[type=number]{font-size:16px;padding:2px}
+          #solo-card-dialog .solo-cast-settings {padding:8px;justify-content:space-between;gap:6px}
+          #solo-card-dialog .solo-cast-settings label {font-size:13px}
+          #solo-card-dialog .solo-cast-settings input[type=number]{width:4rem}
+          #solo-card-dialog #solo-skill-reset {margin:8px 0 16px}
+        }
+        #solo-card-tools {display:flex;align-items:center;gap:6px;flex:none}
+        #solo-card-tools input,#solo-card-tools select {box-sizing:border-box;min-width:0;border:1px solid #9eb3d0;border-radius:6px;background:white;color:#193969;height:38px;font-size:16px;padding:4px 8px}
+        #solo-card-search {flex:1}
+        #solo-card-count {font-size:14px;color:#38547f;white-space:nowrap}
+        #solo-card-empty {text-align:center;padding:10px}
+        #solo-card-dialog .solo-guidance summary {cursor:pointer;padding:6px 3px;color:#365787;font-size:14px}
+        #solo-card-dialog #solo-skill-list li[hidden],#solo-card-dialog li:not(.solo-open)>:is(small,.solo-cast-settings,.solo-aspects){display:none!important}
+        #solo-card-dialog li>small {grid-column:1/-1;white-space:normal;padding:4px 6px;overflow-wrap:anywhere}
+        #solo-card-dialog li.solo-skill-grid {margin:0 3px 2px;padding:3px 8px;gap:5px;border-radius:5px}
+        #solo-card-dialog li.solo-open {background:#f2f7ff;outline:1px solid #8daed9}
+        #solo-card-dialog li .solo-skill-name {flex-wrap:nowrap;min-width:0;gap:4px}
+        #solo-card-dialog li.solo-skill-grid :is(input[type=number],button,.solo-carry) {min-height:36px;height:auto;padding:4px;font-size:14px}
+        #solo-card-dialog li.solo-skill-grid .solo-carry {min-width:96px;flex:none}
+        #solo-card-dialog li.solo-skill-grid button.solo-expand {display:flex;align-items:center;gap:6px;text-align:left;flex:1;cursor:pointer;border:0;background:transparent;color:#193963;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+        #solo-card-dialog button.solo-expand:after {content:"▸";color:#5777a2;margin-left:auto}
+        #solo-card-dialog .solo-open button.solo-expand:after {content:"▾"}
+        #solo-card-dialog .solo-skill-name img {width:24px;height:24px;flex:none}
+        @media(max-width:760px),(max-height:580px){
+          #solo-card-dialog #solo-skill-panel li.solo-skill-grid {padding:3px 5px;gap:4px;margin:2px 0}
+          #solo-card-dialog #solo-skill-panel li:not(.solo-open).solo-skill-grid {grid-template-columns:minmax(0,1fr)}
+          #solo-card-dialog #solo-skill-panel li:not(.solo-open)>:not(.solo-skill-name){display:none}
+          #solo-card-dialog li.solo-skill-grid .solo-carry {min-width:90px}
+          #solo-card-dialog .solo-expand:before {content:attr(data-rank);font-size:12px;color:#52698d;font-weight:500}
+          #solo-card-dialog li.solo-banished .solo-expand {color:#82544e}
+          #solo-card-dialog li.solo-skill-grid .solo-expand {min-height:40px}
+          #solo-card-dialog #solo-skill-panel li.solo-open .solo-grid-input input {font-size:16px}
+        }
         .solo-skill-grid .solo-carry { display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:700;color:#59677e;padding:4px 7px;background:#edf0f5;border:1px solid #ccd4e1;border-radius:6px }
         .solo-skill-grid .solo-carry:has(input:checked) { color:#075b43;background:#e2f7ef;border-color:#8bcdb6 }
         .solo-skill-grid .solo-carry input { width:16px;height:16px;margin:0;accent-color:#09815b }
@@ -4527,7 +4614,6 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-card-kind button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
         #solo-chest-actions:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
         #solo-chest-actions span {margin-left:auto;color:#254582;font-size:12px}
-        #solo-skill-panel.solo-chest .solo-skill-grid {grid-template-columns:36px minmax(0,1fr) 54px 28px 56px}
         #solo-skill-panel.solo-chest li button:last-child {color:#11664d;background:#e6f8ee;border-color:#91cdb0}
         #solo-skill-panel.solo-chest li.solo-banished button:last-child {color:#784337;background:#fff1ee;border-color:#d7aaa0}
         #solo-skill-help { margin:0 0 8px; }
@@ -4569,16 +4655,25 @@ for (const [id, node] of Object.entries(Js)) {
       </div>
       <div id="skillbar" style="max-width:94vw;overflow-x:auto"></div>""")
     html = replace_once(html, '<div id="opt-body"></div>', """<div id="opt-body"></div>
-          <div id="solo-options-pane" hidden>
+          <dialog id="solo-card-dialog" aria-labelledby="solo-settings-title">
+            <header><strong id="solo-settings-title">自動選卡</strong><button type="button" class="ro-btn" id="solo-settings-close" autofocus>完成</button></header>
+          <div id="solo-options-pane">
+            <div class="solo-settings-controls">
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
+            </div>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
               <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>
               <button class="ro-btn small" type="button" data-solo-kind="support" aria-pressed="false">輔助技能</button>
             </div>
-            <p id="solo-skill-help" role="status"></p>
+            <div id="solo-card-tools">
+              <input type="search" id="solo-card-search" placeholder="搜尋名稱" aria-label="搜尋名稱">
+              <select id="solo-card-filter" aria-label="篩選狀態"></select>
+              <span id="solo-card-count" role="status"></span>
+            </div>
+            <details class="solo-guidance"><summary>點名稱展開設定　·　查看規則</summary><p id="solo-skill-help" role="status"></p></details>
             <div id="solo-chest-actions" hidden>
               <button class="ro-btn small" type="button" data-ban="all">全部放逐</button>
               <button class="ro-btn small" type="button" data-ban="none">全部解除</button>
@@ -4588,10 +4683,11 @@ for (const [id, node] of Object.entries(Js)) {
               <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
                 <span>順位</span><span id="solo-card-name">技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
               </div>
+              <p id="solo-card-empty" hidden>查無符合項目，請調整搜尋或篩選。</p>
               <ol id="solo-skill-list" aria-label="職業選卡規則"></ol>
             </div>
             <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
-          </div>""")
+          </div></dialog>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
           <button id="solo-offline-start" type="button" class="ro-btn small" hidden>設為離線模板並開始</button>
           <button id="solo-loot-result" type="button" class="ro-btn small" popovertarget="solo-loot" hidden>累積戰利品</button>

@@ -69,6 +69,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    // Long wizard prerequisite casts share the attack channel. Validate the
    // full rotation at max rank, including Tetra and its four prerequisite branches.
    if(key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
+   if(["SR_TIGERCANNON","SR_RAMPAGEBLASTER"].includes(key))load.survivorSupportRanks.fury=5;
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");

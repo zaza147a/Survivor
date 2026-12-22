@@ -35,7 +35,7 @@ function setup(key,ex){
  passives.dagger_throwing=10;passives.ro_ht_steelcrow=10;
  return {stats:{ext:{renewalLoadout:ctx},str:109,agi:81,dex:92,int:76,vit:84,maxHp:23457,maxSp:1028},
   hp:21111,sp:802,charExp:{jobLevel:47},time:1,schedule:(t,fn)=>fn(),
-  loadout:{survivorPassiveRanks:passives,survivorAttackRanks:{bash:10,ro_lk_spiralpierce:5}},
+  loadout:{survivorPassiveRanks:passives,survivorAttackRanks:{huuma:5,bash:10,ro_lk_spiralpierce:5}},
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
 }
@@ -57,7 +57,7 @@ for(const [key,status] of [
  g.survivorRenewalBuffs.delete(id);
  assert.deepEqual(profile(),base,key);
 }
-// The TW calculator normal entry uses the Lv10 coefficient at all ranks.
+// TW client normal coefficient is 50 + 350 per learned rank.
 // The aura entry scales the HP and SP contributions by the learned rank.
 for(const aura of [false,true]){
  const key="DK_DRAGONIC_BREATH",g=setup(key,aura);
@@ -67,7 +67,7 @@ for(const aura of [false,true]){
    const p=upperProfile(g,rows[key],r);
    assert.equal(p.hits,-2);
    assert.equal(p.ranged,true);
-   assert.ok(Math.abs(p.ratio*100-(aura?2625+(2625+.035*9987*2.5)*r:29365))<1e-8);
+   assert.ok(Math.abs(p.ratio*100-(aura?2625+(2625+.035*9987*2.5)*r:29365-875*(10-r)))<1e-8);
  }
 }
 const failures=[];
@@ -108,7 +108,7 @@ assert.equal(failures.length,0);
 for(const [str,percent] of [[1,2320],[90,2425],[120,2600],[130,2600]]){
  const g=setup("GN_CART_TORNADO",false);
  g.stats.str=str;
- const profile=upperProfile(g,rows.GN_CART_TORNADO,1);
+ const profile=upperProfile(g,rows.GN_CART_TORNADO,10);
  assert.equal(profile.hits,-3);
  assert.equal(profile.ratio,percent/100);
 }
@@ -120,7 +120,7 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
- AB_JUDEX:r=>lv(300+70*r),AB_ADORAMUS:r=>lv(800+200*r),
+ AB_JUDEX:r=>lv(300+70*r),AB_ADORAMUS:r=>lv(300+250*r),
  CD_ARBITRIUM:r=>lv(1100*r+287),CD_FRAMEN:r=>lv(1350*r+123),CD_DIVINUS_FLOS:r=>lv(4000*r+1110),
  CD_PNEUMATICUS_PROCELLA:r=>lv(590+2100*r),CD_EFFLIGO:r=>lv(1650*r+465),CD_PETITIO:r=>lv(1550*r+275),
  CD_PUNITIO:r=>lv(1625+550*r),CD_LEX_EXPIATRIX:r=>lv(2205+1000*r),
@@ -134,7 +134,7 @@ const formulas={
  ...Object.fromEntries(["SOLID","DEEPBLIND","SWIFT","FLAME"].map(t=>["WH_"+t+"TRAP_ATK",r=>lv(3950*r+435)])),
  WM_GREAT_ECHO:r=>(750+500*r)*2*2.37,KO_SETSUDAN:r=>100*r*2.37,KO_KAIHOU:()=>2000*2.37,SS_SHIMIRU:r=>(700*r+185)*2.37,SS_TOKEDASU:r=>(700*r+185)*2.37,
  CG_ARROWVULCAN:r=>(500+100*r)*2.37,WM_METALICSOUND:r=>(600+120*r)*2.37,WM_REVERBERATION:r=>(700+300*r)*2.37,
- WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(1045+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
+ WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(609+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
  TR_SOUNDBLEND:r=>(120*r+205)*2.37,TR_ROSEBLOSSOM:r=>(200+2000*r+37*15)*2.37,TR_RHYTHMSHOOTING:r=>(550+950*r+37*25)*2.37,
  TR_METALIC_FURY:r=>(3850*r+41*7.5)*2.37,TR_RHYTHMICAL_WAVE:r=>(250+3650*r+820)*2.37,
  HN_DOUBLEBOWLINGBASH:r=>(360+430*r)*2.37,HN_MEGA_SONIC_BLOW:r=>(1120+800*r)*2.37,
@@ -151,47 +151,47 @@ const formulas={
  WL_CRIMSONROCK:r=>(700+r*600)*237/100,
  WL_EARTHSTRAIN:r=>(1000+r*600)*237/100,
  WL_JACKFROST:r=>(1000+r*300)*237/100,
- WL_CHAINLIGHTNING:r=>(500+r*100)*237/100+800,
+ WL_CHAINLIGHTNING:r=>(400+r*100)*237/100+800,
  WL_SOULEXPANSION:r=>(1000+r*200+76)*237/100,
  WL_HELLINFERNO:r=>400*r*2.37,
- WL_COMET:r=>(3000+r*600)*237/100,
+ WL_COMET:r=>(2500+r*700)*237/100,
  AG_FLORAL_FLARE_ROAD:r=>(50+r*740+41*5)*237/100,
  AG_ALL_BLOOM:r=>(200+r*1200+41*5)*237/100,
  AG_RAIN_OF_CRYSTAL:r=>(180+r*760+41*5)*237/100,
- AG_FROZEN_SLASH:r=>(400+r*950+41*5)*237/100,
+ AG_FROZEN_SLASH:r=>(450+r*950+41*5)*237/100,
  AG_CRYSTAL_IMPACT:r=>(250+r*1300+41*5)*237/100,
  AG_TORNADO_STORM:r=>(100+r*760+41*5)*237/100,
  AG_STORM_CANNON:r=>(r*1550+41*5)*237/100,
  AG_DESTRUCTIVE_HURRICANE:r=>(600+r*2850+41*5)*237/100,
  AG_STRANTUM_TREMOR:r=>(100+r*730+41*5)*237/100,
  AG_ROCK_DOWN:r=>(r*1550+41*5)*237/100,
- AG_VIOLENT_QUAKE:r=>(r*950+41*5)*237/100,
+ AG_VIOLENT_QUAKE:r=>(200+r*1200+41*5)*237/100,
  AG_DEADLY_PROJECTION:r=>(r*2800+41*5)*237/100,
  AG_MYSTERY_ILLUSION:r=>(r*950+41*5)*237/100,
  AG_SOUL_VC_STRIKE:r=>(r*300+41*3)*237/100,
  AG_ASTRAL_STRIKE:r=>(300+r*1800+41*3)*237/100,
  WL_FROSTMISTY:r=>(200+100*r)*2.37,
- WL_DRAINLIFE:r=>(200*r+76)*2.37,
+ WL_DRAINLIFE:r=>(500+100*r+76)*2.37,
  AG_CRIMSON_ARROW:r=>(400*r+123)*2.37,
 
- SR_DRAGONCOMBO:r=>lv(200+80*r),SR_SKYNETBLOW:r=>lv(200*r+13),SR_EARTHSHAKER:r=>lv(400*r)+218,
+ SR_DRAGONCOMBO:r=>lv(100+80*r),SR_SKYNETBLOW:r=>lv(200*r+13),SR_EARTHSHAKER:r=>lv(300*r)+218,
  SR_FALLENEMPIRE:r=>lv(100+300*r,150),SR_TIGERCANNON:r=>(23457*(10+2*r)+1028*(5+r))*2.37/400,
- SR_RAMPAGEBLASTER:r=>(1000+350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,
+ SR_RAMPAGEBLASTER:r=>(350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,
  SR_WINDMILL:()=>lv(329),SR_GATEOFHELL:r=>500*r*2.37,SR_GENTLETOUCH_QUIET:r=>lv(100*r+92),
  SR_HOWLINGOFLION:r=>lv(500*r),SR_RIDEINLIGHTNING:r=>40*r*2.37,
- IQ_OLEUM_SANCTUM:r=>(775+2000*r)*2.37,IQ_MASSIVE_F_BLASTER:r=>(825+2150*r)*2.37,
+ IQ_OLEUM_SANCTUM:r=>(775+2000*r)*2.37,IQ_MASSIVE_F_BLASTER:r=>(825+2300*r)*2.37,
  IQ_EXPOSION_BLASTER:r=>(1000+2600*r)*2.37,IQ_FIRST_BRAND:r=>(275+1200*r)*2.37,
  IQ_SECOND_FLAME:r=>(695+2900*r)*2.37,IQ_SECOND_FAITH:r=>(375+2300*r)*2.37,
- IQ_SECOND_JUDGEMENT:r=>(2385+500*r)*2.37,IQ_THIRD_PUNISH:r=>(1000+1800*r)*2.37,
- IQ_THIRD_FLAME_BOMB:r=>(5241+650*r)*2.37,IQ_THIRD_CONSECRATION:r=>(550+1250*r)*2.37,
+ IQ_SECOND_JUDGEMENT:r=>(535+2600*r)*2.37,IQ_THIRD_PUNISH:r=>(1000+1800*r)*2.37,
+ IQ_THIRD_FLAME_BOMB:r=>(5241+650*r)*2.37,IQ_THIRD_CONSECRATION:r=>(550+700*r)*2.37,
  IQ_BLAZING_FLAME_BLAST:r=>(2275+3800*r)*2.37,
  // ROCalculator presets at STR 109, INT 76, POW 55 and Base 237.
  GN_CRAZYWEED:r=>(700+100*r)*2.37,GN_HELLS_PLANT:r=>(100*r+380)*2.37,
- GN_CART_TORNADO:()=>2506,GN_CARTCANNON:r=>(350*r+152)*2.37,GN_SPORE_EXPLOSION:r=>(476+200*r)*2.37,
+ GN_CART_TORNADO:r=>506+200*r,GN_CARTCANNON:r=>(350*r+152)*2.37,GN_SPORE_EXPLOSION:r=>(476+200*r)*2.37,
  BO_EXPLOSIVE_POWDER:r=>(885+650*r)*2.37,BO_MAYHEMIC_THORNS:r=>(585+300*r)*2.37,
  BO_MYSTERY_POWDER:r=>(1555+4000*r)*2.37,BO_DUST_EXPLOSION:r=>(505+600*r)*2.37,
  ...Object.fromEntries(["FIRE","GROUND","WATER","WIND"].map(element=>["BO_ACIDIFIED_ZONE_"+element,r=>(400*r+330)*2.37])),
- RK_PHANTOMTHRUST:r=>lv(50*r+100,150),
+ RK_PHANTOMTHRUST:r=>lv(180+20*r,150),
  LG_PINPOINTATTACK:r=>lv(100*r+405,120),LG_RAGEBURST:()=>lv(3000+2346),
  LG_MOONSLASHER:r=>lv(120*r+400),LG_HESPERUSLIT:r=>lv(300*r+14),
  RA_CLUSTERBOMB:r=>200+100*r,RA_WUGDASH:()=>300,RA_WUGSTRIKE:r=>200*r,
@@ -211,9 +211,9 @@ for(const key of ["WH_DEEPBLINDTRAP","WH_SOLIDTRAP","WH_SWIFTTRAP","WH_FLAMETRAP
 for(const [key,[base,step]] of Object.entries({
  SO_PSYCHIC_WAVE:[228,70],SO_VARETYR_SPEAR:[902,38],SO_DIAMONDDUST:[652,76],SO_EARTHGRAVE:[652,76],SO_CLOUD_KILL:[228,40],SO_POISON_BUSTER:[1076,300],
  EM_DIAMOND_STORM:[705,2400],EM_TERRA_DRIVE:[705,2400],EM_LIGHTNING_LAND:[905,1100],EM_VENOM_SWAMP:[905,1100],EM_CONFLAGRATION:[905,1100],EM_ELEMENTAL_BUSTER:[960,2650],EM_PSYCHIC_STREAM:[1287,3500],
- NC_BOOSTKNUCKLE:[392,200],NC_VULCANARM:[92,230],NC_ARMSCANNON:[400,350],NC_AXETORNADO:[284,180],NC_AXEBOOMERANG:[370,50],NC_POWERSWING:[400,100],NC_PILEBUNKER:[409,100],
+ NC_BOOSTKNUCKLE:[192,240],NC_VULCANARM:[92,230],NC_ARMSCANNON:[400,350],NC_AXETORNADO:[284,180],NC_AXEBOOMERANG:[280,40],NC_POWERSWING:[400,100],NC_PILEBUNKER:[409,100],
  MT_AXE_STOMP:[725,1150],MT_MIGHTY_SMASH:[465,240],MT_TRIPLE_LASER:[1310,1150],MT_SPARK_BLASTER:[985,1400],MT_RUSH_STRIKE:[55,3500],MT_POWERFUL_SWING:[355,850],MT_ENERGY_CANNONADE:[305,750],MT_RUSH_QUAKE:[550,3600],MT_A_MACHINE:[425,700],
- RL_R_TRIP:[500,200],RL_D_TAIL:[0,250],RL_FIREDANCE:[200,100],
+ RL_R_TRIP:[500,200],RL_D_TAIL:[500,200],RL_FIREDANCE:[200,100],
  NW_BASIC_GRENADE:[2185,2100],NW_HASTY_FIRE_IN_THE_HOLE:[1885,1500],NW_GRENADES_DROPPING:[1035,850],NW_MISSION_BOMBARD:[6185,1800],
  NW_MAGAZINE_FOR_ONE:[374,800],NW_THE_VIGILANTE_AT_NIGHT:[111,800],NW_ONLY_ONE_BULLET:[1311,3400],NW_SPIRAL_SHOOTING:[1511,2800],NW_WILD_FIRE:[1111,2450],NW_WILD_SHOT:[907,180],NW_MIDNIGHT_FALLEN:[2437,800]
 }))formulas[key]=r=>(base+step*r)*2.37;
@@ -246,6 +246,8 @@ console.log("Renewal",Object.keys(formulas).length,"skills",other,"ranks");
   priorityEnemies:()=>[target],enemiesInRadius:()=>[target],damageEnemy:(_,n)=>damage.push(n)});
  Object.assign(g.stats,{atk:100,atkRanged:100});
  g.stats.ext.skillMaxHp=20004;
+ assert.equal(survivorUpperAim(g,w,s),null);
+ g.survivorRenewalBuffs.set(rows.IQ_THIRD_EXOR_FLAME.id,{until:Infinity});
  for(let i=0;i<2;i++){
   const aim=survivorUpperAim(g,w,s);
   assert.equal(aim.e,target);
@@ -264,8 +266,9 @@ for(const [key,active,rank,chain] of [
  Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
  Object.assign(g.stats.ext.renewalLoadout,{weaponType:"Book",upperRanks:{ro_ske_dawn_break:rank,ro_ske_midnight_kick:5},capsuleProcs:{dimension:{id:540115,refine:12}}});
  if(active)g.survivorRenewalBuffs.set("ro_ske_enchanting_sky",{until:Infinity});
- survivorUpperCast(g,{id:s.id,rank:5,mod:()=>({})},s,{e:target});
- assert.deepEqual(hits,[key,...chain].map(k=>rows[k].id));
+ const ready=active||key!=="SKE_SKY_MOON";
+ assert.equal(survivorUpperCast(g,{id:s.id,rank:5,mod:()=>({})},s,{e:target}),ready);
+ assert.deepEqual(hits,ready?[key,...chain].map(k=>rows[k].id):[]);
 }
 // Compare damage sent to the combat pipeline before monster mitigation.
 // Same stats, no consumable SP in the live case, explicit zero in the old case.
@@ -436,7 +439,7 @@ for(const key of Object.keys(upperAttack)){
   const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=({SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
+  const pulses=({SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
@@ -479,7 +482,7 @@ for(let r=1;r<=10;r++){
   assert.equal(p.ratio*100,r*120);
  }
  g.survivorRenewalBuffs.set("ro_gc_cloakingexceed",{until:10});
- assert.equal(upperProfile(g,rows.SHC_SAVAGE_IMPACT,r).hits,5);
+ assert.equal(upperProfile(g,rows.SHC_SAVAGE_IMPACT,r).hits,3);
  const frenzy=rows.ABC_FRENZY_SHOT,e={x:25,y:0};
  for(const roll of [r/20-.001,r/20]){
   helpers.ge=()=>roll;
@@ -531,7 +534,7 @@ helpers.survivorPhysicalRanged=id=>id==="bow";
  const massive=rows.IQ_MASSIVE_F_BLASTER;
  for(const race of ["Demon","Brute","Angel"]){
   const profile=upperProfile(g,massive,10,race);
-  assert.ok(Math.abs(profile.ratio-(race==="Angel"?22325:24650)*.0237)<1e-6);
+  assert.ok(Math.abs(profile.ratio-(race==="Angel"?23825:26150)*.0237)<1e-6);
   assert.equal(profile.hits,3);
  }
  g.massiveFlameUntil=10;
