@@ -106,12 +106,23 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--enable-unsafe-swiftshader"]});
   const page=await browser.newPage({locale:"zh-TW",serviceWorkers:"block"});
+  if(statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false})){
+    const {vars}=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
+    await page.routeWebSocket("wss://*.supabase.co/**",()=>{});
+    await page.addInitScript(host=>{
+      const id="12345678-1234-4567-89ab-123456789abc";
+      const original=window.fetch;
+      window.fetch=(url,opts)=>String(url).includes(".supabase.co/")?Promise.resolve(Response.json([])):
+        String(url)==="/gate/renew"?Promise.resolve(Response.json({user:id,admin:false})):original(url,opts);
+      localStorage.setItem("survivor-cloud.session."+host,JSON.stringify({id,login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
+    },new URL(vars.URL).host);
+  }
   const errors=[];
   page.on("pageerror",err=>errors.push(err.message));
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
   page.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,500))});
-  await ready();
+  await ready().catch(e=>{console.log(page.url(),errors);throw e});
   const mob=page.evaluate(()=>window.qaMobLoad());
   await page.getByText(/怪物載入失敗/).waitFor({timeout:7000});
   await page.evaluate(()=>window.dispatchEvent(new Event("online")));

@@ -7,3 +7,6 @@ __pycache__/
 .godot/
 native-engine.mjs
 release/
+/.wrangler/
+/.dev.vars*
+/dist/

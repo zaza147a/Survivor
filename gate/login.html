@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帳號登入 · Survivor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#294a65,#0b1728 80%);color:#ebf4ff;font:16px/1.6 system-ui,sans-serif}
+main{width:min(92vw,410px);padding:32px;border:1px solid #57738c;background:#102338;border-radius:18px;box-shadow:0 24px 65px #020d1b77}
+h1{font: bold 32px Georgia;letter-spacing:.15em;color:#f8d99d;text-align:center;margin:0 0 22px}
+input,button{font:inherit;width:100%;padding:10px 14px;border-radius:8px;border:1px solid #58748f}
+input{margin:5px 0 16px;background:#0b1c2e;color:white}button{cursor:pointer;background:#f5d49a;color:#16283b;font-weight:bold}
+button+button{margin-top:10px;background:transparent;color:#d6e9ff}button:disabled{opacity:.6}small{display:block;color:#b4cbe0;margin-bottom:14px}
+output{display:block;color:#ffd7ac;margin-top:12px}
+</style>
+<main><h1>SURVIVOR</h1>
+<form method="post">
+<label>遊戲帳號<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9_]{4,24}" required placeholder="4～24 碼英數字或底線"></label>
+<label>密碼<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="至少 8 個字元"></label>
+<div hidden><label>確認密碼<input name="repeat" type="password" autocomplete="new-password" disabled required></label>
+<label>邀請碼<input name="code" disabled required autocomplete="off" spellcheck="false" placeholder="貼上管理員提供的驗證碼"></label>
+<small>邀請碼自產生起 5 分鐘內有效，僅能申請一個帳號。帳號無法更名或透過信箱重設密碼。</small></div>
+<button>登入</button><button type="button">申請帳號</button></form>
+<output role="status"></output></main>
+<script type="module">
+const config=__PUBLIC_CONFIG__;
+const key="survivor-cloud.session."+new URL(config.url).host;
+const form=document.querySelector("form"),{username,password,repeat,code}=form.elements;
+const [submit,toggle]=form.querySelectorAll("button"),status=document.querySelector("output");
+let registering=false;
+toggle.onclick=()=>{
+  registering=!registering;
+  form.querySelector("div").hidden=repeat.disabled=code.disabled=!registering;
+  password.autocomplete=registering?"new-password":"current-password";
+  repeat.value=code.value=status.textContent="";
+  submit.textContent=registering?"確認申請":"登入";
+  toggle.textContent=registering?"返回登入":"申請帳號";
+};
+async function post(url,data,headers){
+  const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},
+    body:JSON.stringify(data),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
+  if(response.status===429)throw Error("請求過於頻繁，請稍後再試。");
+  if(response.status>=500)throw Error("目前無法連線，請稍後重試。");
+  return response;
+}
+async function access(session){
+  const response=await post("/gate/session",{},{"X-Survivor":"1",Authorization:"Bearer "+session.access});
+  if(!response.ok||(await response.json()).user!==session.id)throw Error("登入已失效，請重新登入。");
+  localStorage.setItem(key,JSON.stringify(session));
+  location.replace("/");
+}
+async function authenticate(grant,body,login=crypto.randomUUID()){
+  const response=await post(config.url+"/auth/v1/token?grant_type="+grant,body,{apikey:config.key});
+  if(!response.ok)throw Error("登入失敗，請確認帳號與密碼。");
+  const data=await response.json();
+  await access({login,id:data.user.id,email:data.user.email,access:data.access_token,refresh:data.refresh_token,expires:Date.now()+data.expires_in*1000});
+}
+async function run(fn){
+  submit.disabled=toggle.disabled=true;
+  status.textContent="驗證中…";
+  try{await fn()}catch(e){
+    status.textContent=e.name==="Error"?e.message:"連線失敗，請稍後重試。";
+    submit.disabled=toggle.disabled=false;
+  }
+}
+form.onsubmit=event=>{
+  event.preventDefault();
+  if(submit.disabled)return;
+  run(async()=>{
+    const name=username.value.toLowerCase(),secret=password.value;
+    if(new TextEncoder().encode(secret).length>72)throw Error("密碼最多 72 位元組。");
+    if(registering){
+      if(repeat.value!==secret)throw Error("兩次密碼不同。");
+      const response=await post("/gate/register",{username:name,password:secret,code:code.value.replace(/[-\s]/g,"").toUpperCase()},{"X-Survivor":"1"});
+      if(!response.ok)throw Error("申請失敗，請確認邀請碼未過期、未使用，且帳號可用。");
+      toggle.onclick();
+      status.textContent="申請成功，正在登入…";
+    }
+    await authenticate("password",{email:name+"@players.survivor.invalid",password:secret});
+  });
+};
+if(location.pathname==="/")run(async()=>{
+  const session=JSON.parse(localStorage.getItem(key));
+  if(!session?.refresh){submit.disabled=toggle.disabled=false;status.textContent="";return}
+  if(session.expires>Date.now()+60000)return access(session);
+  await authenticate("refresh_token",{refresh_token:session.refresh},session.login);
+});
+</script></html>

@@ -35,18 +35,6 @@
   <header><strong id="cloud-heading">登入與存檔</strong>
     <button class="ro-btn small" type="button" id="cloud-close">關閉</button></header>
   <div class="cloud-content">
-    <form id="cloud-auth" method="dialog">
-      <p>帳號登入後，這個瀏覽器會保持登入並自動比對進度。使用共用裝置時請記得登出。訪客只儲存在本機。</p>
-      <label>遊戲帳號<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9_]{4,24}" maxlength="24" placeholder="4～24 碼英數字或底線"></label>
-      <label>密碼<input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 個字元"></label>
-      <label id="cloud-repeat" hidden>再次輸入密碼<input type="password" name="repeat" autocomplete="new-password" disabled maxlength="72"></label>
-      <div class="cloud-row">
-        <button class="ro-btn primary" id="cloud-login" type="submit">登入</button>
-        <button class="ro-btn" type="button" id="cloud-register">註冊帳號</button>
-      </div>
-      <div class="cloud-row"><button class="ro-btn" type="button" id="cloud-guest">訪客登入 · 使用本機進度</button></div>
-      <small>帳號不分英文大小寫，建立後無法更名。帳號不綁信箱，忘記密碼無法透過信箱找回。請妥善保存密碼。</small>
-    </form>
     <section id="cloud-account" hidden>
       <strong id="cloud-who"></strong>
       <p id="cloud-local" class="cloud-summary"></p>
@@ -60,6 +48,14 @@
         <button class="ro-btn small" id="cloud-logout" type="button">登出</button>
       </div>
       <small>每個帳號保存全部角色。換裝、換卡等變更會立即排入上傳，一般關卡只在結算時同步成果，未完成的戰鬥僅能在原瀏覽器續玩。登入時自動比對版本與備份時間，首次綁定已有進度或雙方進度衝突時需確認。登出後本機角色仍會保留。</small>
+      <details id="cloud-admin" hidden>
+        <summary style="cursor:pointer;padding:12px 0;font-weight:bold">邀請碼管理</summary>
+        <small>每碼限一個帳號，5 分鐘內有效。完整邀請碼只在產生時顯示。</small>
+        <div class="cloud-row"><button class="ro-btn primary" id="cloud-create">產生邀請碼</button>
+          <button class="ro-btn" id="cloud-list">更新紀錄</button></div>
+        <div class="cloud-row"><code id="cloud-code"></code><button id="cloud-copy" class="ro-btn" hidden>複製</button></div>
+        <div id="cloud-records" style="max-height:14rem;overflow:auto"></div>
+      </details>
     </section>
     <div id="cloud-status" role="status" aria-live="polite"></div>
   </div>

@@ -1,4 +1,4 @@
-name: Deploy Survivor to Pages
+name: Deploy protected Survivor
 
 on:
   push:
@@ -18,29 +18,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
       - name: Test solo settings, movement, and save transfer
-        run: node --test scripts/test-survivor-enchant.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
+        run: node --test scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
+      - name: Verify Auth migrations in disposable PostgreSQL
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --prefix "$RUNNER_TEMP/invites" @electric-sql/pglite@0.3.14
+          NODE_PATH="$RUNNER_TEMP/invites/node_modules" node --test scripts/test-survivor-invites.cjs
       - name: Build the solo client
         env:
           SURVIVOR_SUPABASE_URL: ${{ vars.SURVIVOR_SUPABASE_URL || (github.repository == 'zaza147a/Survivor' && 'https://bocxinlzynmcloitwfdi.supabase.co' || '') }}
           SURVIVOR_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SURVIVOR_SUPABASE_PUBLISHABLE_KEY || (github.repository == 'zaza147a/Survivor' && 'sb_publishable__bmEKu33ZUep3PcjdXirRg__fapCnZj' || '') }}
         run: python3 scripts/prepare-solo-site.py --output dist
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-          include-hidden-files: true
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Verify built game
+        run: node scripts/test-survivor-built-client.mjs dist
+      - name: Publish only through authenticated Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const {vars}=JSON.parse(fs.readFileSync('wrangler.json'));
+          const main=fs.readFileSync('dist/build/main-B5fPZH1M.js','utf8');
+          if(!main.includes(vars.URL)||!main.includes(vars.KEY)||!fs.existsSync('dist/build/survivor-cloud.mjs'))throw Error('Cloud configuration mismatch');
+          JS
+          node scripts/pack-worker-assets.mjs dist
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Build passed. Cloudflare publish skipped because CLOUDFLARE_API_TOKEN is missing."
+            exit 0
+          fi
+          npx --yes wrangler@4.176.2 deploy

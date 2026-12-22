@@ -1,0 +1,107 @@
+const cookieName="__Host-survivor";
+const cookie=(id,seconds)=>cookieName+"="+id+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;
+const error=status=>new Response(null,{status});
+const json=(body,headers={})=>Response.json(body,{headers});
+const hex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");
+
+// One opaque capability per browser login. Deletion revokes copied cookies too.
+export class GateSession {
+  constructor(ctx){this.store=ctx.storage;this.ctx=ctx}
+  async fetch(request){
+    if(["PUT","PATCH"].includes(request.method)){
+      const expires=Number(await request.text());
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        if(request.method==="PATCH"&&!await this.store.get("expires"))return error(401);
+        await this.store.put("expires",expires);
+        await this.store.setAlarm(expires);
+        return error(204);
+      });
+    }else if(request.method==="DELETE"){
+      await this.store.deleteAll();
+    }else if(!(await this.store.get("expires")>Date.now()))return error(401);
+    return error(204);
+  }
+  async alarm(){await this.store.deleteAll()}
+}
+
+async function register(req,env,send){
+  if(!(await env.REGISTRATION_LIMIT.limit({key:req.headers.get("CF-Connecting-IP")||"unknown"})).success)return error(429);
+  const size=Number(req.headers.get("Content-Length"));
+  if(!size||size>2048)return error(413);
+  const body=await req.json().catch(()=>null);
+  const {username,password,code}=body||{};
+  if(typeof username!=="string"||!/^\w{4,24}$/.test(username)||typeof password!=="string"||
+     password.length<8||new TextEncoder().encode(password).length>72||
+     typeof code!=="string"||!/^[A-F0-9]{20}$/.test(code))return error(400);
+  const proof=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code))));
+  const response=await send(env.URL+"/functions/v1/survivor-register",{
+    method:"POST",headers:{apikey:env.KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({email:username.toLowerCase()+"@players.survivor.invalid",password,
+      proof}),redirect:"error",signal:AbortSignal.timeout(15000)
+  });
+  return error(response.ok?204:response.status===429?429:400);
+}
+
+async function route(req,env,login,send){
+  const {pathname,origin}=new URL(req.url);
+  const id=req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-survivor=([a-f0-9]{64})(?:;|$)/)?.[1];
+  let current;
+  if(id)try{current=env.SESSIONS.get(env.SESSIONS.idFromString(id))}catch{}
+  if(req.method==="POST"){
+    if(req.headers.get("Origin")!==origin||req.headers.get("X-Survivor")!=="1")return error(403);
+    if(pathname==="/gate/logout"){
+      if(current)await current.fetch("https://session/",{method:"DELETE"});
+      return json({},{"Set-Cookie":cookie("",0)});
+    }
+    if(pathname==="/gate/register")return register(req,env,send);
+    const renew=pathname==="/gate/renew";
+    if(!renew&&pathname!=="/gate/session")return error(404);
+    if(renew&&!current)return error(401);
+    const authorization=req.headers.get("Authorization");
+    if(!authorization?.startsWith("Bearer "))return error(401);
+    const check=await send(env.URL+"/rest/v1/rpc/survivor_gate",{
+      method:"POST",headers:{apikey:env.KEY,authorization,"Content-Type":"application/json"},
+      body:"{}",redirect:"error",signal:AbortSignal.timeout(10000)
+    });
+    if(!check.ok)return error(check.status>=500?503:401);
+    const session=await check.json();
+    const seconds=Math.min(300,Math.floor(session?.expires-Date.now()/1000));
+    if(!session?.user||!(seconds>0))return error(401);
+    const next=renew?env.SESSIONS.idFromString(id):env.SESSIONS.newUniqueId();
+    const saved=await env.SESSIONS.get(next).fetch("https://session/",{method:renew?"PATCH":"PUT",body:String(Date.now()+seconds*1000)});
+    if(!saved.ok)return error(503);
+    if(!renew&&current)await current.fetch("https://session/",{method:"DELETE"});
+    return json({user:session.user,admin:session.admin===true},{"Set-Cookie":cookie(next.toString(),seconds)});
+  }
+  if(!["GET","HEAD"].includes(req.method))return error(405);
+  const valid=current&&(await current.fetch("https://session/")).ok;
+  if(pathname==="/login"||(!valid&&pathname==="/")){
+    return new Response(login.replace("__PUBLIC_CONFIG__",JSON.stringify({url:env.URL,key:env.KEY})),
+      {headers:{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":
+      "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' "+env.URL+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+  }
+  if(!valid)return error(401);
+  if(pathname.startsWith("/_fx/"))return error(404);
+  const effect=pathname.match(/^\/assets\/advanced\/effects\/([a-f0-9]{24}-[a-f0-9]{16}\.webp)$/);
+  if(effect){
+    const file=effect[1];
+    const pack=await env.ASSETS.fetch(new Request(origin+"/_fx/"+file.slice(0,2)+".json"));
+    if(!pack.ok)return error(404);
+    const data=(await pack.json())[file];
+    if(!data)return error(404);
+    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+    return new Response(req.method==="HEAD"?null:bytes,{headers:{"Content-Type":"image/webp","Content-Length":String(bytes.length)}});
+  }
+  return env.ASSETS.fetch(req);
+}
+
+export async function handle(req,env,login,send=fetch){
+  let result;
+  try{result=await route(req,env,login,send)}catch{result=error(503)}
+  const response=new Response(result.body,result);
+  response.headers.set("Cache-Control","private, no-store");
+  response.headers.set("Cross-Origin-Resource-Policy","same-origin");
+  response.headers.set("X-Content-Type-Options","nosniff");
+  response.headers.set("X-Frame-Options","DENY");
+  return response;
+}

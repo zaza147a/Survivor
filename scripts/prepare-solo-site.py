@@ -4828,10 +4828,10 @@ for (const [id, node] of Object.entries(Js)) {
         html = replace_once(html, 'id="mb-claim" hidden>Recoger', 'id="mb-claim" hidden>領取附件')
         html = replace_once(html, 'id="mb-close">Cerrar', 'id="mb-close">關閉')
         html = html.replace('#lobby-online, #party-frame,','#lobby-online,').replace('#trade, #party-wait,','#trade,')
-        button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔 · 登入／註冊</button>' + button
+        button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔</button>' + button
         slot_info = '<div id="slot-info" class="info-panel"></div>'
         html = replace_once(html, slot_info, slot_info + '<button class="ro-btn" type="button" id="cloud-settings">雲端存檔</button>')
-        html = replace_once(html, '角色、裝備和進度儲存在目前使用的瀏覽器。', '可直接在本機遊玩，或登入帳號備份進度。')
+        html = replace_once(html, '角色、裝備和進度儲存在目前使用的瀏覽器。', '登入後自動比對本機與雲端進度。')
         html = replace_once(html, "</body>", (ROOT / "scripts/survivor-cloud.html").read_text(encoding="utf-8") + "</body>")
         # Place the player list inside the town HUD, below the place name and behind NPC dialogs.
         town_online = '<small id="lobby-online"></small>'

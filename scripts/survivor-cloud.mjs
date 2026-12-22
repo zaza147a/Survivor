@@ -100,6 +100,9 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   }
   return {
     token,sessionKey,updateSession,
+    async invites(op,ticket){
+      return call("/rest/v1/rpc/survivor_gate",{method:"POST",token:await token(),body:{op,ticket}});
+    },
     async towerBoard(){
       return call("/rest/v1/rpc/survivor_tower_board",{method:"POST",token:await token(),body:{}});
     },
@@ -127,9 +130,8 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
       if(password.length<8||new TextEncoder().encode(password).length>72)throw Error("密碼至少 8 個字元，最多 72 位元組。");
       // The reserved .invalid domain is never used for mail delivery.
       const email=username.toLowerCase()+"@players.survivor.invalid";
-      const result=await call(register?"/auth/v1/signup":"/auth/v1/token?grant_type=password",
-        {method:"POST",body:{email,password}});
-      if(register&&!result?.access_token)throw Error("註冊未完成，請確認帳號或稍後再試。");
+      if(register)throw Error("請從登入頁使用邀請碼申請。");
+      const result=await call("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}});
       await locked(()=>accept(result));
       return true;
     },
@@ -428,13 +430,13 @@ export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
 
 export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBattle){
   const el=id=>document.getElementById("cloud-"+id);
-  const dialog=document.getElementById("save-cloud"),form=el("auth"),status=el("status");
+  const dialog=document.getElementById("save-cloud"),status=el("status");
   const client=cloudClient(config,localStorage,fetch,{legacy:sessionStorage,onInvalidated(){
     schedule.cancel();
     clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
-    tell("登入已失效或其他分頁已登出，請重新登入。",true);
+    location.replace("/login");
     render();
   }});
   const sync=cloudSync(client,localStorage,saveApi);
@@ -449,7 +451,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     for(const button of [el("open"),el("settings")])button.textContent="雲端存檔 · "+label;
   }
   const play=document.getElementById("sp-play");
-  let entering=false,guest=false;
+  let entering=false;
   function enter(){
     const resume=entering;
     entering=false;
@@ -457,7 +459,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     if(resume)play.click();
   }
   play.addEventListener("click",event=>{
-    if(!play.classList.contains("ready")||guest||client.account&&sync.linked&&!otherTab)return;
+    if(!play.classList.contains("ready")||client.account&&sync.linked&&!otherTab)return;
     event.preventDefault();
     event.stopImmediatePropagation();
     entering=true;
@@ -470,10 +472,10 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
       signedIn=!!user;
       onIdentity(signedIn);
     }
-    form.hidden=!!user;
+
     el("account").hidden=!user;
     el("who").textContent=user?"帳號 · "+user.username:"";
-    if(!user)labelButtons(guest?"訪客 · 帳號登入":"帳號登入／訪客");
+    if(!user)labelButtons("請重新登入");
     for(const button of dialog.querySelectorAll("button:not(#cloud-close)"))button.disabled=loading;
     if(!user)return;
     let local;
@@ -527,41 +529,57 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   }
   el("open").onclick=el("settings").onclick=open;
   el("close").onclick=()=>dialog.close();
-  el("guest").onclick=()=>{
-    if(loading||client.account)return;
-    guest=true;
-    tell("訪客進度只保存在本機。");
-    render();
-    enter();
-  };
-  let register=false;
-  function setRegister(enabled){
-    register=enabled;
-    el("repeat").hidden=!enabled;
-    form.elements.repeat.disabled=!enabled;
-    form.elements.repeat.required=enabled;
-    form.elements.repeat.value=form.elements.password.value="";
-    form.elements.password.autocomplete=enabled?"new-password":"current-password";
-    el("login").textContent=enabled?"確認註冊":"登入";
-    el("register").textContent=enabled?"返回登入":"註冊帳號";
-    tell(enabled?"請確認帳號並輸入兩次密碼。":"");
+  dialog.onclose=()=>{entering=false;el("admin").open=false;clearCode()};
+  function clearCode(){
+    el("code").textContent="";
+    el("copy").hidden=true;
   }
-  el("register").onclick=()=>setRegister(!register);
-  dialog.onclose=()=>{entering=false;form.reset();if(register)setRegister(false)};
-  form.onsubmit=event=>{
-    event.preventDefault();
-    const {username,password,repeat}=form.elements;
-    if(register&&password.value!==repeat.value){tell("兩次輸入的密碼不同。",true);return}
-    task(async()=>{
-      tell(register?"註冊中…":"登入中…");
-      const login=client.authenticate(username.value,password.value,register);
-      password.value=repeat.value="";
-      await login;
-      guest=false;
-      setRegister(false);
-      await compare();
+  let countdown;
+  function manage(op,ticket){
+    return task(async()=>{
+      const data=await client.invites(op,ticket);
+      const start=performance.now();
+      const records=el("records");
+      records.replaceChildren();
+      if(data.code){
+        el("code").textContent=data.code.match(/.{4}/g).join("-");
+        el("copy").hidden=false;
+      }
+      const ticks=data.items.map(item=>{
+        const line=document.createElement("div"),label=document.createElement("span");
+        line.className="cloud-row";
+        const button=document.createElement("button");
+        button.className="ro-btn small";
+        button.textContent="作廢";
+        button.onclick=()=>manage("revoke",item.id);
+        line.append(label,button);
+        records.append(line);
+        return ()=>{
+          const seconds=Math.max(0,Math.ceil((Date.parse(item.expires_at)-Date.parse(data.now)-performance.now()+start)/1000));
+          button.hidden=!!(item.used_at||item.revoked_at||!seconds);
+          const state=item.used_at?"已使用 · "+item.account+" · "+new Date(item.used_at).toLocaleString():
+            item.revoked_at?"已作廢":seconds?"剩餘 "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"):"已過期";
+          label.textContent="…"+item.suffix+" ｜ "+state;
+          if(button.hidden&&el("code").textContent.endsWith(item.suffix))clearCode();
+        };
+      });
+      clearInterval(countdown);
+      const tick=()=>ticks.forEach(fn=>fn());
+      tick();
+      if(el("admin").open)countdown=setInterval(tick,1000);
+      tell(data.items.length?"顯示最近 50 筆以內的紀錄。":"尚無邀請碼。");
     });
+  }
+  el("admin").ontoggle=()=>{
+    if(el("admin").open)manage("list");
+    else{clearInterval(countdown);clearCode()}
   };
+  el("create").onclick=()=>manage("create");
+  el("list").onclick=()=>manage("list");
+  el("copy").onclick=()=>task(async()=>{
+    await navigator.clipboard.writeText(el("code").textContent);
+    tell("邀請碼已複製。");
+  });
   el("refresh").onclick=()=>task(compare);
   el("logout").onclick=()=>task(async()=>{
     if(sync.linked&&!otherTab){
@@ -579,10 +597,11 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
-    guest=true;
-    form.reset();
-    try{await client.logout();tell("已登出，本機存檔保留。")}
-    catch{tell("本機已登出，伺服器未確認登出。",true)}
+    clearInterval(heartbeat);
+    const revoke=fetch("/gate/logout",{method:"POST",headers:{"X-Survivor":"1"},keepalive:true,signal:AbortSignal.timeout(10000)});
+    const results=await Promise.allSettled([revoke,client.logout()]);
+    if(!results[0].value?.ok||results[1].status==="rejected")alert("伺服器未確認登出，請關閉共用裝置上的所有遊戲分頁。");
+    location.replace("/login");
   });
   el("upload").onclick=()=>task(async()=>{
     if(inBattle())return;
@@ -612,12 +631,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   },()=>loading,globalThis,inRun);
   window.addEventListener("survivor-save-changed",event=>{
     if(event.detail&&(localRunKey(event.detail)||!saveApi.isSoloSaveKey(localStorage,event.detail)))return;
-    if(!client.account){
-      if(!guest)return;
-      // Guest edits must never be retried as an account's pending upload.
-      localStorage.removeItem(anchorKey);
-      return;
-    }
+    if(!client.account)return;
     if(!sync.linked||otherTab)return;
     sync.changed();
     if(!loading&&status.dataset.error!=="true")labelButtons("待備份");
@@ -660,7 +674,25 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.check()});
   setInterval(schedule.check,60000);
   render();
-  if(client.account)task(compare);
+  async function renew(){
+    try{
+      const access=await client.token();
+      const response=await fetch("/gate/renew",{method:"POST",headers:{"X-Survivor":"1",Authorization:"Bearer "+access},signal:AbortSignal.timeout(15000)});
+      if(response.status===401){location.replace("/");return}
+      if(!response.ok)throw Error();
+      const session=await response.json();
+      if(session.user!==client.account?.id)throw Error();
+      el("admin").hidden=!session.admin;
+    }catch{
+      el("admin").hidden=true;
+      location.replace("/login");
+    }
+  }
+  const heartbeat=setInterval(renew,120000);
+  window.addEventListener("pageshow",event=>{if(event.persisted)location.reload()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)renew()});
+  if(client.account){renew();task(compare)}
+  else location.replace("/login");
   async function flushOffline(){
     const owner=client.account?.id;
     schedule.now();

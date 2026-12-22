@@ -439,7 +439,7 @@ test("quota error rolls back the original save",async()=>{
   assert.equal(b.local().identity,before);
   assert.ok(!b.linked);
 });
-test("username signup, session refresh, stale PATCH, credential exclusion and logout",async()=>{
+test("invite-only registration, session refresh, stale PATCH, credential exclusion and logout",async()=>{
   const store=storage("甲"),config={url:"https://testproject.supabase.co",key:"sb_publishable_TEST"};
   const auth={user:{id:"id",email:"test@players.survivor.invalid"},access_token:"tokenA",refresh_token:"tokenB",expires_in:1};
   const calls=[],responses=[auth,{...auth,access_token:"tokenC",expires_in:3600},[],[],null];
@@ -451,7 +451,8 @@ test("username signup, session refresh, stale PATCH, credential exclusion and lo
     await assert.rejects(client.authenticate(name,"dummy-password",true),/帳號/);
   await assert.rejects(client.authenticate("Test","short",true),/密碼/);
   assert.equal(calls.length,0);
-  await client.authenticate("TeSt","dummy-password",true);
+  await assert.rejects(client.authenticate("TeSt","dummy-password",true),/邀請碼/);
+  await client.authenticate("TeSt","dummy-password",false);
   assert.equal(client.account.username,"test");
   assert.equal(JSON.parse(calls[0].body).email,auth.user.email);
   assert.equal(await client.read(),null);
