@@ -1,4 +1,5 @@
 const assetLifetime=30*86400;
+const revalidate="private, no-cache, must-revalidate";
 const cookieName="__Host-survivor";
 const cookie=(id,seconds)=>cookieName+"="+id+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;
 const error=status=>new Response(null,{status});
@@ -107,6 +108,9 @@ async function route(req,env,login,send){
   if(!valid)return error(401);
   if(pathname.startsWith("/_fx/"))return error(404);
   const effect=pathname.match(/^\/assets\/advanced\/effects\/([a-f0-9]{24}-[a-f0-9]{16}\.webp)$/);
+  const versioned=/^\/(?:build-[a-f0-9]{16}\/[a-zA-Z0-9_.-]+\.(?:m?js|css)|assets\/start-[a-f0-9]{20}\.pack)$/.test(pathname)||effect;
+  const tag=versioned?'W/"sv-'+pathname.slice(1)+'"':null;
+  if(tag&&req.headers.get("If-None-Match")===tag)return new Response(null,{status:304,headers:{"Cache-Control":revalidate,ETag:tag}});
   if(effect){
     const file=effect[1];
     const pack=await env.ASSETS.fetch(new Request(origin+"/_fx/"+file.slice(0,2)+".json"));
@@ -114,16 +118,23 @@ async function route(req,env,login,send){
     const data=(await pack.json())[file];
     if(!data)return error(404);
     const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-    return new Response(req.method==="HEAD"?null:bytes,{headers:{"Content-Type":"image/webp","Content-Length":String(bytes.length)}});
+    return new Response(req.method==="HEAD"?null:bytes,{headers:{"Content-Type":"image/webp","Content-Length":String(bytes.length),"Cache-Control":revalidate,ETag:tag}});
   }
-  return env.ASSETS.fetch(req);
+  // For unversioned artwork and music, use the asset server's own validator.
+  const asset=await env.ASSETS.fetch(req);
+  const media=/^\/(?:assets|splash|app-icons)\/.*\.(?:png|webp|jpe?g|ogg|mp3|wav|pack|woff2?)$/i.test(pathname);
+  if(!tag&&!media||![200,206,304].includes(asset.status))return asset;
+  const result=new Response(asset.body,asset);
+  result.headers.set("Cache-Control",revalidate);
+  if(tag)result.headers.set("ETag",tag);
+  return result;
 }
 
 export async function handle(req,env,login,send=fetch){
   let result;
   try{result=await route(req,env,login,send)}catch{result=error(503)}
   const response=new Response(result.body,result);
-  response.headers.set("Cache-Control","private, no-store");
+  if(response.headers.get("Cache-Control")!==revalidate)response.headers.set("Cache-Control","private, no-store");
   response.headers.set("Cross-Origin-Resource-Policy","same-origin");
   response.headers.set("X-Content-Type-Options","nosniff");
   response.headers.set("X-Frame-Options","DENY");

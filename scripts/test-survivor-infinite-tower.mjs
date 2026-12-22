@@ -197,3 +197,22 @@ test("leaderboard renders the recorded job even when viewing as a different job"
  assert.match(first.children[0].textContent,/甲 · 天帝/);
  assert.match(old.children[0].textContent,/職業未記錄/);
 });
+
+test("weekly leaderboards skip ties and lower scores, truncate world scores before comparison",async()=>{
+  const submissions=[];
+  const client={account:{id:400},towerSubmit:async(...args)=>{
+    submissions.push([args[4],args[1]]);
+    return {best:args[1],mailed:false};
+  }};
+  const report=(value,session)=>ctx.towerReport(client,400,"hero",value,"天帝","id",session);
+  const world={week:"2026-12-21",arena:"world",best:51918452.3466};
+  assert.match(await report(51918452.99999,world),/51,918,452 DPS · 未刷新紀錄/);
+  await report(100,world);
+  assert.match(await report(51918453.99999,world),/51,918,453 DPS/);
+  await report(51918453.9,world);
+  const tower={week:world.week,arena:"tower",best:11};
+  await report(11,tower);await report(8,tower);await report(12,tower);
+  const next={week:"2026-12-28",arena:"tower",best:0};
+  await report(0,next);await report(0,{...next});await report(1,next);
+  assert.deepEqual(submissions,[["world",51918453],["tower",12],["tower",0],["tower",1]]);
+});

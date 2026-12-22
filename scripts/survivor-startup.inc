@@ -14,12 +14,12 @@ async load(progress){
     };
     await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));
   };
-  await queue(packs,4,async path=>{
+  await queue(packs,6,async path=>{
     for(let attempt=0;attempt<3;attempt++){
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),15000);
       try{
-        const response=await fetch(Ys+path,{signal:controller.signal,cache:attempt?"reload":"force-cache"});
+        const response=await fetch(Ys+path,{signal:controller.signal,cache:attempt?"reload":"default"});
         if(!response.ok)throw Object.assign(new Error("HTTP "+response.status),{status:response.status});
         const entries=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
         if(!Array.isArray(entries)||!entries.length)throw new Error("Invalid asset pack");

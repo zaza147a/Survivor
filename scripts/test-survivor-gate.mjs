@@ -129,3 +129,46 @@ test("lost cookies, transient upstream errors and revoked accounts have distinct
   const bad=await call("/gate/session",post,"POST",null,async()=>Response.json({}));
   assert.equal(bad.status,503);
 });
+
+test("only authenticated versioned assets can revalidate without another body",async()=>{
+  const {call}=fixture();
+  const login=await call("/gate/session",post,"POST");
+  const headers={Cookie:login.headers.get("set-cookie").split(";")[0]};
+  for(const path of ["/build-0123456789abcdef/main-B5fPZH1M.js","/build-0123456789abcdef/survivor-cloud.mjs","/assets/start-0123456789abcdef0123.pack"]){
+    const first=await call(path,headers);
+    assert.equal(first.status,200);
+    assert.equal(first.headers.get("cache-control"),"private, no-cache, must-revalidate");
+    const tag=first.headers.get("etag");
+    assert.ok(tag);
+    const conditional={"If-None-Match":tag};
+    assert.equal((await call(path,conditional)).status,401);
+    const cached=await call(path,{...headers,...conditional});
+    assert.equal(cached.status,304);
+    assert.equal(await cached.text(),"");
+    assert.equal((await call(path.replace("0123","4321"),{...headers,...conditional})).status,200);
+    await call("/gate/logout",{...headers,...post},"POST");
+    assert.equal((await call(path,{...headers,...conditional})).status,401);
+    headers.Cookie=(await call("/gate/session",post,"POST")).headers.get("set-cookie").split(";")[0];
+  }
+  for(const path of ["/","/login","/assets/manifest.json","/build/main.js"]){
+    assert.equal((await call(path,headers)).headers.get("cache-control"),"private, no-store");
+  }
+});
+
+test("music revalidates through the asset server only after the gate",async()=>{
+  const {call,env}=fixture();
+  const session=await call("/gate/session",post,"POST");
+  const Cookie=session.headers.get("set-cookie").split(";")[0];
+  const music="/assets/bgm/endless.mp3";
+  let calls=0;
+  env.ASSETS.fetch=req=>{
+    calls++;
+    return new Response(null,{status:req.headers.get("If-None-Match")==='"track"'?304:200,headers:{ETag:'"track"'}});
+  };
+  const song=await call(music,{Cookie});
+  assert.equal(song.headers.get("Cache-Control"),"private, no-cache, must-revalidate");
+  const validator={"If-None-Match":song.headers.get("ETag")};
+  assert.equal((await call(music,{Cookie,...validator})).status,304);
+  assert.equal((await call(music,validator)).status,401);
+  assert.equal(calls,2);
+});

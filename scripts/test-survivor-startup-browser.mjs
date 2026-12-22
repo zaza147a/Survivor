@@ -13,7 +13,7 @@ const cloud=statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:fa
 const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url))).vars;
 const sessionKey="survivor-cloud.session."+new URL(config.URL).host;
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
-const attempts=new Map();
+const attempts=new Map(),downloads=new Map(),reused=new Set();
 let broken,permanent=false,admin=false;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
@@ -38,12 +38,20 @@ const server=createServer((req,res)=>{
   if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
   }
+  if((path.startsWith("/build-")||path.startsWith("/assets/start-"))&&path!==broken&&
+     (!path.startsWith("/assets/start-")||broken)){
+    const tag='W/"sv-'+path.slice(1)+'"';
+    res.setHeader("Cache-Control","private, no-cache, must-revalidate");
+    res.setHeader("ETag",tag);
+    if(req.headers["if-none-match"]===tag){reused.add(path);res.writeHead(304).end();return}
+    downloads.set(path,(downloads.get(path)??0)+1);
+  }
   if(path.startsWith("/assets/start-")){
     const count=(attempts.get(path)??0)+1;
     attempts.set(path,count);
     broken??=path;
     // Keep the fault-injected pack uncached so the next load reaches the 404.
-    res.setHeader("Cache-Control",path===broken?"no-store":"public, max-age=3600");
+    if(path===broken)res.setHeader("Cache-Control","no-store");
     if(path===broken&&(permanent||count===1)){
       res.writeHead(permanent?404:503).end();return;
     }
@@ -123,6 +131,13 @@ try{
   await page.locator("#sp-play").filter({hasText:"素材版本已更新"}).waitFor();
   assert.equal(attempts.get(broken),3);
   assert.equal(attempts.size,1,"healthy startup packs should be reused");
+  const large=[...downloads.keys()].filter(path=>path.startsWith("/assets/start-")||path.endsWith("/startup-data.mjs")||/\/(main-|soul_linker-).*\.js$/.test(path));
+  assert.ok(large.length>=3);
+  for(const path of large){
+    assert.equal(downloads.get(path),1,"duplicate body "+path);
+    assert.ok(reused.has(path),"missing validation "+path);
+  }
+  console.log("CACHE_REUSE_OK",large.length,"unchanged files, zero duplicate downloads");
   permanent=false;
   await page.locator("#sp-play").click();
   await ready();

@@ -3605,6 +3605,7 @@ function survivorCreditRunZeny(character,result){
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
                               'document.hidden&&survivorShouldAutoPause()&&(W==null?void 0:W.state)')
+        source = replace_once(source, 'd("Cargando… {p}%",{p:n})', '"正在載入遊戲素材 "+n+"%"')
         # The Worker serves versioned bundles. Never reload an active page on a
         # controller handoff, including the gap between automatic retry rounds.
         source = replace_once(source, 'let s=!1;return a.addEventListener("controllerchange",()=>{!e||s||(s=!0,location.reload())}),',
@@ -5524,7 +5525,7 @@ def pack_startup(client: Path):
         else:
             raise ValueError(f"Unknown startup format {path}")
         entry = json.dumps([path, value], ensure_ascii=False, separators=(",", ":")).encode()
-        if entries and size + len(entry) > 512 * 1024:
+        if entries and size + len(entry) > 3 * 1024 * 1024:
             flush(entries)
             entries, size = [], 0
         entries.append(entry)
@@ -5640,7 +5641,7 @@ def version_browser_modules(client: Path):
     # Pages may cache each module separately. Give the entire import graph
     # one new URL prefix, retaining build/ for cached HTML and native tests.
     build = client / "build"
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(b"split-static-tables-v1")
     for path in sorted(build.rglob("*")):
         if path.is_file():
             digest.update(path.relative_to(build).as_posix().encode() + b"\0")
@@ -5651,6 +5652,29 @@ def version_browser_modules(client: Path):
     if 'src="./build/main-B5fPZH1M.js"' not in html:
         raise ValueError("Unexpected Survivor module entry")
     shutil.copytree(build, client / directory)
+    # Keep the browser entry and its data dependency below small disk-cache
+    # limits. Leave build/ intact for the combat harness and legacy HTML.
+    main = client / directory / "main-B5fPZH1M.js"
+    code = main.read_text(encoding="utf-8")
+    tables = []
+    names = ("survivorMvpRows", "survivorMonsterCatalog", "survivorOriginalEquipment",
+             "survivorMobRules", "survivorOriginalCards", "survivorRegionCandidates",
+             "survivorOriginalDropItems", "survivorNpcPrices", "survivorHpGrowth")
+    for name in names:
+        row = re.search(r"^const " + name + r" *=(.+);$", code, re.MULTILINE)
+        if not row:
+            raise ValueError("Missing static table: " + name)
+        json.loads(row.group(1))
+        tables.append("export " + row.group())
+        code = code[:row.start()] + code[row.end():]
+    (main.parent / "startup-data.mjs").write_text("\n".join(tables), encoding="utf-8")
+    main.write_text('import {' + ','.join(names) + '} from "./startup-data.mjs";\n' + code, encoding="utf-8")
+    html = html.replace("</head>", '<link rel="modulepreload" crossorigin href="./build/startup-data.mjs"></head>', 1)
+    # Fetch the packs while JS is downloading instead of after module evaluation.
+    packs = sorted((client / "assets").glob("start-*.pack"))
+    preload = "".join(f'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./assets/{pack.name}">' for pack in packs)
+    html = html.replace("</head>", preload + "</head>", 1)
+    html = html.replace("<span>Cargando…</span>", "<span>正在載入遊戲程式…</span>")
     entry.write_text(html.replace("./build/", f"./{directory}/"), encoding="utf-8")
     planner = client / "talents.html"
     planner.write_text(planner.read_text(encoding="utf-8").replace("./build/", f"./{directory}/"), encoding="utf-8")

@@ -225,11 +225,22 @@ function towerClient(){
   return typeof survivorCloud!=="undefined"&&survivorCloud?.client?.account?survivorCloud.client:null;
 }
 const weeklyPrizes="每週一 00:00（台灣時間）結算。兩榜各自計獎，同分先達成者優先。每週首次完成挑戰可向主城郵差領 MVP 轉蛋 ×10。前三名另得黃金卡冊 3、2、1 本，每本隨機 1 張王卡。第 4～10 名另得 MVP 轉蛋 50、45、40、35、30、25、20 顆。";
-const worldNumber=n=>Number(n).toLocaleString("zh-TW",{maximumFractionDigits:4});
+const worldNumber=n=>Math.trunc(Number(n)).toLocaleString("zh-TW");
+// A zero-point first completion can earn participation without appearing in the board.
+const weeklyParticipation=new Set();
 async function towerReport(client,account,hero,cleared,job,heroId,session){
   if(!client||client.account?.id!==account)return "未登入原帳號，本次不列入排行榜。";
   if(!session||!heroId)throw Error("缺少挑戰資料");
-  const result=await client.towerSubmit(hero,cleared,job,heroId,session.arena,session.week);
+  const world=session.arena==="world";
+  const points=world?Math.trunc(cleared):cleared;
+  const best=Math.trunc(Number(session.best??0));
+  const key=JSON.stringify([account,session.arena,session.week]);
+  if(points<=best&&(best>0||weeklyParticipation.has(key))){
+    return "本週最佳 "+(world?worldNumber(best)+" DPS":best+" 層")+" · 未刷新紀錄";
+  }
+  const result=await client.towerSubmit(hero,points,job,heroId,session.arena,session.week);
+  session.best=result.best;
+  weeklyParticipation.add(key);
   return "本週最佳 "+(session.arena==="world"?worldNumber(result.best)+" DPS":result.best+" 層")+
     (result.mailed?" · 參加獎已寄至主城郵箱":"");
 }
@@ -490,7 +501,7 @@ async function towerEnter(character,world=null){
       coffeeButton("返回主城",()=>panel.close()));
     panel.onclose=()=>{panel.remove();void exit()};
     if(!client||world&&!run.timedOut){message.textContent="";return}
-    const report=()=>towerReport(client,account,c.name,world?Number(run.peak.toFixed(4)):run.cleared,recordJob,c.id,session)
+    const report=()=>towerReport(client,account,c.name,world?run.peak:run.cleared,recordJob,c.id,session)
       .then(text=>message.textContent=text).catch(()=>message.replaceChildren("紀錄未同步。",coffeeButton("重試",report)));
     void report();
   };
