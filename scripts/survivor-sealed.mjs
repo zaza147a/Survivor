@@ -2,6 +2,19 @@ import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";
 // TW names: OpenKore tables/twRO/items.txt blob 3a7bd88c8cd3f3f443abf43570940a976952adeb.
 // Include Renewal Sealed Drake (#4496). No Japanese variants or duplicate bound cards.
 export const sealedCost=200;
+// twRO iteminfo_new.lua 440c8d5. Keep cards without a usable positive effect in the album.
+const sealedLocked={
+  4483:"本作未使用 SP，無法吸收 SP。",
+  4484:"本作未消耗魔力礦石或 SP。",
+  4489:"本作無技能 SP 消耗。",
+  4496:"尚未查到可核對的台服效果。",
+  4498:"沒有香蕉掉落、香蕉治療及 SP 機制，避免只套用 HP 懲罰。",
+  4502:"怪物沒有可破壞的武器與防具。",
+  4504:"本作沒有受擊行走延遲，無法實作無限霸體的主要效果。",
+  300197:"本作未使用 SP，無法用 HP 轉換 SP。",
+  300198:"本作未使用 SP，無法回復 SP。",
+  300199:"怪物沒有可破壞的鎧甲與武器。"
+};
 export const sealedPool=Object.freeze([
   [4480, "封印齊爾-D-01卡片"],
   [4481, "封印水晶龍卡片"],
@@ -70,8 +83,25 @@ export const sealedPool=Object.freeze([
   [300207, "封印光芒泰迪熊卡片"],
   [300208, "封印古代塔奧群卡卡片"],
   [300209, "封印滅絕古埃及王卡片"]
-].map(([id,name])=>Object.freeze({id,name,active:[4480, 4494, 27210, 300200].includes(id)})));
+].map(([id,name])=>Object.freeze({id,name,active:!sealedLocked[id],reason:sealedLocked[id]})));
 
+// Move only unlocked quantities. Validate sums before replacing either bag.
+export function survivorMigrateSealed(wallet){
+  const old=wallet.capsuleState?.sealedCollection;
+  if(!old||!Object.keys(old).length)return false;
+  let cards,collection;
+  for(const p of sealedPool){
+    if(!p.active||!old[p.id])continue;
+    cards??={...wallet.cards};
+    collection??={...old};
+    cards[p.id]=sealedCount(sealedCount(cards[p.id]??0)+sealedCount(old[p.id]));
+    delete collection[p.id];
+  }
+  if(!cards)return false;
+  wallet.cards=cards;
+  wallet.capsuleState={...wallet.capsuleState,sealedCollection:collection};
+  return true;
+}
 // Use the Renewal MVP flag, the same criterion as mvpCardId.
 // A shared card stays protected even when a normal monster also drops it.
 export function survivorCardFamilies(monsters,items){
@@ -306,7 +336,7 @@ function sealedTown(){
   image.src="assets/"+(info?.image||"cards/sealed-back.png");
   const n=(p.active?w.cards:w.capsuleState?.sealedCollection)?.[p.id]??0;
   title.textContent=(won?"取得 ":"")+(p.name||name(p.id));
-  desc.textContent=p.active?(info?.description??[]).slice(0,won?4:1).join(" · "):"效果尚未開放";
+  desc.textContent=p.active?(info?.description??[]).slice(0,won?4:1).join(" · "):p.reason;
   const count=document.createElement("div");count.textContent=(p.active?"背包":"收藏")+" × "+n;
   if(won){
    const badge=document.createElement("b");
@@ -465,8 +495,8 @@ function survivorAlbumRows(cards,collection,kind,select){
 
 function survivorAlbumLockedCell({locked:p,id,n},selected){
   const name=ot(p.name);
-  return `<button type="button" class="item-cell card-cell${selected?" sel":""}" data-card="${id}" aria-label="${name} × ${n}" title="${name} · 效果尚未開放" style="background:linear-gradient(#795baf,#3b2e68);color:white;border:2px solid #ddc3fc;display:grid;place-items:center"><span style="font-size:12px;font-weight:bold">封印</span><span class="qty">${n}</span></button>`;
+  return `<button type="button" class="item-cell card-cell${selected?" sel":""}" data-card="${id}" aria-label="${name} × ${n}" title="${name} · ${ot(p.reason)}" style="background:linear-gradient(#795baf,#3b2e68);color:white;border:2px solid #ddc3fc;display:grid;place-items:center"><span style="font-size:12px;font-weight:bold">封印</span><span class="qty">${n}</span></button>`;
 }
 function survivorAlbumLockedDetail(row){
-  Se("cp-card-detail").innerHTML=`<div class="box-title">封印王卡</div><div class="eq-item"><div class="eq-info"><div class="eq-name"><b>${ot(row.locked.name)}</b></div><div>持有 ${row.n} 張</div><p class="muted">效果尚未開放，僅供收藏。無法插卡或回收。</p></div></div>`;
+  Se("cp-card-detail").innerHTML=`<div class="box-title">封印王卡</div><div class="eq-item"><div class="eq-info"><div class="eq-name"><b>${ot(row.locked.name)}</b></div><div>持有 ${row.n} 張</div><p class="muted">${ot(row.locked.reason)}僅供收藏。無法插卡或回收。</p></div></div>`;
 }

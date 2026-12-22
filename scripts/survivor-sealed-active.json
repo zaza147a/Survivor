@@ -23,6 +23,187 @@
     }
   },
   {
+    "name": "封印水晶龍卡片",
+    "slot": "armor",
+    "description": [
+      "對火屬性物理傷害 +25%，精煉 +15 改為 +35%。受物理或魔法傷害時機率施放霜凍之術 Lv.10。"
+    ],
+    "record": {
+      "Id": 4481,
+      "AegisName": "Sealed_Ktullanux_Card",
+      "Name": "封印水晶龍卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Fire,25;",
+      "Sealed15": "bonus2 bAddEle,Ele_Fire,35;"
+    }
+  },
+  {
+    "name": "封印闇●劍士賽尼亞卡片",
+    "slot": "shoes",
+    "description": [
+      "最大 HP +5%，每 15 秒回復 50 HP。精煉 +15 改為 +7% 和每 10 秒回復。",
+      "未開放：SP 相關效果。"
+    ],
+    "record": {
+      "Id": 4482,
+      "AegisName": "Sealed_B_Ygnizem_Card",
+      "Name": "封印闇●劍士賽尼亞卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bMaxHPrate,5;",
+      "Sealed15": "bonus bMaxHPrate,7;"
+    }
+  },
+  {
+    "name": "封印幽暗夢魘卡片",
+    "slot": "armor",
+    "description": [
+      "對聖、暗屬性及天使、惡魔種族的物理增傷各 +20%，精煉 +15 各改為 +30%。"
+    ],
+    "record": {
+      "Id": 4485,
+      "AegisName": "Sealed_Gloom_Card",
+      "Name": "封印幽暗夢魘卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Holy,20;bonus2 bAddEle,Ele_Dark,20;bonus2 bAddRace,RC_Angel,20;bonus2 bAddRace,RC_Demon,20;",
+      "Sealed15": "bonus2 bAddEle,Ele_Holy,30;bonus2 bAddEle,Ele_Dark,30;bonus2 bAddRace,RC_Angel,30;bonus2 bAddRace,RC_Demon,30;"
+    }
+  },
+  {
+    "name": "封印貝雷傑卡片",
+    "slot": "accessory",
+    "description": [
+      "變動詠唱時間 −15%。"
+    ],
+    "record": {
+      "Id": 4486,
+      "AegisName": "Sealed_Berz_Card",
+      "Name": "封印貝雷傑卡片",
+      "Type": "Card",
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Script": "bonus bVariableCastrate,-15;"
+    }
+  },
+  {
+    "name": "封印伊夫利特卡片",
+    "slot": "accessory",
+    "description": [
+      "每 20 Job 等級，ATK、CRI、HIT 各 +1。",
+      "未開放：地震聯繫尚無玩家施放機制。"
+    ],
+    "record": {
+      "Id": 4487,
+      "AegisName": "Sealed_Ifrit_Card",
+      "Name": "封印伊夫利特卡片",
+      "Type": "Card",
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印黑暗之王卡片",
+    "slot": "shoes",
+    "description": [
+      "受到物理攻擊時機率施放隕石術 Lv.5。搭配迷幻之王卡片最大 HP +10%，鞋子精煉 +15 時改為 +15%。",
+      "未開放：SP 相關效果。"
+    ],
+    "record": {
+      "Id": 4488,
+      "AegisName": "Sealed_D_Lord_Card",
+      "Name": "封印黑暗之王卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印月夜貓卡片",
+    "slot": "shoes",
+    "description": [
+      "可選配加速術 Lv.1，精煉 +15 改為 Lv.5。"
+    ],
+    "record": {
+      "Id": 4490,
+      "AegisName": "Sealed_M_Flower_Card",
+      "Name": "封印月夜貓卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "skill \"AL_INCAGI\",1;",
+      "Sealed15": "skill \"AL_INCAGI\",5;"
+    }
+  },
+  {
+    "name": "封印闇●神射手 迪文卡片",
+    "slot": "weapon",
+    "description": [
+      "物理攻擊有 5% 機率按傷害回復 10% HP，精煉 +15 改為回復 5%。停止 HP 自然恢復。"
+    ],
+    "record": {
+      "Id": 4491,
+      "AegisName": "Sealed_B_Shecil_Card",
+      "Name": "封印闇●神射手 迪文卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印獸人英雄卡片",
+    "slot": "headgear",
+    "description": [
+      "VIT +3，暈眩抗性 +40%，精煉 +15 改為 +60%。"
+    ],
+    "record": {
+      "Id": 4492,
+      "AegisName": "Sealed_Orc_Hero_Card",
+      "Name": "封印獸人英雄卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "bonus bVit,3;bonus2 bResEff,Eff_Stun,4000;",
+      "Sealed15": "bonus bVit,3;bonus2 bResEff,Eff_Stun,6000;"
+    }
+  },
+  {
+    "name": "封印塔奧群卡卡片",
+    "slot": "armor",
+    "description": [
+      "最大 HP +50%，精煉 +15 改為 +75%。DEF、MDEF 各 −50 點。"
+    ],
+    "record": {
+      "Id": 4493,
+      "AegisName": "Sealed_Tao_Card",
+      "Name": "封印塔奧群卡卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus bMaxHPrate,50;bonus bDef,-50;bonus bMdef,-50;",
+      "Sealed15": "bonus bMaxHPrate,75;bonus bDef,-50;bonus bMdef,-50;"
+    }
+  },
+  {
     "name": "封印烏龜將軍卡片",
     "slot": "weapon",
     "base": 4305,
@@ -41,6 +222,322 @@
         "DropEffect": "CLIENT"
       },
       "Script": ".@rate = ((getrefine()>14)?15:10);\nbonus bAtkRate,.@rate;\nbonus3 bAutoSpell,\"SM_MAGNUM\",10,15;\n"
+    }
+  },
+  {
+    "name": "封印古埃及王卡片",
+    "slot": "shoes",
+    "description": [
+      "六項基本素質 +1。受物理攻擊時機率施放霸邪之陣 Lv.5，精煉 +15 改為 Lv.8。INT 達 99 時機率提高。"
+    ],
+    "record": {
+      "Id": 4495,
+      "AegisName": "Sealed_Amon_Ra_Card",
+      "Name": "封印古埃及王卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bAllStats,1;"
+    }
+  },
+  {
+    "name": "封印冰暴騎士卡片",
+    "slot": "weapon",
+    "description": [
+      "物理攻擊機率施放暴風雪 Lv.1，武器命中附加冰凍機率，精煉 +15 提高。"
+    ],
+    "record": {
+      "Id": 4497,
+      "AegisName": "Sealed_Knight_WS_Card",
+      "Name": "封印冰暴騎士卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus3 bAutoSpell,\"WZ_STORMGUST\",1,10;bonus2 bAddEff,Eff_Freeze,1000;",
+      "Sealed15": "bonus3 bAutoSpell,\"WZ_STORMGUST\",1,10;bonus2 bAddEff,Eff_Freeze,1500;"
+    }
+  },
+  {
+    "name": "封印元靈武士卡片",
+    "slot": "weapon",
+    "description": [
+      "無視普通階級物理防禦。停止 HP 自然恢復，每 5 秒流失 888 HP，精煉 +15 改為每 8 秒流失 777 HP。",
+      "未開放：局內無卸裝扣血。"
+    ],
+    "record": {
+      "Id": 4499,
+      "AegisName": "Sealed_Samurai_Card",
+      "Name": "封印元靈武士卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bIgnoreDefClass,Class_Normal;"
+    }
+  },
+  {
+    "name": "封印獸人酋長卡片",
+    "slot": "armor",
+    "description": [
+      "近距離物理反傷 15%，精煉 +15 改為 25%。"
+    ],
+    "record": {
+      "Id": 4500,
+      "AegisName": "Sealed_Orc_Load_Card",
+      "Name": "封印獸人酋長卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus bShortWeaponDamageReturn,15;",
+      "Sealed15": "bonus bShortWeaponDamageReturn,25;"
+    }
+  },
+  {
+    "name": "封印闇●神官 瑪嘉雷特卡片",
+    "slot": "armor",
+    "description": [
+      "受物理或魔法攻擊時機率發動聖母之祈福 Lv.1。精煉 +15 提高機率。"
+    ],
+    "record": {
+      "Id": 4501,
+      "AegisName": "Sealed_B_Magaleta_Card",
+      "Name": "封印闇●神官 瑪嘉雷特卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印貝思波卡片",
+    "slot": "headgear",
+    "description": [
+      "DEX +2。無視首領 MDEF 15%，精煉 +15 改為 25%。"
+    ],
+    "record": {
+      "Id": 4503,
+      "AegisName": "Sealed_Apocalips_H_Card",
+      "Name": "封印貝思波卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "bonus bDex,2;bonus2 bIgnoreMdefClassRate,Class_Boss,15;",
+      "Sealed15": "bonus bDex,2;bonus2 bIgnoreMdefClassRate,Class_Boss,25;"
+    }
+  },
+  {
+    "name": "封印巴基力 蘭特克力斯卡片",
+    "slot": "weapon",
+    "description": [
+      "對全階級物理增傷 +5%，精煉 +15 改為 +8%。",
+      "未開放：武器防破壞、魔法效果解除自詠。"
+    ],
+    "record": {
+      "Id": 4535,
+      "AegisName": "Sealed_Rand_Card",
+      "Name": "封印巴基力 蘭特克力斯卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddClass,Class_All,5;",
+      "Sealed15": "bonus2 bAddClass,Class_All,8;"
+    }
+  },
+  {
+    "name": "封印阿特羅斯卡片",
+    "slot": "weapon",
+    "description": [
+      "ATK +15，物理攻擊機率獲得 10 秒攻速 +50%。精煉 +15 改為 ATK +25、攻速 +75%。"
+    ],
+    "record": {
+      "Id": 4536,
+      "AegisName": "Sealed_Atroce_Card",
+      "Name": "封印阿特羅斯卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bBaseAtk,15;",
+      "Sealed15": "bonus bBaseAtk,25;"
+    }
+  },
+  {
+    "name": "封印皮里恩卡片",
+    "slot": "weapon",
+    "description": [
+      "HIT +50，精煉 +15 改為 +75。"
+    ],
+    "record": {
+      "Id": 4537,
+      "AegisName": "Sealed_Phreeoni_Card",
+      "Name": "封印皮里恩卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bHit,50;",
+      "Sealed15": "bonus bHit,75;"
+    }
+  },
+  {
+    "name": "封印白素貞卡片",
+    "slot": "headgear",
+    "description": [
+      "治癒量 +15%，精煉 +15 改為 +25%。",
+      "未開放：SP 消耗。"
+    ],
+    "record": {
+      "Id": 4538,
+      "AegisName": "Sealed_Bacsojin_Card",
+      "Name": "封印白素貞卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "bonus bHealPower,15;",
+      "Sealed15": "bonus bHealPower,25;"
+    }
+  },
+  {
+    "name": "封印墮落大神官 悉潘卡片",
+    "slot": "shoes",
+    "description": [
+      "MATK +5%，對人類、天使魔法傷害 +25%。精煉 +15 改為 +8%、+33%。",
+      "未開放：SP、玩家對戰效果。"
+    ],
+    "record": {
+      "Id": 4539,
+      "AegisName": "Sealed_F_Bishop_Card",
+      "Name": "封印墮落大神官 悉潘卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bMatkRate,5;bonus2 bMagicAddRace,RC_Angel,25;bonus2 bMagicAddRace,RC_DemiHuman,25;",
+      "Sealed15": "bonus bMatkRate,8;bonus2 bMagicAddRace,RC_Angel,33;bonus2 bMagicAddRace,RC_DemiHuman,33;"
+    }
+  },
+  {
+    "name": "封印死靈騎士卡片",
+    "slot": "weapon",
+    "description": [
+      "物理攻擊機率使普通怪物瀕死。近戰物理機率附加暈眩、詛咒、沉默、中毒、出血，精煉 +15 提升異常機率。"
+    ],
+    "record": {
+      "Id": 4540,
+      "AegisName": "SLD_Lord_Of_Death_Card",
+      "Name": "封印死靈騎士卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●超魔導師 凱特莉娜卡片",
+    "slot": "headgear",
+    "description": [
+      "無視普通階級 MDEF。變動詠唱時間 +150%，精煉 +15 改為 +120%。",
+      "未開放：SP 相關效果。"
+    ],
+    "record": {
+      "Id": 4541,
+      "AegisName": "SLD_B_Katrinn_Card",
+      "Name": "封印闇●超魔導師 凱特莉娜卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "bonus2 bIgnoreMdefClassRate,Class_Normal,100;bonus bVariableCastrate,150;",
+      "Sealed15": "bonus2 bIgnoreMdefClassRate,Class_Normal,100;bonus bVariableCastrate,120;"
+    }
+  },
+  {
+    "name": "封印迪塔勒泰晤勒斯卡片",
+    "slot": "armor",
+    "description": [
+      "MDEF −20，冰凍抗性 +40%，精煉 +15 改為 +60%。受魔法攻擊機率施放地元素領域 Lv.1。"
+    ],
+    "record": {
+      "Id": 4542,
+      "AegisName": "SLD_Detale_Card",
+      "Name": "封印迪塔勒泰晤勒斯卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus bMdef,-20;bonus2 bResEff,Eff_Freeze,4000;",
+      "Sealed15": "bonus bMdef,-20;bonus2 bResEff,Eff_Freeze,6000;"
+    }
+  },
+  {
+    "name": "封印卡崙卡片",
+    "slot": "armor",
+    "description": [
+      "受物理攻擊時以 25% 機率嘗試冰凍攻擊者，精煉 +15 改為 40%。"
+    ],
+    "record": {
+      "Id": 4543,
+      "AegisName": "SLD_Garm_Card",
+      "Name": "封印卡崙卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddEffWhenHit,Eff_Freeze,2500;",
+      "Sealed15": "bonus2 bAddEffWhenHit,Eff_Freeze,4000;"
+    }
+  },
+  {
+    "name": "封印墨蛇君卡片",
+    "slot": "headgear",
+    "description": [
+      "INT +3，黑暗、詛咒抗性各 +40%，精煉 +15 改為 +60%。"
+    ],
+    "record": {
+      "Id": 4544,
+      "AegisName": "SLD_Dark_Snake_Card",
+      "Name": "封印墨蛇君卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "bonus bInt,3;bonus2 bResEff,Eff_Blind,4000;bonus2 bResEff,Eff_Curse,4000;",
+      "Sealed15": "bonus bInt,3;bonus2 bResEff,Eff_Blind,6000;bonus2 bResEff,Eff_Curse,6000;"
+    }
+  },
+  {
+    "name": "封印女王甲蟲卡片",
+    "slot": "weapon",
+    "description": [
+      "對甲蟲群組物理傷害 +15%，精煉 +15 改為 +25%。",
+      "未開放：召喚書掉落。"
+    ],
+    "record": {
+      "Id": 27209,
+      "AegisName": "SLD_Q_Scaraba_Card",
+      "Name": "封印女王甲蟲卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddRace2,RC2_SCARABA,15;",
+      "Sealed15": "bonus2 bAddRace2,RC2_SCARABA,25;"
     }
   },
   {
@@ -63,6 +560,306 @@
     }
   },
   {
+    "name": "封印巴風特卡片",
+    "slot": "weapon",
+    "description": [
+      "一般物理攻擊擴散至目標周圍 3×3 格，HIT −30，精煉 +15 改為 −20。"
+    ],
+    "record": {
+      "Id": 27211,
+      "AegisName": "SLD_Baphomet_Card",
+      "Name": "封印巴風特卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bHit,-30;",
+      "Sealed15": "bonus bHit,-20;"
+    }
+  },
+  {
+    "name": "封印蟻后卡片",
+    "slot": "shield",
+    "description": [
+      "受到單體魔法攻擊時有 15% 機率反射，精煉 +15 改為 30%。"
+    ],
+    "record": {
+      "Id": 27212,
+      "AegisName": "SLD_Maya_Card",
+      "Name": "封印蟻后卡片",
+      "Type": "Card",
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●搞笑藝人 雅歐帕奇爾卡片",
+    "slot": "armor",
+    "description": [
+      "FLEE +10，精煉 +15 改為 +15。基本 VIT 達 110 時加倍。持樂器或鞭可選配布萊奇之詩 Lv.5，精煉 +15 改為 Lv.7。"
+    ],
+    "record": {
+      "Id": 27213,
+      "AegisName": "SLD_Clown_Card",
+      "Name": "封印闇●搞笑藝人 雅歐帕奇爾卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●智者 西里亞卡片",
+    "slot": "armor",
+    "description": [
+      "MATK +3%，基本 DEX 達 110 時加倍。受魔法攻擊機率施放地元素領域 Lv.1。精煉 +15 改為 +5% 和 Lv.3。"
+    ],
+    "record": {
+      "Id": 27214,
+      "AegisName": "SLD_Professor_Card",
+      "Name": "封印闇●智者 西里亞卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●武術宗師 陳理歐卡片",
+    "slot": "armor",
+    "description": [
+      "對全階級物理增傷 +3%，基本 AGI 達 110 時加倍。受物理攻擊機率施放浸透勁 Lv.1。精煉 +15 改為 +5% 和 Lv.3。"
+    ],
+    "record": {
+      "Id": 27215,
+      "AegisName": "SLD_Champion_Card",
+      "Name": "封印闇●武術宗師 陳理歐卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●創造者 普拉梅姆卡片",
+    "slot": "armor",
+    "description": [
+      "CRI +10，精煉 +15 改為 +15。基本 STR 達 110 時加倍。受物理攻擊機率施放強酸攻擊 Lv.1，精煉 +15 改為 Lv.3。",
+      "未開放：鹽酸瓶消耗。"
+    ],
+    "record": {
+      "Id": 27216,
+      "AegisName": "SLD_Creator_Card",
+      "Name": "封印闇●創造者 普拉梅姆卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●神行太保 科迪卡片",
+    "slot": "armor",
+    "description": [
+      "HIT +10，精煉 +15 改為 +15。基本 LUK 達 110 時加倍。未開放：全部卸除僅作技能前置，無法卸除怪物裝備。"
+    ],
+    "record": {
+      "Id": 27217,
+      "AegisName": "SLD_Stalker_Card",
+      "Name": "封印闇●神行太保 科迪卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●聖殿十字軍 蘭達卡片",
+    "slot": "armor",
+    "description": [
+      "最大 HP +5%，精煉 +15 改為 +7%。基本 INT 達 110 時額外 +5%。受物理攻擊機率施放聖十字審判 Lv.5，精煉 +15 改為 Lv.7。"
+    ],
+    "record": {
+      "Id": 27218,
+      "AegisName": "SLD_Paladin_Card",
+      "Name": "封印闇●聖殿十字軍 蘭達卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印闇●冷豔舞姬 特蘭提尼卡片",
+    "slot": "armor",
+    "description": [
+      "FLEE +10，精煉 +15 改為 +15。基本 VIT 達 110 時加倍。持樂器或鞭可選配女神之吻 Lv.5，精煉 +15 改為 Lv.7。"
+    ],
+    "record": {
+      "Id": 27219,
+      "AegisName": "SLD_Gypsy_Card",
+      "Name": "封印闇●冷豔舞姬 特蘭提尼卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印將軍大賢卡片",
+    "slot": "weapon",
+    "description": [
+      "單手劍或雙手劍 ATK +50，精煉 +15 改為 +75。"
+    ],
+    "record": {
+      "Id": 27220,
+      "AegisName": "SLD_Daehyon_Card",
+      "Name": "封印將軍大賢卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印喬伊亞卡片",
+    "slot": "garment",
+    "description": [
+      "風、念屬性魔法傷害 +50%，全屬性抗性 −60%。精煉 +15 改為 +75%、−40%。"
+    ],
+    "record": {
+      "Id": 27221,
+      "AegisName": "SLD_Gioia_Card",
+      "Name": "封印喬伊亞卡片",
+      "Type": "Card",
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Wind,50;bonus2 bMagicAtkEle,Ele_Ghost,50;bonus2 bSubEle,Ele_All,-60;",
+      "Sealed15": "bonus2 bMagicAtkEle,Ele_Wind,75;bonus2 bMagicAtkEle,Ele_Ghost,75;bonus2 bSubEle,Ele_All,-40;"
+    }
+  },
+  {
+    "name": "封印淘汰者傅立葉卡片",
+    "slot": "weapon",
+    "description": [
+      "暴擊傷害 +20%，全種族抗性 −20%。精煉 +15 改為 +25%、−15%。"
+    ],
+    "record": {
+      "Id": 27222,
+      "AegisName": "SLD_Pyuriel_Card",
+      "Name": "封印淘汰者傅立葉卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bCritAtkRate,20;bonus2 bSubRace,RC_All,-20;",
+      "Sealed15": "bonus bCritAtkRate,25;bonus2 bSubRace,RC_All,-15;"
+    }
+  },
+  {
+    "name": "封印守護者卡德斯卡片",
+    "slot": "garment",
+    "description": [
+      "火、水、地、風、暗、不死抗性各 +20%，精煉 +15 改為 +30%。聖、念抗性各 −100%。"
+    ],
+    "record": {
+      "Id": 27224,
+      "AegisName": "SLD_Kades_Card",
+      "Name": "封印守護者卡德斯卡片",
+      "Type": "Card",
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bSubEle,Ele_Fire,20;bonus2 bSubEle,Ele_Water,20;bonus2 bSubEle,Ele_Earth,20;bonus2 bSubEle,Ele_Wind,20;bonus2 bSubEle,Ele_Dark,20;bonus2 bSubEle,Ele_Undead,20;bonus2 bSubEle,Ele_Holy,-100;bonus2 bSubEle,Ele_Ghost,-100;",
+      "Sealed15": "bonus2 bSubEle,Ele_Fire,30;bonus2 bSubEle,Ele_Water,30;bonus2 bSubEle,Ele_Earth,30;bonus2 bSubEle,Ele_Wind,30;bonus2 bSubEle,Ele_Dark,30;bonus2 bSubEle,Ele_Undead,30;bonus2 bSubEle,Ele_Holy,-100;bonus2 bSubEle,Ele_Ghost,-100;"
+    }
+  },
+  {
+    "name": "封印時間支配者卡片",
+    "slot": "weapon",
+    "description": [
+      "MATK +10%，精煉 +15 改為 +15%。",
+      "未開放：SP 消耗。"
+    ],
+    "record": {
+      "Id": 27225,
+      "AegisName": "SLD_Timeholder_Card",
+      "Name": "封印時間支配者卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bMatkRate,10;",
+      "Sealed15": "bonus bMatkRate,15;"
+    }
+  },
+  {
+    "name": "封印劇毒凱美拉卡片",
+    "slot": "shoes",
+    "description": [
+      "最大 HP +500。精煉 +12 時再 +8%，+15 時總加成改為 +12%。",
+      "未開放：SP 相關效果。"
+    ],
+    "record": {
+      "Id": 300194,
+      "AegisName": "SLD_V_Kimera_Card",
+      "Name": "封印劇毒凱美拉卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印波伊塔塔卡片",
+    "slot": "armor",
+    "description": [
+      "對動物、昆蟲、風及地屬性目標物理增傷各 +20%，精煉 +15 改為 +30%。"
+    ],
+    "record": {
+      "Id": 300195,
+      "AegisName": "SLD_Boitata_Card",
+      "Name": "封印波伊塔塔卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddRace,RC_Brute,20;bonus2 bAddRace,RC_Insect,20;bonus2 bAddEle,Ele_Earth,20;bonus2 bAddEle,Ele_Wind,20;",
+      "Sealed15": "bonus2 bAddRace,RC_Brute,30;bonus2 bAddRace,RC_Insect,30;bonus2 bAddEle,Ele_Earth,30;bonus2 bAddEle,Ele_Wind,30;"
+    }
+  },
+  {
+    "name": "封印憤怒月夜貓卡片",
+    "slot": "armor",
+    "description": [
+      "可選配神之威壓 Lv.2，精煉 +15 改為 Lv.3。",
+      "未開放：搭配封印月夜貓的變身觸發率未確認。"
+    ],
+    "record": {
+      "Id": 300196,
+      "AegisName": "SLD_A_Moonlight_Card",
+      "Name": "封印憤怒月夜貓卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "skill \"PA_PRESSURE\",2;",
+      "Sealed15": "skill \"PA_PRESSURE\",3;"
+    }
+  },
+  {
     "name": "封印甦醒水晶龍卡片",
     "slot": "armor",
     "base": 4305,
@@ -79,6 +876,167 @@
         "DropEffect": "CLIENT"
       },
       "Script": ".@r = getrefine();\nbonus2 bMagicAtkEle,Ele_Water,10+(.@r*2);\nif (.@r>=15)\n   bonus2 bMagicAtkEle,Ele_Water,10;\n"
+    }
+  },
+  {
+    "name": "封印汙染蜘蛛女王卡片",
+    "slot": "garment",
+    "description": [
+      "水、地屬性魔法傷害 +50%，全屬性抗性 −60%。精煉 +15 改為 +75%、−40%。"
+    ],
+    "record": {
+      "Id": 300201,
+      "AegisName": "SLD_P_Spi_Q_Card",
+      "Name": "封印汙染蜘蛛女王卡片",
+      "Type": "Card",
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Water,50;bonus2 bMagicAtkEle,Ele_Earth,50;bonus2 bSubEle,Ele_All,-60;",
+      "Sealed15": "bonus2 bMagicAtkEle,Ele_Water,75;bonus2 bMagicAtkEle,Ele_Earth,75;bonus2 bSubEle,Ele_All,-40;"
+    }
+  },
+  {
+    "name": "封印汙染黑暗之王卡片",
+    "slot": "accessory",
+    "description": [
+      "限右飾品，ASPD +1。搭配封印黑暗之王，火屬性魔法與隕石術傷害各 +8%，鞋子精煉 +15 改為各 +12%。"
+    ],
+    "record": {
+      "Id": 300202,
+      "AegisName": "SLD_P_Dark_L_Card",
+      "Name": "封印汙染黑暗之王卡片",
+      "Type": "Card",
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Script": "bonus bAspd,1;"
+    }
+  },
+  {
+    "name": "封印堅硬穆希貝斯寇卡片",
+    "slot": "shield",
+    "description": [
+      "龍、惡魔、動物種族的物理與魔法抗性 +15%，精煉 +15 改為 +22%。",
+      "未開放：喵族玩家對戰效果。"
+    ],
+    "record": {
+      "Id": 300203,
+      "AegisName": "SLD_F_Muspell_Card",
+      "Name": "封印堅硬穆希貝斯寇卡片",
+      "Type": "Card",
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Script": "bonus2 bSubRace,RC_Dragon,15;bonus2 bSubRace,RC_Demon,15;bonus2 bSubRace,RC_Brute,15;",
+      "Sealed15": "bonus2 bSubRace,RC_Dragon,22;bonus2 bSubRace,RC_Demon,22;bonus2 bSubRace,RC_Brute,22;"
+    }
+  },
+  {
+    "name": "封印古代伍坦防禦者卡片",
+    "slot": "shield",
+    "description": [
+      "受到首領物理傷害 −15%，精煉 +10 改為 −25%，+15 改為 −35%。"
+    ],
+    "record": {
+      "Id": 300204,
+      "AegisName": "TW_Sealed_300204",
+      "Name": "封印古代伍坦防禦者卡片",
+      "Type": "Card",
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印不祥烏龜將軍卡片",
+    "slot": "shield",
+    "description": [
+      "DEF +15、MDEF +3，全體型抗性 +15%，精煉 +15 改為 +19%。搭配封印烏龜將軍時再加 3% 全體型抗性、HIT +15、全體型物理傷害 +10%。"
+    ],
+    "record": {
+      "Id": 300205,
+      "AegisName": "TW_Sealed_300205",
+      "Name": "封印不祥烏龜將軍卡片",
+      "Type": "Card",
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印R-48-85-BESTIA卡片",
+    "slot": "armor",
+    "description": [
+      "對毒屬性目標物理增傷 +20%，精煉 +15 改為 +30%。"
+    ],
+    "record": {
+      "Id": 300206,
+      "AegisName": "TW_Sealed_300206",
+      "Name": "封印R-48-85-BESTIA卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Poison,20;",
+      "Sealed15": "bonus2 bAddEle,Ele_Poison,30;"
+    }
+  },
+  {
+    "name": "封印光芒泰迪熊卡片",
+    "slot": "shoes",
+    "description": [
+      "鞋子每精煉 +1，聖屬性魔法傷害 +2%。精煉 +15 時再 +7%。",
+      "未開放：SP 消耗。"
+    ],
+    "record": {
+      "Id": 300207,
+      "AegisName": "SLD_Shining_T_Bear_Card",
+      "Name": "封印光芒泰迪熊卡片",
+      "Type": "Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印古代塔奧群卡卡片",
+    "slot": "headgear",
+    "description": [
+      "無視首領物理防禦 15%，精煉 +10 改為 25%，+15 改為 35%。"
+    ],
+    "record": {
+      "Id": 300208,
+      "AegisName": "TW_Sealed_300208",
+      "Name": "封印古代塔奧群卡卡片",
+      "Type": "Card",
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Script": "// Resolved by survivorResolveCard or survivorConfigureCardEffects"
+    }
+  },
+  {
+    "name": "封印滅絕古埃及王卡片",
+    "slot": "armor",
+    "description": [
+      "對不死、暗屬性及惡魔、不死種族的魔法增傷各 +25%，精煉 +15 改為 +37%。"
+    ],
+    "record": {
+      "Id": 300209,
+      "AegisName": "SLD_Grave_Amon_Ra_Card",
+      "Name": "封印滅絕古埃及王卡片",
+      "Type": "Card",
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bMagicAddEle,Ele_Dark,25;bonus2 bMagicAddEle,Ele_Undead,25;bonus2 bMagicAddRace,RC_Demon,25;bonus2 bMagicAddRace,RC_Undead,25;",
+      "Sealed15": "bonus2 bMagicAddEle,Ele_Dark,37;bonus2 bMagicAddEle,Ele_Undead,37;bonus2 bMagicAddRace,RC_Demon,37;bonus2 bMagicAddRace,RC_Undead,37;"
     }
   }
 ]

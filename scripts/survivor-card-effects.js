@@ -31,6 +31,41 @@ function survivorResolveCard(card,c,host,equipped){
   }
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
+  // Resolve host refinement and base attributes before the Renewal parsers run.
+  const high=r>=15;
+  if(card.Sealed15)card={...card,Script:high?card.Sealed15:card.Script};
+  const hasEquipped=id=>equipped?.find(e=>e.inst.cards?.includes(id))?.inst;
+  const tier=(low,upper)=>high?upper:low;
+  const doubled=(key,value)=>stat(key)>=110?value*2:value;
+  switch(id){
+    case 4482:case 4491:case 4495:case 4499:case 4501:case 4536:case 4540:
+    case 4542:case 27212:case 27214:case 27215:case 27216:case 27217:case 27218:
+      card={...card,sealedHigh:high};break;
+  }
+  switch(id){
+    case 4487:return result(["BaseAtk","Critical","Hit"].map(k=>flat(k,Math.floor((c.jobLevel??1)/20))).join(""));
+    case 4488:return result(hasEquipped(4169)?flat("MaxHPrate",tier(10,15)):"");
+    case 27213:case 27219:return result(flat("Flee",doubled("vit",tier(10,15))));
+    case 27214:return result(flat("MatkRate",doubled("dex",tier(3,5))));
+    case 27215:return result("bonus2 bAddClass,Class_All,"+doubled("agi",tier(3,5))+";");
+    case 27216:return result(flat("Critical",doubled("str",tier(10,15))));
+    case 27217:return result(flat("Hit",doubled("luk",tier(10,15))));
+    case 27218:return result(flat("MaxHPrate",tier(5,7)+(stat("int")>=110?5:0)));
+    case 27220:return result(["1hSword","2hSword"].includes(type(host))?flat("BaseAtk",tier(50,75)):"");
+    case 300194:return result(flat("MaxHP",500)+flat("MaxHPrate",high?12:r>=12?8:0));
+    case 300202:{
+      const boot=hasEquipped(4488),n=boot?.refine>=15?12:8;
+      return result(flat("Aspd",1)+(boot?magic("Fire",n)+skill("WZ_METEOR",n):""));
+    }
+    case 300204:return {...card,bossPhysicalResist:high?35:r>=10?25:15,Script:""};
+    case 300205:{
+      const paired=!!hasEquipped(4494);
+      return result(flat("Def",15)+flat("Mdef",3)+"bonus2 bSubSize,Size_All,"+(tier(15,19)+(paired?3:0))+";"+
+        (paired?"bonus bHit,15;bonus2 bAddSize,Size_All,10;":""));
+    }
+    case 300207:return result(magic("Holy",2*r+(high?7:0)));
+    case 300208:return result("bonus2 bIgnoreDefClassRate,Class_Boss,"+(high?35:r>=10?25:15)+";");
+  }
   if([300292,300293,300295,300446,300448,300005].includes(id))return result("");
   if((id>=300585&&id<=300602)||(id>=300761&&id<=300783)||(id>=300561&&id<=300565)||[300505,300506,300507,300509,300511].includes(id)||(id>=300514&&id<=300525)||id===300528||id===300529)return result("");
   // Resolve these effects together with their equipment pairs in capsuleGearEffects.
@@ -123,7 +158,7 @@ function survivorResolveCard(card,c,host,equipped){
     case 4148:return {...card,Script:""};
     case 300200:return result(magic("Water",10+2*r+(r>=15?10:0)));
     case 4480:return {...card,sealedDelay:r>=15?20:15,Script:""};
-    case 4494:return result('bonus bAtkRate,'+(r>=15?15:10)+';bonus3 bAutoSpell,"SM_MAGNUM",10,15;');
+    case 4494:return result('bonus2 bAddClass,Class_All,'+(r>=15?15:10)+';bonus3 bAutoSpell,"SM_MAGNUM",10,15;');
     case 27210:return result('bonus bDef,'+(r>=15?-40:-60)+';bonus bFlee,'+(r>=15?-40:-60)+';');
     case 4150:return result(r<6?'bonus bDef,2;bonus bMdef,5;':'');
     case 4160:return result('bonus bStr,2;'+(r>=9?'bonus bMaxHPrate,10;':''));
@@ -200,7 +235,25 @@ function survivorResolveCard(card,c,host,equipped){
 function survivorConfigureCardEffects(cards,s,skills,c){
   const has=id=>cards.some(row=>row.Id===id);
   const add=(key,value)=>s[key]=(s[key]??0)+value;
-  for(const {Id:id,Script:script} of cards){
+  for(const {Id:id,Script:script,sealedHigh:high,bossPhysicalResist} of cards){
+    if(bossPhysicalResist)add("bossPhysicalResist",bossPhysicalResist);
+    if(id===4482)add(high?"sealedRegen10":"sealedRegen15",50);
+    if(id===4491)(s.sealedDrain??=[]).push(high?5:10);
+    if(id===4499)add(high?"sealedLoss8":"sealedLoss5",high?777:888);
+    if(id===4491||id===4499)s.noRegen=true;
+    if(id===4501)add("sealedAssumptio",high?35:25);
+    if(id===4536)(s.sealedHaste??=[]).push(high?75:50);
+    if(id===4540){add("sealedComa",1);add("sealedAilments",high?350:250)}
+    if(id===27212)add("sealedReflect",high?30:15);
+    if(id===27211)s.sealedSplash=true;
+    // Hidden rates are per thousand from the project's pinned Renewal scripts.
+    const sealedProc=({
+      4481:["frost_nova",10,10],4488:["meteor_storm",5,50],
+      4495:["ro_pr_kyrie",high?8:5,15],4542:["ro_sa_landprotector",1,35],
+      27214:["ro_sa_landprotector",high?3:1,1],27215:["ro_mo_investigate",high?3:1,1],
+      27216:["acid_terror",high?3:1,1],27218:["grand_cross",high?7:5,1]
+    })[id];
+    if(sealedProc)(s.hurtSkills??=[]).push([...sealedProc,id]);
     if(id===4604)add("corruptionRoot",1);
     if(id===27017&&script.includes("Formless,15"))add("scrap",1);
     if([4154,4177,4188,4195,4206,4227,4271,4376,4389].includes(id))add(id,1);
@@ -237,6 +290,14 @@ function survivorConfigureCardEffects(cards,s,skills,c){
 function survivorCardTick(game){
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!special||game.hp<=0)return;
+  if(special.sealedRegen10||special.sealedRegen15||special.sealedLoss5||special.sealedLoss8){
+    const clocks=game.sealedHpClocks??={};
+    for(const [key,period,sign] of [["sealedRegen10",10,1],["sealedRegen15",15,1],["sealedLoss5",5,-1],["sealedLoss8",8,-1]]){
+      if(!special[key]||game.time<(clocks[key]??period))continue;
+      clocks[key]=period*(Math.floor(game.time/period)+1);
+      game.hp=Math.max(1,Math.min(game.stats.maxHp,game.hp+sign*special[key]));
+    }
+  }
   if(special.amdaraisPeriod&&game.time>=(game.amdaraisNext??special.amdaraisPeriod)){
     const interval=special.amdaraisPeriod;
     game.amdaraisNext=interval*(Math.floor(game.time/interval)+1);
@@ -266,13 +327,15 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
     for(let n=1;n<=5;n++)game.schedule(n,()=>{if(game.cardRegenToken===token&&game.hp>0)game.hp=Math.min(game.stats.maxHp,game.hp+1000)});
   }
   for(const [id,rank,rate,card] of s.hurtSkills??[]){
-    if(card===4420&&ranged||card!==4419&&magic!==(card===4561||id==="ro_pr_lexdivina")||random()>=rate/1000)continue;
+    if(card===4420&&ranged||card!==4419&&card!==4481&&magic!==(id==="ro_sa_landprotector"||id==="ro_pr_lexdivina"))continue;
+    if(random()>=(rate+(card===4495&&game.stats.int>=99?35:0))/1000)continue;
     game.schedule(.01,()=>{
       if(game.player.dead||game.state==="over"||game.survivorPermanentSkills?.has(id))return;
+      if(card===4495)return survivorApplyKyrieShield(game,id,rank,10,true);
       const skill=survivorRenewal[id];
       if(!skill)return;
       const weapon={id,survivorCastRank:rank,survivorEquipmentProcRank:rank,reach:()=>9*32,mod:()=>({dmg:0,hit:{}})};
-      if([4419,4565,4563,4562].includes(card)||id==="meteor_storm"||id==="ro_wz_waterball"){
+      if([4419,4565,4563,4562,4481,27215,27216,27218].includes(card)||id==="meteor_storm"||id==="ro_wz_waterball"){
         if(!enemy.dead&&!enemy.removed)survivorRenewalAttack(game,weapon,skill,{e:enemy});
       }else survivorRenewalSupport(game,weapon,skill,{e:enemy});
     });
@@ -331,11 +394,13 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   if(s.corruptionRoot&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)))
     survivorRootSpells(game,s.corruptionRoot,random);
   if(s[4367]&&game.hp>0&&random()<.05*s[4367])game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage));
-  if(s[4276]&&!survivorEnemyStatusImmune(enemy)){
-    if(!enemy.def?.boss&&random()<s[4276]/10000)enemy.hp-=survivorRaidDamage(enemy,Math.max(0,enemy.hp-1),game);
+  for(const rate of s.sealedDrain??[])if(game.hp>0&&random()<.05)game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(rate*damage/100));
+  for(const rate of s.sealedHaste??[])if(random()<.005)survivorSetRenewalBuff(game,"sealedHaste",10,t=>t.ext.cardAspd=(t.ext.cardAspd??0)+rate);
+  if((s[4276]||s.sealedComa)&&!survivorEnemyStatusImmune(enemy)){
+    if(!enemy.def?.boss&&random()<((s[4276]??0)+(s.sealedComa??0))/10000)enemy.hp-=survivorRaidDamage(enemy,Math.max(0,enemy.hp-1),game);
     if(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)){
-      const chance=.05*s[4276];
-      const status=renewalWeaponStatusHit({stun:500*s[4276]},random);
+      const chance=(500*(s[4276]??0)+(s.sealedAilments??0))/10000;
+      const status=renewalWeaponStatusHit({stun:Math.round(chance*10000)},random);
       if(status.stun)game.applyStatus(enemy,status);
       for(const name of ["curse","silence"]){
         const result=survivorMonsterStatus(game,enemy,name,chance,10);

@@ -883,7 +883,7 @@ function survivorChestBans(game) {
   }
   const ext=game.stats?.ext;
   if(ext?.runArmor>=.4)for(const id of ["p_armor","e_armor"])bans.add(id);
-  if(ext?.chestDamage>=300)for(const id of ["p_dmg","e_dmg","b_dmg"])bans.add(id);
+  if(ext?.chestDamage>=100)for(const id of ["p_dmg","e_dmg","b_dmg"])bans.add(id);
   if(ext?.chestCritical>=200)bans.add("e_critdmg");
   if(ext?.dropPoints>=200){
     for(const id of ["p_discovery","e_surprise"])bans.add(id);
@@ -1825,7 +1825,7 @@ function survivorChestText(game,item,vals,value){
   const n=value??0;
   const result=so.itemText(item,vals,value).split(" · ");
   const shared={
-    p_dmg:["傷害",stats.ext?.chestDamage,300],e_dmg:["傷害",stats.ext?.chestDamage,300],b_dmg:["傷害",stats.ext?.chestDamage,300],
+    p_dmg:["傷害",stats.ext?.chestDamage,100],e_dmg:["傷害",stats.ext?.chestDamage,100],b_dmg:["傷害",stats.ext?.chestDamage,100],
     e_critdmg:["暴擊傷害",stats.ext?.chestCritical,200]
   }[id];
   if(["p_discovery","e_surprise","b_plenty","g_avarice","g_wisdom"].includes(id)){

@@ -302,3 +302,28 @@ test("Awakened root rolls once per spell and excludes distant, obstructed and im
   assert.equal(enemies[0].survivorSleepUntil,19);assert.equal(enemies[0].survivorCurseUntil,19);
   assert.ok(enemies.slice(1).every(e=>!e.stone&&!e.survivorSleepUntil&&!e.survivorCurseUntil));
 });
+
+test("TW sealed thresholds, base stats, reactions and recovery",()=>{
+ for(const refine of [9,10,12,14,15]){
+  const high=refine>=15,s={};
+  effects.configure([4482,4491,4495,4501,4543,27212,300204].map(id=>resolve(id,refine)),s,{},{});
+  assert.equal(s.sealedReflect,high?30:15);
+  assert.equal(s.bossPhysicalResist,high?35:refine>=10?25:15);
+  assert.equal(s.sealedAssumptio,high?35:25);
+  assert.deepEqual(s.reactions,[["freeze",high?4000:2500,false,4543]]);
+  assert.deepEqual(s.hurtSkills,[["ro_pr_kyrie",high?8:5,15,4495]]);
+  const game={hp:100,time:9,stats:{maxHp:500,ext:{renewalLoadout:{cardSpecial:s}}}};
+  effects.tick(game);assert.equal(game.hp,100);
+  game.time=10;effects.tick(game);assert.equal(game.hp,high?150:100);
+  game.time=15;effects.tick(game);effects.tick(game);assert.equal(game.hp,150);
+  effects.hit(game,{}, {src:"bash",survivorAttackKind:"weapon"},1000,()=>0);
+  assert.equal(game.hp,high?200:250);
+  const tao=flat(4493,refine);
+  assert.equal(tao.def,-50);assert.equal(tao.mdef,-50);assert.equal(tao.maxHpRate,high?75:50);
+  assert.equal(flat(300194,refine).maxHpRate,high?12:refine>=12?8:0);
+  for(const luk of [109,110])assert.equal(flat(27217,refine,{stats:{luk}}).hit,(high?15:10)*(luk>=110?2:1));
+  const pair=resolve(300205,refine,{},700008,[4494]);
+  assert.equal(renewalCollectAffinityRates([pair]).resistSize.all,high?22:18);
+  assert.equal(renewalCollectAffinityRates([pair]).damageSize.all,10);
+ }
+});

@@ -86,7 +86,7 @@ function monster(id){
     row.drops.push({type,key,rate:card?cardDropRate(m,drop):equipmentDropRate(drop.Rate)});
   }
 }
-for(const id of [4480, 4494, 27210, 300200]){
+for(const {record:{Id:id}} of JSON.parse(readFileSync(new URL("./survivor-sealed-active.json",import.meta.url)))){
   const info=manifest.cards[id];
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }

@@ -414,7 +414,7 @@ test("physical size reductions respect refinement, VIT, armor cards and suit thr
   assert.deepEqual(affinity.physicalResistSize,{medium:20,all:8});
 });
 
-import {ordinaryCardIds,drawSealed,recycleOrdinary,sealedCost,sealedPool,sealedPierce} from "./survivor-sealed.mjs";
+import {survivorMigrateSealed,ordinaryCardIds,drawSealed,recycleOrdinary,sealedCost,sealedPool,sealedPierce} from "./survivor-sealed.mjs";
 import {twPhysical,twHitDamageRate} from "./survivor-taiwan-renewal.mjs";
 test("only loose normal monster cards recycle, preserving the wallet and rejecting stale selections",()=>{
  const mobs=[{Class:"Normal",Drops:[{Item:"a"},{Item:"b"}]},{Class:"Boss",MvpExp:1,Drops:[{Item:"c"}]},{Class:"Boss",Modes:{Mvp:true},Drops:[{Item:"b"}]}];
@@ -429,8 +429,15 @@ test("only loose normal monster cards recycle, preserving the wallet and rejecti
 test("sealed pool draws cost 200, each equal interval permits duplicates and survives JSON",()=>{
  assert.equal(sealedCost,200);assert.equal(sealedPool.length,67);
  assert.equal(new Set(sealedPool.map(r=>r.id)).size,67);
- assert.equal(sealedPool.find(r=>r.id===300205).active,false);
- assert.deepEqual(sealedPool.filter(r=>r.active).map(r=>r.id),[4480, 4494, 27210, 300200]);
+ const active=JSON.parse(readMineFile(new URL("./survivor-sealed-active.json",import.meta.url),"utf8"));
+ assert.equal(active.length,57);
+ assert.deepEqual(sealedPool.filter(r=>r.active).map(r=>r.id),active.map(a=>a.record.Id));
+ assert.ok(sealedPool.every(r=>r.active||r.reason));
+ const wallet={cards:{300205:1},capsuleState:{sealedCollection:{300205:3,4496:2}}};
+ assert.equal(survivorMigrateSealed(wallet),true);
+ assert.equal(survivorMigrateSealed(wallet),false);
+ assert.deepEqual(wallet.cards,{300205:4});
+ assert.deepEqual(wallet.capsuleState.sealedCollection,{4496:2});
  assert.throws(()=>drawSealed({capsuleState:{shards:199}}));
  for(const [i,row] of sealedPool.entries()){
    let w={cards:{},capsuleState:{shards:400,misses:149}};

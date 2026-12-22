@@ -18,7 +18,7 @@
     e_ranged:["遠距離物理傷害","chestRanged","e_crit"]
   };
   const effects={
-    ordinary:["傷害 %",(s,v)=>s.damageMult+=grant(s,"chestDamage",v,300)/100],
+    ordinary:["傷害 %",(s,v)=>s.damageMult+=grant(s,"chestDamage",v,100)/100],
     dmg:["獨立增傷 %",(s,v)=>extra(s,"artifactDamage",v/100)],
     crit:["暴擊率 %",(s,v)=>s.critChance+=v/100],
     critical:["暴擊傷害 %",(s,v,artifact)=>{
@@ -70,18 +70,18 @@
     };
   }
   register("g_avarice","貪婪神器",2630,[["zeny",Infinity],["drop",100]]);
-  register("g_war","戰爭神器",1530,[["dmg",230],["crit",6]]);
-  register("g_executioner","處刑神器",1413,[["dmg",200],["crit",15],["critical",20]]);
-  register("g_might","力量神器",2629,[["dmg",200],["str",30],["hit",20]]);
-  register("g_thought","思想神器",6599,[["dmg",200],["int",20],["cast",15]]);
-  register("g_memory","記憶神器",6600,[["dmg",220],["dex",30],["hit",60]]);
+  register("g_war","戰爭神器",1530,[["dmg",100],["crit",6]]);
+  register("g_executioner","處刑神器",1413,[["dmg",100],["crit",15],["critical",20]]);
+  register("g_might","力量神器",2629,[["dmg",100],["str",30],["hit",20]]);
+  register("g_thought","思想神器",6599,[["dmg",100],["int",20],["cast",15]]);
+  register("g_memory","記憶神器",6600,[["dmg",100],["dex",30],["hit",60]]);
   register("g_bulwark","堡壘神器",2357,[["armor",40],["hp",50]],true);
   register("g_wind","疾風神器",2410,[["speed",60],["flee",60]]);
   register("g_life","生命神器",2353,[["regen",100],["hp",80]],true);
   register("g_wisdom","智慧神器",7019,[["exp",80],["drop",100]]);
-  register("g_binding","束縛神器",7058,[["area",60],["dmg",200]]);
+  register("g_binding","束縛神器",7058,[["area",60],["dmg",100]]);
   register("g_trickery","詭計神器",1262,[["flee",40],["dodge",300]]);
-  register("g_torment","折磨神器",2678,[["poison",250],["dmg",200]]);
+  register("g_torment","折磨神器",2678,[["poison",250],["dmg",100]]);
   // Ww interpolates low..high at quality/4. Keep the original stored units.
   function pace(item,limit){
     item.range=[limit/18,limit/9];
@@ -101,7 +101,7 @@
     });
   }
   for(const [id,name] of [["p_dmg","傷害藥水"],["e_dmg","傷害靈藥"],["b_dmg","傷害祝福"]]){
-    change(id,name,[["ordinary",100,300]]);
+    change(id,name,[["ordinary",100,100]]);
     delete xs[id].curve;
   }
   change("p_armor","護甲藥水",[["armor",1,40]]);

@@ -279,11 +279,16 @@ export function verifyCapsuleGear(q){
       if(shield)wear(c,460114,0,[null]);
       return q.K5(c).ext.renewalLoadout;
     };
+    const bossGuard=ctxFor(460114,300204),bare=ctxFor(460114,null);
+    const incoming=(ctx,kind)=>q.survivorIncomingAffinity({stats:{ext:{renewalLoadout:ctx}},time:0},
+      {def:{id:"amon_ra"}},"fire",kind==="weapon",kind==="magic");
+    assert.equal(incoming(bossGuard,"magic"),incoming(bare,"magic"));
+    assert.ok(Math.abs(incoming(bossGuard,"weapon")/incoming(bare,"weapon")-(refine===15?.65:.75))<1e-8);
     const kiel=ctxFor(400710,4480);
     assert.equal(kiel.skillWeapons.delay-ctxFor(400710,null).skillWeapons.delay,refine===15?20:15);
     const base=ctxFor(1202,null),turtle=ctxFor(1202,4494,true);
-    assert.equal(turtle.damageRates.atkRate-base.damageRates.atkRate,refine===15?15:10);
-    assert.equal(turtle.affinityRates.damageClass.all,20);
+    assert.equal(turtle.damageRates.atkRate,base.damageRates.atkRate);
+    assert.equal(turtle.affinityRates.damageClass.all,20+(refine===15?15:10));
     assert.equal(turtle.traitValues.POW-base.traitValues.POW,4);
     assert.ok(turtle.equipmentSkills.autocasts.some(r=>r.skill==="SM_MAGNUM"&&r.level===10&&r.rate===15));
     const sword=ctxFor(1202,27210);
@@ -336,7 +341,7 @@ export function verifyCapsuleGear(q){
     ids.forEach((id,i)=>c.inventory[1].cards[i]=id);
     const after=q.K5(c).ext.renewalLoadout;
     assert.equal(after.traitValues.POW-before.traitValues.POW,pow);
-    assert.equal(after.affinityRates.damageClass.all,rate);
+    assert.equal(after.affinityRates.damageClass.all,rate+10*ids.filter(id=>id===4494).length);
   }
   console.log("SEALED_EFFECTS_OK");
   for(const [id,size] of [[4207,"small"],[4254,"medium"],[4250,"large"]]){

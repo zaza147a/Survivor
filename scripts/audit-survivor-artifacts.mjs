@@ -54,7 +54,8 @@ export function auditArtifacts(q,app,events){
         if(offensive.has(item.id)){
           assert.ok(row.basicGain<=3.01&&row.magicGain<=3.01,item.id);
           if(count>=20){
-            assert.ok(row.basicGain>=2-1e-9&&row.magicGain>=2-1e-9,item.id);
+            assert.equal(result.multiplier,item.id==="g_trickery"?4:2,item.id);
+            assert.ok(row.basicGain>=1-1e-9&&row.magicGain>=1-1e-9,item.id);
             assert.ok(item.capped(count*15),item.id);
           }
         }
@@ -65,12 +66,12 @@ export function auditArtifacts(q,app,events){
     assert.ok(at("g_executioner").stats.critical>baseline.critical);
     assert.equal(at("g_wind").stats.flee,baseline.flee+50);
     assert.equal(at("g_trickery",50).active.multiplier,4);
-    assert.equal(at("g_binding",50).stats.multiplier,3);
-    assert.equal(at("g_war",50).stats.multiplier,3.3);
+    assert.equal(at("g_binding",50).stats.multiplier,2);
+    assert.equal(at("g_war",50).stats.multiplier,2);
 
     assert.equal(at("g_torment",20).stats.poison,2.5);
     assert.equal(at("g_trickery",20).stats.multiplier,1);
-    assert.equal(at("g_binding",10).stats.multiplier,1+166.67/100);
+    assert.equal(at("g_binding",10).stats.multiplier,1+83.33/100);
     assert.equal(at("g_bulwark",50).stats.armor,.4);
     const use=(id,vals)=>{
       const item=q.Rs[id];
@@ -79,6 +80,13 @@ export function auditArtifacts(q,app,events){
     };
     const strike=game.configureWeapon(q.we.magnum.create());
     game.weapons.push(strike);
+    const up=game.sharedUpgrades(strike).up,prev=up.dmg,baseDmg=game.skillMod(strike.id).dmg;
+    for(const n of [2.4,2.5,9]){
+      up.dmg=n;
+      assert.equal(strike.mod(game).dmg,baseDmg+Math.min(n,2.5));
+      assert.equal(q.survivorCappedAspect(game,strike,"dmg"),n>=2.5);
+    }
+    up.dmg=prev;
     for(const id of ["p_cd","b_cd"]){
       game.runItems.slots.clear();
       use(id,[1.25]);
@@ -142,11 +150,11 @@ export function auditArtifacts(q,app,events){
     use("e_dmg",Array(5).fill(.1));
     assert.equal(game.damageMultiplier(),1.5);
     use("g_binding",Array(20).fill(15));
-    assert.equal(game.damageMultiplier(),4.5);
+    assert.equal(game.damageMultiplier(),3);
     use("e_dmg",Array(15).fill(.2));
-    assert.equal(game.damageMultiplier(),12,"+300% shared damage and +200% independent artifact");
+    assert.equal(game.damageMultiplier(),4,"+100% shared damage and +100% independent artifact");
     use("p_dmg",[.4]);
-    assert.equal(game.damageMultiplier(),12);
+    assert.equal(game.damageMultiplier(),4);
     game.runItems.slots.clear();
     use("p_dmg",[.4]);
     game.stats.ext.renewalMaximize=true;
@@ -154,8 +162,8 @@ export function auditArtifacts(q,app,events){
     use("g_binding",Array(20).fill(15));
     game.stats.ext.renewalMaximize=true;
     const combined=sample();
-    assert.ok(Math.abs(combined.magic/withPotion.magic-3)<1e-9);
-    assert.ok(Math.abs(combined.ordinary/withPotion.ordinary-3)<1e-9);
+    assert.ok(Math.abs(combined.magic/withPotion.magic-2)<1e-9);
+    assert.ok(Math.abs(combined.ordinary/withPotion.ordinary-2)<1e-9);
     game.runItems.slots.clear();
     game.recomputeStats();
     q.setChestUi({preferences:{chestRules:{},chestPriorities:{},skillRules:{},priorities:{}}});
@@ -209,14 +217,16 @@ export function auditArtifacts(q,app,events){
       const fresh=q.survivorChooseChestCard(game,hand.slice(0,1));
       assert.ok(fresh&&!game.chestOpts().banished.has(fresh.item),"redraw when only capped offers remain");
     };
-    use("p_dmg",Array(4).fill(.4));
-    use("e_dmg",Array(5).fill(.2));
-    use("b_dmg",[.3]);
-    assert.equal(game.stats.ext.chestDamage,290);
+    for(const id of ["p_dmg","e_dmg","b_dmg"])assert.deepEqual([...q.Rs[id].range],[1/18,1/9]);
+    use("p_dmg",Array(4).fill(.1));
+    use("e_dmg",Array(4).fill(.1));
+    use("b_dmg",[.1]);
+    assert.equal(game.stats.ext.chestDamage,90);
     assert.ok(!game.chestOpts().banished.has("e_dmg"));
-    use("b_dmg",[.3,.3]);
-    assert.equal(game.stats.ext.chestDamage,300);
-    assert.ok(Math.abs(game.damageMultiplier()-4)<1e-8);
+    assert.equal(q.survivorChestText(game,q.Rs.p_dmg,Array(4).fill(.1),.11)[0],"傷害 +100%（共用上限 100%）");
+    use("b_dmg",[.1,.11]);
+    assert.equal(game.stats.ext.chestDamage,100);
+    assert.ok(Math.abs(game.damageMultiplier()-2)<1e-8);
     for(const id of ["p_dmg","e_dmg","b_dmg"])assert.ok(game.chestOpts().banished.has(id));
     assert.ok(!game.chestOpts().banished.has("g_binding"));
     for(const id of ["p_dmg","e_dmg","b_dmg"])checkFallback(id,"g_binding");

@@ -238,13 +238,16 @@ function survivorFlushSpread(game) {
 function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
   const echo = kind === "echo", ranged = kind === "ranged";
   const radius = 32 * survivorSpreadMeters(kind,basic,scale);
+  // Nine cells around the target. The existing splash must never hit a second time.
+  const sealed=basic&&!echo&&game.stats?.ext?.renewalLoadout?.cardSpecial?.sealedSplash;
+  const inCard=(e,p)=>sealed&&Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y))<48;
   const used = new Set(origins.keys());
   let effects = 0;
   const canDraw = () => effects < 6 && game.fxRoom?.() && game.screenPos && game.groundSprite;
   const part = echo ? "魔力回響" : "濺射";
   function eligible(e, p) {
     return !used.has(e) && !e.dead && !e.removed && !(e.hp <= 0) && !(e.hiddenUntil > game.time) &&
-      (e.x-p.x)**2+(e.y-p.y)**2 <= radius**2 &&
+      (inCard(e,p)||(e.x-p.x)**2+(e.y-p.y)**2 <= radius**2) &&
       survivorImpactClear(game,p.x,p.y,e.x,e.y) &&
       (p.playerX===undefined||survivorImpactClear(game,p.playerX,p.playerY,e.x,e.y));
   }
@@ -253,13 +256,13 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
       effects++;
       survivorSpreadRing(game,origin,radius,echo?0xc896ff:ranged?0x92eaff:0xffc45a,echo?380:240);
     }
-    for (const e of game.enemiesInRadius(origin.x,origin.y,radius)) {
+    for (const e of game.enemiesInRadius(origin.x,origin.y,sealed?Math.max(radius,48*Math.SQRT2):radius)) {
       if (!eligible(e,origin)) continue;
       used.add(e);
       // Resolve each hit against this target before scaling the combined damage.
       const total=origin.attacks.reduce((sum,attack)=>sum+survivorTargetDamage(game,e,attack).damage,0);
       if (!(total>0)) continue;
-      const amount=Math.max(1,Math.round(total*(ranged ? .4 : .5)));
+      const amount=Math.max(1,Math.round(total*(inCard(e,origin)?1:ranged ? .4 : .5)));
       game.damageEnemy(e,amount,{src,part,final:true,survivorSecondary:true,fromX:origin.x,fromY:origin.y});
     }
   }
@@ -4647,6 +4650,15 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  for(const {inst} of equipped)for(const id of inst.cards??[]){
+    const high=inst.refine>=15;
+    if(id===4490)grants.AL_INCAGI=Math.max(grants.AL_INCAGI??0,high?5:1);
+    if(id===300196)grants.PA_PRESSURE=Math.max(grants.PA_PRESSURE??0,high?3:2);
+    if(["Musical","Whip"].includes(weaponType)){
+      if(id===27213)grants.BA_POEMBRAGI=Math.max(grants.BA_POEMBRAGI??0,high?7:5);
+      if(id===27219)grants.DC_FORTUNEKISS=Math.max(grants.DC_FORTUNEKISS??0,high?7:5);
+    }
+  }
   if(character.upperJob==="cardinal"&&[540081,400537].every(id=>equipped.some(({inst})=>inst.itemId===id&&inst.equipmentGrade==="A")))grants.ABC_UNLUCKY_RUSH=3;
   if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;
   if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);
@@ -4858,6 +4870,7 @@ function survivorRunAspect(game,w,key){
   return (stats.reachMult??1)-1-(stats.reachBase??0)+(up.reach??0);
 }
 function survivorCappedAspect(game,w,key){
+  if(key==="dmg")return (game.sharedUpgrades?.(w)?.up??w.up??{}).dmg>=2.5-1e-9;
   if(key==="cd")return !survivorAllowsPaceCard(game,w);
   if(key==="area"||key==="reach")return survivorRunAspect(game,w,key)>=(key==="area"?3:1.5)-1e-9;
   return false;
@@ -4891,7 +4904,7 @@ function survivorWrapPaceCards(weapon){
       const blocked=soloBlockedAspects(caps,history,args[1]?[args[1]]:[]);
       args[5]=new Set([...(args[5]??[]),...blocked]);
     }
-    if(game)for(const key of ["cd","area","reach"]){
+    if(game)for(const key of ["cd","area","reach","dmg"]){
       if(survivorCappedAspect(game,this,key))args[5]=new Set([...(args[5]??[]),key]);
     }
     return original.apply(this,args);

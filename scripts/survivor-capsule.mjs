@@ -140,6 +140,7 @@ export function capsuleCardFits(character,item,id){
 import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};
 const capsuleCardLocations=Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]));
 export function capsuleCardSide(id){
+  if(Number(id)===300202)return "acc2";
   const loc=capsuleCardLocations[id]?.Locations;
   if(loc?.Right_Accessory)return "acc2";
   if(loc?.Left_Accessory)return "acc1";

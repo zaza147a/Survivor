@@ -775,7 +775,7 @@ function survivorOriginalGearStats(item,refine){
 function survivorApplyOriginalCard(stats,id,refine,character,host){
   if(Number(id)===4240&&Number.isInteger(refine)&&refine>=0&&refine<=5){if(Number.isFinite(stats.def))stats.def+=2;}
   if(Number(id)===4373)stats.luk+=(refine??0)-5;
-  const card=survivorResolveCard(survivorOriginalCards[id],character,host);
+  const card=survivorResolveCard(survivorOriginalCards[id],character,host,character?.equipped&&[4488,300202,300205].includes(id)?zo(character):undefined);
   const parsed=renewalCardEffects(card);
   if(!parsed)return;
   const direct={str:"str",agi:"agi",vit:"vit",int:"int",dex:"dex",luk:"luk",maxHp:"maxHp",baseAtk:"atk",matk:"matk",def:"def"};
@@ -820,7 +820,7 @@ function survivorApplyCardReflection(game,enemy,damage,fixed,normal,ranged,kind)
         if(!survivorEnemyStatusImmune(target))target.survivorSleepUntil=Math.max(target.survivorSleepUntil??0,game.time+2);
     }
   }
-  const amount=survivorRaidDamage(enemy,renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge),game);
+  const amount=survivorRaidDamage(enemy,renewalCardReflection(damage,type,kind==="singleMagic"&&cards?.sealedReflect?{...cards,magicReflect:(cards.magicReflect??0)+cards.sealedReflect}:cards,ge),game);
   if(amount<=0)return;
   game.logDamage("card_reflect","卡片反射",amount,enemy.hp);
   enemy.hp-=amount;
@@ -1456,6 +1456,11 @@ function survivorMvpWeaponPower(game,enemy){
   return (enemy.gospelAtk>game.time?0:1)*(enemy.survivorMvpPowerUntil>game.time?3:1)*(enemy.survivorCurseUntil>game.time?.75:1);
 }
 // Damage-specific size reductions share the size stage with general resistance.
+function survivorPhysicalResists(game,rates){
+  const n=game.stats.ext?.renewalLoadout?.cardSpecial?.bossPhysicalResist;
+  if(!n||!rates)return rates;
+  return {...rates,resistClass:{...rates.resistClass,boss:(rates.resistClass?.boss??0)+n}};
+}
 function survivorSizeResistance(rates,bonus){
   if(!bonus)return rates;
   const resistSize={...rates.resistSize};
@@ -1465,7 +1470,7 @@ function survivorSizeResistance(rates,bonus){
 function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
     if(!split||!(raw>0)||!Number.isFinite(scaled)||scaled<0)return scaled;
     const baseRates=game.stats.ext?.renewalLoadout?.affinityRates;
-    const rates=survivorSizeResistance(baseRates,baseRates?.physicalResistSize);
+    const rates=survivorSizeResistance(survivorPhysicalResists(game,baseRates),baseRates?.physicalResistSize);
     const rank=Math.min(5,survivorTenRank(game.stats.ext?.renewalDragonology));
     const group=(name,value)=>{
       if(typeof value!=="string"||!value)return 0;
@@ -1653,7 +1658,7 @@ function survivorIncomingAffinity(game,enemy,element,physical=false,magic=false)
     if(mark?.endsWith("2"))element=mark.slice(0,-1);
   }
   const baseRates=game.stats.ext?.renewalLoadout?.affinityRates;
-  const rates=survivorSizeResistance(baseRates,physical?baseRates?.physicalResistSize:magic?baseRates?.magicResistSize:null);
+  const rates=survivorSizeResistance(physical?survivorPhysicalResists(game,baseRates):baseRates,physical?baseRates?.physicalResistSize:magic?baseRates?.magicResistSize:null);
   const rank=game.stats.ext?.renewalDragonology;
   if(!rates&&!rank)return survivorIncomingArmorAffinity(game,element);
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
@@ -2901,7 +2906,8 @@ function survivorOriginalMvpBrain(enemy){
     source = re.sub(r"\.kafra\b", ".zeny", source)
     source = source.replace("kafra:", "zeny:").replace("{kafra}", "{zeny}")
     source = replace_once(source, 'function Pt(){var t;const a=Lw(xa(Ir));if(a){', """function Pt(){var t;const a=Lw(xa(Ir));if(a){
-      if(survivorMigrateCash(a))jw(xa(Ir),a);
+      const moved=survivorMigrateSealed(a);
+      if(survivorMigrateCash(a)||moved)jw(xa(Ir),a);
     """)
     source = replace_once(source, '${d("Comprar")} · ${Wn}</button>', '${d("Comprar")} · ${Wn} Zeny</button>')
     trade_start = source.index("function KU(a,e)")
@@ -4115,14 +4121,17 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
     # Basic projectiles stop on impact. Secondary hits are resolved by the combat step.
     source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?0:s.coffeePierce?.()==null?')
-    # Only skill damage and poison use the diminishing curve.
-    source = replace_once(source, 'Ap={dmg:[2,4],poison:[2,4],cd:[.5,1.2]}', 'Ap={dmg:[2,4],poison:[2,4]}')
+    # Only poison uses the diminishing curve.
+    source = replace_once(source, 'Ap={dmg:[2,4],poison:[2,4],cd:[.5,1.2]}', 'Ap={poison:[2,4]}')
+    # Cap the roll and the applied value separately so older saves retain their history.
+    source = replace_once(source, 'xu={dmg:{base:.2,max:1/0}', 'xu={dmg:{base:.2,max:2.5}')
+    source = replace_once(source, '_u(o.dmg,Ap.dmg)', 'Xb("dmg",o.dmg)')
     source = replace_once(source, '_u(o.cd,Ap.cd)', 'o.cd')
     source = replace_once(source, 'li(t.areaRun,BP)', 'Math.min(3,t.areaRun)')
     source = replace_once(source, 'li(t.areaRun+a,BP)', 'Math.min(3,t.areaRun+a)')
     source = replace_once(source, 'xw(t.reachMult-1-t.reachBase)', 'Math.min(1.5,t.reachMult-1-t.reachBase)')
     source = replace_once(source, 'reach:a.reach+o.reach', 'reach:a.reach+Math.min(o.reach,Math.max(0,1.5-((e.stats.reachMult??1)-1-(e.stats.reachBase??0))))/(e.stats.reachMult||1)')
-    source = replace_once(source, 'function Xb(t,e){const a=Ap[t];', 'function Xb(t,e){if(t==="area")return Math.min(3,e);if(t==="reach")return Math.min(1.5,e);const a=Ap[t];')
+    source = replace_once(source, 'function Xb(t,e){const a=Ap[t];', 'function Xb(t,e){if(t==="dmg")return Math.min(2.5,e);if(t==="area")return Math.min(3,e);if(t==="reach")return Math.min(1.5,e);const a=Ap[t];')
     # Preview the effective value, including chest effects and shared caps.
     # Keep skill cooldown cards and serialized upgrade values unchanged.
     source = replace_once(source, 'function FU(t,e,a,o="projSpeed",s=""){',
@@ -4948,8 +4957,8 @@ for (const [id, node] of Object.entries(Js)) {
         sealed_id = str(row["record"]["Id"])
         art = f"cards/{sealed_id}.png"
         if not (assets.parent / art).is_file():
-            raise FileNotFoundError(art)
-        asset_catalog["cards"][sealed_id] = {"name":row["name"], "image":art, "description":[]}
+            art = "cards/sealed-back.png"
+        asset_catalog["cards"][sealed_id] = {"name":row["name"], "image":art, "description":row.get("description",[])}
     asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]
@@ -5380,6 +5389,10 @@ for (const [id, node] of Object.entries(Js)) {
         for key, side in (("Right_Accessory","右"), ("Left_Accessory","左")):
             if row.get("Locations", {}).get(key) and "限"+side+"飾品" not in "".join(card["description"]):
                 card["description"].append("限"+side+"飾品。")
+    # Generic bonus parsing cannot describe host thresholds and triggered effects.
+    for row in sealed_meta:
+        if row.get("description"):
+            asset_catalog["cards"][str(row["record"]["Id"])]["description"] = row["description"]
     # The 285 skills share existing artwork until dedicated icons are available.
     icons = asset_catalog["icons"]
     for key, row in json.loads((ROOT / "scripts/survivor-upper.json").read_text(encoding="utf8")).items():
