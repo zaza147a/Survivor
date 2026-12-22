@@ -3674,7 +3674,7 @@ function bV(){
  const button=document.getElementById("news-btn");
  button.classList.toggle("fresh",!yV());
  button.onclick=()=>{
-  survivorOpenReader("updates");
+  if(!survivorOpenReader("updates"))return;
   button.classList.remove("fresh");
   try{localStorage.setItem(y3,v3())}catch{}
  };
@@ -4340,21 +4340,6 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-eq-cmp:has(.socket-summary){overflow:auto;min-width:0;order:0}
         .socket-summary{display:flex;justify-content:space-between;align-items:center;color:#214e99;font-weight:800;margin-bottom:6px}
         .socket-summary small{background:#e6efff;color:#234998;border-radius:10px;padding:2px 8px}
-        .survivor-reader{box-sizing:border-box;position:fixed;display:flex;flex-direction:column;pointer-events:auto;overflow:hidden;border:1px solid #6e91c8;border-radius:12px;background:#eef4fe;box-shadow:0 10px 44px #09183366;color:white;font:700 15px/1.3 "Microsoft JhengHei",sans-serif}
-        .survivor-reader .reader-bar{flex:none;display:flex;align-items:center;padding:4px 5px 4px 14px;gap:5px;background:linear-gradient(#487abc,#21437e);cursor:move;touch-action:none;user-select:none}
-        .reader-bar strong{flex:1}
-        .reader-bar button{padding:0;min-width:36px;height:34px;cursor:pointer;color:white;font:20px/1 sans-serif;background:#ffffff15;border:1px solid #ffffff47;border-radius:6px}
-        .reader-bar button:hover,.reader-bar button:focus-visible{background:#ffffff42}
-        .reader-bar button:last-child:hover{background:#a93739}
-        .survivor-reader iframe{flex:1;min-height:0;width:100%;border:none;background:white}
-        .survivor-reader .reader-grip{position:absolute;bottom:0;right:0;width:23px;height:23px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#4265a1 51% 60%,#f0f5fd 61% 68%,#4265a1 69%)}
-        .survivor-reader.full{border-radius:0}
-        .survivor-reader.full .reader-grip,.survivor-reader.folded :is(iframe,.reader-grip,button:nth-of-type(2)){display:none}
-        .survivor-reader.moving iframe{pointer-events:none}
-        .survivor-reader.folded{left:8px!important;top:auto!important;bottom:max(8px,env(safe-area-inset-bottom));width:min(190px,47vw)!important;height:auto!important;border-radius:9px}
-        .survivor-reader.folded[data-kind=updates]{left:auto!important;right:8px}
-        .survivor-reader.folded .reader-bar{padding-left:7px;cursor:pointer;font-size:13px}
-        .survivor-reader.folded .reader-bar button{min-width:29px}
         #pause .reader-links{display:flex;gap:8px;justify-content:center}
         .reader-links a,#town-updates{text-decoration:none}
         @media(max-width:650px){

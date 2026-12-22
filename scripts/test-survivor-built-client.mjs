@@ -42,6 +42,7 @@ assert.match(readFileSync(new URL("index.html",output),"utf8"),/id="wiki-btn" hr
 assert.doesNotMatch(wikiPage,/全區巡迴|coffee/i);
 for(const id of ['shiranui','shinkiro','hyper_novice'])assert.equal(wiki.classes[id].stage,'四轉',id);
 assert.equal(wiki.table[wiki.mobs.lunatic.rank].Ghost[wiki.mobs.lunatic.element],50);
+assert.match(wiki.skills.ro_ko_dohu_koukai.descriptions[0],/主手武器 ATK \+150%.*副手與技能不套用/);
 assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));

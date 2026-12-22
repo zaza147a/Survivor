@@ -367,7 +367,7 @@ function upperEffectText(k,r){
  TR_ROKI_CAPRICCIO:"混亂機率 "+4*r+"%，未開放不幸",TR_NIPELHEIM_REQUIEM:"詛咒機率 "+4*r+"%，未開放憂鬱",
  KO_IZAYOI:"MATK +"+25*r+"，免固定詠唱，變動詠唱減半",KO_MEIKYOUSISUI:"每秒回復 "+2*r+"% HP，40% 迴避（鎖版推估），未開放 SP",
  KG_KAGEMUSYA:"受傷 "+2*r+" 次解除。持武器時二刀連擊率 "+10*r+"%，八方飛刀追加部分 +20%",OB_ZANGETSU:"HP 偶數增加武器攻擊，奇數降低，未開放 SP",
- KO_KAHU_ENTEN:"火符",KO_HYOUHU_HUBUKI:"冰符",KO_KAZEHU_SEIRAN:"風符",KO_DOHU_KOUKAI:"土符",
+ KO_KAHU_ENTEN:"火符",KO_HYOUHU_HUBUKI:"冰符",KO_KAZEHU_SEIRAN:"風符",KO_DOHU_KOUKAI:"地符",
  SS_FOUR_CHARM:"選配忍符時強化對應四轉忍術",KO_ZENKAI:"消耗 10 張符，設置 60 秒異常領域後立即補滿",
  KO_MUCHANAGE:"免消耗 Zeny，傷害 "+5000*r+"～"+10000*r+"，未學飛刀修練與首領各減半",
  KO_MAKIBISHI:"設置 "+(2+r)+" 個陷阱，物理 "+20*r+"%，暈眩率 "+10*r+"%",
@@ -537,6 +537,7 @@ function survivorUpperDescription(s,r){
  if(k==="SS_SHIMIRU"||k==="SS_TOKEDASU")return (s.magic?"魔法":"物理")+"（"+700*r+" + CON × 5）% × Base 等級 ÷ 100，總傷分兩段。"+(s.magic?"後退三格":"移動至目標旁")+"並隱匿兩秒。";
  if(k==="KO_SETSUDAN")return "物理 "+r*100+"%，依 Base 等級調整。解除靈魂與追加傷害需有靈魂狀態的玩家目標。";
  if(k==="KO_KAIHOU")return "需選配忍符。消耗 10 張符造成對應屬性魔法 2000%，依 Base 等級調整，立即補滿。";
+ if(k==="KO_DOHU_KOUKAI")return "四符擇一。入場與消耗後自動補滿 10 張，武器轉為地屬性。普攻時主手武器 ATK +150%（2.5 倍），只加成主手武器部分，副手與技能不套用此倍率。";
  if(upperBuff[k]&&Object.keys(upperBuff[k])[0]?.endsWith("Charm")&&k!=="SS_FOUR_CHARM")return upperEffectText(k,r)+"。四符擇一，入場與消耗後自動補滿 10 張，武器賦予對應屬性。";
  if(/^(EM_SUMMON_ELEMENTAL_|SO_SUMMON_)/.test(k))return upperPrerequisites[k]+"。";
  if(fourNotes[k])return fourNotes[k](r);

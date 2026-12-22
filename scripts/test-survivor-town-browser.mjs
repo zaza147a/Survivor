@@ -10,6 +10,7 @@ const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json"};
 let requests=0,mode="offline",mobRequests=0;
 const server=createServer((req,res)=>{
+  res.setHeader("X-Frame-Options","DENY");
   const path=new URL(req.url,"http://localhost").pathname;
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
   if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
@@ -79,6 +80,7 @@ window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
  const r=n.label.getBoundingClientRect();
  return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
 }));
+window.qaConfigure=()=>Hg(st("town-test"),Object.keys(pt).find(id=>supportsTimedSoloExpedition(pt[id])&&survivorReadyMaps(id).length));
 window.qaPost=()=>ce.npcs.find(n=>n.id==="postman").onTalk();
 window.qaDepartures=()=>ce.npcs.filter(n=>n.y<ce.player.y&&ce.player.y-n.y<=90&&Math.abs(n.x-ce.player.x)<=260).map(n=>n.id).sort();
 window.qaSpots=()=>ce.npcs.map(n=>[n.id,n.x-ce.center.x,n.y-ce.center.y]);
@@ -168,22 +170,31 @@ try{
   const originalUrl=page.url();
   for(const kind of ["wiki","updates"]){
     const link=page.locator("#town-"+kind);
-    await link.click();
-    const reader=page.locator('.survivor-reader[data-kind="'+kind+'"]');
-    const frame=reader.frameLocator("iframe");
-    await frame.locator("#query").waitFor({state:"attached"});
-    assert.equal(await reader.locator("iframe").getAttribute("src"),kind==="wiki"?"./wiki.html":"./wiki.html#updates");
-    if(kind==="wiki")await frame.locator("#query").fill("海盜");
-    await reader.getByRole("button",{name:"收合"}).click();
-    assert.equal(await reader.locator("iframe").isVisible(),false);
-    await reader.getByRole("button",{name:"還原",exact:true}).click();
-    if(kind==="wiki")assert.equal(await frame.locator("#query").inputValue(),"海盜");
-    await reader.getByRole("button",{name:"關閉"}).click();
-    assert.equal(await reader.count(),0);
+    const [reader]=await Promise.all([page.waitForEvent("popup"),link.click()]);
+    await reader.locator("#query").waitFor({state:"attached"});
+    assert.equal(new URL(reader.url()).pathname,"/wiki.html");
+    assert.equal(new URL(reader.url()).hash.startsWith("#updates"),kind==="updates");
+    if(kind==="wiki")await reader.locator("#query").fill("海盜");
+    assert.equal(await page.locator("iframe[src*=wiki]").count(),0);
+    await reader.close();
     assert.equal(page.url(),originalUrl);
     assert.equal(page.context().pages().length,1);
   }
   console.log("TOWN_READERS_OK");
+  await page.evaluate(()=>window.qaConfigure());
+  const source=page.locator("#solo-expedition-source");
+  const selected=await source.inputValue({timeout:5000});
+  await page.locator("#solo-loadout").click({timeout:5000});
+  await page.locator("#solo-card-dialog[open]").waitFor({timeout:5000});
+  await page.locator('#solo-card-kind [data-solo-kind="support"]').click();
+  await page.locator("#solo-settings-close").click();
+  assert.equal(await source.inputValue(),selected);
+  await page.locator("#solo-loadout").click();
+  await page.locator("#solo-card-dialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#solo-card-dialog").waitFor({state:"hidden"});
+  await page.keyboard.press("Escape");
+  console.log("TOWN_LOADOUT_OK");
   const lanes=[...new Set(spots.map(([,x,y])=>y))].sort((a,b)=>a-b);
   assert.equal(lanes.length,groups.length);
   for(const [i,y] of lanes.entries()){

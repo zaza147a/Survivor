@@ -1688,8 +1688,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   configure.onclick=event=>{
     event.stopPropagation();
     survivorCardKind="skill";
-    ki="solo";
-    Df();
+    survivorOpenCardSettings();
   };
   const hero=st(characterId);
   if(hero){
