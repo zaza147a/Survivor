@@ -655,6 +655,58 @@ export function verifyPrizeCombat(q,app,events,map){
             assert.deepEqual([...new Set(hits)],ids,String(depthWeapon));
           }
           console.log("DEPTH_FOLLOWUP_OK",14);
+          for(const [id,cast,follow,level,required=follow] of [
+            [570111,"TR_FUGUE_DES_FLECHES","TR_ROSEBLOSSOM",5],
+            [580110,"TR_FUGUE_DES_FLECHES","TR_ROSEBLOSSOM",5],
+            [560105,"IQ_BROKENHEAVEN","IQ_THIRD_PUNISH",5],
+            [700148,"WH_CRESCIVE_BOLT","WH_FRAGMENT_BOLT",5],
+            [500166,"BO_DUST_EXPLOSION","BO_MYSTERY_POWDER",5],
+            [610105,"SHC_SAVAGE_IMPACT","SHC_CROSS_SLASH",5],
+            [510242,"ABC_ABYSS_FLAME","EM_BURNING_FLAME",5,"ABC_ABYSS_FLAME"],
+            [540154,"SKE_SUNSET_BLAST","SKE_NOON_BLAST",5],
+            [500165,"IG_IMPERIAL_PRESSURE","IG_JUDGEMENT_CROSS",7],
+            [550245,"HN_JUPITEL_THUNDER_STORM","HN_NAPALM_VULCAN_STRIKE",10],
+            [650069,"SS_KAGEGEKIRYU","SS_KAGEGISSEN",10],
+            [600091,"DK_HACKANDSLASHER","DK_SERVANTWEAPON",5],
+            [550243,"CD_LEX_EXPIATRIX","CD_ARBITRIUM",0]
+          ]){
+            const hits=[],upperRanks={},ctx={...g.stats.ext.renewalLoadout,upperRanks,capsuleProcs:{bio:{id,refine:12,shield:12}}};
+            const proxy=Object.assign(Object.create(g),{time:10,capsuleUntil:{},
+              stats:{...g.stats,ext:{...g.stats.ext,renewalLoadout:ctx}},
+              damageEnemy(t,n,h){assert.ok(n>0&&Number.isFinite(n),h.src);hits.push(h.src)},
+              recomputeStats(){},enemiesInRadius(){return [target]},schedule(delay,fn){fn()},fxRoom(){return false}});
+            const key="ro_"+required.toLowerCase();
+            upperRanks[key]=Math.max(0,level-1);
+            q.frontierAfterCast(proxy,cast,target);
+            assert.deepEqual(hits,[],String(id));
+            if(id===550243)q.frontierAfterCast(proxy,"CD_PNEUMATICUS_PROCELLA",target);
+            upperRanks[key]=level;
+            for(let i=0;i<64&&!hits.length;i++)q.frontierAfterCast(proxy,cast,target);
+            assert.ok(hits.includes("ro_"+follow.toLowerCase()),id+" "+hits.join(","));
+          }
+          console.log("BIO_FOLLOWUP_OK",13);
+          for(const [element,first,second] of [["fire","em_burning_flame","em_frozen_hail"],["wind","em_storm_rise","em_terra_burst"],["poison","em_venom_bombard","so_psychic_wave"]]){
+            const hits=new Set(),ctx={...g.stats.ext.renewalLoadout,upperRanks:{ro_so_psychic_wave:5},capsuleProcs:{bio:{id:540153,refine:12}}};
+            const proxy=Object.assign(Object.create(g),{time:10,survivorIntegration:element,
+              stats:{...g.stats,ext:{...g.stats.ext,upper:{integration:5},renewalLoadout:ctx}},
+              damageEnemy(t,n,h){assert.ok(n>0&&Number.isFinite(n),h.src);if(h.src.startsWith("ro_em_")){
+                const key=h.src.slice(3).toUpperCase();
+                assert.equal(h.survivorElementalBoltKey,key);
+                const measure=bonus=>{
+                  ctx.skillWeapons={skills:{[key]:bonus}};
+                  ctx.mainWeapon=null;
+                  ctx.otherMatk=10000;
+                  return q.survivorTargetDamage(proxy,t,{hit:{...h,survivorIgnoreElement:true},raw:n,accuracy:false,critical:false}).damage;
+                };
+                const base=measure(0),boost=measure(78);
+                assert.ok(base>0&&boost>base,key+" "+base+" -> "+boost);
+              }
+              hits.add(h.src)},
+              recomputeStats(){},enemiesInRadius(){return [target]},schedule(delay,fn){fn()},fxRoom(){return false}});
+            for(let i=0;i<512&&!hits.has("ro_"+second);i++)q.upperFollowUp(proxy,target,{src:g.basicAttack},1);
+            assert.ok(hits.has("ro_"+first)&&hits.has("ro_"+second),element+" "+[...hits]);
+          }
+          console.log("BIO_INTEGRATION_OK",3);
         }
         if(hat&&upper!=="abyss_chaser"){
           const procs=g.stats.ext.renewalLoadout.capsuleProcs;

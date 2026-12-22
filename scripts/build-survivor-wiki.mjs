@@ -1,3 +1,4 @@
+import {throneDrops} from "./survivor-solo-controls.mjs";
 // Read the final solo build with the same isolated host used by the upgrade tests.
 import './native-host.mjs';
 import {readFileSync,writeFileSync,unlinkSync,existsSync} from 'node:fs';
@@ -56,7 +57,7 @@ function monster(id){
   }
   if(m.BlackFlame){
     row.black=true;
-    for(let i=0;i<12;i++)row.drops.push({type:"gear",key:980100+i,rate:100/12});
+    for(const key of throneDrops)row.drops.push({type:"gear",key,rate:100/throneDrops.length});
   }else if(m.ProvisionalStats){
     row.requiredCri=m.RequiredCri;
     row.provisionalStats=m.ProvisionalStats;
@@ -92,7 +93,7 @@ for(const id of [4480, 4494, 27210, 300200]){
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
 for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance"].includes(w.series)),frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance","curse"].includes(w.series)),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];
@@ -114,9 +115,18 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     const atlas="assets/"+(manifest.mapPreviews?.[m.id]??"atlas/"+m.id+".png");
     assert(existsSync(resolve(root,atlas)),atlas);
     maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
+    const area=q.survivorAreas[m.id];
+    if(area?.bioCard){
+      const pool=[area.bioCard,301061,301062];
+      maps[key].bioCards=pool;
+      for(const id of pool){
+        const info=manifest.cards[id];
+        cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:[...info.description,(id<301061?area.name:"所有次元進階地圖")+" · 每隻魔物獨立 0.2%。"],bio:true};
+      }
+    }
     for(const row of [...m.monsters,...finals]){
       monster(row.id);
-      if(q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction=q.survivorAreas[m.id].mvpExtraReduction&&q.Xe[row.id].boss==="mvp"
+      if(!area?.bioCard&&q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction=q.survivorAreas[m.id].mvpExtraReduction&&q.Xe[row.id].boss==="mvp"
         ?"高難地圖減傷 99%，MVP 額外減傷 90%，合計減傷 99.9%":q.survivorAreas[m.id].reduction===99?"高難地圖內減傷 99%":q.Xe[row.id].boss==="mvp"
         ?"高難地圖減傷 90%，MVP 額外減傷 90%，合計減傷 99%":"高難地圖內減傷 90%";
     }
@@ -209,7 +219,7 @@ for(const [id,item] of Object.entries(gear)){
     if(!item.desc.some(line=>line.startsWith(label.split(" · ")[0])))item.desc=[label,...item.desc];
   }
 }
-for(const card of Object.values(cards))card.sources=card.vtShop?["一般"]:card.sealed?['封印王卡']:[];
+for(const card of Object.values(cards))card.sources=card.vtShop||card.bio?["一般"]:card.sealed?['封印王卡']:[];
 for(const m of Object.values(mobs))for(const drop of m.drops){
   if(drop.type!=='cards')continue;
   const sources=cards[drop.key].sources;

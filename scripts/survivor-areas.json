@@ -534,6 +534,16 @@
     "name": "耶爾圖斯神殿 2F",
     "hard": true
   },
+  "bio_adv_52": {"parent":"payon_cave","name":"北迴廊・次元大地進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301052,"terrain":"mu_fild02","bioLevel":265},
+  "bio_adv_60": {"parent":"payon_cave","name":"北迴廊・次元叢林進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301060,"terrain":"mu_fild03","bioLevel":265},
+  "bio_adv_53": {"parent":"payon_cave","name":"北迴廊・次元冰凍進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301053,"terrain":"ice_d03_i","bioLevel":265},
+  "bio_adv_56": {"parent":"payon_cave","name":"北迴廊・次元靈魂進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301056,"terrain":"pay_d03_i","bioLevel":265},
+  "bio_adv_59": {"parent":"payon_cave","name":"東迴廊・次元山谷進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301059,"terrain":"jor_back5","bioLevel":275},
+  "bio_adv_51": {"parent":"payon_cave","name":"東迴廊・次元火山進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301051,"terrain":"mu_dun02","bioLevel":275},
+  "bio_adv_57": {"parent":"payon_cave","name":"東迴廊・次元聖殿進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301057,"terrain":"jor_tmple2","bioLevel":275},
+  "bio_adv_58": {"parent":"payon_cave","name":"東迴廊・次元工廠進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301058,"terrain":"kh_dun02","bioLevel":275},
+  "bio_adv_54": {"parent":"payon_cave","name":"西迴廊・次元劇毒進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301054,"terrain":"deadroot","bioLevel":280},
+  "bio_adv_55": {"parent":"payon_cave","name":"西迴廊・次元死靈進階","hard":true,"reduction":99.99,"mvpExtraReduction":0,"previewRegularDrops":true,"bioCard":301055,"terrain":"rgs_dun1","bioLevel":280},
   "shadow_only": {"parent":"payon_cave","name":"影子專屬地圖","hard":true,"reduction":99},
   "bl_depth2": {"parent":"payon_cave","name":"深層深淵","hard":true,"reduction":90,"previewRegularDrops":true},
     "ch1zero1": {

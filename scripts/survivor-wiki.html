@@ -180,14 +180,14 @@ function hero(r,tag,sub,art=thumb(r)){
 function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m.finals.some(f=>f.id===k))}
 function mapPage(r){
  return hero(r,r.region+' · 主力 Lv.'+r.mainLevel+' · '+range(r),r.code+'　地圖配置','<img class="scene '+(r.code.startsWith("moc_prydn")?"nightmare":"")+'" src="'+r.atlas+'" alt="區域小地圖">')+
- (r.bossOnly?note('無小怪與局內強化。每隻 MVP 固定 1% 等機率抽取一件黑炎防具或黑龍戒指。'):title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k))))+
+ (r.bossOnly?note('無小怪與局內強化。每隻 MVP 固定 1% 等機率抽取一件黑炎鎧甲、黑龍戒指、二次元世界鞋子或左耳環。'):title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k))))+
  title('終局首領')+(r.bossOnly?'<p>每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，七層共 7 顆。通關另獲得黑炎龍 × 1。</p>':r.material?'<p>10 分鐘後依序連戰，通關固定獲得 '+r.material+' × 1。</p>':'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>')+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
- title('本圖卡片')+grid([...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))].map(k=>tile('cards',k)));
+ title(r.bioCards?'次元進階掉落 · 每張獨立 0.2% · 全圖減傷 99.99%':'本圖卡片')+grid((r.bioCards??[...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))]).map(k=>tile('cards',k)));
 }
 function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  (r.raidReduction?'<p>'+r.raidReduction+'</p>':'')+
- (r.black?note("固定 1% 隨機掉落 1 件，12 件等機率，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
+ (r.black?note("固定 1% 隨機掉落 1 件，22 件等機率，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
  (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.black?'擊敗本層 MVP 必得 1 顆 MVP 轉蛋。':r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+

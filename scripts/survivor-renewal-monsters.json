@@ -32288,6 +32288,10 @@
       "Class": "Normal",
       "Drops": [
         {
+          "Item": "Imperial_Guard",
+          "Rate": 25
+        },
+        {
           "Item": "Rakehorn_Helm",
           "Rate": 3250
         },
@@ -47844,6 +47848,10 @@
       "Class": "Boss",
       "Drops": [
         {
+          "Item": "Imperial_Guard",
+          "Rate": 25
+        },
+        {
           "Item": "Rakehorn_Helm",
           "Rate": 3250
         },
@@ -53802,7 +53810,8 @@
       "Source": "https://www.divine-pride.net/database/monster/22510",
       "FrontierWeapons": [
         700117,
-        810048
+        810048,
+        650048
       ]
     },
     "22512": {
@@ -54531,7 +54540,8 @@
       "Source": "https://www.divine-pride.net/database/monster/22528",
       "FrontierWeapons": [
         700117,
-        810048
+        810048,
+        650048
       ]
     },
     "22530": {

@@ -1060,6 +1060,7 @@ function survivorScheduleRetry() {
 // Captain, map picker and combat all use the same verified source-map pool.
 // Median of ordinary spawn weights. One map belongs to one band, regardless of its boss.
 function survivorMapLevel(map){
+  if(survivorAreas[map.id]?.bioLevel)return survivorAreas[map.id].bioLevel;
   const rows=map.monsters.map(({id,weight})=>({level:survivorMonsterCatalog[survivorMonsterMapping[id]].Level,weight})).sort((a,b)=>a.level-b.level);
   let left=rows.reduce((n,r)=>n+r.weight,0)/2;
   return rows.find(row=>(left-=row.weight)<=0).level;
@@ -1074,7 +1075,7 @@ function survivorSearchKey(text){
 function survivorMapIndex(all){
   const monsters=new Map();
   function names(id,mapId){
-    const key=mapId==="shadow_only"?"shadow:"+id:id;
+    const key=survivorAreas[mapId]?.bioCard||mapId==="shadow_only"?mapId+":"+id:id;
     if(!monsters.has(key)){
       const pool=survivorDropPreview(id,mapId);
       const names=[d(Xe[id].name),...pool.equipment.map(k=>survivorDropInfo(k,false).name),
@@ -1190,7 +1191,7 @@ function survivorRegisterHardGuide(town,current,depart){
     if(!character)return;
     EG(character,stage=>depart(character,stage));
     const select=va("stg-level");
-    select.replaceChildren(new Option("90% 減傷","hard"),new Option("99% 減傷","hard99"));
+    select.replaceChildren(new Option("90% 減傷","hard"),new Option("99% 減傷","hard99"),new Option("99.99% 次元進階","bio"));
     select.closest("label").style.display="none";
     document.querySelector("#stages .ro-title").textContent="高難地圖";
     const tabs=document.createElement("div");
@@ -1213,7 +1214,7 @@ function survivorRegisterHardGuide(town,current,depart){
         }
         va("stg-search").value="";
         survivorOfflineShortcut(character);
-        if(!offline?.hard||(offline.reduction===99)!==(option.value==="hard99"))va("stg-offline").hidden=true;
+        if(!offline?.hard||(offline.bioCard?"bio":offline.reduction===99?"hard99":"hard")!==option.value)va("stg-offline").hidden=true;
         select.onchange();
       };
       tabs.append(tab);
@@ -1265,7 +1266,8 @@ function survivorMapPicker(character,onChange){
     select.append(group);
   }
   select.append(new Option("副本連戰（"+survivorRaids.length+" 張）","raid"));
-  groups.set("hard",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.hard&&survivorAreas[m.id].reduction!==99)));
+  groups.set("hard",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.hard&&!survivorAreas[m.id].bioCard&&survivorAreas[m.id].reduction!==99)));
+  groups.set("bio",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.bioCard)));
   groups.set("hard99",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.reduction===99)));
   const picker={maps:groups.get("all")};
   select.value="all";
@@ -1322,7 +1324,7 @@ function survivorMapPicker(character,onChange){
     }
     picker.maps=groups.get(select.value);
     const query=survivorSearchKey(input.value);
-    const hard=select.value==="hard"||select.value==="hard99";
+    const hard=select.value==="hard"||select.value==="hard99"||select.value==="bio";
     if(query||hard){
       index??=survivorMapIndex(all);
       const allowed=new Set(picker.maps.flat());
@@ -1350,7 +1352,7 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):map.id==="shadow_only"?"影子裝備、影子附魔能源石":"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        line.textContent=hard&&!query?survivorAreas[map.id]?.bioCard?"全怪物減傷 99.99% · 區域卡、龜裂、特定各自判定":survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):map.id==="shadow_only"?"影子裝備、影子附魔能源石":"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1467,11 +1469,11 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
+    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.bioCard?" · 全怪物減傷 99.99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
     ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 固定 1% 從 12 件裝備中等機率掉落一件，無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 固定 1% 從 22 件裝備中等機率掉落一件，無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
     ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
@@ -1540,7 +1542,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.src="assets/"+(re.manifest.mapPreviews?.[source.id]??"atlas/"+source.id+".png");
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
-    preview.textContent=(survivorAreas[source.id]?.mvpExtraReduction&&source.mvps.length?"高難地圖 · 全圖減傷 99% · MVP 合計 99.9% · ":survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    preview.textContent=(survivorAreas[source.id]?.mvpExtraReduction&&source.mvps.length?"高難地圖 · 全圖減傷 99% · MVP 合計 99.9% · ":survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.bioCard?"次元進階 · 全怪物減傷 99.99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     if(source.raid)preview.textContent=(source.raid.bossOnly?"入場直接連戰 · ":"10 分鐘後連戰 · ")+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
     refreshPity();
     refreshDrops();
@@ -1608,7 +1610,7 @@ function survivorShowMonsterInfo(game,info){
   if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
     fields.push(["高難地圖減傷",(survivorAreas[game.script.survivorExpedition.sourceId].reduction??90)+"%"]);
     const area=survivorAreas[game.script.survivorExpedition.sourceId];
-    if(monster?.Modes?.Mvp&&(area.mvpExtraReduction||area.reduction!==99))
+    if(monster?.Modes?.Mvp&&(area.mvpExtraReduction??(area.reduction!==99)))
       fields.push(["MVP 額外減傷","90%"],["合計減傷",area.reduction===99?"99.9%":"99%"]);
   }
   else if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
@@ -1812,6 +1814,8 @@ function survivorRefreshTiming(game){
 }
 
 function survivorMapLootMonster(monster,mapId){
+  const card=typeof survivorAreas!=="undefined"&&survivorAreas[mapId]?.bioCard;
+  if(monster&&card)return {Id:monster.Id,Modes:{},Drops:[card,301061,301062].map(id=>({Item:"Dimension_Advanced_"+id,Rate:20}))};
   // Shadow hunts share Lux monster records. Never mutate the original drop pool.
   if(mapId!=="shadow_only"||!monster?.FrontierWeapons)return monster;
   const {FrontierWeapons,...rest}=monster;
@@ -1820,7 +1824,7 @@ function survivorMapLootMonster(monster,mapId){
 function survivorDropPreview(id,mapId){
   const monster=survivorMapLootMonster(survivorMonsterCatalog[survivorMonsterMapping[id]],mapId);
   if(!monster)return {equipment:[],cards:[]};
-  if(monster.BlackFlame)return {equipment:Array.from({length:12},(_,j)=>980100+j),cards:[]};
+  if(monster.BlackFlame)return {equipment:[...throneDrops],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }

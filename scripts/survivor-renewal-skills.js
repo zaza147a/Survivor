@@ -7,10 +7,10 @@ function survivorRaidDamage(enemy,amount,game){
   const area=sourceId&&survivorAreas[sourceId];
   if(amount>0&&area?.hard){
     // Keep the two reductions multiplicative and round once per positive hit.
-    const mapRate=100-(area.reduction??90);
+    const mapRate=10000-Math.round(100*(area.reduction??90));
     const extra=area.mvpExtraReduction??(area.reduction===99?0:90);
     const bossRate=enemy?.def?.boss==="mvp"?100-extra:100;
-    return Math.max(1,Math.floor(amount*mapRate*bossRate/10000));
+    return Math.max(1,Math.floor(amount*mapRate*bossRate/1000000));
   }
   const id=enemy?.def?.id;
   if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;

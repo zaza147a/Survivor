@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,231);
+  assert.equal(Object.keys(book.targets).length,258);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -382,4 +382,29 @@ test("毀滅科技與機械瞄準推進翼原版和 LT 共用三槽披肩附魔"
     assert.ok(slots.flat().every(path=>path[0]===6671));
     assert.deepEqual(slots,book.recipes[10037]);
   }
+});
+
+test("二次元鞋與左耳環 61 種附魔逐槽結算，檢查精煉與評級門檻",()=>{
+  const seen=new Set();
+  for(const start of [470484,491124])for(let itemId=start;itemId<start+5;itemId++){
+    for(const [slot,choices] of enchantSlots({itemId}).entries())for(const [mat,...chain] of choices){
+      assert.equal(mat,980099);
+      for(const id of chain){
+        seen.add(id);
+        for(const [grade,equipmentGrade] of ["","D","C","B","A"].entries())for(const refine of [0,3,4,7,8,11,12,20]){
+          const enchantments=[0,0,0];enchantments[slot]=id;
+          const actual=enchantApply({},[{inst:{itemId,refine,equipmentGrade,enchantments}}],{});
+          const expected={};
+          for(const [path,value,min=0,type,step] of book.items[id].effects){
+            const n=type==="refine"?Math.floor(refine/step):1;
+            if(grade>=min&&n)expected[path]=(expected[path]??0)+value*n;
+          }
+          for(const [path,value] of Object.entries(expected))
+            assert.equal(path.split(".").reduce((v,k)=>v?.[k],actual),value,[itemId,id,slot,equipmentGrade,refine,path].join(" "));
+          if(!Object.keys(expected).length)assert.deepEqual(actual,{});
+        }
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(),Array.from({length:61},(_,i)=>315858+i));
 });

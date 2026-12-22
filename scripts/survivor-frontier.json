@@ -2330,5 +2330,23 @@
     "hat": 400986,
     "fromId": 580086,
     "crown": 400986
+  },
+  {
+    "id": 650048,
+    "name": "被侵蝕的風魔飛鏢",
+    "slot": "風魔飛鏢",
+    "sockets": 3,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 3100,
+    "note": "被無秩序且異質魔力侵蝕的風魔飛鏢。無法發揮任何能力。",
+    "grades": [],
+    "subtype": "Huuma",
+    "atk": 100,
+    "matk": 0,
+    "jobs": [
+      "ninja"
+    ]
   }
 ]

@@ -4,7 +4,7 @@ import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
 import depthGear from "./survivor-depth-gear.json" with {type:"json"};
 const frontierById=Object.fromEntries([...frontierGear,...depthGear].map(t=>[t.id,t]));
-const frontierRecipes=id=>frontierGear.filter(t=>t.fromId===id&&id);
+const frontierRecipes=id=>[...frontierGear,...depthGear].filter(t=>t.fromId===id&&id);
 const frontierSkills={
   dragon_knight:["DK_SERVANTWEAPON","DK_HACKANDSLASHER"],
   imperial_guard:["IG_IMPERIAL_CROSS","IG_OVERSLASH"],
@@ -15,7 +15,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","curse"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -384,11 +384,71 @@ export function capsuleGearEffects(character,equipped,traits){
       const crown=gear.crown,paired=has(crown),full=paired&&A&&grade(crown)===4;
       const sum=full?r+ref(crown):0;
       const result={flat,rates,affinity,stats,special,extra,traits};
+      if(gear.series==="bio"){
+        if(B&&(id===640080||id===650069)){group("resistSize",10);group("resistElement",10)}
+        if(id===540153){
+          for(const key of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT"])add(extra.skillFixedMs??={},key,-2500);
+          skill("EM_BURNING_FLAME EM_FROZEN_HAIL",12*y+at(9,20)+(D?10:0));
+          skill("EM_STORM_RISE EM_TERRA_BURST EM_VENOM_BOMBARD",12*y+at(9,20)+(C?10:0));
+        }
+        if(id===500165&&has(2153)){
+          pct(0,5);add(extra,"cast",10);
+          if(ref(2153)>=9){pct(0,3);add(flat,"aspdFlat",2);skill("IG_JUDGEMENT_CROSS",20)}
+          if(ref(2153)>=12){add(special,"smatk",7);delay(10);skill("IG_JUDGEMENT_CROSS",30)}
+        }
+        if(A){
+          if(id===600091)cd("DK_HACKANDSLASHER",-200);
+          if(id===510242)cd("ABC_ABYSS_FLAME",-200);
+          if(id===540154)cd("SKE_ALL_IN_THE_SKY",-300);
+          if(id===550245)cd("HN_JUPITEL_THUNDER_STORM",-600);
+          if(id===640080)cd("AG_RAIN_OF_CRYSTAL AG_TORNADO_STORM",-2000);
+          if(r>=12){
+            extra.bio={id,refine:r,shield:ref(2153)};
+            if(id===500165){skill("IG_CROSS_RAIN",15);cd("IG_CROSS_RAIN",-1000)}
+            if(id===510242){skill("ABC_ABYSS_SQUARE",25);cd("ABC_ABYSS_SQUARE",-1000)}
+            if(id===500166)add(rates,"hitDamage",10);
+            if(id===640080)cd("AG_ALL_BLOOM AG_VIOLENT_QUAKE",-2500);
+            if(id===570111||id===580110)cd("TR_FUGUE_DES_FLECHES",-300);
+            if(id===560105)cd("IQ_BROKENHEAVEN",-200);
+            if(id===610105)cd("SHC_SAVAGE_IMPACT",-200);
+            if(id===800055)cd("NW_WILD_SHOT",-250);
+            if(id===590142)cd("MT_A_MACHINE",-300);
+            if(id===700148)cd("WH_FRAGMENT_BOLT",-200);
+            if(id===650069)cd("SS_KAGEGEKIRYU",-200);
+            if(id===550243)cd("CD_PNEUMATICUS_PROCELLA",-2000);
+          }
+        }
+      }
+      if(id===491142){
+        atk(20*x);
+        if(r>=9){add(extra,"cast",15);add(flat,"critical",15);speed(15)}
+        if(r>=12)ignore(20);
+        if(D)merge(special,{res:30,mres:30});
+        if(C)fixed(200);
+        if(B)merge(special,{patk:5,smatk:5});
+        if(A){delay(8);if(r>=14)pair("Race",10)}
+        // All 13 partners are garment cards. Each listed group accepts either card.
+        const boss=(magic=false)=>group(magic?"magicDamageClass":"damageClass",18,"boss");
+        if(card(4678,4671)){add(extra,"cast",20);boss(true);pct(0,60)}
+        if(card(4679,4680)){speed(20);boss();phys(60)}
+        if(card(4674,4676)){add(flat,"critical",15);boss();crit(120)}
+        if(card(4677,4681)){add(extra,"perfectHit",15);boss();add(rates,"hitDamage",60)}
+        if(card(4683,4673,4682)){delay(15);boss();boss(true);add(rates,"hitDamage",50);pct(0,50)}
+        if(card(4675)){add(extra,"shadowMresPierce",20);boss(true);pct(0,60)}
+        if(card(4672)){add(extra,"shadowResPierce",20);boss();phys(60)}
+      }
+      if(gear.boots&&has(gear.boots)){
+        if(A&&grade(gear.boots)===4)group(gear.magic?"magicDamageClass":"damageClass",10,"normal");
+        for(const [path,value] of gear.pair){
+          const keys=path.split("."),key=keys.pop();
+          add(keys.reduce((o,k)=>o[k]??={},result),key,value);
+        }
+      }
       const blackPair=gear.series==="black"&&gear.partner&&has(gear.partner);
       if(blackPair)group(gear.magic?"magicDamageRace":"damageRace",r+ref(gear.partner)+(A&&grade(gear.partner)===4?15:0));
       for(const [path,value,minimum,condition,step] of blackPair?[...gear.effects,...gear.pair]:gear.effects??[]){
         if(g<minimum)continue;
-        const count=condition==="refine"?floor(r/step):condition==="min"?Number(r>=step):condition==="crown"?Number(paired):1;
+        const count=condition==="refine"?floor(r/step):condition==="min"?Number(r>=step):condition==="crown"?Number(paired):condition?floor((character.traits?.[condition]??0)/step):1;
         if(!count)continue;
         const parts=path.split("."),key=parts.pop();
         add(parts.reduce((o,k)=>o[k]??={},result),key,count*value);
@@ -748,7 +808,17 @@ export function capsuleGearEffects(character,equipped,traits){
         }
       }
     }
+    if(id===2153)skill("LG_SHIELDPRESS",20+2*Math.max(0,r-5));
     for(const cid of cards??[])switch(cid){
+      case 301051:case 301052:case 301053:case 301054:
+        add(rates,cid<=301052?"meleeDamage":"rangedDamage",7);add(special,"patk",3);add(rates,"hitDamage",4*y);break;
+      case 301055:case 301056:case 301057:case 301058:
+        add(special,"smatk",7);magic(6*y,cid<=301056?"water wind earth fire poison dark neutral":"fire neutral holy wind dark ghost undead");break;
+      case 301059:case 301060:add(special,"crate",5);add(flat,"critical",7+y);crit(7*y);break;
+      case 301061:case 301062:{
+        const n=1+y+(cid===301061&&card(301062)&&once(cid)?2:0);
+        add(extra,"cast",n);delay(n);break;
+      }
       case 300372:
         group("resistElement",15+(card(300369)&&once(cid)?5:0),"neutral");magic(3*r,"ghost");break;
       case 300373:
@@ -1671,7 +1741,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
-    kronos,stormCast,radiance:extra.radiance,
+    kronos,stormCast,radiance:extra.radiance,bio:extra.bio,
     electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
     frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
@@ -1789,6 +1859,10 @@ export function capsuleOnHit(game,hit,damage,random){
       refresh=true;
     }
   }
+  if(magic&&fx.bio?.id===640080&&random()<.03){
+    (game.capsuleUntil??={}).bio=game.time+10;
+    refresh=true;
+  }
   if(magic&&fx.frontierSet?.job==="arch_mage"&&random()<.05){
     (game.capsuleUntil??={}).frontierSet=game.time+10;
     refresh=true;
@@ -1865,14 +1939,30 @@ export function capsuleProcStats(game,stats,traitFn){
   if(!ctx)return;
   const moon=ctx.capsuleProcs?.dimension?.id===540115&&game.survivorRenewalBuffs?.get("ro_ske_enchanting_sky")?.until>game.time;
   const set=capsuleFrontierActive(game,ctx)&&ctx.capsuleProcs.frontierSet;
-  if(!game.capsuleUntil&&!moon&&!set)return;
+  const bio=ctx.capsuleProcs?.bio;
+  const boosted=bio?.id===600091?game.survivorRenewalBuffs?.get("ro_dk_servantweapon")?.until>game.time:game.capsuleUntil?.bio>game.time;
+  if(!game.capsuleUntil&&!moon&&!set&&!boosted)return;
   const active=k=>game.capsuleUntil?.[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
   if(active("recordBook"))affinity.resistClass={...affinity.resistClass,normal:(affinity.resistClass?.normal??0)+15};
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
-  const skillWeapons=weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=boosted||weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  if(boosted&&bio){
+    const n=bio.refine;
+    switch(bio.id){
+      case 640080:capsuleMerge(rates,{matkRate:15});break;
+      case 800055:frontierCri=2*n;capsuleMerge(rates,{rangedDamage:20});capsuleMerge(skillWeapons.skills,{NW_MAGAZINE_FOR_ONE:25});break;
+      case 590142:frontierCri=2*n;capsuleMerge(rates,{rangedDamage:2*n,criticalDamage:25});break;
+      case 600091:capsuleMerge(rates,{criticalDamage:25});capsuleMerge(skillWeapons.skills,{DK_SERVANTWEAPON:4*n});break;
+      case 540154:capsuleMerge(skillWeapons.skills,{SKE_NOON_BLAST:20+4*n,SKE_SKY_SUN:20+4*n});break;
+      case 550243:
+        affinity.magicAttackElement={...affinity.magicAttackElement};
+        capsuleMerge(affinity.magicAttackElement,{holy:20,neutral:20});
+        capsuleMerge(skillWeapons.skills,{CD_ARBITRIUM:4*n});break;
+    }
+  }
   if(weapon){
     const n=weapon.refine;
     switch(weapon.id){
@@ -1970,7 +2060,7 @@ export function capsuleProcStats(game,stats,traitFn){
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
   const boost=active("ifrit")===200?200:active("ifrit")?150:0;
-  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:set?.job==="night_watch"||[530074,700121,700127].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
+  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||set?.job==="night_watch"||[530074,700121,700127].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&bio?.id===640080||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 

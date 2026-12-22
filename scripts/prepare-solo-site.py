@@ -237,7 +237,10 @@ def released_map_rows(release):
     native = {value: key for key, value in data("renewal-monster-map")["mapping"].items()}
     items = data("renewal-drop-items")["items"]
     result = []
+    areas = data("areas")
     for region, keys in release["regions"].items():
+        if areas.get(region, {}).get("bioCard"):
+            continue
         for key in keys:
             if key == "moc_pryd06":
                 result.append(candidates[key])
@@ -263,6 +266,14 @@ def released_map_rows(release):
             if region == "byalan":
                 name = "普通" + name
             result.append(dict(region=region, id=key, name=name, monsters=rows))
+    originals = {m["id"]:m for m in result}
+    for key, area in areas.items():
+        if "bioCard" not in area or key not in release["regions"]:
+            continue
+        cards = [area["bioCard"], 301061, 301062]
+        rows = [dict(row, cardIds=cards, noCard=False, level=area["bioLevel"])
+                for row in originals[area["terrain"]]["monsters"] if not row["mvp"]]
+        result.append(dict(region=key, id=key, name=area["name"], monsters=rows))
     return result
 
 
@@ -438,7 +449,7 @@ function survivorChooseWaveMonster(game,pool){
                 mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {throneDrops,isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(monster_catalog, ensure_ascii=False, separators=(",", ":"))
@@ -493,7 +504,7 @@ function survivorChooseWaveMonster(game,pool){
     shadow_gear += frontier
     for item in shadow_gear:
         assert str(item["id"]) not in capsule_info
-        capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
+        capsule_info[str(item["id"])] = [item["note"], item["weight"], item.get("mdef",0)]
     for item in frontier:
         if "subtype" in item:
             locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hSpear","2hStaff","Katar","Bow","Huuma","2hAxe","Rifle","Revolver","Gatling","Shotgun","Grenade") else "Right_Hand"
@@ -505,11 +516,11 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=item.get("series") in ("ring","black") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+            Refineable=item.get("series") in ("ring","black","curse") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
-        if item.get("series") in ("yorscalp","morocc","black"):continue  # all jobs
+        if item.get("series") in ("yorscalp","morocc","black","curse"):continue  # all jobs
         row["Jobs"] = {{"super_novice":"SuperNovice","swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
@@ -598,7 +609,7 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
     source = replace_once(source, 'function au(a){return R5(a)}',
-                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||["ring","black"].includes(frontierById[a?.id]?.series)?"armor":row&&!row.Refineable?null:R5(a)}')
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||["ring","black","curse"].includes(frontierById[a?.id]?.series)?"armor":row&&!row.Refineable?null:R5(a)}')
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
@@ -1200,7 +1211,8 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     const undead=survivorOriginalMonster(enemy)?.Element==="Undead"||enemy.def.undead;
     hit={...hit,survivorTaiwanRatio:hit.survivorSoulRatio+(undead?hit.survivorSoulBonus:0)};
   }
-  const skillRate=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(game.gunTrigger?.until>game.time&&game.gunTrigger.target===survivorRenewal[hit.src]?.key?game.gunTrigger.rate:0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
+  const damageSkillKey=hit.survivorElementalBoltKey??survivorRenewal[hit.src]?.key;
+  const skillRate=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],damageSkillKey,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[damageSkillKey]??0)+(game.gunTrigger?.until>game.time&&game.gunTrigger.target===damageSkillKey?game.gunTrigger.rate:0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(damageSkillKey)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(damageSkillKey)?20:0))/100;
   const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);
   const magicDamage=basicDamage===null?survivorTaiwanMagicDamage(game,enemy,hit,skillRate):null;
   let damage=basicDamage??magicDamage;
@@ -1712,11 +1724,11 @@ const survivorSpecialDrops=[
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   if(monster.BlackFlame){
-    if(rng()<.01)game.runLoot.push({id:980100+Math.floor(rng()*12),src:enemy.def.id,refine:0});
+    if(rng()<.01)game.runLoot.push({id:throneDrops[Math.floor(rng()*throneDrops.length)],src:enemy.def.id,refine:0});
     return;
   }
+  monster=survivorMapLootMonster(monster,game.script?.survivorExpedition?.sourceId);
   if(game.script?.survivorExpedition?.sourceId==="shadow_only"){
-    monster=survivorMapLootMonster(monster,"shadow_only");
     const prize=shadowDrop(rng);
     if(prize)(game.raidDrops??=[]).push(prize);
     if(rng()<.001)(game.raidDrops??=[]).push(1001253);
@@ -3973,6 +3985,7 @@ function survivorPersistRepair(wallet,heroes){
     card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
     card_defs.extend('de(%s,"vt_%s","headgear",1,[]);' % (cid,cid) for cid in vt_cards)
+    card_defs.extend('de(%s,"bio_%s","accessory",1,[]);' % (cid,cid) for cid in range(301051,301063))
     card_defs.append('de(27262,"raid_2564","accessory",1,[]);')
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
@@ -4102,6 +4115,7 @@ function survivorPersistRepair(wallet,heroes){
     if len(accessories) != len(accessory_ids):
         raise ValueError("Missing original data for an open Pyramid accessory")
     registrations = [f'if(Df[{key}])Df[{key}].compound="{slot}";' for key, slot in card_slots.items()]
+    registrations.append('te(2153,"shield",1,{"atk":0,"matk":0,"def":120,"elv":102},{"jobs":["crusader"]});')
     for row in accessories:
         if (row["Type"] != "Armor" or row["Locations"] != {"Both_Accessory": True}
                 or any(row.get(key) for key in ("Jobs", "Classes", "Gender", "Script"))):
@@ -4131,7 +4145,7 @@ function survivorPersistRepair(wallet,heroes){
     for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","black") else {}
+        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","black","curse") else {}
         if slot == "weapon":
             restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼","Huuma":"수리검","Whip":"채찍","2hAxe":"양손도끼","Musical":"악기","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Revolver":"권총"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
@@ -4706,6 +4720,7 @@ for (const [id, node] of Object.entries(Js)) {
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
     capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
+    asset_catalog["items"]["2153"] = dict(name="帝國黃金盾", slots=1, icon="capsule/2153.png", art="capsule/2153_art.png")
     for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
         art = capsule_art[key]
@@ -4761,9 +4776,11 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限超級初學者系。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black","curse") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
+        if item_id==2153:
+            description.append("皇家禁衛隊系。MDEF +5、重壓盾擊傷害 +20%，從 +6 起每精煉 +1 再增加 2%。")
         if item_id==2347:
             description.append("搭配封印甦醒水晶龍卡片，受到物理攻擊時有 1% 機率自詠水球術 Lv.3。")
         if str(item_id) in capsule_info:
@@ -4779,6 +4796,8 @@ for (const [id, node] of Object.entries(Js)) {
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
             if gear and gear.get("series")=="black":
                 description.append("深層・黑炎王座 · 每隻 MVP 固定 1% 隨機 1 件，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))
+            elif gear and gear.get("series")=="bio":
+                description.append("使用 +10 以上對應侵蝕武器改造，共用邊界武器附魔。")
             elif gear and gear.get("series")=="glacier":
                 description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。")
             elif gear and gear.get("series")=="gap":
@@ -5090,6 +5109,13 @@ for (const [id, node] of Object.entries(Js)) {
     })
     for card_id, note in json.loads((ROOT / "scripts/survivor-map-card-notes.json").read_text()).items():
         asset_catalog["cards"][card_id]["description"] = [note]
+    for row in equipment.values():
+        if row.get("bioDescription"):
+            cid = str(row["Id"])
+            image = f"cards/{cid}.png"
+            if not (client/"assets"/image).exists():
+                image = "cards/sealed-back.png"
+            asset_catalog["cards"][cid] = dict(name=row["Name"], image=image, description=[row["bioDescription"]])
     for cid, info in vt_cards.items():
         asset_catalog["cards"][cid] = {**info, "image":f"cards/{cid}.png", "vtShop":True}
     for card_id, (name, description) in card_descriptions.items():
@@ -5372,8 +5398,9 @@ def main():
     shutil.copytree(ROOT / "assets/amatsu", plaza, dirs_exist_ok=True)
     # Alternate map IDs share a client terrain resource. Keep distinct spawn
     # records. Each pair has identical Divine Pride /img/map/raw PNG bytes.
+    biosphere = {k:a["terrain"] for k,a in json.loads((ROOT / "scripts/survivor-areas.json").read_text()).items() if "bioCard" in a}
     copied_terrain = {}
-    for variant, terrain in {"shadow_only":"ch1zero1","dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
+    for variant, terrain in {**biosphere,"shadow_only":"ch1zero1","dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
         if variant in published and not (output/"assets/terrain"/variant).exists():
             copied_terrain[variant] = terrain
             shutil.copytree(output/"assets/terrain"/terrain,output/"assets/terrain"/variant)
@@ -5415,7 +5442,7 @@ def main():
     # Detailed gear panels use the collection art. Keep inventory slots on small icons.
     source += """
 function survivorGearDetailImage(id){
-  return id>=980100 && id<=980111 ? KL(id) || Ee(id) : Ee(id);
+  return throneDrops.includes(+id) ? KL(id) || Ee(id) : Ee(id);
 }
 """
     for marker in ('class="big" src="${Ee(', 'class="tip-icon" src="${Ee(', """class="big" src="'+Ee("""):

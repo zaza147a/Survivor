@@ -1203,10 +1203,15 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  }
  if(x.integration&&ge()<.25){
   const selected=spiritElements.indexOf(g.survivorIntegration),index=selected>=0&&selected<x.integration?selected:0;
-  const key=elementalBolts[index];
-  const s={key,id:upperId(key),magic:true,kro:6616+index,element:spiritElements[index],target:"Attack",hits:3};
-  const w={id:s.id,mod:shadowBasicMod},radius=96*survivorAreaScale(g,w);
-  upperStrike(g,w,s,x.integration,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+  bioElementalBolt(g,e,index,x.integration);
+  if(gear?.bio?.id===540153&&x.integration>=5){
+   if((index===0||index===2)&&ge()<.4)bioElementalBolt(g,e,index+1,5);
+   if(index===4&&g.stats.ext.renewalLoadout.upperRanks?.ro_so_psychic_wave>=5&&ge()<.5){
+    const s=survivorRenewal.ro_so_psychic_wave,w={id:"ro_so_psychic_wave",mod:shadowBasicMod};
+    const radius=survivorRenewalValue(s.area,5)*32*survivorAreaScale(g,w);
+    upperStrike(g,w,s,5,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+   }
+  }
  }
  if(x.duple&&!ranged&&h.survivorRightLanded!==false){
   const rate=.10+.02*x.duple;
@@ -1549,6 +1554,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const breath=k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  if(k==="IG_IMPERIAL_PRESSURE"&&upperActive(g,"IG_GUARD_STANCE"))element="holy";
  const hit={...mod.hit,src:s.id,part:"技能",element,fromX:g.player.x,fromY:g.player.y,survivorAttackKind:s.magic?"magic":"weapon"};
+ // Elemental Integration attacks have no standalone entry in survivorRenewal.
+ if(elementalBolts.includes(k))hit.survivorElementalBoltKey=k;
  if(k==="WS_CARTTERMINATION")Object.assign(hit,{stunChance:.05*r,stun:4.5});
  if(k==="NC_MAGMA_ERUPTION")Object.assign(hit,{stunChance:.9,stun:4.5});
  if(k==="RL_SLUGSHOT")Object.assign(hit,{stunChance:1,stun:1.5,knock:192,slugRank:r});
@@ -1800,13 +1807,20 @@ function windhawkField(g,s,r,release){
  for(let i=1;i<pulses;i++)g.schedule(i*.5,()=>{if(!g.player.dead)release()});
 }
 // Trigger once after a successful cast, never once per hit or recursively.
+function bioElementalBolt(g,e,index,rank){
+  const key=elementalBolts[index];
+  const s={key,id:upperId(key),magic:true,kro:6616+index,element:spiritElements[index],target:"Attack",hits:3};
+  const w={id:s.id,mod:shadowBasicMod},radius=96*survivorAreaScale(g,w);
+  upperStrike(g,w,s,rank,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
+}
 function frontierAfterCast(g,k,e){
  const trigger=g.stats.ext?.renewalLoadout?.skillWeapons?.gunTrigger;
  if(trigger?.cast===k)g.gunTrigger={...trigger,until:g.time+10};
  const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet,weapon=ctx?.capsuleProcs?.dimension;
  const depth=ctx?.capsuleProcs?.depthWeapon;
  const radiant=ctx?.capsuleProcs?.radiance;
- if(!set&&!weapon&&!depth&&!radiant)return;
+ const bio=ctx?.capsuleProcs?.bio,b=bio?.id;
+ if(!set&&!weapon&&!depth&&!radiant&&!bio)return;
  const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
  const start=seconds=>{
   (g.capsuleUntil??={}).frontierSet=g.time+seconds;
@@ -1820,6 +1834,24 @@ function frontierAfterCast(g,k,e){
   const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
+ if(bio){
+  const timed={800055:"NW_MAGAZINE_FOR_ONE",590142:"MT_OVERDRIVE_PROTOCAL",540154:"SKE_SKY_SUN",550243:"CD_PNEUMATICUS_PROCELLA"};
+  if(timed[b]===k){
+   (g.capsuleUntil??={}).bio=g.time+([800055,590142].includes(b)?30:60);
+   g.recomputeStats();
+  }
+  if((b===570111||b===580110)&&k==="TR_FUGUE_DES_FLECHES"&&learned("TR_ROSEBLOSSOM")>=5)strike("TR_ROSEBLOSSOM",4);
+  if(b===560105&&k==="IQ_BROKENHEAVEN"&&learned("IQ_THIRD_PUNISH")>=5)strike("IQ_THIRD_PUNISH",4);
+  if(b===700148&&k==="WH_CRESCIVE_BOLT"&&learned("WH_FRAGMENT_BOLT")>=5&&ge()<.35)strike("WH_FRAGMENT_BOLT",5);
+  if(b===500166&&k==="BO_DUST_EXPLOSION"&&learned("BO_MYSTERY_POWDER")>=5)strike("BO_MYSTERY_POWDER",4);
+  if(b===610105&&k==="SHC_SAVAGE_IMPACT"&&learned("SHC_CROSS_SLASH")>=5)strike("SHC_CROSS_SLASH",4);
+  if(b===510242&&e&&k==="ABC_ABYSS_FLAME"&&learned(k)>=5&&ge()<.7)bioElementalBolt(g,e,0,5);
+  if(b===540154&&k==="SKE_SUNSET_BLAST")strike("SKE_NOON_BLAST",5);
+  if(b===500165&&bio.shield>=12&&k==="IG_IMPERIAL_PRESSURE"&&learned("IG_JUDGEMENT_CROSS")>=7&&ge()<.4)strike("IG_JUDGEMENT_CROSS",7);
+  if(b===550245&&k==="HN_JUPITEL_THUNDER_STORM")strike("HN_NAPALM_VULCAN_STRIKE",10);
+  if(b===650069&&k==="SS_KAGEGEKIRYU"&&learned("SS_KAGEGISSEN")>=10)strike("SS_KAGEGISSEN",7);
+  if(b===550243&&k==="CD_LEX_EXPIATRIX"&&g.capsuleUntil?.bio>g.time)strike("CD_ARBITRIUM",7,false,true);
+ }
  if(radiant===540147&&k==="CD_PUNITIO")strike("CD_PETITIO",7);
  if(radiant===500159&&k==="HN_SHIELD_CHAIN_RUSH")strike("IG_SHIELD_SHOOTING",3,false,true);
  if(radiant===540142&&k==="SKE_NOON_BLAST"&&upperActive(g,"SKE_ENCHANTING_SKY"))strike("SKE_SKY_SUN",5);
@@ -1827,8 +1859,8 @@ function frontierAfterCast(g,k,e){
  if(radiant===550227&&k==="EM_TERRA_DRIVE")strike("EM_VENOM_SWAMP",5,true);
  if(radiant===550227&&k==="EM_DIAMOND_STORM")strike("EM_LIGHTNING_LAND",5,true);
  if((radiant===986817||radiant===986717)&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
- if(radiant===600088&&k==="DK_SERVANT_W_CLEAVE"&&e)
-  upperSummon(g,"DK_SERVANTWEAPON",3,(key,ratio,magic,element,numbers)=>{
+ if(e&&((radiant===600088&&k==="DK_SERVANT_W_CLEAVE")||(b===600091&&learned("DK_SERVANTWEAPON")>=5&&["DK_HACKANDSLASHER","DK_STORMSLASH"].includes(k))))
+  upperSummon(g,"DK_SERVANTWEAPON",b===600091?4:3,(key,ratio,magic,element,numbers)=>{
    if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
   });
  if(depth&&e){

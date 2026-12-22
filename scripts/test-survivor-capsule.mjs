@@ -965,10 +965,10 @@ import frontierMobs from "./survivor-renewal-monsters.json" with {type:"json"};
 test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   const rows=Object.values(frontierMobs.monsters).filter(m=>m.FrontierWeapons);
   assert.equal(rows.length,28);
-  for(const [a,b,pool] of [[22510,22528,[700117,810048]],[22520,22546,[570086]],[22523,22549,[580086]],[22517,22543,[620038]]]){
+  for(const [a,b,pool] of [[22510,22528,[700117,810048,650048]],[22520,22546,[570086]],[22523,22549,[580086]],[22517,22543,[620038]]]){
     for(const id of [a,b])assert.deepEqual(frontierMobs.monsters[id].FrontierWeapons,pool);
   }
-  assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
+  assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set([...frontierItems,...depthItems].filter(w=>w.fromId).map(w=>w.fromId)));
   for(const m of rows){
     for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
       for(const [j,weapon] of m.FrontierWeapons.entries()){
@@ -1347,7 +1347,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance","curse"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
   if(t.from||t.series==="black"||(!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
@@ -1801,5 +1801,144 @@ test("Kiel cards, size penalty and propulsion wing job, boots and EL-A17T condit
       for(const skill of ["MT_ENERGY_CANNONADE","MT_SPARK_BLASTER","MT_MIGHTY_SMASH","MT_POWERFUL_SWING"])
         assert.equal(data.extra.skills?.[skill]??0,id===480738?20:0);
     }
+  }
+});
+
+import {readFileSync as bioRead} from "node:fs";
+import bioDB from "./survivor-renewal-drop-items.json" with {type:"json"};
+import bioAreas from "./survivor-areas.json" with {type:"json"};
+import bioBook from "./survivor-enchants.json" with {type:"json"};
+test("進階武器改造、A +12 與共用附魔",()=>{
+ const weapons=depthItems.filter(g=>g.series==="bio");
+ assert.equal(weapons.length,17);
+ for(const g of weapons){
+  const source=frontierItems.find(x=>x.id===g.fromId);
+  const convert=refine=>capsuleUpgrade({inventory:[{...create(source),uid:"a",refine}]},"a",new Set(),g.id);
+  assert.throws(()=>convert(9),/10/);
+  assert.equal(convert(10).inventory[0].itemId,g.id);
+  assert.ok(bioBook.targets[g.id]);
+  const check=r=>capsuleGearEffects({},[{slot:"weapon",inst:{...create(g),equipmentGrade:"A",refine:r}}],{}).extra;
+  assert.equal(check(11).bio,undefined);
+  assert.equal(check(12).procs.bio.id,g.id);
+ }
+ for(const g of depthItems.filter(x=>x.boots||x.id>=470484&&x.id<=470488))assert.ok(bioBook.targets[g.id]);
+ assert.equal(bioBook.targets[491142],undefined);
+});
+test("次元進階三張卡獨立判定，原圖不變，甲蟲各 2.5%",()=>{
+ const runtime=bioRead(new URL("./survivor-solo-runtime.js",import.meta.url),"utf8");
+ const loot=Function("survivorAreas",runtime.slice(runtime.indexOf("function survivorMapLootMonster("),runtime.indexOf("function survivorDropPreview("))+";return survivorMapLootMonster")(bioAreas);
+ const areas=Object.entries(bioAreas).filter(([,a])=>a.bioCard);
+ assert.equal(areas.length,10);
+ for(const [key,a] of areas){
+  const base=depthMobs.monsters[2086],m=loot(base,key);
+  assert.equal(loot(base,a.terrain),base);
+  assert.equal(a.reduction,99.99);
+  for(let i=0;i<3;i++){
+   let n=0;
+   assert.deepEqual(rollRenewalDrops(m,bioDB.items,{rng:()=>n++===i?.001999:.002}).cards,[[a.bioCard,301061,301062][i]]);
+  }
+ }
+ for(const id of [2086,2164])for(const val of [.024999,.025])
+  assert.equal(rollRenewalDrops(depthMobs.monsters[id],bioDB.items,{rng:()=>val}).equipment.includes(2153),val<.025);
+});
+test("進階飾品卡左右、精煉及雙卡加成",()=>{
+ const apply=(...ids)=>capsuleGearEffects({},ids.map(id=>({slot:capsuleCardSide(id),inst:{itemId:id%2?491124:491142,cards:[id],refine:12}})),{});
+ for(let id=301051;id<=301062;id++)assert.equal(capsuleCardSide(id),id%2?"acc1":"acc2");
+ assert.equal(apply(301051,301052).rates.hitDamage,32);
+ assert.equal(apply(301059).flat.critical,11);
+ assert.equal(apply(301061,301062).extra.delay,12);
+ assert.equal(apply(301061,301062).extra.cast,27);
+});
+
+test("咒怨結晶體耳環精煉、四階與 13 張單卡搭配",()=>{
+ const calc=(cid,refine=14)=>capsuleGearEffects({},[{slot:"acc2",inst:{itemId:491142,equipmentGrade:"A",refine}},{slot:"garment",inst:{itemId:0,cards:cid?[cid]:[]}}],{});
+ const a=calc();
+ assert.equal(a.extra.atk,140);assert.equal(a.extra.matk,140);
+ assert.equal(a.extra.fixed,200);assert.equal(a.extra.delay,8);
+ assert.equal(a.special.res,30);assert.equal(a.special.mres,30);
+ assert.equal(a.affinity.damageRace.all,10);assert.equal(a.affinity.magicDamageRace.all,10);
+ assert.ok(!calc(0,13).affinity.damageRace);
+ for(const id of [4678,4671,4675]){
+  const f=calc(id);
+  assert.equal(f.rates.matkRate,60);assert.equal(f.affinity.magicDamageClass.boss,18);
+  if(id===4675)assert.equal(f.extra.shadowMresPierce,20);
+  else assert.equal(f.extra.cast,35);
+ }
+ for(const id of [4679,4680,4672,4674,4676,4677,4681,4683,4673,4682]){
+  const f=calc(id);assert.equal(f.affinity.damageClass.boss,18);
+  if([4679,4680,4672].includes(id)){
+   assert.equal(f.rates.meleeDamage,60);assert.equal(f.rates.rangedDamage,60);
+   if(id===4672)assert.equal(f.extra.shadowResPierce,20);
+   else assert.equal(f.flat.aspdRate,35);
+  }else if([4674,4676].includes(id))assert.equal(f.rates.criticalDamage,120);
+  else if([4677,4681].includes(id))assert.equal(f.rates.hitDamage,60);
+  else {assert.equal(f.rates.hitDamage,50);assert.equal(f.rates.matkRate,50);assert.equal(f.extra.delay,23)}
+ }
+});
+test("帝國黃金盾套裝分段，黑炎鞋耳環同階與專屬附魔",()=>{
+ const calc=(...ids)=>capsuleGearEffects({},ids.map(([itemId,refine=12,equipmentGrade="A"])=>({inst:{itemId,equipmentGrade,refine}})),{});
+ assert.equal(calc([500165],[2153,8]).extra.skills.IG_JUDGEMENT_CROSS,undefined);
+ assert.equal(calc([500165],[2153,9]).extra.skills.IG_JUDGEMENT_CROSS,20);
+ const pair=calc([500165],[2153]);assert.equal(pair.extra.skills.IG_JUDGEMENT_CROSS,50);assert.equal(pair.extra.skills.LG_SHIELDPRESS,34);
+ for(let i=0;i<5;i++){
+  const shoe=470484+i,ear=491124+i;
+  for(const id of [shoe,ear]){
+   const slots=bioBook.recipes[bioBook.targets[id]];
+   assert.equal(slots.length,3);
+   for(const slot of slots)for(const [mat,...path] of slot){
+    assert.equal(mat,980099);
+    for(const stone of path)assert.ok(bioBook.items[stone].effects.length);
+   }
+  }
+  const key=depthItems.find(g=>g.id===ear).magic?"magicDamageClass":"damageClass";
+  assert.equal(calc([shoe],[ear]).affinity[key].normal,10);
+  assert.ok(!calc([shoe,12,"B"],[ear]).affinity[key]?.normal);
+ }
+});
+
+test("進階武器限時增益結束與死侍狀態，重算不重複疊加",()=>{
+ const boosts=(id,active)=>{
+  const base={capsuleProcs:{bio:{id,refine:12}},skillWeapons:{skills:{}},damageRates:{},traits:{}};
+  const stats={ext:{renewalLoadout:base}};
+  const g={time:10,capsuleUntil:{bio:active?11:10},survivorRenewalBuffs:new Map([["ro_dk_servantweapon",{until:active?11:10}]])};
+  capsuleProcStats(g,stats,()=>({}));
+  assert.deepEqual(base.skillWeapons.skills,{});
+  return stats.ext.renewalLoadout;
+ };
+ for(const on of [false,true]){
+  assert.equal(boosts(640080,on).frontierMagic,on);
+  for(const id of [590142,800055,600091])assert.equal(boosts(id,on).dimensionPierce,on);
+  assert.equal(boosts(590142,on).damageRates.rangedDamage??0,on?24:0);
+  assert.equal(boosts(800055,on).skillWeapons.skills.NW_MAGAZINE_FOR_ONE??0,on?25:0);
+  assert.equal(boosts(600091,on).skillWeapons.skills.DK_SERVANTWEAPON??0,on?48:0);
+  assert.equal(boosts(540154,on).skillWeapons.skills.SKE_NOON_BLAST??0,on?68:0);
+  assert.equal(boosts(550243,on).skillWeapons.skills.CD_ARBITRIUM??0,on?48:0);
+ }
+});
+
+test("進階武器 A 階冷卻與 +12 冷卻分開套用，B 階不觸發",()=>{
+  for(const [itemId,gradeOnly,plus12] of [
+    [570111,{}, {TR_FUGUE_DES_FLECHES:-300}],
+    [580110,{}, {TR_FUGUE_DES_FLECHES:-300}],
+    [800055,{}, {NW_WILD_SHOT:-250}],
+    [560105,{}, {IQ_BROKENHEAVEN:-200}],
+    [590142,{}, {MT_A_MACHINE:-300}],
+    [700148,{}, {WH_FRAGMENT_BOLT:-200}],
+    [640080,{AG_RAIN_OF_CRYSTAL:-2000,AG_TORNADO_STORM:-2000},{AG_ALL_BLOOM:-2500,AG_VIOLENT_QUAKE:-2500}],
+    [610105,{}, {SHC_SAVAGE_IMPACT:-200}],
+    [600091,{DK_HACKANDSLASHER:-200},{}],
+    [510242,{ABC_ABYSS_FLAME:-200},{ABC_ABYSS_SQUARE:-1000}],
+    [540154,{SKE_ALL_IN_THE_SKY:-300},{}],
+    [500165,{}, {IG_CROSS_RAIN:-1000}],
+    [550245,{HN_JUPITEL_THUNDER_STORM:-600},{}],
+    [650069,{}, {SS_KAGEGEKIRYU:-200}],
+    [550243,{}, {CD_PNEUMATICUS_PROCELLA:-2000}],
+    [500166,{},{}],[540153,{},{}]
+  ]){
+    const effects=(refine,equipmentGrade)=>capsuleGearEffects({},[{slot:"weapon",inst:{itemId,refine,equipmentGrade}}],{}).extra;
+    assert.deepEqual(effects(12,"B").cooldowns??{}, {},String(itemId));
+    assert.ok(!effects(12,"B").procs?.bio);
+    assert.deepEqual(effects(11,"A").cooldowns??{},gradeOnly,String(itemId));
+    assert.deepEqual(effects(12,"A").cooldowns??{},{...gradeOnly,...plus12},String(itemId));
   }
 });

@@ -43957,6 +43957,200 @@
       "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
       "npcSell": 0,
       "category": "card"
+    },
+    "Imperial_Guard": {
+      "Id": 2153,
+      "Name": "帝國黃金盾",
+      "AegisName": "Imperial_Guard",
+      "Weight": 2500,
+      "Defense": 120,
+      "MagicDefense": 5,
+      "Slots": 1,
+      "ArmorLevel": 1,
+      "EquipLevelMin": 102,
+      "Refineable": true,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Jobs": {
+        "Crusader": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Type": "Armor",
+      "npcSell": 10,
+      "category": "equipment",
+      "source": "item_db_equip.yml"
+    },
+    "Dimension_Advanced_301051": {
+      "Id": 301051,
+      "AegisName": "Dimension_Advanced_301051",
+      "Name": "次元火山進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "近距離物理傷害 +7%、P.ATK +3。精煉每 +3，命中物理傷害 +4%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301052": {
+      "Id": 301052,
+      "AegisName": "Dimension_Advanced_301052",
+      "Name": "次元大地進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "近距離物理傷害 +7%、P.ATK +3。精煉每 +3，命中物理傷害 +4%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301053": {
+      "Id": 301053,
+      "AegisName": "Dimension_Advanced_301053",
+      "Name": "次元冰凍進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "遠距離物理傷害 +7%、P.ATK +3。精煉每 +3，命中物理傷害 +4%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301054": {
+      "Id": 301054,
+      "AegisName": "Dimension_Advanced_301054",
+      "Name": "次元劇毒進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "遠距離物理傷害 +7%、P.ATK +3。精煉每 +3，命中物理傷害 +4%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301055": {
+      "Id": 301055,
+      "AegisName": "Dimension_Advanced_301055",
+      "Name": "次元死靈進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "S.MATK +7。精煉每 +3，水、風、地、火、毒、暗、無屬性魔法傷害 +6%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301056": {
+      "Id": 301056,
+      "AegisName": "Dimension_Advanced_301056",
+      "Name": "次元靈魂進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "S.MATK +7。精煉每 +3，水、風、地、火、毒、暗、無屬性魔法傷害 +6%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301057": {
+      "Id": 301057,
+      "AegisName": "Dimension_Advanced_301057",
+      "Name": "次元聖殿進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "S.MATK +7。精煉每 +3，火、無、聖、風、暗、念、不死屬性魔法傷害 +6%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301058": {
+      "Id": 301058,
+      "AegisName": "Dimension_Advanced_301058",
+      "Name": "次元工廠進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "S.MATK +7。精煉每 +3，火、無、聖、風、暗、念、不死屬性魔法傷害 +6%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301059": {
+      "Id": 301059,
+      "AegisName": "Dimension_Advanced_301059",
+      "Name": "次元山谷進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "C.RATE +5、CRI +7。精煉每 +3，CRI +1、暴擊傷害 +7%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301060": {
+      "Id": 301060,
+      "AegisName": "Dimension_Advanced_301060",
+      "Name": "次元叢林進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "C.RATE +5、CRI +7。精煉每 +3，CRI +1、暴擊傷害 +7%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301061": {
+      "Id": 301061,
+      "AegisName": "Dimension_Advanced_301061",
+      "Name": "次元龜裂進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "變動詠唱與技能後延遲各 −1%，精煉每 +3 各再 −1%。龜裂與特定同時裝備時各再 −2%。",
+      "Script": ""
+    },
+    "Dimension_Advanced_301062": {
+      "Id": 301062,
+      "AegisName": "Dimension_Advanced_301062",
+      "Name": "次元特定進階卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "category": "card",
+      "source": "688.pdf",
+      "bioDescription": "變動詠唱與技能後延遲各 −1%，精煉每 +3 各再 −1%。龜裂與特定同時裝備時各再 −2%。",
+      "Script": ""
     }
   },
   "recoveryGroup": [

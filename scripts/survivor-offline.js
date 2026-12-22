@@ -13,7 +13,7 @@ function survivorRecordDrop(game,id){
 }
 
 // Only maps with no saleable ordinary drops. The built-client test audits this list.
-const survivorZenyMaps=new Set(["bl_depth2","shadow_only","jor_back3","jor_dun01","jor_dun02",
+const survivorZenyMaps=new Set([...Array.from({length:10},(_,i)=>"bio_adv_"+(51+i)),"bl_depth2","shadow_only","jor_back3","jor_dun01","jor_dun02",
   "jor_back4","jor_raise1","jor_back5","jor_back6","jor_twice","jor_root1","jor_root2","jor_maze","jor_ab01","jor_root3","jor_tmple1","jor_tmple2","ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet","mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1"]);
 function survivorMapZenyFloor(game,sourceId,seconds){
   if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
