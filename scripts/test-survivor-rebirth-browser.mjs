@@ -1865,10 +1865,12 @@ try{
      await click("#shadow-flip");
      await checkEquipmentTabs("shadow-flip");
      await click('#cp-eq-list button:has-text("純淨")');
-     await click("#cp-eq-cmp button");
+     assert.equal(await p.locator("#cp-eq-cmp .shadow-enchants").count(),2);
+     await click("#cp-eq-list .shadow-candidate button");
      await click('#cp-slots-right button:has-text("神盾")');
      await click('#cp-eq-list button:has-text("清澈")');
-     await click("#cp-eq-cmp button");
+     assert.equal(await p.locator("#cp-eq-cmp .shadow-enchants").count(),2);
+     await click("#cp-eq-list .shadow-candidate button");
      await p.screenshot({path:resolve(root,"..","shadow-"+width+".png")});
      const [bag,stock,gear,res,mres,items]=await p.evaluate(()=>qa.shadowResult());
      assert.deepEqual([bag.clear,bag.dawn,bag.master,bag[23436],bag[23926],stock[1001253],gear.weapon.r,res,mres],[0,0,0,9,0,0,9,50,50]);

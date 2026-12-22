@@ -1960,6 +1960,15 @@ function survivorDropPreview(id,mapId){
   return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }
 
+function survivorWornSections(item){
+  const base=Am(item,true);
+  const lines=Array.from(enchantSlots(item).keys(),i=>{
+    const en=enchantEntry(item,i);
+    return '<li><span>'+(i+1)+'</span><div>'+(en?'<b>'+Tc(en.name)+'</b><small>'+Tc(enchantText(en))+'</small>':'未附魔')+'</div></li>';
+  });
+  const sections=base?'<section class="wear-effects"><h4>裝備效果</h4>'+base+'</section>':'';
+  return (lines.length?'<section class="wear-enchants"><h4>附魔</h4><ol>'+lines.join("")+'</ol></section>':'')+sections;
+}
 function survivorSocketPanel(item){
   const slots=item?.cards??[],used=slots.filter(Boolean).length;
   const title='<div class="socket-summary">已插卡片<small>'+used+' / '+slots.length+'</small></div>';
@@ -1969,7 +1978,8 @@ function survivorSocketPanel(item){
     const lines=survivorCardLines(id).map(l=>l.text()).filter(t=>!t.startsWith("插槽："));
     return '<span class="sv-socket"><img alt="" src="'+Ca(id)+'"><span><b>'+(i+1)+' · '+Tc(jt(id))+'</b><small>'+lines.join(" · ")+'</small></span></span>';
   });
-  return title+'<button type="button" id="cp-cur-sockets" title="管理卡片">'+rows.join("")+'</button>';
+  const actions='<div class="btn-row"><button class="ro-btn small" id="cp-add-cards">插卡</button>'+(used?'<button class="ro-btn small" id="cp-strip-cards">卸下卡片</button>':'')+'</div>';
+  return title+actions+'<button type="button" id="cp-cur-sockets" title="管理卡片">'+rows.join("")+'</button>';
 }
 
 function survivorPeerBody(look){

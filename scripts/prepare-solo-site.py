@@ -450,7 +450,7 @@ function survivorChooseWaveMonster(game,pool){
                 mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {throneDrops,isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {throneDrops,isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloWarningClear,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(monster_catalog, ensure_ascii=False, separators=(",", ":"))
@@ -2608,7 +2608,7 @@ function survivorOriginalMvpBrain(enemy){
                           'this.script.survivorSourcePlan&&survivorApplyMonsterSpawnStats(this,l),l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),l.survivorTemplateTimers=i.survivorTemplateTimers,this.enemies.push(l)')
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
-    source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};if(t.bossSkill){Object.assign(survivorCast,{enemy:e,x:t.box?(t.box.x0+t.box.x1)/2:t.x,y:t.y,r:t.r,box:t.box,until:a.time+s/1000});(a.survivorBossWarnings??=new Set()).add(survivorCast)}(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
+    source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={...t,cancelled:false,enemy:e,x:t.box?(t.box.x0+t.box.x1)/2:t.x,until:a.time+s/1000};(a.survivorBossWarnings??=new Set()).add(survivorCast);(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
     source = replace_once(source, 'if(c<0&&(e.dead||e.removed)&&(c=0),c>=0)', 'if(c<0&&(e.dead||e.removed||survivorCast.cancelled)&&(c=0,e.survivorPendingCasts.delete(survivorCast),a.survivorBossWarnings?.delete(survivorCast)),c>=0)')
     source = replace_once(source, 'm<1||(c=0,u=!0,t.kind==="circle"', 'm<1||(e.survivorPendingCasts.delete(survivorCast),a.survivorBossWarnings?.delete(survivorCast),c=0,u=!0,t.kind==="circle"')
     # Explicit area damage only; no inference from unclassified single-target attacks.
@@ -3355,7 +3355,10 @@ function survivorRenderSkillTree(character,save){
     # Current equipment stays selected while browsing candidates.
     source = replace_section(source, ',T=I=>{const{gain:P,lose:X}=B7(', ';let q=null,j=null;const N=', '')
     source = replace_once(source, ',Z=N(),ae=q?Z.find(Ye=>Ye.g.uid===q):void 0;let pe=', ';let pe=')
-    source = replace_once(source, '${x(P,"cp-cur-sockets")}', '')
+    # Keep hover/inventory details intact. Worn cards and actions belong to the middle panel.
+    source = replace_once(source, 'function Am(a){var t;const e=[];for(const [j]', 'function Am(a,worn=false){var t;const e=[];if(!worn)for(const [j]')
+    source = replace_once(source, 'for(const s of a.cards){const n=s?Zt[s]:void 0;if(!n)continue;const o=Tc(jt(s));', 'if(!worn)for(const s of a.cards){const n=s?Zt[s]:void 0;if(!n)continue;const o=Tc(jt(s));')
+    source = replace_section(source, '${p(P)}${Am(P)}${x(P,"cp-cur-sockets")}', '<button class="ro-btn small" id="cp-unequip">', '${p(P)}</div></div>${survivorWornSections(P)}<div class="wear-actions"><div><div class="btn-row">')
     source = replace_section(source, 'Se("cp-eq-cmp").innerHTML=', ';const le=document.getElementById("cp-add-cards")', 'Se("cp-eq-cmp").innerHTML=survivorSocketPanel(P)')
     source = replace_once(source, 'ae.onpointerenter=le=>{le.pointerType!=="mouse"||q===pe||(q=pe,D())},ae.onclick=', 'ae.onclick=')
     source = replace_once(source, 'ae.classList.add("sel"),D()},ae.ondblclick=', 'ae.classList.add("sel")},ae.ondblclick=')
@@ -4283,6 +4286,39 @@ for (const [id, node] of Object.entries(Js)) {
         /* The character panel is zoomed. Bound the dialog to its actual overlay,
            and keep one scroll owner for the item, sockets and card list. */
         #boss-bar .bar.boss>div{transition:none}
+        #cp-tab-equip .eq-work>.inv-box{min-width:0;overflow-wrap:anywhere}
+        #cp-eq-current .eq-item{align-items:center}
+        #cp-eq-current .eq-name,.shadow-name b{font-size:14px;line-height:1.4;color:#193861}
+        #cp-eq-current .btn-row,#cp-eq-cmp .btn-row{display:flex;gap:5px;margin:6px 0;flex-wrap:wrap}
+        #cp-eq-current .btn-row button,#cp-eq-cmp .btn-row button{flex:1;margin:0;min-height:32px}
+        .shadow-name{display:flex;align-items:center;gap:8px}
+        .shadow-name small{display:block;color:#607496;font-size:12px}
+        #cp-tab-equip .wear-effects,#cp-tab-equip .wear-enchants{font-size:13px;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
+        #cp-tab-equip :is(.wear-effects,.wear-enchants) h4{font-size:13px;margin:0 0 5px;padding:3px 8px;border-left:3px solid #4677bc;background:#eaf2ff;color:#254c82;border-radius:3px}
+        #cp-tab-equip .wear-enchants h4{background:#f1eaff;border-color:#8752be;color:#643397}
+        #cp-tab-equip :is(.wear-effects,.wear-enchants) :is(ul,ol){margin:0;padding:0;list-style:none}
+        #cp-tab-equip .wear-effects li{color:#294362;padding:4px 1px;margin:0;white-space:normal}
+        #cp-tab-equip .wear-effects li+li{border-top:1px solid #e1e9f4}
+        #cp-tab-equip .wear-effects li b{color:#24559e}
+        #cp-tab-equip .wear-effects small{color:#755124}
+        #cp-tab-equip .wear-enchants li{display:flex;align-items:baseline;gap:6px;padding:3px;color:#55387a}
+        #cp-tab-equip .wear-enchants li>span{flex:none;border-radius:5px;background:#eee4ff;color:#66349a;font-weight:bold;text-align:center;width:20px}
+        #cp-tab-equip .wear-enchants small{display:block;color:#514761;font-size:12px}
+        #cp-eq-cmp:has(.shadow-enchants) .box-title{font-size:14px;color:#623398;background:#f2ebff;border-left:3px solid #8752be;padding:3px 7px}
+        #cp-eq-cmp .shadow-enchants .socket-summary{margin:0 0 2px;font-size:13px}
+        #cp-eq-cmp:has(.shadow-enchants){order:0;min-width:0;overflow:auto}
+        .shadow-enchants{font-size:13px;color:#516684;line-height:1.5;overflow-wrap:anywhere}
+        .shadow-enchants+.shadow-enchants{border-top:1px solid #bfd0ec;margin-top:5px;padding-top:4px}
+        .shadow-enchants :is(.filled,.empty){display:flex;align-items:center;gap:6px;margin:2px 0;background:#f5f1fc;color:#50377b;font-weight:700;border-radius:5px;padding:2px 5px}
+        .shadow-enchants .empty{background:#fafbfe;border-style:dashed;color:#63748f;font-weight:400}
+        .shadow-enchants :is(.filled,.empty)>span{flex:none;width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center;color:white;background:#8052ae}
+        .shadow-enchants .empty>span{background:#7588a4}
+        #cp-eq-list .shadow-option{grid-template-columns:30px minmax(0,1fr);text-align:left;overflow-wrap:anywhere;font-size:13px;line-height:1.4;flex:none}
+        #cp-eq-list .shadow-option[aria-expanded=true]{background:#edf5ff;border-color:#4577c2}
+        .shadow-candidate{line-height:1.5;font-size:13px;color:#27416b;padding:8px;background:#f5f8fe;border-radius:7px;overflow-wrap:anywhere}
+        #cp-tab-equip :is(.shadow-candidate,.shadow-current) .ro-btn{display:block;width:100%;min-height:36px;margin:0 0 6px}
+        #cp-tab-equip:has(#shadow-flip[aria-pressed=true]) .equip-slot{min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.35}
+        #cp-tab-equip:has(#shadow-flip[aria-pressed=true]) .equip-slot .lbl{font-size:12px;color:#48638c}
         #cp-eq-cmp:has(.socket-summary){overflow:auto;min-width:0;order:0}
         .socket-summary{display:flex;justify-content:space-between;align-items:center;color:#214e99;font-weight:800;margin-bottom:6px}
         .socket-summary small{background:#e6efff;color:#234998;border-radius:10px;padding:2px 8px}

@@ -201,9 +201,43 @@ export function shadowHammer(w,c,item,high=false){
   bag[hammer]--;
 }
 function shadowLabel(x){return "+"+x.r+" "+shadowBook[x.id].name+(x.lines?.some(Boolean)?" ✦":"")}
+function shadowWearDetail(item){
+  const o=shadowBook[item.id];
+  const lines=o.description.split(/。|；/).filter(Boolean).map(line=>{
+    const text=line.trim();
+    const match=text.match(/^(精煉(?:值)?(?:每)?\s*\+?\d+[^，、。]*?)(?:，|時，)/);
+    return '<li>'+(match?'<b>'+match[1]+'</b> '+text.slice(match[0].length):text)+'</li>';
+  });
+  const note=/SP|魔力礦石|擊退|霸體/.test(o.description)?'<small>本模式未套用 SP、耗石、霸體及防擊退效果。</small>':'';
+  return '<div class="shadow-name">'+shadowItemIcon(item.id)+'<div><b>+'+item.r+' '+o.name+'</b><small>Lv.'+o.level+'</small></div></div>'+
+    '<section class="wear-effects"><h4>裝備效果</h4><ul>'+lines.join("")+'</ul>'+note+'</section>';
+}
+function shadowEnchantSummary(item,title){
+  const box=document.createElement("section");
+  box.className="shadow-enchants";
+  const head=document.createElement("div");
+  head.className="socket-summary";
+  head.textContent=title;
+  box.append(head);
+  if(!item){box.append("尚未穿戴");return box}
+  const indices=[0,1,2].filter(i=>shadowOptions(item,i).length||item.lines?.[i]);
+  const count=document.createElement("small");
+  count.textContent=indices.filter(i=>item.lines?.[i]).length+" / "+indices.length;
+  head.append(count);
+  if(!indices.length){box.append("此裝備無附魔槽");return box}
+  for(const i of indices){
+    const row=document.createElement("div"),num=document.createElement("span");
+    num.textContent=String(i+1);
+    row.className=item.lines?.[i]?"filled":"empty";
+    row.append(num,item.lines?.[i]||"未附魔");
+    box.append(row);
+  }
+  if(item.r<10)box.append("精煉至 +10 後可在忽克連附魔。");
+  return box;
+}
 function shadowInfo(x){
   const o=shadowBook[x.id];
-  return shadowItemIcon(x.id)+'<b>'+shadowLabel(x)+'</b> · Lv.'+o.level+'<br>'+(x.lines??[]).filter(Boolean).join(' · ')+'<br>'+o.description+
+  return shadowItemIcon(x.id)+'<b>'+shadowLabel(x)+'</b> · Lv.'+o.level+'<br>'+(x.lines?.some(Boolean)?x.lines.filter(Boolean).join(' · ')+'<br>':'')+o.description+
     (/SP|魔力礦石|擊退|霸體/.test(o.description)?'<br><small>本模式未套用 SP、耗石、霸體及防擊退效果。</small>':'');
 }
 function shadowPanel(c,view,render,preview){
@@ -228,7 +262,7 @@ function shadowPanel(c,view,render,preview){
       const x=gear[key],btn=document.createElement("button");
       const fashion=key.startsWith("head")||key==="garment";
       btn.className="equip-slot"+(key===slot?" sel":"");
-      btn.innerHTML='<div class="ico">'+(x?shadowItemIcon(x.id):"◇")+'</div><div><span class="lbl">'+labels[key]+'</span><br>'+(x?"+"+x.r+" "+shadowBook[x.id].name.slice(2):fashion?"時裝":"未裝備")+'</div>';
+      btn.innerHTML='<div class="ico">'+(x?shadowItemIcon(x.id):"◇")+'</div><div><span class="lbl">'+labels[key]+'</span>'+(x?"+"+x.r+" "+shadowBook[x.id].name.slice(2):fashion?"時裝":"未裝備")+'</div>';
       if(fashion)costumeSlot(btn,c,key);
       btn.onclick=()=>{if(fashion)view.returnSlot=slot;view.slot=key;view.page=0;view.query="";view.tab="look";render()};box.append(btn);
     }
@@ -245,23 +279,41 @@ function shadowPanel(c,view,render,preview){
     const next=Pt();
     try{shadowChange(next,c,slot,item);capsuleSave(next);render()}catch(e){cmp.textContent=e.message}
   };
-  cur.innerHTML=gear[slot]?shadowInfo(gear[slot]):labels[slot]+" · 尚未穿戴";
+  const current=document.createElement("div");
+  current.className="shadow-current";
+  current.innerHTML=gear[slot]?shadowWearDetail(gear[slot]):labels[slot]+" · 尚未穿戴";
+  cur.replaceChildren(current);
   function action(el,label,item){
     const btn=document.createElement("button");btn.className="ro-btn";btn.textContent=label;
     btn.onclick=()=>change(item);el.prepend(btn);
   }
-  if(gear[slot])action(cur,"卸下",null);
-  cmp.textContent="選擇下方裝備查看效果。影子專屬地圖每隻魔物 0.1% 隨機掉落一件，號碼球可在 MVP 轉蛋兌換。";
+  if(gear[slot])action(current,"卸下",null);
+  const heading=document.createElement("div");
+  heading.className="box-title";heading.textContent="附魔";
+  const equipped=shadowEnchantSummary(gear[slot],"已穿戴");
+  cmp.replaceChildren(heading,equipped);
+  const detail=document.createElement("div");
+  detail.className="shadow-candidate";
+  let selected=null;
   const stock=shadowStock(wallet,c).filter(x=>shadowBook[x.id].slot===slot);
   Se("cp-eq-list-title").textContent="影子"+labels[slot]+"（"+stock.length+"）";
   list.replaceChildren();
   for(const item of stock){
-    const btn=document.createElement("button");btn.className="cand";
+    const btn=document.createElement("button");btn.className="cand shadow-option";btn.setAttribute("aria-expanded","false");
     btn.innerHTML=shadowItemIcon(item.id)+shadowLabel(item)+(item.uid?" · 專屬":" × "+item.count);
     btn.onclick=()=>{
-      cmp.innerHTML=shadowInfo(item);
-      if(shadowAllowed(c,item.id))action(cmp,"穿戴",item);
-      else cmp.prepend("職業或等級不符　");
+      selected?.setAttribute("aria-expanded","false");
+      detail.remove();
+      cmp.replaceChildren(heading,equipped);
+      if(selected===btn){selected=null;return}
+      selected=btn;
+      btn.setAttribute("aria-expanded","true");
+      detail.innerHTML=shadowWearDetail(item);
+      if(shadowAllowed(c,item.id))action(detail,"穿戴",item);
+      else detail.prepend("職業或等級不符　");
+      btn.after(detail);
+      cmp.append(shadowEnchantSummary(item,"候選裝備"));
+      btn.scrollIntoView({block:"nearest"});
     };list.append(btn);
   }
   return true;

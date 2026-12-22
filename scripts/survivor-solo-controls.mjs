@@ -274,9 +274,32 @@ function pursuitTarget(game, isRanged, hunt) {
 }
 
 export function bossWarningMargin(z,x,y){
-  if(!z.box)return Math.hypot(x-z.x,y-z.y)-z.r;
+  if(!z.box){
+    const dx=x-z.x,dy=y-z.y;
+    // Native warnings use a line origin, half-angle or inner radius (client id()).
+    if(z.kind==="line"){
+      const c=Math.cos(z.ang),s=Math.sin(z.ang),along=dx*c+dy*s;
+      return Math.max(-along,along-z.len,Math.abs(dy*c-dx*s)-z.w/2);
+    }
+    const d=Math.hypot(dx,dy);
+    if(z.kind==="ring")return Math.max(z.r0-d,d-z.r);
+    if(z.kind==="cone"){
+      const a=Math.atan2(dy,dx)-z.ang;
+      const side=(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))-z.half)*d;
+      // The caster's immediate surroundings are hit regardless of angle.
+      return Math.max(d-z.r,Math.min(d-16,side));
+    }
+    return d-z.r;
+  }
   const b=z.box,dx=Math.max(b.x0-x,x-b.x1),dy=Math.max(b.y0-y,y-b.y1);
   return dx>0&&dy>0?Math.hypot(dx,dy):Math.max(dx,dy);
+}
+export function soloWarningClear(game,x,y){
+  if(!game.survivorBossWarnings?.size)return true;
+  for(const z of game.survivorBossWarnings){
+    if(!z.cancelled&&!z.enemy.dead&&!z.enemy.removed&&bossWarningMargin(z,x,y)<16)return false;
+  }
+  return true;
 }
 // Follow the shortest walkable route out of the union of live warnings.
 // Cache only the first waypoint briefly. Replan when casts change or a wall blocks it.
@@ -474,8 +497,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     const tx = Math.max(center.x0, Math.min(center.x1, player.x + look * x));
     const ty = Math.max(center.y0, Math.min(center.y1, player.y + look * y));
     const [px, py] = game.walk?.resolve(player.x, player.y, tx, ty) ?? [tx, ty];
-    if(smart&&game.survivorBossWarnings?.size&&[...game.survivorBossWarnings].some(z=>
-      !z.cancelled&&!z.enemy.dead&&!z.enemy.removed&&bossWarningMargin(z,px,py)<16))continue;
+    if(smart&&!soloWarningClear(game,px,py))continue;
     if(smart&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
        Math.hypot(px-player.x-look*x,py-player.y-look*y)>1))continue;
     if ((px - player.x) * x + (py - player.y) * y >= look/2) return {x, y};

@@ -41,6 +41,7 @@ function survivorMoveSkill(game, x, y, amount) {
   const distance = Math.min(amount, length);
   const [px, py] = game.walk.resolveSwept(player.x, player.y,
     player.x + x * distance / length, player.y + y * distance / length);
+  if(!survivorSkillLandingSafe(game,px,py))return false;
   player.x = px;
   player.y = py;
 }

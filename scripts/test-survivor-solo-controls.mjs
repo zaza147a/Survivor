@@ -2,7 +2,35 @@ import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
 import {bindSoloControls,retryLootSnapshot,autoSellRunLoot} from "./survivor-solo-controls.mjs";
 import assert from "node:assert/strict";
-import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloSetChestBans, soloChestBans, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloSetChestBans, soloChestBans, soloMovement, soloWarningClear, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+
+test("smart landing waits for every overlapping warning to clear and respects the walking margin",()=>{
+  const circle={x:40,y:0,r:24,enemy:{}};
+  const rect={box:{x0:30,x1:60,y0:-16,y1:16},enemy:{}};
+  const game={survivorBossWarnings:new Set([circle,rect])};
+  assert.equal(soloWarningClear(game,40,0),false);
+  assert.equal(soloWarningClear(game,79,0),false);
+  assert.equal(soloWarningClear(game,80,0),true);
+  circle.cancelled=true;
+  assert.equal(soloWarningClear(game,40,0),false);
+  assert.equal(soloWarningClear(game,75,0),false);
+  assert.equal(soloWarningClear(game,76,0),true);
+  rect.enemy.dead=true;
+  assert.equal(soloWarningClear(game,40,0),true);
+  rect.enemy={removed:true};
+  assert.equal(soloWarningClear(game,40,0),true);
+});
+
+test("smart movement checks real ring, cone and angled line footprints",()=>{
+  const zone={enemy:{},kind:"ring",x:0,y:0,r0:64,r:128};
+  const game={survivorBossWarnings:new Set([zone])};
+  const safe=(x,y)=>soloWarningClear(game,x,y);
+  assert.ok(safe(0,0)&&!safe(49,0)&&!safe(120,0)&&safe(145,0));
+  Object.assign(zone,{kind:"cone",ang:Math.PI-.05,half:.3});
+  assert.ok(!safe(-85,-4)&&safe(80,0)&&!safe(19,0)&&safe(-180,0));
+  Object.assign(zone,{kind:"line",ang:Math.PI/4,len:160,w:40});
+  assert.ok(!safe(90,90)&&safe(80,-80)&&safe(-30,-30)&&safe(140,140));
+});
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));

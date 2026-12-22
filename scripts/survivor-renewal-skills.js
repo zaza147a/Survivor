@@ -1205,6 +1205,9 @@ function survivorSoulTarget(game,enemy){
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if(survivorAvoidWarnings(game)&&(weapon.id==="charge_attack"||skill.key==="NJ_KIRIKAGE"||weapon.id==="ro_tk_jumpkick")){
+    return game.priorityEnemies(32,reach).find(e=>survivorDashLanding(game,e,reach,false,24))??null;
+  }
   if(weapon.id==="soul_strike")return game.priorityEnemies(Infinity,reach).find(e=>survivorSoulTarget(game,e));
   if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickTarget(game,weapon);
@@ -2743,7 +2746,7 @@ function survivorBackStabLanding(game, target) {
   const y = target.y + Math.round(Math.sin(angle)) * 32;
   if (bounds && (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1)) return null;
   if (walk && (!walk.walkable(x, y) || !walk.lineClear(player.x, player.y, x, y))) return null;
-  return {x, y};
+  return survivorSkillLandingSafe(game,x,y)?{x,y}:null;
 }
 
 function survivorFinalStrike(game, weapon, target, rank, extraTargets=[]) {
@@ -2758,6 +2761,7 @@ function survivorFinalStrike(game, weapon, target, rank, extraTargets=[]) {
     const y = target.y + Math.round(Math.sin(direction)) * 64;
     if ((!bounds || (x >= bounds.x0 && x <= bounds.x1 && y >= bounds.y0 && y <= bounds.y1)) &&
         (!walk || (walk.walkable(x, y) && walk.lineClear(player.x, player.y, x, y)))) {
+      if(!survivorSkillLandingSafe(game,x,y))return false;
       Object.assign(player, {x, y});
     }
   }
@@ -2815,7 +2819,7 @@ function survivorShadowLeapLanding(game, target, reach) {
   const x = target.x - 32 * dx / distance, y = target.y - 32 * dy / distance;
   if (bounds && (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1)) return null;
   if (walk && (!walk.walkable(x, y) || !walk.lineClear(player.x, player.y, x, y))) return null;
-  return {x, y};
+  return survivorSkillLandingSafe(game,x,y)?{x,y}:null;
 }
 
 function survivorEndHiding(game) {
@@ -3587,6 +3591,7 @@ function survivorJumpKick(game,weapon,target,rank){
   const x=player.x+(len?dx/len*distance:0),y=player.y+(len?dy/len*distance:0);
   if(!weapon.survivorExtraTarget&&bounds&&(x<bounds.x0||x>bounds.x1||y<bounds.y0||y>bounds.y1))return false;
   if(!weapon.survivorExtraTarget&&walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
+  if(!weapon.survivorExtraTarget&&!survivorSkillLandingSafe(game,x,y))return false;
   // Check the final gap before moving or consuming Tumbling, even at melee range.
   if(walk?.lineClear&&!walk.lineClear(x,y,target.x,target.y))return false;
   const ratio=weapon.survivorJumpKickRatioOverride??survivorJumpKickRatio(game,rank),mod=weapon.mod(game);
@@ -3693,6 +3698,15 @@ function survivorTurnUndead(game,weapon,enemy,rank,random=Math.random){
   return true;
 }
 // Validate both the path and the final cell before charging or dealing damage.
+// Smart movement and instant skill relocation share the same warning margin.
+function survivorAvoidWarnings(game){
+  if(!game.survivorBossWarnings?.size||game.deterministic)return false;
+  const mode=game.towerRun?.mode??survivorUi?.preferences?.mode;
+  return mode==="hunt"||mode==="smart";
+}
+function survivorSkillLandingSafe(game,x,y){
+  return !survivorAvoidWarnings(game)||soloWarningClear(game,x,y);
+}
 function survivorDashLanding(game,target,reach,across=false,gap=32){
   const p=game.player,w=game.walk,b=game.bounds;
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return null;
@@ -3703,7 +3717,7 @@ function survivorDashLanding(game,target,reach,across=false,gap=32){
   if(b&&(x<b.x0||x>b.x1||y<b.y0||y>b.y1))return null;
   if(w?.lineClear&&(!w.lineClear(p.x,p.y,target.x,target.y)||!w.lineClear(p.x,p.y,x,y)))return null;
   if(w?.walkable&&!w.walkable(x,y))return null;
-  return {x,y};
+  return survivorSkillLandingSafe(game,x,y)?{x,y}:null;
 }
 function survivorInvestigate(game,weapon,target,rank){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time||Math.hypot(target.x-game.player.x,target.y-game.player.y)>64)return false;
@@ -3900,7 +3914,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if(!landing)return false;
     if(game.walk?.resolveSwept){
       const dx=landing.x-game.player.x,dy=landing.y-game.player.y;
-      if(dx||dy)survivorMoveSkill(game,dx,dy,Math.hypot(dx,dy));
+      if((dx||dy)&&survivorMoveSkill(game,dx,dy,Math.hypot(dx,dy))===false)return false;
     }else Object.assign(game.player,landing);
     if(skill.key==="NJ_KIRIKAGE")survivorEndHiding(game);
   }

@@ -2050,7 +2050,7 @@ function survivorUpperCast(g,w,s,aim){
   const dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy);
   for(let distance=Math.min(288,len-32);distance>0;distance-=32){
    const x=p.x+dx*distance/len,y=p.y+dy*distance/len;
-   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y)||!survivorSkillLandingSafe(g,x,y))continue;
    Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;else g.nightAimSpentAt=null;return true;
   }
   return false;
@@ -2240,7 +2240,7 @@ function survivorUpperCast(g,w,s,aim){
      const p=g.player,dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy);
      for(let dist=224;len&&dist>0;dist-=32){
       const x=p.x+dx*dist/len,y=p.y+dy*dist/len;
-      if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+      if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y)||!survivorSkillLandingSafe(g,x,y))continue;
       Object.assign(p,{x,y});break;
      }
     }
@@ -2310,6 +2310,7 @@ function upperPerformance(g,e,key,r,duration,random=ge){
   if(random()*100>=45+5*r-Math.floor((survivorOriginalMonster(e)?.Int??0)/10))return 0;
   if(g.walk?.lineClear&&!g.walk.lineClear(g.player.x,g.player.y,e.x,e.y))return 0;
   const {x,y}=g.player;
+  if(!survivorSkillLandingSafe(g,e.x,e.y))return 0;
   Object.assign(g.player,{x:e.x,y:e.y});
   Object.assign(e,{x,y});
   if(random()<.25)(g.survivorPlayerStatuses??={}).confusion=g.time+duration;
@@ -2363,7 +2364,7 @@ function upperNinjaMove(g,e){
  const target=p,dist=96;
  const x=target.x+dx*dist/len,y=target.y+dy*dist/len;
  if((!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,x,y))&&(!g.walk?.walkable||g.walk.walkable(x,y))){
-  Object.assign(p,{x,y});
+  if(survivorSkillLandingSafe(g,x,y))Object.assign(p,{x,y});
  }
  g.survivorHideSkill="hiding";
  g.hiddenUntil=g.time+2;
@@ -2524,7 +2525,7 @@ function fourSpecialCast(g,w,s,r,aim){
   const dx=g.fourDirection?.x??0,dy=g.fourDirection?.y??1;
   for(let i=7;i>0;i--){
    const x=p.x+32*i*dx*dir,y=p.y+32*i*dy*dir;
-   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y))continue;
+   if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y)||!survivorSkillLandingSafe(g,x,y))continue;
    Object.assign(p,{x,y});return true;
   }
   return false;

@@ -9,6 +9,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),"utf8");
 const rows=JSON.parse(read("survivor-upper.json"));
 const expected=JSON.parse(read("survivor-upper-reference.json"));
 const helpers={
+ survivorSkillLandingSafe:()=>true, // damage fixtures have no active warnings
  survivorRenewal:Object.fromEntries(Object.values(rows).map(s=>[s.id,s])),
  re:{},survivorBaseSkillRank:(_,w)=>w.rank,survivorAreaScale:()=>1,
  ge:()=>0, // force the three-hit calculator variant of Frenzy Shot
