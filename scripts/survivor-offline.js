@@ -12,13 +12,43 @@ function survivorRecordDrop(game,id){
   group.counts[id]=(group.counts[id]??0)+1;
 }
 
+// Equal shares of the three solo axes. Clamp saved and legacy values too.
+function survivorDifficultyFactor(d){
+  if(!d)return 1;
+  const part=(v,span)=>Number.isFinite(v)?Math.max(0,Math.min(1,(v-1)/span)):0;
+  return 1+(part(d.damage,.75)+part(d.hp,1.5)+part(d.speed,.75))/3;
+}
+function survivorRewardFactor(game){
+  return game.script?.survivorExpedition?.sourceId&&!game.script.fixedRewards
+    ?survivorDifficultyFactor(game.difficulty):1;
+}
 // Only maps with no saleable ordinary drops. The built-client test audits this list.
 const survivorZenyMaps=new Set([...Array.from({length:10},(_,i)=>"bio_adv_"+(51+i)),"bl_depth2","shadow_only","jor_back3","jor_dun01","jor_dun02",
   "jor_back4","jor_raise1","jor_back5","jor_back6","jor_twice","jor_root1","jor_root2","jor_maze","jor_ab01","jor_root3","jor_tmple1","jor_tmple2","ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet","mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1"]);
+// Keep one integral, not a kill history. A stat change closes the previous
+// interval without paying it out. Never multiply income that was already paid.
+function survivorZenyBonus(clock,seconds){
+  if(!clock)return 0;
+  const bonus=clock.accrued+Math.max(0,Math.min(600,seconds)-clock.since)*clock.perSecond;
+  return Number.isFinite(bonus)&&bonus>=0?bonus:0;
+}
+function survivorTrackZeny(game){
+  if(!survivorZenyMaps.has(game.script?.survivorExpedition?.sourceId)||
+     game.script.survivorExpeditionVersion!==1||game.coop||game.replayMoves||game.serverDrops)return;
+  const mult=game.stats.zenyMult;
+  const perSecond=Number.isFinite(mult)?2500*Math.max(0,mult-1):0;
+  const prev=game.survivorZenyClock;
+  if(perSecond===(prev?.perSecond??0))return;
+  const now=game.scriptSecs();
+  if(!Number.isFinite(now))return;
+  const since=Math.max(0,Math.min(600,now));
+  game.survivorZenyClock={since,perSecond,accrued:survivorZenyBonus(prev,since)};
+}
 function survivorMapZenyFloor(game,sourceId,seconds){
   if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
   // Gross income survives chest purchases and checkpoint restores.
-  const target=Math.min(600,Math.max(1,Math.floor(seconds)))*2500;
+  const elapsed=Math.min(600,Math.max(0,Math.floor(seconds)));
+  const target=Math.round((Math.max(1,elapsed)*2500+survivorZenyBonus(game.survivorZenyClock,elapsed))*survivorRewardFactor(game));
   survivorEarnZeny(game,target-runZenyIncome(game));
 }
 
@@ -42,6 +72,8 @@ function survivorOfflineTemplate(g,id){
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
     killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
     baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls,
+    // Base/Job already include difficulty. Only rerolled loot and income need it.
+    difficulty:g.script.fixedRewards?undefined:g.difficulty,survivorZenyClock:g.survivorZenyClock,
     equipmentIds,cardSpecial,t3Loot:g.t3Loot,classId:g.classDef.id};
 }
 
@@ -103,7 +135,7 @@ async function survivorStartOffline(template){
 // Use the same drop, item grade, affix and collection functions as a live run.
 function survivorOfflineRun(t,capsuleBuffs,offlineRandom=Math.random){
   const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
-  const g={offlineRandom,script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
+  const g={offlineRandom,difficulty:t.difficulty,survivorZenyClock:t.survivorZenyClock,script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
     runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
     itemLevel:Is.prototype.itemLevel,itemTier:Is.prototype.itemTier};
   for(const group of t.rolls){

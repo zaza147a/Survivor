@@ -43,7 +43,13 @@ export function settleMvpCards(progress,bosses,cards){
   return {next,guaranteed};
 }
 export const equipmentDropRate=rate=>Math.min(10000,Math.max(0,rate??0)*10);
-export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,dropBonus=0,artifactDrop=0,capsuleFactor=1}={}){
+// Only ordinary equipment and non-MVP cards use the challenge multiplier.
+export function difficultyDrop(monster,drop,item){
+  if(monster.BlackFlame||drop.Yorscalp||drop.Apostle)return false;
+  if(item?.category==="card")return !monster.Modes?.Mvp;
+  return item?.category==="equipment"&&drop.Rate>0&&equipmentDropRate(drop.Rate)<10000;
+}
+export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,dropBonus=0,artifactDrop=0,capsuleFactor=1,difficultyFactor=1}={}){
   const out={zeny:0,equipment:[],cards:[],materials:[],unresolved:[]};
   const mvp=monster.Modes?.Mvp===true;
   // One pool roll per defeat. Its rate is already the in-game rate.
@@ -52,7 +58,7 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
   const pool=weapons??monster.MinePlans;
   if(pool?.length){
     const bonus=Math.min(2,Math.max(0,dropBonus)+Math.max(0,artifactDrop));
-    if(rng()<.005*capsuleFactor*(1+bonus)){
+    if(rng()<.005*capsuleFactor*(1+bonus)*(weapons?difficultyFactor:1)){
       const key=pool[Math.floor(rng()*pool.length)];
       (weapons?out.equipment:out.materials).push(key);
     }
@@ -70,6 +76,7 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
     if(item.category==="equipment"||item.category==="card"){
       const bonus=Number.isFinite(dropBonus)?Math.max(0,dropBonus):0;
       const artifact=Number.isFinite(artifactDrop)?Math.max(0,artifactDrop):0;
+      if(difficultyDrop(monster,drop,item))rate*=difficultyFactor;
       rate=Math.min(10000,rate*capsuleFactor*(1+Math.min(2,Math.round((bonus+artifact)*10000)/10000)));
     }
     if(rng()>=rate/10000)continue;

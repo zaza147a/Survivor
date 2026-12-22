@@ -397,6 +397,7 @@ function survivorAdaptExpedition(base,region,options){
       next.survivorExpedition.raid=true;
       next.bosses=route.bosses.map(id=>({id,t:route.bossOnly?0:600}));
     }
+    next.fixedRewards=survivorFixedRewards(options.sourceId,next.survivorSourcePlan.monsters,route,options.finalId);
     const map="terrain/"+options.sourceId;
     return {...next,map,start:re.maps.get(map).start};
   }
@@ -424,7 +425,7 @@ function survivorChooseWaveMonster(game,pool){
 
     source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
-    source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
+    source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.survivorZenyClock=e.survivorZenyClock,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
     shadow = json.loads((ROOT / "scripts/survivor-shadow.json").read_text(encoding="utf8"))
     raid["materials"].update({k:v["name"] for k,v in shadow.items()})
     raid["materials"]["1001253"]="影子附魔能源石"
@@ -542,7 +543,7 @@ function survivorChooseWaveMonster(game,pool){
             item["npcSell"] = 1
     source = replace_once(source, 'ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),', '')
     source = "const survivorRecoveryGroup=" + json.dumps(drop_data["recoveryGroup"]) + ";\n" + source
-    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop,mvpCardLimit,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,difficultyDrop,rollRenewalDrops,renewalHuntingSpearDrop,mvpCardLimit,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
@@ -1717,7 +1718,7 @@ function survivorMonsterExperience(game,enemy){
   const base=original?.BaseExp??enemy.def.exp;
   const job=original?.JobExp??enemy.def.jobExp??base*NL;
   const {level,jobLevel}=game.charExp;
-  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0,expeditionExpRate*(game.capsuleBuffs?.exp?2:1));
+  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0,expeditionExpRate*survivorRewardFactor(game),game.capsuleBuffs?.exp?2:1);
   if(level!==game.charExp.level||jobLevel!==game.charExp.jobLevel)game.recomputeStats?.();
 }
 function survivorOpenMapCardId(nativeId){
@@ -1743,7 +1744,7 @@ function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
     if(prize)(game.raidDrops??=[]).push(prize);
     if(rng()<.001)(game.raidDrops??=[]).push(1001253);
   }
-  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop,capsuleFactor:capsuleDropFactor(game.capsuleBuffs)});
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,difficultyFactor:survivorRewardFactor(game),dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop,capsuleFactor:capsuleDropFactor(game.capsuleBuffs)});
   if(drops.materials.length&&(monster.MinePlans||enemy.def.id.startsWith("raid_"))){
     for(const id of drops.materials)if(survivorRaidMaterials[id])(game.raidDrops??=[]).push(id);
   }
@@ -2762,7 +2763,7 @@ function survivorOriginalMvpBrain(enemy){
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.ingridNext=4*(Math.floor(this.time/4)+1),this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorMeal:this.loadout?.survivorMeal,survivorMealChoice:this.loadout?.survivorMealChoice,survivorRolls:this.survivorRolls,raidDrops:this.raidDrops,bearTick:this.bearTick,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{spirit:this.survivorElementalSpirit,integration:this.survivorIntegration,fist:this.survivorFist,shape:this.survivorShape,crest:this.survivorCrest,enemyCrest:this.survivorEnemyCrest,fragment:this.survivorFragment,mado:this.survivorMado,wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorMeal:this.loadout?.survivorMeal,survivorMealChoice:this.loadout?.survivorMealChoice,survivorRolls:this.survivorRolls,survivorZenyClock:this.survivorZenyClock,raidDrops:this.raidDrops,bearTick:this.bearTick,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{spirit:this.survivorElementalSpirit,integration:this.survivorIntegration,fist:this.survivorFist,shape:this.survivorShape,crest:this.survivorCrest,enemyCrest:this.survivorEnemyCrest,fragment:this.survivorFragment,mado:this.survivorMado,wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -3515,6 +3516,10 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = replace_once(source, 'const IK="/splash/geffen.jpg",RK="/splash/geffen-mask.svg"',
                           'const IK="./splash/geffen.jpg",RK="./splash/geffen-mask.svg"')
 
+    source = replace_once(source, 'this.difficulty=Sn(e,!this.coop),', 'this.difficulty=Sn(this.script.fixedRewards?{...e,...An}:e,!this.coop),')
+    source = replace_once(source, 'const m=n*L7*this.stats.zenyMult;', 'const m=n*L7*this.stats.zenyMult*survivorRewardFactor(this);')
+    # Capture the precise script time of a chest choice, even between kills.
+    source = replace_once(source, 'Mj(t.discovery),this.stats=t,', 'Mj(t.discovery),this.stats=t,survivorTrackZeny(this),')
     # Record income at collection. Chest debits and refunds only move the spendable balance.
     source = replace_once(source, 'case"zeny":this.zeny+=e.value,', 'case"zeny":survivorEarnZeny(this,e.value),')
     source = replace_once(source, 'zeny:this.zeny+(n?this.openingCost:0),', 'zeny:this.zeny+(n?this.openingCost:0),survivorEarnedZeny:this.survivorEarnedZeny??this.zeny,')

@@ -1477,6 +1477,37 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
     ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
+// Preview and actual entry use the same monster set, including the chosen final.
+function survivorFixedRewards(mapId,monsters,raid,finalId){
+  const ids=raid?.bossOnly?[]:monsters.map(row=>row.id);
+  ids.push(...(raid?.bosses??[finalId]));
+  return !ids.some(id=>{
+    const m=survivorMapLootMonster(survivorMonsterCatalog[survivorMonsterMapping[id]],mapId);
+    if(!m||m.BlackFlame)return false;
+    if((m.MineWeapons??m.FrontierWeapons??m.DepthWeapons)?.length)return true;
+    return [...(m.Drops??[]),...(m.Modes?.Mvp?m.MvpDrops??[]:[])].some(drop=>
+      difficultyDrop(m,drop,survivorOriginalDropItems[drop.Item]));
+  });
+}
+function survivorDifficultyPanel(dialog){
+  const sliders=dialog.querySelector(".diff-sliders");
+  if(!sliders)return ()=>{};
+  const note=document.createElement("small");
+  note.className="diff-note";
+  note.setAttribute("aria-live","polite");
+  sliders.after(note);
+  function refresh(){
+    const d=Object.fromEntries([...sliders.querySelectorAll("input[data-key]")].map(el=>[el.dataset.key,Number(el.value)]));
+    const bonus=Number(((survivorDifficultyFactor(d)-1)*100).toFixed(2));
+    note.textContent="難度收益 +"+bonus+"% · Base／Job 經驗、Zeny（含保底）、一般卡裝。敵人傷害、血量、速度各占 ⅓，上限 +100%。MVP 卡及固定掉率不變。";
+  }
+  sliders.addEventListener("input",refresh);
+  return fixed=>{
+    sliders.style.display=fixed?"none":"";
+    note.style.display=fixed?"none":"";
+    if(!fixed)refresh();
+  };
+}
 function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
@@ -1491,8 +1522,10 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   atlas.className="solo-atlas";
   const dropRow=document.createElement("div");
   dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
+  const difficultyPanel=survivorDifficultyPanel(dialog);
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
+    difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
     if(source.raid){
       dropRow.innerHTML="<strong>"+(source.raid.material===980099?"每層擊敗 MVP 獲得 1 顆 MVP 轉蛋":"每 3 隻王獲得 1 顆轉蛋，王卡無保底")+" · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons(source.raid.bossOnly?source.mvps:[...source.monsters.map(r=>r.id),...source.mvps]);
       return;
