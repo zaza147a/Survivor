@@ -491,7 +491,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
   if (skill.kind==="elementField"){
     const r=survivorFieldRank(rank), bonus=[10,14,17,19,20][r-1];
-    const text=id==="volcano"?"火屬性傷害增加"+bonus+"％、ATK/MATK增加"+(5+5*r)+"點":id==="deluge"?"水屬性傷害增加"+bonus+"％、最大HP增加"+[5,9,12,14,15][r-1]+"％":id==="ro_sa_violentgale"?"風屬性傷害增加"+bonus+"％、迴避增加"+3*r+"點":"範圍技能承傷降低"+5*r+"％";
+    const text=id==="volcano"?"火屬性魔法傷害增加"+bonus+"％、ATK/MATK增加"+(5+5*r)+"點":id==="deluge"?"水屬性魔法傷害增加"+bonus+"％、最大HP增加"+[5,9,12,14,15][r-1]+"％":id==="ro_sa_violentgale"?"風屬性魔法傷害增加"+bonus+"％、迴避增加"+3*r+"點":"範圍技能承傷降低"+5*r+"％";
     return text+"。自身切換增益，整場有效，四領域互斥。";
   }
   if (skill.kind==="dispell") return "以"+(50+10*rank)+"％機率解除一般怪物的可辨識護盾增益，不影響首領。";
@@ -1922,9 +1922,12 @@ function survivorApplyWeaponEndow(game, weapon, rank) {
 
 const survivorFieldElements = Object.freeze({volcano:"fire",deluge:"water",ro_sa_violentgale:"wind",ro_sa_landprotector:null});
 function survivorFieldRank(rank){return Math.min(5,Math.max(1,Math.floor(rank)||1));}
-function survivorFieldDamageMultiplier(stats, element, fixed=false){
+function survivorElementMagicBonus(stats, element, fixed=false){
   const field=stats.ext?.renewalField;
-  return !fixed&&field&&survivorFieldElements[field.id]&&String(element??"").toLowerCase()===survivorFieldElements[field.id] ? 1+[.10,.14,.17,.19,.20][field.rank-1] : 1;
+  if(fixed)return 0;
+  const key=String(element??"").toLowerCase(),holy=stats.ext?.upper?.holy;
+  if(holy&&key==="holy")return 5+2*holy;
+  return field&&key===survivorFieldElements[field.id]?[10,14,17,19,20][field.rank-1]:0;
 }
 function survivorFieldAreaMultiplier(stats, area){
   const field=stats.ext?.renewalField;
@@ -3052,7 +3055,7 @@ function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
   const attack=Math.max(1,game.stats.atkRanged??game.stats.atk),bonus=survivorGunslingerAttackBonus(game,enemy);
   const damage=(attack+bonus)*multiplier;
   game.damageEnemy(enemy, Math.round(damage * (1 + mod.dmg)), {
-    ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"ranged", ...(!bonus?survivorWeaponSkillComponents(game,attack,true):{}),
+    ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"ranged", survivorRatioBase:attack+bonus,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{}),
     afterHit: (_battle, target, dealt) => {
       if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp -= survivorRaidDamage(target,target.hp-1,game);
     },
@@ -3098,7 +3101,7 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
       const chance = survivorDesperadoChance(Math.floor((enemy.x-x)/cell+.5), Math.floor((enemy.y-y)/cell+.5));
       if (chance <= 0 || random() >= chance) continue;
       const bonus = survivorGunslingerAttackBonus(game, enemy);
-      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,survivorRatioBase:attack+bonus,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
     }
   };
   const fx=survivorRenewalImpactFx[weapon.id];
@@ -3150,7 +3153,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
     armed=false;
     for (const enemy of targets) {
       const bonus = survivorGunslingerAttackBonus(game, enemy);
-      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,survivorRatioBase:attack+bonus,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
       if (element === "poison") survivorEnvenomPoison(game, enemy, rank, Math.random, {chance: .5, duration: statusSeconds(3), source: weapon.id});
     }
     coffeePlayImpact(game, {x,y}, survivorRenewalImpactFx[weapon.id]);
@@ -4056,7 +4059,10 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
       // Carry the base ATK split that produced this hit. Extra-damage and
       // dual-wield cases keep their existing settlement until source-audited.
-      if(weaponAttack&&(!extra||shield)&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
+      if(weaponAttack){
+        hit.survivorRatioBase=base+gunBonus;
+        if((!extra||shield)&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
+      }
       if(skill.magic===true&&!extra&&!gunBonus)Object.assign(hit,survivorMagicComponents(multiplier,mod.dmg));
       const settle=()=>game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if(signedHits<0)survivorDisplaySplitHit(game,hits,settle);

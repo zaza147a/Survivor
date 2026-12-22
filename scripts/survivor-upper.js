@@ -210,6 +210,18 @@ const upperPrerequisites={
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 // twRO 5002 / 5328, 2026-12-20. Percentage points in the long-range physical pool.
 const upperUnlimitRates=[0,150,200,250,300,350];
+// TWRO percentages added to the skill's base ratio, before equipment skill damage.
+function survivorPhysicalRatioBonus(ext){
+ const x=ext.upper;
+ return 2*(ext.sight??0)+20*(x?.overMax??0)+(x?.heatBarrel?60+20*x.heatBarrel:0);
+}
+function survivorNoboruRangeBonus(ext){
+ return 30*(ext.upper?.noboru??0);
+}
+function survivorSymphonySkillBonus(ext,key){
+ if(!ext.upper?.mystic||!["TR_ROSEBLOSSOM","TR_RHYTHMSHOOTING","TR_SOUNDBLEND"].includes(key))return 0;
+ return 100;
+}
 function upperRangedBonus(ext){
  const x=ext?.upper;
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
@@ -329,7 +341,7 @@ function upperEffectText(k,r){
   "毀滅颶風和水晶波爆擴大範圍，颶風 -20%，震裂術集中落點，萬紫千紅追加爆炸。"][r],
  WL_RADIUS:"指定咒術士魔法射程 +"+r+" 格。適用的三轉魔法固定詠唱減少 "+5*r+"% 加上 (INT + Base Lv) ÷ 15 取整數的百分比，與其他固定詠唱減免取較高值。",
  WL_TELEKINESIS_INTENSE:"念屬性魔法傷害 +"+40*r+"%，變動詠唱 -"+10*r+"%，未開放 SP 消耗",
- AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r+"，魔法傷害 +"+r+"%",
+ AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r,
  SR_CRESCENTELBOW:"受近距離物理攻擊時，觸發率 "+(50+5*r)+"% 加 Job Lv. 的一半。依敵人目前 HP、自身等級、ATK 與來襲傷害反擊一次，擊退 7 格，自身另受反擊傷害的 10%",
  SR_LIGHTNINGWALK:"受遠距離非魔法攻擊時，觸發率 "+(40+5*r)+"% 加 Job Lv. 的一半。迴避一次並移到攻擊者身前，受地形限制",
  SR_GENTLETOUCH_CURE:"恢復 "+120*r+" + 最大 HP 的 "+r+"%，依技能等級、DEX 與 Base Lv. 機率解除石化、冰凍、暈眩、中毒、沉默、黑暗與幻覺",
@@ -360,7 +372,7 @@ function upperEffectText(k,r){
  KO_GENWAKU:"與魔物換位，有機率混亂",OB_AKAITSUKI:"將目標治療轉為傷害",SS_AKUMUKESU:"消除範圍內敵人的惡夢",
  KO_LEFT:"雙持短劍時左手傷害 "+(50+10*r)+"%",
  KO_RIGHT:"雙持短劍時右手傷害 "+(70+10*r)+"%",
- TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏戰波。",
+ TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印技能增傷 +100%，與裝備技能增傷相加。對魚貝與人形的物理及魔法種族增傷 +50%。強化節奏戰波。",
  TR_KVASIR_SONATA:"攜帶時，普隆德拉進行曲、暮色小夜曲、音樂劇插曲的能力加成與葛帔尼亞夜曲、礦工狂想曲的減抗加倍。移速不加倍。",
  TR_PRON_MARCH:upperSongText("P.ATK +",3*r),
  TR_MUSICAL_INTERLUDE:upperSongText("RES +",5+5*r),
@@ -368,7 +380,7 @@ function upperEffectText(k,r){
  WM_FRIGG_SONG:"最大 HP +"+5*r+"%，每秒回復 "+(80+20*r)+" HP",
  WM_DANCE_WITH_WUG:"攻速 +"+5*r+"%，固定詠唱時間 -"+(20+10*r)+"%",
  WM_LERADS_DEW:"最大 HP 增加 "+(2+3*r)+"%，另依課程每級 +3%，額外最多 +25%",
- HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞、渦輪風刃 +120%，巨型音速投擲、高階怒爆 +100%，螺旋擊刺Max +130%。",
+ HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞、渦輪風刃 +120%，巨型音速投擲、高階怒爆 +100%，螺旋擊刺Max +100%。",
  HN_RULEBREAK:"隕石術猛擊與地面重力 +50%，雷鳴術風暴、新霜凍術與地獄毀滅 +70%，念力連擊攻擊 +40%。",
  NV_BREAKTHROUGH:"最大 HP +"+(350*r+(r>=5?250:0))+"，ATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
  NV_TRANSCENDENCE:"最大 HP +"+(350*r+(r>=5?250:0))+"，MATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
@@ -820,9 +832,10 @@ function survivorUpperDerived(stats,ctx){
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
  if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
- if(x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
+ if(x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
+  if(x.mystic)for(const race of ["fish","demihuman"]){boost("damageRace",race,50);boost("magicDamageRace",race,50)}
   if(x.magicBook&&w==="Book")for(const element of spiritElements)boost("magicDamageElement",element,x.magicBook);
   if(x.fidus||x.basilica)boost("magicAttackElement","holy",Math.floor((x.fidus??0)*1.5)+3*(x.basilica??0));
   if(x.basilica)for(const e of ["dark","undead"])boost("damageElement",e,5*x.basilica);
@@ -1082,11 +1095,7 @@ function upperOutgoing(g,e,h,amount){
  if(e.deepSleepUntil>g.time)amount*=1.5;
  if(h.src==="desperado"&&g.fallenUntil>g.time)amount*=2;
  if(e.upperEffects?.PF_SPIDERWEB?.until>g.time&&h.element?.toLowerCase()==="fire"){amount*=2;delete e.upperEffects.PF_SPIDERWEB}
- if(h.survivorAttackKind==="weapon"||h.src===g.basicAttack){
-  const buff=g.stats.ext?.upper;
-  if(buff?.heatBarrel)amount*=1.6+.2*buff.heatBarrel;
-  if(buff?.overMax)amount*=1+.2*buff.overMax;
- }
+ if(h.src&&h.src===g.basicAttack&&!h.part&&!h.survivorSecondary)amount*=1+survivorPhysicalRatioBonus(g.stats.ext)/100;
  if(g.stats.ext?.newPoison&&survivorCoatedMelee(g,h))amount+=Math.floor(amount*.1);
  if(g.survivorRunes&&h.src===g.basicAttack&&survivorCoatedMelee(g,h))amount=survivorRuneBasic(g,amount);
  const x=g.stats.ext?.upper,k=survivorRenewal[h.src]?.key??"";
@@ -1094,12 +1103,10 @@ function upperOutgoing(g,e,h,amount){
   const w=g.stats.ext.renewalLoadout?.weaponType,m=survivorOriginalMonster(e);
   if(h.survivorAttackKind==="magic"){
    if(x.humming)amount*=1+(4*x.humming+Math.min(15,3*(x.lesson??0)))/100;
-   if(w==="2hStaff"&&x.staffMastery)amount*=1+x.staffMastery/100;
    if(x.telekinesis&&h.element?.toLowerCase()==="ghost")amount*=1+.4*x.telekinesis;
   }
   const basic=h.src===g.basicAttack&&!h.part&&!h.survivorSecondary,physical=h.survivorAttackKind==="weapon"||basic;
   if(physical){
-   if(x.noboru)amount*=1+.30*x.noboru;
    if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
    if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))amount+=x.ranger;
    if(x.fang&&["RA_WUGBITE","RA_WUGSTRIKE","RA_WUGDASH"].includes(k))amount+=x.fang;
@@ -1110,8 +1117,6 @@ function upperOutgoing(g,e,h,amount){
      amount+=Math.max(0,Math.floor((100+20*x.blade)*upperLevel(g)/150)+g.stats.int+g.stats.matk-def.hardMdef-def.softMdef);
     }
    }
-  }else if(h.survivorAttackKind==="magic"){
-   if(x.holy&&h.element==="holy")amount*=1+(5+2*x.holy)/100;
   }
   if(x.gale&&k==="WH_CRESCIVE_BOLT")amount*=1.2;
   if(x.gale&&["WH_GALESTORM","WH_CRESCIVE_BOLT"].includes(k)&&["Brute","Fish"].includes(m?.Race))amount*=1.5;
@@ -1666,12 +1671,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
     if(climax===4)ratio*=index?2.5:.5;
    }
    if(stats.ext.upper?.mystic){
-    if(["TR_ROSEBLOSSOM","TR_RHYTHMSHOOTING","TR_SOUNDBLEND"].includes(k))ratio*= ["Fish","DemiHuman"].includes(survivorOriginalMonster(e)?.Race)?3:2;
     if(k==="TR_RHYTHMICAL_WAVE")ratio=upperRatio(g,s,r,[450,4650],undefined,true);
    }
    if(k.startsWith("HN_")){
     // rAthena #10131, battle.cpp SC_BREAKINGLIMIT (kRO 285).
-    if(stats.ext.upper?.breakingLimit)ratio*=({HN_WIND_CUTTER_TURBO:2.2,HN_HIGH_MAGNUM_BREAK:2,HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
+    if(stats.ext.upper?.breakingLimit)ratio*=({HN_WIND_CUTTER_TURBO:2.2,HN_HIGH_MAGNUM_BREAK:2,HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2})[k]??1;
     if(stats.ext.upper?.ruleBreak)ratio*=({HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})[k]??1;
    }
    if(e.nightmareUntil>g.time&&["SS_HITOUAKUMU","SS_KAGEAKUMU","SS_ANKOKURYUUAKUMU"].includes(k))ratio*=1.5;
@@ -2319,7 +2323,7 @@ const fourNotes={
  WS_MELTDOWN:r=>"物理命中有 "+r+"% 機率破壞武器、"+(7*r/10)+"% 機率破壞防具。免疫目標除外。",
  WS_CARTBOOST:()=>"移動延遲 -20%，可使用手推車終結技。",
  WS_CARTTERMINATION:r=>"需要手推車加速。固定滿載 8,000，ATK "+Math.floor(8000/(16-r))+"%，"+5*r+"% 機率暈眩，免扣 Zeny。",
- WS_OVERTHRUSTMAX:r=>"物理攻擊 +"+20*r+"%，取代一般凶砍。",
+ WS_OVERTHRUSTMAX:r=>"普攻傷害 +"+20*r+"%，物理技能倍率增加 "+20*r+" 個百分點，取代一般凶砍。",
  NC_ACCELERATION:()=>"機甲啟動時移動延遲 -25%。",NC_HOVERING:()=>"機甲啟動時移動延遲 -10%，不會與機甲加速的移速加成疊加。",
  NC_F_SIDESLIDE:()=>"手動操作，機甲向前滑行 7 格。",NC_B_SIDESLIDE:()=>"手動操作，機甲向後滑行 7 格。",
  NC_SHAPESHIFT:()=>"機甲啟動時可切換鎧甲屬性，依已學等級開放火、地、風、水。",
@@ -2335,7 +2339,7 @@ const fourNotes={
  RL_QD_SHOT:()=>"連鎖動作後 1.5 秒內追擊目標及附近被標記的敵人，依職業等級增加段數。",
  RL_P_ALTER:r=>"按 10 枚硬幣常駐，免消耗。ATK +100，護盾為最大 HP "+5*r+"%，與加速子彈、瘋狂凱斯樂互斥。",
  RL_FALLEN_ANGEL:()=>"向目標移動最多 9 格，2 秒內亡命之徒傷害翻倍。",
- RL_HEAT_BARREL:r=>"按 10 枚硬幣常駐，免消耗。固定詠唱 -50%，ATK +"+(60+20*r)+"%，ASPD +"+r+"，命中 -"+(25+5*r)+"。與白金祭壇、瘋狂凱斯樂互斥。",
+ RL_HEAT_BARREL:r=>"按 10 枚硬幣常駐，免消耗。固定詠唱 -50%，普攻傷害 +"+(60+20*r)+"%，物理技能倍率增加 "+(60+20*r)+" 個百分點，ASPD +"+r+"，命中 -"+(25+5*r)+"。與白金祭壇、瘋狂凱斯樂互斥。",
  RL_AM_BLAST:r=>"ATK "+(3500+300*r)+"%，機率使無屬性傷害提高 "+10*r+"%。",
  RL_SLUGSHOT:r=>"ATK "+1200*r+"% × 體型倍率（小 2、中 3、大 4），超過 3 格逐格減少命中。",
  SA_CASTCANCEL:()=>"手動中斷正在詠唱的技能，沒有 SP 消耗。",

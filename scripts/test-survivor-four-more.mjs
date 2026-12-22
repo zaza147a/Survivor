@@ -23,7 +23,7 @@ const ctx={
  survivorBuffBlocksRefresh:()=>false,survivorBaseSkillRank:(_,w)=>w.rank,
  survivorStarComfortStats:()=>{},survivorSelfSongStats:()=>{},
  survivorUpperData:data,survivorRenewal:Object.fromEntries(Object.values(data).map(s=>[s.id,s])),
- survivorOriginalMonster:e=>e,survivorEnemyStatusImmune:()=>false,ge:()=>0,
+ survivorPhysicalRanged:id=>id==="gun",survivorOriginalMonster:e=>e,survivorEnemyStatusImmune:()=>false,ge:()=>0,
  survivorRenewalValue:(v,r)=>Array.isArray(v)?v[r-1]:v??0
 };
 const api=runInNewContext(read("survivor-upper.js")+"\n"+
@@ -32,7 +32,7 @@ const api=runInNewContext(read("survivor-upper.js")+"\n"+
  slice("function survivorEffectiveMonsterStats","function survivorEffectiveMonster(")+
  slice("function survivorElementOptions","function survivorRestoreAttackElements")+"\n"+
  slice("const survivorSongGroups","function survivorSupportSelection")+
- "\n;({survivorRenewalStats,survivorFixedCastMs,survivorEffectiveMonsterStats,survivorUpperReady,frontierAfterCast,fourSpecialCast,fourEnemyCrest,upperOutgoing,upperIncoming,upperDebuff,survivorSelectAttackElement,survivorResolveSongs,survivorUpperDescription})",ctx);
+ "\n;({survivorPhysicalRatioBonus,survivorNoboruRangeBonus,survivorSymphonySkillBonus,survivorRenewalStats,survivorFixedCastMs,survivorEffectiveMonsterStats,survivorUpperReady,frontierAfterCast,fourSpecialCast,fourEnemyCrest,upperOutgoing,upperIncoming,upperDebuff,survivorSelectAttackElement,survivorResolveSongs,survivorUpperDescription})",ctx);
 for(const [id,cast,target,key,rate] of [[810000,"RL_C_MARKER","RL_HAMMER_OF_GOD","RL_HAMMER_OF_GOD",25],[820000,"RL_SLUGSHOT","RL_S_STORM","RL_SLUGSHOT",25],[830001,"RL_FIRE_RAIN","RL_R_TRIP","RL_FIRE_RAIN",15]]){
  test("Renewal gun refinement and triggered bonus "+id,()=>{
   assert.equal(gear(id,6).skills[key],10);
@@ -65,6 +65,22 @@ test("independent learned crest ranks, ground coverage, expiry and saved options
  assert.equal(prefs.sage.crest,"water2");assert.equal(prefs.sage.enemyCrest,"wind1");
  assert.equal(prefs.sage.shape,"earth");assert.equal(prefs.bad.crest,undefined);
 });
+test("TWRO ratio points, range and equipment skill bonuses are separate",()=>{
+ const g={time:1,basicAttack:"gun",stats:{ext:{upper:{},renewalLoadout:{weaponType:"2hStaff"}}}};
+ for(const [ext,points] of [[{sight:10},20],[{upper:{heatBarrel:5}},160],[{upper:{overMax:5}},100]]){
+   assert.equal(api.survivorPhysicalRatioBonus(ext),points);
+   assert.equal(api.survivorPhysicalRatioBonus({}),0);
+ }
+ const ext=g.stats.ext;
+ ext.upper={mystic:1,noboru:5,staffMastery:10,holy:5,gale:1};
+ assert.equal(api.survivorNoboruRangeBonus(ext),150);
+ for(const key of ["TR_RHYTHMSHOOTING","TR_ROSEBLOSSOM","TR_SOUNDBLEND"]){
+   assert.equal(api.survivorSymphonySkillBonus(ext,key),100);
+ }
+ assert.equal(api.survivorSymphonySkillBonus(ext,"TR_FUGUE_DES_FLECHES"),0);
+ assert.equal(api.upperOutgoing(g,{}, {src:"spell",element:"holy",survivorAttackKind:"magic"},100),100);
+ assert.equal(api.upperOutgoing(g,{}, {src:"ro_wh_crescive_bolt",survivorAttackKind:"weapon"},100),120);
+});
 test("entry exclusions, physical buff channels, web ignition",()=>{
  const ranks={ro_rl_p_alter:5,madness_canceller:1,ro_rl_heat_barrel:5,ro_so_firewalk:1,ro_so_electricwalk:2};
  assert.deepEqual(Object.keys(api.survivorResolveSongs(ranks).active),["ro_rl_p_alter","ro_so_firewalk"]);
@@ -73,7 +89,8 @@ test("entry exclusions, physical buff channels, web ignition",()=>{
  const hit={src:"skill",element:"fire",survivorAttackKind:"magic"};
  assert.equal(api.upperOutgoing(g,e,hit,100),200);
  assert.equal(api.upperOutgoing(g,e,hit,100),100);
- assert.equal(api.upperOutgoing(g,e,{...hit,survivorAttackKind:"weapon"},100),260);
+ assert.equal(api.upperOutgoing(g,e,{...hit,survivorAttackKind:"weapon"},100),100);
+ assert.equal(api.upperOutgoing(g,e,{src:"gun"},100),260);
  g.stats.ext.upper={neutralBarrier:3};
  for(const on of [true,false]){
   g.stats.ext.madoActive=on;

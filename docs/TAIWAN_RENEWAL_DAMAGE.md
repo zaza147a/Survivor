@@ -67,3 +67,13 @@
 - D 站台服文字 GC_DARKCROW 給出每級 100% 直接傷害和 20 秒傷口。段數另採專案固定版 db/re/skill_db.yml 正 HitCount 3 與 battle.cpp 的 DAMAGE_DIV_FIX，所以 Lv.5 為 500% × 3。這是兩項資料的合併解讀，尚未用台服戰鬥紀錄交叉驗證。
 - status.cpp 的 SC_DARKCROW 加成為每級 30%，battle.cpp 對首領加成減半。整組命中結束才掛傷口，原技能未命中不套用。反射解除目前無對應功能。
 - 致命影爪 SHC_FATAL_SHADOW_CROW 以台服技能文字優先，調整至 150 AP、3/5/7 格寬、依已學爪痕等級套用 10 秒，暴擊額外加成減半。未學爪痕不額外賦予傷口。
+
+## 2026-12-22 台服技能增益乘區
+
+基準為主站 fcd0139c、Renewal db/re、RENEWAL_ASPD，rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b。保留主站技能表、攻速、支援計時與次數消耗。這次調整技能與裝備增傷的結算位置。
+
+- 物理技能按基礎 ATK 加入倍率點數。以 3000% 為例，[狙殺瞄準](https://forum.gamer.com.tw/G2.php?bsn=4212&sn=15577) Lv.10 得 3020%，[加速子彈](https://forum.gamer.com.tw/Co.php?bsn=4212&sn=2871613) Lv.5 按 10 枚硬幣得 3160%，[凶砍最大值](https://forum.gamer.com.tw/Co.php?bsn=4212&sn=2899668) Lv.5 得 3100%。普攻的基礎倍率為 100%。夜行使瞄準與硬幣分別計算。
+- 依[風鷹與詩舞台服實測](https://forum.gamer.com.tw/Co.php?bsn=4212&sn=2911073)，憤怒暴風保留漸進狙擊最終 ×1.2。神秘交響曲對節奏射擊、玫瑰箭矢、混聲烙印加 100 點技能增傷，另與裝備對魚貝、人形的物理與魔法種族增傷相加 50 點。
+- [雙手杖使用熟練度](https://forum.gamer.com.tw/C.php?bsn=4212&snA=438050)每級 S.MATK +2。[突破極限](https://forum.gamer.com.tw/Co.php?bsn=4212&sn=2911076)對螺旋擊刺 Max 的完整倍率乘 2。[加油](https://ro.gnjoy.com.tw/Notice/Guide_View?id=216940)維持既有獨立乘區。
+- 依本次主站指定規則，盈月每級近、遠物理增傷各加 30 點。保留命中物傷和暴傷加成。火、水、風元素領域與抗性聖盾只在對應攻擊屬性魔法增傷加算，地元素領域維持範圍減傷。元素欄位參考 [Landgris](https://landgris.github.io/ROCalculator/)。盈月的乘區依主站指定，未取得台服獨立實測。
+- 驗證由 scripts/test-survivor-built-client.mjs 比較同等裝備詞條與增益，涵蓋物理倍率、神秘交響曲、盈月、元素領域及聖盾。各職輔助開關與普攻間隔沿用 ADVANCED_SUPPORT_PACE_OK 驗收。
