@@ -9,7 +9,7 @@ export function mountParty(config,cloud,game){
   const dialog=document.getElementById("sv-room"),open=document.getElementById("sv-room-open");
   const note=text=>el("note").textContent=text;
   const peers=new Map(), me=crypto.getRandomValues(new Uint32Array(1))[0]||1;
-  let room,inbox,user,host,online=false,ready=false,city,hero,swap,link,trip,stage="prontera",lastHello=0;
+  let room,user,host,online=false,ready=false,city,hero,swap,link,trip,stage="prontera",lastHello=0;
   let pending,launching=false,outbox=Promise.resolve();
   const roster=new Set(),invites=new Map();
   const self=()=>city&&hero?{mid:me,id:me,name:hero.name,user,look:game.look(hero),
@@ -79,15 +79,14 @@ export function mountParty(config,cloud,game){
   }
   function leave(){
     if(swap)cancel("交易已取消");
-    send("leave",{depart:!!trip});room?.close();inbox?.close();room=inbox=user=request=null;
+    send("leave",{depart:!!trip});room?.close();room=user=request=null;
     online=launching=false;resetTeam();city?.clearOthers();peers.clear();render();
   }
   function enter(){
     if(room||!city||!client.account)return;
     user=client.account.id;
-    let publicUp=false,privateUp=false;
-    function state(){
-      online=publicUp&&privateUp;
+    function state(connected){
+      online=connected;
       if(!online){
         resetTeam();city?.clearOthers();peers.clear();
         if(swap)cancel("已斷線，請重新確認");
@@ -95,11 +94,10 @@ export function mountParty(config,cloud,game){
       note(online?"點選角色或從名單邀請交易。角色位置僅供展示。":"主城連線中…");
       hello();render();
     }
-    room=connectRoom(config,client.token,PLAZA,receive,v=>{publicUp=v;state()});
-    inbox=connectRoom(config,client.token,"inbox:"+user,data=>{
+    room=connectRoom(config,client.token,PLAZA,receive,state,{user,receive:data=>{
       const m=data?.message;
       if(online&&city&&m?.to===me&&data.sender&&peers.get(m.from)?.user===data.sender)receivePrivate(m);
-    },v=>{privateUp=v;state()});
+    }});
     render();
   }
   open.onclick=()=>{

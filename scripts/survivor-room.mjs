@@ -2,16 +2,28 @@
 // 10 idle clients * 10 sent/received events * 12 broadcasts per hour.
 export const townRefreshMs=5*60*1000;
 export const PLAZA="00000000000000000000000000000001";
-export function connectRoom(config,token,code,onData,onState){
+export function connectRoom(config,token,code,onData,onState,mailbox){
   const inbox=/^inbox:[a-f0-9-]{36}$/.test(code);
   if(!inbox&&!/^[a-f0-9]{32}$/.test(code))throw Error("無效的連線識別碼");
   const topic=inbox?"realtime:survivor-"+code:"realtime:survivor:"+code;
-  let ws,seq=0,closed=false,online=false,heartbeat,retry,watchdog,lastPacket;
+  // One transport per town visit. Join and authorize each topic separately.
+  const routes=new Map([[topic,onData]]);
+  if(mailbox){
+    if(code!==PLAZA||!/^[a-f0-9-]{36}$/.test(mailbox.user))throw Error("無效的連線識別碼");
+    routes.set("realtime:survivor-inbox:"+mailbox.user,mailbox.receive);
+  }
+  let ws,seq=0,failures=0,closed=false,online=false,heartbeat,retry,watchdog,lastPacket;
   const push=(event,payload,target=topic)=>{
     if(ws?.readyState!==1)return false;
     ws.send(JSON.stringify({topic:target,event,payload,ref:String(++seq)}));
     return true;
   };
+  function reconnect(){
+    if(closed)return;
+    online=false;
+    onState(false);
+    if(!closed)retry=setTimeout(join,Math.min(60000,1500*2**Math.min(failures++,6))+Math.floor(Math.random()*500));
+  }
   async function join(){
     if(closed)return;
     try{
@@ -19,40 +31,51 @@ export function connectRoom(config,token,code,onData,onState){
       if(closed)return;
       ws=new WebSocket(config.url.replace("https:","wss:")+"/realtime/v1/websocket?apikey="+config.key+"&vsn=1.0.0");
       watchdog=setTimeout(()=>ws.close(),12000);
-      ws.onopen=()=>push("phx_join",{access_token,config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}});
+      const joined=new Set();
+      ws.onopen=()=>{
+        if(closed)return;
+        for(const target of routes.keys())push("phx_join",{access_token,config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}},target);
+      };
       ws.onmessage=e=>{
         if(closed)return;
         let msg;
         try{msg=JSON.parse(e.data)}catch{return}
         lastPacket=Date.now();
-        if(msg.topic!==topic)return;
+        if(!routes.has(msg.topic))return;
         if(msg.event==="phx_error"||msg.event==="phx_close"||msg.payload?.status==="error"){ws.close();return}
         if(msg.event==="phx_reply"&&!online&&msg.payload.status==="ok"){
+          joined.add(msg.topic);
+          if(joined.size!==routes.size)return;
           clearTimeout(watchdog);
           online=true;
           heartbeat=setInterval(()=>{
             if(Date.now()-lastPacket>35000)ws.close();
-            else push("heartbeat",{},"phoenix");
+            else {failures=0;push("heartbeat",{},"phoenix")}
           },10000);
           onState(true);
         }
-        if(online&&msg.event==="broadcast"&&msg.payload?.event==="play")onData(msg.payload.payload);
+        if(online&&msg.event==="broadcast"&&msg.payload?.event==="play")routes.get(msg.topic)(msg.payload.payload);
       };
       ws.onclose=()=>{
         online=false;
         clearInterval(heartbeat);
         clearTimeout(watchdog);
-        if(!closed){onState(false);retry=setTimeout(join,1500)}
+        reconnect();
       };
-    }catch{if(!closed){onState(false);retry=setTimeout(join,5000)}}
+    }catch{reconnect()}
   }
   join();
   const refresh=setInterval(async()=>{
-    if(online)try{push("access_token",{access_token:await token()})}catch{ws.close()}
+    if(!online)return;
+    const current=ws;
+    try{
+      const access_token=await token();
+      if(online&&ws===current)for(const target of routes.keys())push("access_token",{access_token},target);
+    }catch{current.close()}
   },240000);
   return {
     send(payload){return online&&push("broadcast",{type:"broadcast",event:"play",payload})},
-    close(){clearTimeout(watchdog);closed=true;online=false;clearInterval(refresh);clearTimeout(retry);ws?.close()}
+    close(){clearTimeout(watchdog);clearInterval(heartbeat);closed=true;online=false;clearInterval(refresh);clearTimeout(retry);ws?.close()}
   };
 }
 

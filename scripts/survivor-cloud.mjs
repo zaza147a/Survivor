@@ -390,10 +390,11 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
 
 // Coalesce inventory writes. An immediate trigger during a request runs once it finishes.
 export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
-  let timer,queued=false;
+  let timer,deadline,queued=false;
   function cancel(){
     clock.clearTimeout(timer);
-    timer=undefined;
+    clock.clearTimeout(deadline);
+    timer=deadline=undefined;
     queued=false;
   }
   function now(){
@@ -401,13 +402,20 @@ export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
     if(busy())queued=true;
     else run();
   }
+  function flushBatch(){
+    cancel();
+    if(!inRun())now();
+  }
   return {
     now,cancel,
     check(){if(!inRun())now()},
     changed(key){
       if(localRunKey(key)||inRun())return;
       clock.clearTimeout(timer);
-      timer=clock.setTimeout(()=>{if(!inRun())now()},0);
+      // Local saves and the pending marker are immediate. Bound cloud latency
+      // even when edits never pause. Explicit settlement/exit bypasses both.
+      if(deadline===undefined)deadline=clock.setTimeout(flushBatch,12000);
+      timer=clock.setTimeout(flushBatch,3000);
     },
     resume(){if(queued)now()}
   };

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as saves from "./survivor-solo-controls.mjs";
 import {backupSchedule,cloudClient,cloudSync,CloudConflict} from "./survivor-cloud.mjs";
-import {townRefreshMs,matchesRoster,dealTerms,sameTown,tradable} from "./survivor-room.mjs";
+import {connectRoom,PLAZA,townRefreshMs,matchesRoster,dealTerms,sameTown,tradable} from "./survivor-room.mjs";
 
 test("ten idle town clients stay under one million periodic broadcast events in 31 days",()=>{
   const events=10*10*31*24*3600000/townRefreshMs;
@@ -64,7 +64,7 @@ test("battle saves stay local even at the minute check and settlement flushes on
   assert.equal(uploads,2);
 });
 
-test("save bursts flush after the current operation, immediate and queued triggers coalesce",()=>{
+test("save bursts flush after a quiet period, immediate and queued triggers coalesce",()=>{
   let time=0,calls=0,busy=false;
   const timers=new Map();
   const schedule=backupSchedule(()=>calls++,()=>busy,{
@@ -78,7 +78,11 @@ test("save bursts flush after the current operation, immediate and queued trigge
   schedule.changed();
   schedule.changed();
   assert.equal(calls,0);
-  tick(0);
+  tick(2500);
+  schedule.changed();
+  tick(2999);
+  assert.equal(calls,0);
+  tick(1);
   assert.equal(calls,1);
   schedule.changed();
   schedule.now();
@@ -641,4 +645,72 @@ test("a matching replay still cannot lose value, cards, an item or a character",
     else assert.equal(db.row.revision,2);
     assert.equal(saves.exportSoloSave(dst),local);
   });
+});
+
+test("continuous town edits save the latest revision at bounded intervals",t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const saved=[];
+  let revision=0,battle=false;
+  const schedule=backupSchedule(()=>saved.push(revision),()=>false,globalThis,()=>battle);
+  for(let i=0;i<60;i++){
+    revision++;
+    schedule.changed(account);
+    t.mock.timers.tick(1000);
+  }
+  assert.deepEqual(saved,[12,24,36,48,60]);
+  schedule.changed(account);
+  battle=true;
+  t.mock.timers.tick(15000);
+  assert.equal(saved.length,5);
+  revision++;
+  schedule.now();
+  assert.equal(saved.at(-1),61);
+});
+
+test("town and inbox share one transport, require both joins and retry together",async t=>{
+  t.mock.timers.enable({apis:["setTimeout","setInterval","Date"],now:1700000000000});
+  const sockets=[],states=[],publicData=[],privateData=[],user="a".repeat(36);
+  const original=globalThis.WebSocket;
+  t.after(()=>{globalThis.WebSocket=original});
+  globalThis.WebSocket=class {
+    constructor(){this.readyState=1;this.sent=[];sockets.push(this)}
+    send(json){this.sent.push(JSON.parse(json))}
+    reply(topic,event,payload){this.onmessage({data:JSON.stringify({topic,event,payload})})}
+    close(){this.readyState=3;this.onclose()}
+  };
+  const room=connectRoom({url:"https://example.invalid",key:"test"},async()=>"token",
+    PLAZA,m=>publicData.push(m),state=>states.push(state),{user,receive:m=>privateData.push(m)});
+  await Promise.resolve();
+  assert.equal(sockets.length,1);
+  const ws=sockets[0];
+  ws.onopen();
+  const topics=["realtime:survivor:"+PLAZA,"realtime:survivor-inbox:"+user];
+  assert.deepEqual(ws.sent.map(m=>m.topic),topics);
+  assert.ok(ws.sent.every(m=>m.event==="phx_join"&&m.payload.config.private));
+  for(let i=0;i<2;i++)ws.reply(topics[0],"phx_reply",{status:"ok"});
+  assert.equal(room.send("early"),false);
+  ws.reply(topics[1],"phx_reply",{status:"ok"});
+  assert.deepEqual(states,[true]);
+  for(const topic of [...topics,"unknown"])ws.reply(topic,"broadcast",{event:"play",payload:topic});
+  assert.deepEqual(publicData,[topics[0]]);
+  assert.deepEqual(privateData,[topics[1]]);
+  for(let i=0;i<24;i++){
+    ws.reply("phoenix","phx_reply",{status:"ok"});
+    t.mock.timers.tick(10000);
+  }
+  await Promise.resolve();
+  assert.deepEqual(ws.sent.filter(m=>m.event==="access_token").map(m=>m.topic),topics);
+  ws.reply(topics[1],"phx_error",{});
+  assert.deepEqual(states,[true,false]);
+  t.mock.timers.tick(2000);
+  await Promise.resolve();
+  assert.equal(sockets.length,2);
+  sockets[1].close();
+  t.mock.timers.tick(2500);
+  await Promise.resolve();
+  assert.equal(sockets.length,2);
+  room.close();
+  t.mock.timers.tick(60000);
+  await Promise.resolve();
+  assert.equal(sockets.length,2);
 });
