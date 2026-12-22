@@ -1643,7 +1643,7 @@ try{
    await p.locator('#smith-tabs [data-mode="lt"]').click({timeout:3000});
    await p.locator('#smith-list [data-uid="'+bowUid+'"]').click({timeout:3000});
    const bowChoices=p.locator('#smith-detail select[aria-label="改造目標"]');
-   assert.deepEqual(await bowChoices.locator("option").evaluateAll(opts=>opts.map(o=>o.value).sort()),["700119","700121","700127"]);
+   assert.deepEqual(await bowChoices.locator("option").evaluateAll(opts=>opts.map(o=>o.value).sort()),["700119","700121","700127","700148"]);
    const preview=p.locator("#smith-detail .bow-preview");
    assert.ok(await preview.isVisible());
    assert.match(await preview.innerText(),/毀滅風暴傷害 \+75%/);
