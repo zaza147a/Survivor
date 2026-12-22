@@ -3848,9 +3848,8 @@ function bV(){
     # One target settlement for direct and secondary hits. Keep the original
     # pre-defence amount and accuracy profile, never the first victim's HP loss.
     source = replace_section(source, 'const n=this.stats,o=s.final===!0;let i=',
-                             'if(!h){const C=l?', '''
+                             'e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=y)', '''
 const n=this.stats,h=t<=0,r=e.guardUntil>this.time,g=50*(e.def.scale??1);
-const c=e.markUntil>this.time?e.markSum(this.time):0,l=c?e.markOf("provoke",this.time):0;
 const f=!h&&!s.final&&(survivorFusionCritical(this,s)||(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s))));
 const attack={hit:s,raw:t,accuracy:survivorAccuracy,critical:f};
 let {damage:survivorSettled,elementRate:u}=survivorTargetDamage(this,e,attack);
@@ -3869,6 +3868,7 @@ if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
 let y=survivorRaidDamage(e,survivorBeforeReduction,this);
+if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
 ''')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')

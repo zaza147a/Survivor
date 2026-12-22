@@ -2659,8 +2659,7 @@ export function capsuleGospel(g,id,rank,random=ge){
           }
         }else if(pick===4)survivorEnvenomPoison(g,e,1,random,{chance:1,duration:1800,source:id});
         else if(pick===5){
-          e.addMark("provoke",.55,Infinity,g.time);
-          e.survivorProvoke={until:Infinity,attack:.32};
+          e.survivorProvoke={until:Infinity,defensePct:55,attack:.32};
         }else e[["gospelDef","gospelAtk","gospelFlee","gospelSlow"][pick-6]]=g.time+20;
       }
     }

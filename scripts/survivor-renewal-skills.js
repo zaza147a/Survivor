@@ -90,7 +90,6 @@ const survivorNativeDescriptions = {
 };
 const survivorRenewalDescriptions = {
   heal: "HP 低於 70% 時自動治療自己，回復量依基礎等級、INT、技能等級和 MATK 計算。",
-  provoke: "暫時提高目標的攻擊力並降低防禦力。",
   decreaseAgi: "降低目標的敏捷與移動速度。",
   angelus: "進場常駐提高由體質帶來的防禦。",
   concentrate: "進場常駐提升 AGI 與 DEX。",
@@ -577,6 +576,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "fire_pillar") return "設置火柱，敵人接近時引爆。MATK 加 "+(100+50*rank)+" 後乘 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段。每次設置獨立觸發。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
+  if(skill.kind==="provoke")return "目標物理硬防與軟防各降低 "+(5+5*rank)+"%，目標攻擊力提高 "+(2+3*rank)+"%。不影響魔法防禦，零防禦目標不會因此受到額外傷害。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
   const target = {Self: "以自身為中心", Ground: "指定地面", Attack: "指定敵人"}[skill.target];
   const kind = skill.magic ? "魔法" : "物理";
@@ -1158,8 +1158,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "provoke":
       if (!target || survivorEnemyStatusImmune(target)) return false;
-      target.addMark(weapon.id, .05 + .05 * rank, game.time + seconds, game.time);
-      target.survivorProvoke = {until: game.time + seconds, attack: .02 + .03 * rank};
+      target.survivorProvoke = {until: game.time + seconds, defensePct: 5 + 5 * rank, attack: (2 + 3 * rank) / 100};
       break;
     case "decreaseAgi":
       if (!target) return false;
@@ -1377,6 +1376,13 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
   if(enemy.newPoison===12717)stats.flee-=Math.floor(stats.flee*.1);
   stats.luk = enemy.survivorCurseUntil > game.time ? 0 : original.Luk;
   if (enemy.survivorMvpPowerUntil > game.time) stats.hit *= 2;
+  // rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b status.cpp:7314,7397.
+  // SM_PROVOKE subtracts each physical DEF component with integer division.
+  const provoke=enemy.survivorProvoke;
+  if(provoke?.until>game.time){
+    stats.hardDef-=Math.trunc(stats.hardDef*provoke.defensePct/100);
+    stats.softDef-=Math.trunc(stats.softDef*provoke.defensePct/100);
+  }
   const fling = enemy.survivorFling;
   if (fling?.until > game.time) {
     stats.hardDef -= Math.trunc(stats.hardDef * fling.coins / 20);

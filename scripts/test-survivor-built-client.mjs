@@ -1134,6 +1134,45 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(damage(),496);
   const dragon={src:"ro_dk_dragonic_breath",survivorWeaponRange:"ranged"};
   const defender=q.survivorEffectiveMonsterStats(game,enemy,q.survivorMonsterCatalog[q.survivorMonsterMapping.poring]);
+  {
+    const mob=q.survivorMonsterCatalog[q.survivorMonsterMapping.poring];
+    const testTarget={def:{id:"poring"},x:0,y:0,addMark(){throw Error("legacy damage mark")}};
+    const castGame={...game,player:{x:0,y:0},fxRoom:()=>false,enemies:[testTarget]};
+    assert.ok(q.survivorRenewalSupport(castGame,{id:"provoke",rank:10},q.survivorRenewal.provoke,{e:testTarget}));
+    const effect=testTarget.survivorProvoke;
+    console.log("PROVOKE_CAST",effect);
+    assert.equal(effect.defensePct,55);
+    assert.equal(effect.attack,.32);
+    const probe={...mob,Defense:101,Level:50,Vit:52};
+    const read=()=>q.survivorEffectiveMonsterStats(game,enemy,probe);
+    const before=read(),normal=damage(),magic=damage({survivorAttackKind:"magic"});
+    const checkZero=()=>{
+      const g={...game,damageMultiplier:()=>1,petrifiedMult:()=>1,player:{x:0,y:0}};
+      const zero={def:{id:"poring"},coffeeDummy:true,survivorProvoke:enemy.survivorProvoke,
+        survivorDummyRecord:{...mob,Id:0,Level:1,Vit:0,Agi:0,Int:0,Luk:0,Defense:0,MagicDefense:0,
+          Race:"Formless",Size:"Medium",Res:0,Mres:0}};
+      return q.survivorTargetDamage(g,zero,{raw:1000,critical:false,
+        hit:{...hit,coffeeExtra:true,survivorIgnoreElement:true}}).damage;
+    };
+    const base=checkZero();
+    assert.ok(base>0);
+    enemy.survivorProvoke=effect;
+    assert.equal(checkZero(),base,"Provoke must not multiply zero-DEF dummy damage");
+    const reduced=read();
+    assert.equal(reduced.hardDef,46);
+    assert.equal(reduced.softDef,23);
+    assert.equal(reduced.hardMdef,before.hardMdef);
+    assert.equal(reduced.softMdef,before.softMdef);
+    assert.equal(damage({survivorAttackKind:"magic"}),magic);
+    assert.ok(damage()>normal);
+    assert.equal(damage({ignoreDefense:true}),500);
+    game.time=effect.until;
+    assert.equal(damage(),normal);
+    assert.equal(read().hardDef,before.hardDef);
+    game.time=0;
+    delete enemy.survivorProvoke;
+    console.log("PROVOKE_DEF_OK",{base,normal,hard:reduced.hardDef,soft:reduced.softDef});
+  }
   assert.equal(damage(dragon),600-defender.hardDef-defender.softDef);
   ctx.sealedThanatos=true;
   assert.equal(damage(dragon),600);
@@ -6827,7 +6866,7 @@ function observeSupport(game, weapon, id) {
         advancedAdrenaline: () => check(game.stats.ext.renewalAdvancedAdrenaline === true, "advanced-adrenaline-bonus"),
         lexAeterna: () => check(future(enemy.survivorLexUntil), "lex-target-mark"),
         signumCrucis: () => check(enemy.survivorSignumDef === 10+4*rank, "signum-defense-penalty"),
-        provoke: () => check(future(enemy.survivorProvoke?.until) && Math.abs(enemy.survivorProvoke.attack-(.02+.03*rank))<1e-9, "provoke-attack-and-window"),
+        provoke: () => check(future(enemy.survivorProvoke?.until) && enemy.survivorProvoke.defensePct===5+5*rank && !(enemy.markOf?.("provoke",game.time)>0) && Math.abs(enemy.survivorProvoke.attack-(.02+.03*rank))<1e-9, "provoke-attack-and-window"),
         esSupport: () => check(future(enemy.survivorEsEffects?.[id]), "es-target-effect-window"),
         mirrorImage: () => check(future(game.survivorMirrorImage?.end) && game.survivorMirrorImage.charges === Math.ceil(rank/2), "mirror-image-charge-budget"),
         suiton: () => check(game.survivorNinjaField?.kind === "suiton" && future(game.survivorNinjaField.end) && game.survivorNinjaField.half > 0, "suiton-field-created"),
