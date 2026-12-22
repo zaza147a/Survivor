@@ -23,6 +23,8 @@ export function verifyCapsuleGear(q){
     460077:"bonuses.aspdFlat=2 affinityRates.physicalResistSize.all=6 damageRates.rangedDamage=7",
     460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.physicalResistSize.all=8",
     460030:"jobBonus.str=16 jobBonus.int=21 hpRate=1.2 affinityRates.resistElement.neutral=15",
+    480341:"equipAtk=60 traitValues.POW=15 affinityRates.damageSize.medium=20",
+    480737:"equipAtk=60 damageRates.hitDamage=16 capsulePerfectHit=23",
     480269:"equipAtk=60 affinityRates.damageRace.dragon=24 damageRates.meleeDamage=10",
     480270:"otherMatk=60 affinityRates.magicDamageRace.demihuman=24 affinityRates.magicAttackElement.ghost=10",
     480601:"affinityRates.magicAttackElement.undead=9 affinityRates.magicAttackElement.poison=9",
@@ -168,8 +170,8 @@ export function verifyCapsuleGear(q){
     assert.equal(heart.affinityRates.resistElement.fire,-5);
     console.log("MOROCC_RING_OK");
   }
-  assert.equal(q.baseGear.length,61);
-  assert.equal(Object.keys(expected).length,61);
+  assert.equal(q.baseGear.length,63);
+  assert.equal(Object.keys(expected).length,63);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");

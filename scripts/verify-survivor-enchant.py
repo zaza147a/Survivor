@@ -6,6 +6,9 @@ from collections import Counter
 from pathlib import Path
 
 book = json.loads(Path(__file__).with_name("survivor-enchants.json").read_bytes())
+if len(sys.argv) > 3:
+    recipe = book["recipes"][sys.argv[3]]
+    book["items"] = {str(i): book["items"][str(i)] for slot in recipe for path in slot for i in path[1:]}
 source = Path(sys.argv[1]).read_text("utf8")
 wiki = json.loads(Path(sys.argv[2]).read_text("utf8").split('id="data">')[1].split('</script>')[0])
 skills = {s["key"]:s["name"] for s in wiki["skills"].values()}
