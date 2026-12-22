@@ -154,6 +154,25 @@ try{
   ];
   assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
   assert.ok(statSync(resolve(root,"wiki.html")).size>0);
+  const originalUrl=page.url();
+  for(const kind of ["wiki","updates"]){
+    const link=page.locator("#town-"+kind);
+    await link.click();
+    const reader=page.locator('.survivor-reader[data-kind="'+kind+'"]');
+    const frame=reader.frameLocator("iframe");
+    await frame.locator("#query").waitFor({state:"attached"});
+    assert.equal(await reader.locator("iframe").getAttribute("src"),kind==="wiki"?"./wiki.html":"./wiki.html#updates");
+    if(kind==="wiki")await frame.locator("#query").fill("海盜");
+    await reader.getByRole("button",{name:"收合"}).click();
+    assert.equal(await reader.locator("iframe").isVisible(),false);
+    await reader.getByRole("button",{name:"還原",exact:true}).click();
+    if(kind==="wiki")assert.equal(await frame.locator("#query").inputValue(),"海盜");
+    await reader.getByRole("button",{name:"關閉"}).click();
+    assert.equal(await reader.count(),0);
+    assert.equal(page.url(),originalUrl);
+    assert.equal(page.context().pages().length,1);
+  }
+  console.log("TOWN_READERS_OK");
   const lanes=[...new Set(spots.map(([,x,y])=>y))].sort((a,b)=>a-b);
   assert.equal(lanes.length,groups.length);
   for(const [i,y] of lanes.entries()){

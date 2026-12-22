@@ -3563,7 +3563,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -3669,9 +3669,21 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'top:p,onTalk:l', 'top:spot?.[2]??p,onTalk:l')
     source = replace_once(source, 'this.spot(0,330)', 'this.spot(0,147)')
     source = replace_once(source, 've("mailbox"),t3(),o3()', 've("mailbox"),t3()')
+    source = replace_section(source, 'function bV(){const a=c=>document.getElementById(c),e=a("news-btn")', 'const U0="survivor-solo.perf"', """
+function bV(){
+ const button=document.getElementById("news-btn");
+ button.classList.toggle("fresh",!yV());
+ button.onclick=()=>{
+  survivorOpenReader("updates");
+  button.classList.remove("fresh");
+  try{localStorage.setItem(y3,v3())}catch{}
+ };
+ survivorBindReaders();
+}
+""")
     start = source.index(',qs=()=>Be.lang==="es"?"es-ES":')
     end = source.index('const r3="ros-license-panel"', start)
-    source = source[:start] + ';function i3(){window.open("./wiki.html","_blank","noopener")}' + source[end:]
+    source = source[:start] + ';function i3(){survivorOpenReader("wiki")}' + source[end:]
     source = replace_section(source, 'const uN={towerkeeper:{nav:"#tk-nav",detail:"#tk-detail"},wiki:{nav:"#wk-nav"', 'function pN()', '')
     source = replace_once(source, 'for(const[n,{nav:o,detail:i}]of Object.entries(uN))hN(n,o,i);', '')
     source = replace_once(source, 'e.onclick=()=>i3(),Eo({lang:"zh-TW"})', 'Eo({lang:"zh-TW"})')
@@ -4266,7 +4278,8 @@ for (const [id, node] of Object.entries(Js)) {
     html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
     html = html.replace('property="og:image:width" content="1200"', 'property="og:image:width" content="512"')
     html = html.replace('property="og:image:height" content="630"', 'property="og:image:height" content="512"')
-    html = replace_once(html, '<div id="lobby-actions">', '<div id="lobby-actions"><a class="ro-btn" id="town-wiki" href="./wiki.html" target="_blank" rel="noopener" style="text-decoration:none">Wiki</a>')
+    html = replace_once(html, '<button class="ro-btn" id="btn-pause-options">', '<div class="reader-links"><a class="ro-btn" href="./wiki.html#updates">更新消息</a><a class="ro-btn" href="./wiki.html">Wiki</a></div><button class="ro-btn" id="btn-pause-options">')
+    html = replace_once(html, '<div id="lobby-actions">', '<div id="lobby-actions"><a class="ro-btn" id="town-updates" href="./wiki.html#updates">消息</a><a class="ro-btn" id="town-wiki" href="./wiki.html" target="_blank" rel="noopener" style="text-decoration:none">Wiki</a>')
     html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">主城連線</span>' if cloud_url else '<span class="sp-tag">單人版</span>')
     html = html.replace("Geffen te espera", "開始遊戲")
     html = re.sub(
@@ -4327,6 +4340,27 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-eq-cmp:has(.socket-summary){overflow:auto;min-width:0;order:0}
         .socket-summary{display:flex;justify-content:space-between;align-items:center;color:#214e99;font-weight:800;margin-bottom:6px}
         .socket-summary small{background:#e6efff;color:#234998;border-radius:10px;padding:2px 8px}
+        .survivor-reader{box-sizing:border-box;position:fixed;display:flex;flex-direction:column;pointer-events:auto;overflow:hidden;border:1px solid #6e91c8;border-radius:12px;background:#eef4fe;box-shadow:0 10px 44px #09183366;color:white;font:700 15px/1.3 "Microsoft JhengHei",sans-serif}
+        .survivor-reader .reader-bar{flex:none;display:flex;align-items:center;padding:4px 5px 4px 14px;gap:5px;background:linear-gradient(#487abc,#21437e);cursor:move;touch-action:none;user-select:none}
+        .reader-bar strong{flex:1}
+        .reader-bar button{padding:0;min-width:36px;height:34px;cursor:pointer;color:white;font:20px/1 sans-serif;background:#ffffff15;border:1px solid #ffffff47;border-radius:6px}
+        .reader-bar button:hover,.reader-bar button:focus-visible{background:#ffffff42}
+        .reader-bar button:last-child:hover{background:#a93739}
+        .survivor-reader iframe{flex:1;min-height:0;width:100%;border:none;background:white}
+        .survivor-reader .reader-grip{position:absolute;bottom:0;right:0;width:23px;height:23px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#4265a1 51% 60%,#f0f5fd 61% 68%,#4265a1 69%)}
+        .survivor-reader.full{border-radius:0}
+        .survivor-reader.full .reader-grip,.survivor-reader.folded :is(iframe,.reader-grip,button:nth-of-type(2)){display:none}
+        .survivor-reader.moving iframe{pointer-events:none}
+        .survivor-reader.folded{left:8px!important;top:auto!important;bottom:max(8px,env(safe-area-inset-bottom));width:min(190px,47vw)!important;height:auto!important;border-radius:9px}
+        .survivor-reader.folded[data-kind=updates]{left:auto!important;right:8px}
+        .survivor-reader.folded .reader-bar{padding-left:7px;cursor:pointer;font-size:13px}
+        .survivor-reader.folded .reader-bar button{min-width:29px}
+        #pause .reader-links{display:flex;gap:8px;justify-content:center}
+        .reader-links a,#town-updates{text-decoration:none}
+        @media(max-width:650px){
+          #lobby-actions:has(#town-updates){max-width:96vw;gap:3px;flex-wrap:wrap;justify-content:center}
+          #lobby-actions:has(#town-updates) .ro-btn{padding:6px;font-size:12px}
+        }
         #gear-export{background:#e0f6f1;color:#116456;border-color:#87c6b9;font-weight:700}
         #gear-export:hover{background:#c2eee4}
         @media(max-width:410px){.gear-switch button{font-size:13px;padding:0 1px}}
