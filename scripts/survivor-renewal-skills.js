@@ -2,6 +2,7 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
+  if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;
   const area=sourceId&&survivorAreas[sourceId];
@@ -2233,7 +2234,7 @@ function survivorElementOptions(game,kind){
   const type=game.stats?.ext?.renewalLoadout?.weaponType;
   const wtype=game.loadout?.weapon?.wtype;
   if(kind==="arrow")return type==="Bow"||wtype==="활"?survivorArrowElements:[];
-  if(kind==="converter")return game.loadout?.weapon?["",...survivorConverterElements]:[];
+  if(kind==="converter")return game.towerRun?.world||game.loadout?.weapon?["",...survivorConverterElements,...(game.towerRun?.world?["holy","dark"]:[])]:[];
   return [];
 }
 function survivorSelectAttackElement(game,kind,element){
@@ -4870,7 +4871,6 @@ function survivorRunAspect(game,w,key){
   return (stats.reachMult??1)-1-(stats.reachBase??0)+(up.reach??0);
 }
 function survivorCappedAspect(game,w,key){
-  if(key==="dmg")return (game.sharedUpgrades?.(w)?.up??w.up??{}).dmg>=2.5-1e-9;
   if(key==="cd")return !survivorAllowsPaceCard(game,w);
   if(key==="area"||key==="reach")return survivorRunAspect(game,w,key)>=(key==="area"?3:1.5)-1e-9;
   return false;
@@ -4904,7 +4904,7 @@ function survivorWrapPaceCards(weapon){
       const blocked=soloBlockedAspects(caps,history,args[1]?[args[1]]:[]);
       args[5]=new Set([...(args[5]??[]),...blocked]);
     }
-    if(game)for(const key of ["cd","area","reach","dmg"]){
+    if(game)for(const key of ["cd","area","reach"]){
       if(survivorCappedAspect(game,this,key))args[5]=new Set([...(args[5]??[]),key]);
     }
     return original.apply(this,args);

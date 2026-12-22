@@ -81,11 +81,19 @@ export function auditArtifacts(q,app,events){
     const strike=game.configureWeapon(q.we.magnum.create());
     game.weapons.push(strike);
     const up=game.sharedUpgrades(strike).up,prev=up.dmg,baseDmg=game.skillMod(strike.id).dmg;
-    for(const n of [2.4,2.5,9]){
-      up.dmg=n;
-      assert.equal(strike.mod(game).dmg,baseDmg+Math.min(n,2.5));
-      assert.equal(q.survivorCappedAspect(game,strike,"dmg"),n>=2.5);
+    const blocked=new Set([...strike.upgradeAspects().filter(k=>k!=="dmg"),...strike.effects.map(e=>"effect:"+e.key)]);
+    const roll=quality=>strike.rollPart(quality,undefined,false,Infinity,false,blocked,game);
+    up.dmg=0;
+    assert.deepEqual([0,1,2,3,4,5].map(i=>roll(i).amount),[.09,.1,.12,.13,.15,.15]);
+    // Count only damage picks on this weapon. Base skill and gear stay outside the curve.
+    const targets=new Map([[19,1.9],[20,2],[21,2+1/12],[25,2.25],[100,2+8/17],[300,2+28/57],[400,2+38/77]]);
+    for(let i=1;i<=400;i++){
+      const part=roll(1);
+      assert.equal(part.aspect,"dmg");
+      up.dmg+=part.amount;
+      if(targets.has(i))assert.ok(Math.abs(strike.mod(game).dmg-baseDmg-targets.get(i))<1e-9,"damage pick "+i);
     }
+    assert.equal(roll(0).aspect,"dmg");
     up.dmg=prev;
     for(const id of ["p_cd","b_cd"]){
       game.runItems.slots.clear();

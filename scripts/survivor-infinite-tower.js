@@ -121,11 +121,23 @@ function towerInit(game,pool,credit){
   run.createBoss=game.spawnEnemy.bind(game);
   game.spawnEnemy=()=>null;
   const tick=game.tick;
+  // The existing solo DPS panel divides total logged damage by elapsed game time.
+  const log=game.logDamage;
+  game.logDamage=function(...args){
+    const result=log.apply(this,args);
+    if(run.world&&run.boss&&!run.timedOut){
+      let total=0;
+      for(const parts of this.dmgLog.values())for(const n of parts.values())total+=n;
+      run.peak=Math.max(run.peak,total/Math.max(1,this.time-run.started));
+    }
+    return result;
+  };
   // Stop before resolving attacks at the deadline, including catch-up ticks.
   game.tick=function(dt){
     if(run.timedOut||(!run.boss&&run.intermission==null&&!this.player.dead))return;
     if(run.boss&&!this.player.dead&&this.time+dt>=run.deadline-1e-8){
       run.timedOut=true;
+      if(run.world){this.time=run.deadline;va("timer").textContent="00:00"}
       this.state="over";
       this.events.onGameOver(false);
       return;
@@ -135,7 +147,7 @@ function towerInit(game,pool,credit){
   game.gainExp=()=>{};
   // The isolated arena has no normal kill economy, end-of-map rewards or checkpoint.
   game.killEnemy=function(enemy){
-    if(enemy.killed||run.timedOut)return;
+    if(run.world||enemy.killed||run.timedOut)return;
     enemy.killed=true;
     enemy.netPaid=true;
     for(const hook of ns.kill)hook(this,enemy);
@@ -200,19 +212,26 @@ function towerSpawn(game,id){
   if(!enemy)throw Error("無法召喚首領");
   game.bosses.push(enemy);
   run.boss=enemy;
-  run.deadline=game.time+towerSeconds;
+  run.started=game.time;
+  run.deadline=game.time+(run.world?60:towerSeconds);
+  if(run.world){
+    run.peak=0;
+    // Keep finite values for HP ratios, damage accounting and the boss HUD.
+    Object.defineProperty(enemy,"hp",{configurable:true,get:()=>enemy.maxHp,set(){}});
+  }
   game.rebuildGrid();
 }
 function towerClient(){
   return typeof survivorCloud!=="undefined"&&survivorCloud?.client?.account?survivorCloud.client:null;
 }
-async function towerReport(client,account,hero,cleared,job){
+const weeklyPrizes="每週一 00:00（台灣時間）結算。兩榜各自計獎，同分先達成者優先。每週首次完成挑戰可向主城郵差領 MVP 轉蛋 ×10。前三名另得黃金卡冊 3、2、1 本，每本隨機 1 張王卡。第 4～10 名另得 MVP 轉蛋 50、45、40、35、30、25、20 顆。";
+const worldNumber=n=>Number(n).toLocaleString("zh-TW",{maximumFractionDigits:4});
+async function towerReport(client,account,hero,cleared,job,heroId,session){
   if(!client||client.account?.id!==account)return "未登入原帳號，本次不列入排行榜。";
-  const best=(await client.towerBoard()).best;
-  if(cleared<=best)return "個人最高 "+best+" 層";
-  if(client.account?.id!==account)throw Error("帳號已變更");
-  const updated=await client.towerSubmit(hero,cleared,job);
-  return "個人最高 "+updated+" 層";
+  if(!session||!heroId)throw Error("缺少挑戰資料");
+  const result=await client.towerSubmit(hero,cleared,job,heroId,session.arena,session.week);
+  return "本週最佳 "+(session.arena==="world"?worldNumber(result.best)+" DPS":result.best+" 層")+
+    (result.mailed?" · 參加獎已寄至主城郵箱":"");
 }
 function towerPanel(){
   const panel=document.createElement("dialog");
@@ -226,6 +245,41 @@ function towerPanel(){
   panel.showModal();
   return panel;
 }
+
+function worldLobby(c){
+  if(coffeeTraining||document.querySelector(".infinite-tower"))return;
+  const panel=towerPanel(),client=towerClient(),content=coffeeElement("div","讀取本週首領…");
+  panel.append(coffeeElement("h3","世界首領 · 單人挑戰"),coffeeElement("p","全服每週隨機一隻 MVP。無限 HP、減傷 99.99%，沒有寶箱。倒數 60 秒，取局內總 DPS 最高瞬間值。提前離開或死亡不計成績。"),coffeeElement("p",weeklyPrizes),content,coffeeButton("返回",()=>panel.close()));
+  if(!client){content.textContent="請先登入。";return}
+  client.towerBoard("world").then(board=>{
+    if(!towerPool().includes(board.boss))throw Error();
+    const list=document.createElement("ol");
+    content.replaceChildren(coffeeElement("h3",d(Xe[board.boss].name)),
+      coffeeElement("div","本週最高 "+worldNumber(board.best)+" DPS"+(board.position?" · 第 "+board.position+" 名":"")),
+      coffeeButton("入場設定",()=>{panel.close();void towerEnter(c,board)}),
+      coffeeElement("h3","本週 DPS · 前 100 名"),list);
+    for(const row of board.leaders)list.append(coffeeElement("li",row.position+"　"+row.hero+" · "+row.job+"　"+worldNumber(row.cleared)+" DPS"));
+  }).catch(()=>content.textContent="暫時無法讀取本週首領，請稍後重試。");
+}
+function worldSetup(game,c,begin,cancel){
+  const panel=towerPanel();
+  let started=false;
+  panel.onclose=()=>{panel.remove();if(!started)void cancel()};
+  panel.append(coffeeElement("h3","世界首領 · 入場設定"),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
+  const settings=survivorExpeditionSettings(c.id);
+  survivorRestoreAttackElements(game,settings);
+  for(const kind of ["wind","converter","arrow","spirit","integration","shape","mado","fist","fragment","crest","enemyCrest"]){
+    const select=document.createElement("select");
+    select.id="world-attack-"+kind;
+    panel.append(select);
+  }
+  survivorBindAttackElementSelectors(game,"world-attack-",()=>!started);
+  const power=document.createElement("input"),label=coffeeElement("label","戰鬥藥 ×1（持有 "+(Pt().capsuleState?.bag?.power??0)+"）");
+  power.type="checkbox";power.disabled=!Pt().capsuleState?.bag?.power;label.append(power);
+  panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,
+    coffeeButton("開始挑戰 · 01:00",()=>{started=true;panel.close();begin(null,power.checked,false)}),
+    coffeeButton("返回主城",()=>panel.close()));
+}
 function towerLobby(c){
   if(coffeeTraining||document.querySelector(".infinite-tower"))return;
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
@@ -238,8 +292,9 @@ function towerLobby(c){
     coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
     coffeeElement("strong","掉寶加成全部無效。無法攜帶超黏掉寶糖、掉寶糖和掉寶相關寶箱。"),
     coffeeElement("p","入塔前選擇寶箱，所有技能強化自動升滿。結束時若刷新帳號紀錄，排行榜會顯示角色名稱與通關層數。"),
+    coffeeElement("p",weeklyPrizes),
     coffeeButton("選擇寶箱",()=>{panel.close();void towerEnter(c)}),coffeeButton("返回",()=>panel.close()),
-    coffeeElement("h3","最高通關紀錄 · 前 100 名"),rank);
+    coffeeElement("h3","本週最高通關紀錄 · 前 100 名"),rank);
   rank.textContent=client?"讀取中…":"登入後可查看排行榜及上傳紀錄。";
   if(client)client.towerBoard().then(board=>{
     const list=document.createElement("ol");
@@ -253,6 +308,10 @@ function towerLobby(c){
   }).catch(()=>rank.textContent="暫時無法讀取排行榜。");
 }
 function survivorRegisterInfiniteTower(town,current){
+  town.addNpc("worldGuide","npc_king","世界首領使者","挑戰世界首領",211,910,0,()=>{
+    const c=current();
+    if(c)worldLobby(c);
+  });
   town.addNpc("infiniteGuide","npc_tower","無盡之塔引導員","挑戰無盡之塔",211,910,0,()=>{
     const c=current();
     if(c)towerLobby(c);
@@ -299,7 +358,7 @@ function towerSetup(c,begin,cancel){
   const help=coffeeElement("small","普攻與技能依首領當前防禦屬性與等級，套用最高相剋倍率。例如無屬性魔法打念屬性首領，仍吃無屬性魔法增傷，倍率按念打念計算。不改變武器或技能屬性，也不影響無視屬性的傷害和玩家受到的傷害。");
   help.id="tower-auto-help";
   panel.append(autoLabel,help);
-  panel.append(coffeeElement("h3","技能 · 全方向自動升滿"),coffeeElement("div","普攻與攜帶技能的所有適用強化都會升滿。無上限項目套用 15 次最高品質強化，魔力巔峰保留自選等級。塔內不再升級。"));
+  panel.append(coffeeElement("h3","技能 · 全方向自動升滿"),coffeeElement("div","普攻與攜帶技能的所有適用強化都會升滿。傷害與其他無固定次數上限的項目套用 15 次最高品質強化，魔力巔峰保留自選等級。塔內不再升級。"));
   panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items,power.checked,auto.checked)}),coffeeButton("返回主城",()=>panel.close()));
 }
 function towerEquip(c){
@@ -381,12 +440,12 @@ function towerRelease(cache){
   }
   cache.length=0;
 }
-async function towerEnter(character){
+async function towerEnter(character,world=null){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const c=structuredClone(character),recordJob=Ju(c),client=towerClient(),account=client?.account?.id;
   const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:survivorExpeditionSettings(c.id).towerSpeed??survivorUi.preferences.speed};
   const cache=[];
-  let game,hud,tick,ending=false;
+  let session,game,hud,tick,ending=false;
   const upcoming=[];
   const exit=async()=>{
     if(coffeeTraining!==room)return;
@@ -408,13 +467,15 @@ async function towerEnter(character){
     const run=game.towerRun;
     const panel=towerPanel(),message=coffeeElement("div","確認個人紀錄中…");
     const outcome=run.timedOut?"第 "+run.floor+" 層超時失敗":game.player.dead?"挑戰失敗":"結束挑戰";
-    panel.append(coffeeElement("h3",outcome+" · 通過 "+run.cleared+" 層"),
+    if(world)panel.append(coffeeElement("h3",run.timedOut?"挑戰完成 · 00:00":"未完成 60 秒挑戰"),
+      coffeeElement("div","最高 DPS　"+worldNumber(run.peak)),message,coffeeButton("返回主城",()=>panel.close()));
+    else panel.append(coffeeElement("h3",outcome+" · 通過 "+run.cleared+" 層"),
       coffeeElement("div","MVP 轉蛋 × "+run.capsules),
       coffeeElement("div","王卡 · "+(run.cards.map(id=>jt(id)).join("、")||"無")),message,
       coffeeButton("返回主城",()=>panel.close()));
     panel.onclose=()=>{panel.remove();void exit()};
-    if(!client||!run.cleared){message.textContent="";return}
-    const report=()=>towerReport(client,account,c.name,run.cleared,recordJob)
+    if(!client||world&&!run.timedOut){message.textContent="";return}
+    const report=()=>towerReport(client,account,c.name,world?Number(run.peak.toFixed(4)):run.cleared,recordJob,c.id,session)
       .then(text=>message.textContent=text).catch(()=>message.replaceChildren("紀錄未同步。",coffeeButton("重試",report)));
     void report();
   };
@@ -426,17 +487,20 @@ async function towerEnter(character){
     panel.onclose=()=>{panel.remove();void exit()};
   };
   try{
-    document.querySelector("#loading .loading-text").textContent="準備無盡之塔…";gt("loading");
+    const loading=world?"準備世界首領…":"準備無盡之塔…";
+    document.querySelector("#loading .loading-text").textContent=loading;gt("loading");
+    session=world||await client.towerBoard();
+    session.arena=world?"world":"tower";
     Ws();Gt.hide();prepareTrainingAssets(re,Hf,survivorCompactArena);
-    const load=towerEquip(c),pet=Zn(c);
+    const load=world?yg(c):towerEquip(c),pet=Zn(c);
     const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
-    const pool=towerPool(),label=document.querySelector("#loading .loading-text");
+    const pool=world?[world.boss]:towerPool(),label=document.querySelector("#loading .loading-text");
     const loaded=await towerPreload(pool,cache,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total},
       attempt=>survivorWaitForAssets(label,"MVP 素材載入失敗",attempt));
     if(loaded===false)return exit();
-    label.textContent="準備無盡之塔…";
+    label.textContent=loading;
     const noop=()=>{};
     const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
     load.survivorCompactArena=true;
@@ -450,6 +514,7 @@ async function towerEnter(character){
       if((reward.capsules&&actual.mvpCapsules!==next.mvpCapsules)||(reward.card&&actual.cards[reward.card]!==next.cards[reward.card]))
         throw Error("獎勵儲存失敗，請檢查瀏覽器儲存空間。");
     });
+    run.world=!!world;
     await game.world3d.whenReady();
     let nextFloor=1;
     const prepare=()=>{
@@ -458,7 +523,8 @@ async function towerEnter(character){
     };
     // Upload the incoming sheet during the break, not on the first attack.
     // Decoding a small rolling set avoids holding dozens of expanded atlases.
-    upcoming.push(prepare(),prepare(),prepare());
+    upcoming.push(prepare());
+    if(!world)upcoming.push(prepare(),prepare());
     game.world3d.towerRetired=new WeakSet();
     let current;
     const active=()=>!ending&&room===coffeeTraining;
@@ -500,13 +566,13 @@ async function towerEnter(character){
         run.intermission=null;
         towerSpawn(game,id);
         upcoming.shift();
-        upcoming.push(prepare());
+        if(!world)upcoming.push(prepare());
         current=sheet;
         hud.last.sec=NaN;
-        va("timer").textContent="02:00";
+        va("timer").textContent=world?"01:00":"02:00";
         hud.bosses(game.bosses);
         hud.last.kills=game.kills;
-        va("kills").textContent="第 "+run.floor+" 層";
+        va("kills").textContent=world?"最高 DPS 0":"第 "+run.floor+" 層";
         room.paused=false;
 
       }catch(err){if(!ending&&room===coffeeTraining)fail(err)}
@@ -541,6 +607,10 @@ async function towerEnter(character){
         if(run.intermission==null&&!run.boss&&!game.player.dead){beginBreak();return}
         game.renderWorld();
         hud.update();
+        if(world){
+          va("timer").textContent=towerClock(game).padStart(5,"0");
+          va("kills").textContent="最高 DPS "+worldNumber(run.peak);
+        }
         if(run.intermission!=null&&!game.player.dead){
           const previous=Math.ceil(run.intermission);
           const left=towerBreakTick(run,ticker.deltaMS,room.speed);
@@ -549,7 +619,7 @@ async function towerEnter(character){
         }
       }catch(err){fail(err)}
     };
-    towerSetup(c,(items,power,autoElement)=>{
+    const begin=(items,power,autoElement)=>{
       try{
         const wallet=Pt(),choice=survivorExpeditionSettings(c.id).meal;
         const {meal,used}=towerSupplies(wallet,choice,power);
@@ -559,7 +629,7 @@ async function towerEnter(character){
         }
         if(used)game.capsuleBuffs={power:true};
         run.autoElement=autoElement;
-        towerBuild(game,items);
+        if(world){game.recomputeStats();game.hp=game.stats.maxHp}else towerBuild(game,items);
         if(used||meal?.cost)capsuleSave(wallet);
         if(choice&&!meal)survivorMealWarning();
         // Mount the same HUD as expeditions, without enabling normal save/retry logic.
@@ -569,6 +639,7 @@ async function towerEnter(character){
         Es.ticker.add(tick);
         void next();
       }catch(err){fail(err)}
-    },exit);
+    };
+    if(world)worldSetup(game,c,begin,exit);else towerSetup(c,begin,exit);
   }catch(err){fail(err)}
 }

@@ -67,12 +67,30 @@ test("tower shares a download without unloading the next boss texture",async()=>
  assert.equal(revoked.length,2);
  for(const sheet of sheets.values())assert.ok(sheet.released&&sheet.url==="shared.webp");
 });
-test("tower only reports personal records",async()=>{
-  let best=8,sent=0;
-  const client={account:{id:1},towerBoard:async()=>({best}),towerSubmit:async(_,n,job)=>{assert.equal(job,"天帝");sent++;best=n;return n}};
-  for(const n of [0,7,8,9,9,10,1])await ctx.towerReport(client,1,"hero",n,"天帝");
-  await ctx.towerReport(client,2,"hero",11);
-  assert.equal(sent,2);assert.equal(best,10);
+test("weekly report carries the character and the week the challenge began",async()=>{
+  const client={account:{id:1},towerSubmit:async(...args)=>{
+   assert.deepEqual(args,["hero",10,"天帝","id","tower","2026-12-21"]);
+   return {best:10,mailed:true};
+  }};
+  assert.match(await ctx.towerReport(client,1,"hero",10,"天帝","id",{arena:"tower",week:"2026-12-21"}),/參加獎/);
+  assert.match(await ctx.towerReport(client,2,"hero",11),/未登入/);
+});
+test("world boss keeps the solo HUD peak through 60 seconds and cannot be killed",()=>{
+ const timer={};ctx.va=()=>timer;ctx.survivorFinalSpot=()=>({});
+ let done=0;
+ const game={time:0,player:{},bosses:[],dmgLog:new Map(),events:{onGameOver(){done++}},
+  logDamage(src,part,n){this.dmgLog.set(src,new Map([[part,n]]))},
+  spawnEnemy:()=>({maxHp:5000,hp:5000}),rebuildGrid(){},tick(dt){this.time+=dt}};
+ const run=ctx.towerInit(game,["a"],()=>assert.fail());
+ run.world=true;ctx.towerSpawn(game,"a");
+ assert.equal(run.deadline,60);
+ game.time=.5;game.logDamage("a","one",500);
+ game.time=2;game.logDamage("b","two",700);
+ game.time=59;game.logDamage("c","three",1000);
+ assert.equal(run.peak,600);
+ run.boss.hp-=100000;game.killEnemy(run.boss);assert.equal(run.boss.hp,5000);
+ game.tick(1);game.tick(1);game.logDamage("d","late",999999);
+ assert.equal(run.peak,600);assert.equal(timer.textContent,"00:00");assert.equal(done,1);
 });
 const pg="/usr/lib/postgresql";
 test("isolated PostgreSQL tower ranking and permissions",{skip:!existsSync(pg)||process.getuid()===0},()=>{

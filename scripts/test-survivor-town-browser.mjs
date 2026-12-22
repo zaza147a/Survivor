@@ -36,6 +36,17 @@ window.qaMail=cloud=>{
  window.qaExit=()=>{sync.pause();Object.defineProperty(client,"account",old)};
  Object.defineProperty(client,"account",{configurable:true,value:{id:crypto.randomUUID(),username:"qa"}});
  let row={payload:sync.local().payload,revision:1,updated_at:new Date().toISOString()};
+ client.towerBoard=async arena=>({arena,boss:"golden_thief_bug",week:"2026-12-21",best:0,leaders:[]});
+ client.towerSubmit=async(...args)=>{window.qaScore=args;return {best:args[1],mailed:true}};
+ window.qaWorld=()=>ce.npcs.find(n=>n.id==="worldGuide").onTalk();
+ window.qaFight=()=>{
+  const g=svCoreTraining.game,run=g.towerRun;
+  g.god=true;
+  const state=[g.survivorConverterElement,run.deadline-run.started,g.runItems.slots.size,run.boss.def.id];
+  g.logDamage("qa","qa",1000);
+  g.tick(run.deadline-g.time);
+  return state;
+ };
  client.read=async()=>row;
  client.write=async(payload,rev)=>row={payload,revision:rev+1,updated_at:new Date().toISOString()};
  client.mail=async id=>id!=="town-test"||window.qaCalls?[]:[
@@ -174,7 +185,7 @@ try{
   console.log("TOWN_NPCS",JSON.stringify(spots));
   const groups=[
     ["sealed","petkeeper","smith","vendor"],
-    ["infiniteGuide","captain","hardGuide","raidGuide"],
+    ["worldGuide","infiniteGuide","captain","hardGuide","raidGuide"],
     [...(hasCloud?["postman"]:[]),"stylist","rebirth","capsule"]
   ];
   assert.equal(await page.locator("#town-wiki:visible").getAttribute("href"),"./wiki.html");
@@ -234,7 +245,11 @@ try{
   for(const [i,row] of grid.entries()){
     for(const [j,label] of row.entries()){
       assert.equal(label.interaction,"function");
-      const col=i===2&&!hasCloud?j+1:j;
+      if(i===1&&j===0){
+        assert.ok(label.x>55&&row[1].x-label.x>130,"world boss NPC spacing");
+        continue;
+      }
+      const col=i===1?j-1:i===2&&!hasCloud?j+1:j;
       assert.ok(Math.abs(label.x-grid[0][col].x)<6,"column alignment");
       assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
     }
@@ -278,6 +293,23 @@ try{
     await page.locator("#mb-close").click();
     assert.deepEqual(await page.evaluate(()=>window.qaWallet()),[before[0]+90,before[1]+5,before[2]+1]);
     assert.ok(await page.evaluate(()=>window.qaSynced()));
+    await page.evaluate(()=>window.qaWorld());
+    await page.getByRole("button",{name:"入場設定"}).click({timeout:5000});
+    const converter=page.locator("#world-attack-converter");
+    await converter.waitFor({state:"attached",timeout:30000});
+    console.log("WORLD_SETUP",await converter.evaluate(el=>el.outerHTML),await page.evaluate(()=>document.querySelector(".infinite-tower").textContent.slice(-90)));
+    assert.ok(await converter.locator('option[value="holy"]').count());
+    await converter.selectOption("dark",{timeout:3000});
+    await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
+    await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
+    assert.deepEqual(await page.evaluate(()=>window.qaFight()),["dark",60,0,"golden_thief_bug"]);
+    await page.waitForFunction(()=>!!window.qaScore);
+    const score=await page.evaluate(()=>window.qaScore);
+    assert.equal(score[4],"world");assert.ok(score[1]>0);
+    assert.equal(await page.locator("#timer").textContent(),"00:00");
+    await page.locator(".infinite-tower button").filter({hasText:"返回主城"}).click();
+    await page.waitForFunction(()=>window.cityState().ready);
+    console.log("WORLD_BOSS_OK");
     await page.evaluate(()=>window.qaExit());
     console.log("NPC_MAIL_OK");
   }

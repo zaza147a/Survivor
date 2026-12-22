@@ -3694,7 +3694,7 @@ function survivorCreditRunZeny(character,result){
     # Keep a wider central aisle. Scale column offsets for perspective.
     rows = [
         (-142, 98, [("sealed",-284),("petkeeper",-122),("smith",122),("vendor",284)]),
-        (87, 105, [("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
+        (87, 105, [("worldGuide",-405),("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
         (279, 110, [("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
     ]
     source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
@@ -4121,34 +4121,37 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
     # Basic projectiles stop on impact. Secondary hits are resolved by the combat step.
     source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?0:s.coffeePierce?.()==null?')
-    # Only poison uses the diminishing curve.
-    source = replace_once(source, 'Ap={dmg:[2,4],poison:[2,4],cd:[.5,1.2]}', 'Ap={poison:[2,4]}')
-    # Cap the roll and the applied value separately so older saves retain their history.
-    source = replace_once(source, 'xu={dmg:{base:.2,max:1/0}', 'xu={dmg:{base:.2,max:2.5}')
+    # Retain the original hyperbolic curve and knee. Only the damage asymptote changes.
+    source = replace_once(source, 'Ap={dmg:[2,4],poison:[2,4],cd:[.5,1.2]}', 'Ap={dmg:[2,2.5],poison:[2,4]}')
+    # Normal rarity weights give ~10 percentage points per damage pick.
+    source = replace_once(source, 'xu={dmg:{base:.2,max:1/0}', 'xu={dmg:{base:.09,max:1/0}')
+    source = replace_once(source, 'd=l.int?YP(a):i==="pierce"?', 'd=i==="dmg"?[9,10,12,13,15,15][a]/100:l.int?YP(a):i==="pierce"?')
     source = replace_once(source, '_u(o.dmg,Ap.dmg)', 'Xb("dmg",o.dmg)')
     source = replace_once(source, '_u(o.cd,Ap.cd)', 'o.cd')
     source = replace_once(source, 'li(t.areaRun,BP)', 'Math.min(3,t.areaRun)')
     source = replace_once(source, 'li(t.areaRun+a,BP)', 'Math.min(3,t.areaRun+a)')
     source = replace_once(source, 'xw(t.reachMult-1-t.reachBase)', 'Math.min(1.5,t.reachMult-1-t.reachBase)')
     source = replace_once(source, 'reach:a.reach+o.reach', 'reach:a.reach+Math.min(o.reach,Math.max(0,1.5-((e.stats.reachMult??1)-1-(e.stats.reachBase??0))))/(e.stats.reachMult||1)')
-    source = replace_once(source, 'function Xb(t,e){const a=Ap[t];', 'function Xb(t,e){if(t==="dmg")return Math.min(2.5,e);if(t==="area")return Math.min(3,e);if(t==="reach")return Math.min(1.5,e);const a=Ap[t];')
+    source = replace_once(source, 'function Xb(t,e){const a=Ap[t];', 'function Xb(t,e){if(t==="dmg")return li(e,Ap.dmg);if(t==="area")return Math.min(3,e);if(t==="reach")return Math.min(1.5,e);const a=Ap[t];')
     # Preview the effective value, including chest effects and shared caps.
     # Keep skill cooldown cards and serialized upgrade values unchanged.
     source = replace_once(source, 'function FU(t,e,a,o="projSpeed",s=""){',
+                          'function survivorDamageText(rate){return "+"+Number((rate*100).toFixed(4))+"%"}'
                           'function survivorSpeedText(rate){return "+"+Number(Math.min(50,rate).toFixed(2))+"%"}'
                           'function FU(t,e,a,o="projSpeed",s="",pace=null){')
     source = replace_once(source, 'JP(t.parts).map(u=>FU(u,e,a,o,s))',
                           'JP(t.parts).map(u=>FU(u,e,a,o,s,pace))')
     source = replace_once(source, 'const[n,r]=e(t.aspect),i=r+Xb(t.aspect,n),',
-                          'const[n,r]=e(t.aspect);if(t.aspect==="cd"&&pace!=null){'
+                          'const[n,r]=e(t.aspect);if(t.aspect==="dmg")return survivorDamageText(r+Xb("dmg",n))+" → "+survivorDamageText(r+Xb("dmg",n+t.amount))+" 傷害";'
+                          'if(t.aspect==="cd"&&pace!=null){'
                           'const next=pace+20*(Xb("cd",n+t.amount)-Xb("cd",n));'
                           'return survivorSpeedText(pace)+" → "+survivorSpeedText(next)+" 攻擊速度加成"}'
                           'const i=r+Xb(t.aspect,n),')
     source = replace_once(source, 'c=zd({aspect:i,amount:d},this.countUnit()',
-                          'c=i==="cd"?On(this)?survivorSpeedText(d*20)+" 攻擊速度加成":"+"+Number((Math.min(1,d)*100).toFixed(2))+"% 共通延遲減免":zd({aspect:i,amount:d},this.countUnit()')
+                          'c=i==="dmg"?survivorDamageText(d)+" 傷害":i==="cd"?On(this)?survivorSpeedText(d*20)+" 攻擊速度加成":"+"+Number((Math.min(1,d)*100).toFixed(2))+"% 共通延遲減免":zd({aspect:i,amount:d},this.countUnit()')
     source = replace_once(source, 'return{text:u?`${c} · ${u}`:c,rarity:o.get(r)', 'return{aspect:i,text:u?`${c} · ${u}`:c,rarity:o.get(r)')
     source = replace_once(source, 'text:zd(a,this.countUnit(),this.speedKey(),this.durNote),rarity:e.rarity',
-                          'text:On(this)&&a.aspect==="cd"?survivorSpeedText(20*(Xb("cd",this.up.cd)-Xb("cd",this.up.cd-a.amount)))+" 攻擊速度加成":zd(a,this.countUnit(),this.speedKey(),this.durNote),rarity:e.rarity')
+                          'text:a.aspect==="dmg"?survivorDamageText(Xb("dmg",this.up.dmg)-Xb("dmg",this.up.dmg-a.amount))+" 傷害":On(this)&&a.aspect==="cd"?survivorSpeedText(20*(Xb("cd",this.up.cd)-Xb("cd",this.up.cd-a.amount)))+" 攻擊速度加成":zd(a,this.countUnit(),this.speedKey(),this.durNote),rarity:e.rarity')
     source = replace_once(source, '"Poción de enfriamiento":"冷卻藥水"', '"Poción de enfriamiento":"攻速藥水"')
     source = replace_once(source, '"Bendición de enfriamiento":"冷卻祝福"', '"Bendición de enfriamiento":"攻速祝福"')
     # Chest effects scale linearly. Keep Xb and Ap on weapon upgrades only.
