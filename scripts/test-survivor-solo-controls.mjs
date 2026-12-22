@@ -656,7 +656,7 @@ test("hidden battles consume real steps once, respect pause, level choices and s
  stopAt=620;show(true);now+=3000;show(false);drain();assert.equal(ticks,620);
  game.state="playing";env.Be.autoPause=true;
  show(true);now+=5000;show(false);drain();assert.equal(game.state,"paused");assert.equal(ticks,620);
- game.state="playing";env.Be.autoPause=false;env.survivorUi.preferences.autoCards=true;
+ game.state="playing";env.survivorUi.preferences.retry=true;env.survivorUi.preferences.autoCards=true;
  stopAt=625;show(true);now+=2000;show(false);assert.equal(ticks,625);
  game.state="playing";drain();assert.equal(ticks,860);
  // Worker messages must advance battle before visibility changes. A late

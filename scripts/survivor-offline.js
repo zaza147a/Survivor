@@ -360,20 +360,28 @@ function survivorResumeOffline(){
     note.textContent=note.textContent.replace("可直接關閉遊戲，","");
     note.after(backup);
     backup.textContent="正在確認掛機開始時間，請先不要關閉遊戲。";
-    cloud.flushOffline().then(()=>{
-      backup.textContent="雲端已同步 · 開始於 "+new Date(session.start).toLocaleString("zh-TW")+"。可關閉遊戲，在其他裝置登入領取。";
-    }).catch(()=>{
-      backup.textContent="尚未確認雲端備份，請勿切換裝置。";
-      const retry=document.createElement("button");
-      retry.className="ro-btn small";
-      retry.textContent="重試同步";
-      retry.onclick=async()=>{
-        retry.disabled=true;
-        try{await cloud.flushOffline();backup.textContent="雲端已同步，可在其他裝置領取。"}
-        catch{retry.disabled=false}
-      };
-      backup.append(retry);
-    });
+    let checking=false,retryTimer;
+    const verifyBackup=async()=>{
+      clearTimeout(retryTimer);
+      if(checking||btn.disabled||!modal.isConnected)return;
+      checking=true;
+      try{
+        await cloud.flushOffline();
+        if(!btn.disabled)backup.textContent="雲端已同步 · 開始於 "+new Date(session.start).toLocaleString("zh-TW")+"。可關閉遊戲，在其他裝置登入領取。";
+      }catch{
+        if(!btn.disabled&&modal.isConnected){
+          backup.textContent="掛機繼續中，尚未確認雲端備份，請勿切換裝置。";
+          const retry=document.createElement("button");
+          retry.className="ro-btn small";
+          retry.textContent="重試同步";
+          retry.onclick=verifyBackup;
+          backup.append(retry);
+          if(cloud.sync.linked)retryTimer=setTimeout(verifyBackup,30000);
+        }
+      }finally{checking=false}
+    };
+    queueMicrotask(verifyBackup);
+    modal.addEventListener("close",()=>clearTimeout(retryTimer),{once:true});
   }
   const title=document.createElement("h4");
   const previewBox=document.createElement("div");

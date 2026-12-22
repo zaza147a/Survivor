@@ -51,8 +51,12 @@ test("Server session protects assets, survives renewal and rejects replay after 
   const response=await call("/gate/session",post,"POST");
   assert.equal((await response.json()).admin,false);
   const cookie=response.headers.get("set-cookie");
-  assert.match(cookie,/Secure; HttpOnly; SameSite=Strict; Max-Age=300/);
+  assert.match(cookie,/Secure; HttpOnly; SameSite=Strict; Max-Age=2592000/);
   const headers={...post,Cookie:cookie.split(";")[0]};
+  const status=await call("/gate/status",headers,"POST",null,()=>assert.fail("status contacted Supabase"));
+  const info=await status.json();
+  assert.equal(info.user,"qa");
+  assert.ok(info.expires>Date.now()+29*86400000);
   const asset=await call("/build/main.js",headers);
   assert.equal(await asset.text(),"protected");
   assert.equal(asset.headers.get("Cache-Control"),"private, no-store");
@@ -60,6 +64,7 @@ test("Server session protects assets, survives renewal and rejects replay after 
   assert.equal((await call("/gate/logout",headers,"POST")).status,200);
   assert.equal((await call("/build/main.js",headers)).status,401);
   assert.equal((await call("/gate/renew",headers,"POST")).ok,false);
+  assert.equal((await call("/gate/status",headers,"POST")).status,401);
 });
 test("Registration requires a code and the Worker supplies only fixed Auth fields",async()=>{
   const {env,call}=fixture();
@@ -106,4 +111,21 @@ test("Effect packs return original image bytes only to a live session",async()=>
   assert.equal(response.headers.get("Content-Type"),"image/webp");
   assert.deepEqual([...new Uint8Array(await response.arrayBuffer())],[0,1,254,255]);
   assert.equal((await call("/_fx/aa.json",headers)).status,404);
+});
+
+test("lost cookies, transient upstream errors and revoked accounts have distinct responses",async()=>{
+  const {call}=fixture();
+  const renew=await call("/gate/renew",post,"POST");
+  assert.equal(renew.status,401);
+  assert.equal((await renew.json()).reason,"cookie");
+  for(const status of [408,429,500,503]){
+    const reply=await call("/gate/session",post,"POST",null,async()=>new Response(null,{status}));
+    assert.equal(reply.status,status===429?429:503);
+    assert.equal(reply.headers.has("set-cookie"),false);
+  }
+  const revoked=await call("/gate/session",post,"POST",null,async()=>Response.json({code:"42501",message:"insufficient_privilege"},{status:403}));
+  assert.equal(revoked.status,401);
+  assert.equal((await revoked.json()).reason,"revoked");
+  const bad=await call("/gate/session",post,"POST",null,async()=>Response.json({}));
+  assert.equal(bad.status,503);
 });

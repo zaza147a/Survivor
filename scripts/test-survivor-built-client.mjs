@@ -73,6 +73,10 @@ const sharedEngine=readFileSync(new URL("build/soul_linker-JI7_ZzFw.js",output),
 assert.doesNotMatch(sharedEngine,/dmgScale|powerMelee\*=xr|const uU=15\.46/);
 const probe = new URL(`build/survivor-test-${process.pid}.mjs`, output);
 let source = readFileSync(main, 'utf8');
+if(existsSync(new URL("build/survivor-cloud.mjs",output))){
+  assert.ok(source.includes('a.addEventListener("controllerchange",()=>{pf=null;clearTimeout(Sy)})'));
+  assert.ok(!source.includes('ah("webgl"),location.reload()'));
+}
 for(const marker of ["r.power(a)","t.damageMult*=1+lg","ME(v.affixes,ed(","original??kn(","hitElementMult(","wS(s.element","independentDamageScale","svCoreIncomingMultiplier(","svCoreTargetMultiplier(","this.stats.poisonIntX","this.stats.powerMelee","Jr(this.stats.def)","this.stats.flee","survivorOriginalCooldown","this.spreadPoison("])
   assert.ok(!source.includes(marker), "obsolete combat formula in built client "+marker);
 assert.doesNotMatch(sharedEngine,/t\/\(t\+vU\)|r=this\.rush\*this\.rushStep/);

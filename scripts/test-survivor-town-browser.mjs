@@ -138,7 +138,7 @@ try{
       const id="12345678-1234-4567-89ab-123456789abc";
       const original=window.fetch;
       window.fetch=(url,opts)=>String(url).includes(".supabase.co/")?Promise.resolve(Response.json([])):
-        String(url)==="/gate/renew"?Promise.resolve(Response.json({user:id,admin:false})):original(url,opts);
+        String(url)==="/gate/status"?Promise.resolve(Response.json({user:id,admin:false,expires:Date.now()+30*86400000})):original(url,opts);
       localStorage.setItem("survivor-cloud.session."+host,JSON.stringify({id,login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
     },new URL(vars.URL).host);
   }
@@ -294,10 +294,18 @@ try{
     assert.deepEqual(await page.evaluate(()=>window.qaWallet()),[before[0]+90,before[1]+5,before[2]+1]);
     assert.ok(await page.evaluate(()=>window.qaSynced()));
     await page.evaluate(()=>window.qaWorld());
+    const profile=page.locator(".world-boss-profile");
+    await profile.waitFor({timeout:5000});
+    const details=await profile.textContent();
+    assert.match(details,/屬性 Lv.[1-4]/);
+    assert.match(details,/體型　大型/);
+    assert.match(details,/種族　昆蟲/);
+    assert.equal(await profile.locator('span[aria-hidden="true"],img').count(),1);
     await page.getByRole("button",{name:"入場設定"}).click({timeout:5000});
     const converter=page.locator("#world-attack-converter");
     await converter.waitFor({state:"attached",timeout:30000});
     console.log("WORLD_SETUP",await converter.evaluate(el=>el.outerHTML),await page.evaluate(()=>document.querySelector(".infinite-tower").textContent.slice(-90)));
+    assert.equal(await profile.textContent(),details);
     assert.ok(await converter.locator('option[value="holy"]').count());
     await converter.selectOption("dark",{timeout:3000});
     await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();

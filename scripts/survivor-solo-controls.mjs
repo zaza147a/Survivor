@@ -678,7 +678,8 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   quickRetry.onclick = () => setRetry(!preferences.retry);
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
-  return {get preferences() { return preferences; }, update, setJob};
+  return {get preferences() { return preferences; }, update, setJob,
+    restore(){activeJob=undefined;preferences=readSoloSettings(storage);update({})}};
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.

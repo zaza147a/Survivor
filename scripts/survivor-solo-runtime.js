@@ -1,3 +1,5 @@
+const survivorBossRaces={Formless:"無形",Undead:"不死",Brute:"動物",Plant:"植物",Insect:"昆蟲",Fish:"魚貝",Demon:"惡魔",DemiHuman:"人形",Angel:"天使",Dragon:"龍"};
+const survivorBossSizes={Small:"小型",Medium:"中型",Large:"大型"};
 // This source is appended to the generated Coffee client for the static solo build.
 let survivorUi = null;
 let survivorRetryTarget = null;
@@ -949,8 +951,11 @@ function survivorEndWake(clock){
   clock.worker.terminate();
   clock.worker=null;
 }
+function survivorShouldAutoPause(){
+  return Be.autoPause&&!survivorUi?.preferences.retry;
+}
 function survivorWake(clock,delay){
-  if(document.hidden&&!Be.autoPause&&!clock.failed&&typeof Worker==="function"){
+  if(document.hidden&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
     try{
       if(!clock.worker){
         const url=URL.createObjectURL(new Blob([
@@ -1000,7 +1005,7 @@ function survivorClockVisibility(){
   survivorEndWake(clock);
   if(document.hidden){
     clock.last=performance.now();
-    if(Be.autoPause){
+    if(survivorShouldAutoPause()){
       if(W.state==="playing")_c();
       return;
     }
@@ -1021,11 +1026,11 @@ function survivorPump(clock){
   }
   const active=()=>game.state==="playing";
   const automatic=()=>game.state==="levelup"&&survivorUi.preferences.autoCards;
-  if(Be.autoPause&&document.hidden&&active())_c();
-  if(!Be.autoPause&&(active()||automatic()))clock.seconds+=elapsed;
+  if(survivorShouldAutoPause()&&document.hidden&&active())_c();
+  if(!survivorShouldAutoPause()&&(active()||automatic()))clock.seconds+=elapsed;
   if(!active()&&!automatic())clock.seconds=0;
   const step=Is.STEP/qc;
-  if(!Be.autoPause){
+  if(!survivorShouldAutoPause()){
     for(let i=0;clock.seconds+1e-10>=step&&active()&&i<120;i++){
       clock.seconds=Math.max(0,clock.seconds-step);
       survivorAdvance(game,Is.STEP);
@@ -1035,7 +1040,7 @@ function survivorPump(clock){
     }
     if(W===game)NV(game);
   }
-  const behind=clock.seconds>=step&&active()&&!Be.autoPause;
+  const behind=clock.seconds>=step&&active()&&!survivorShouldAutoPause();
   if(behind||document.hidden||automatic()&&clock.seconds>=step){
     survivorWake(clock,behind?0:50);
   }else{
@@ -1727,9 +1732,7 @@ function survivorShowMonsterInfo(game,info){
    tag.textContent=({fire:"火",earth:"地",wind:"風",water:"水"})[info.crest.slice(0,-1)]+"之紋章 Lv."+info.crest.slice(-1);
    panel.append(tag);
   }
-  const races={Formless:"無形",Undead:"不死",Brute:"動物",Plant:"植物",Insect:"昆蟲",Fish:"魚貝",Demon:"惡魔",DemiHuman:"人形",Angel:"天使",Dragon:"龍"};
-  const sizes={Small:"小型",Medium:"中型",Large:"大型"};
-  const fields=[["怪物 ID",info.id],["HP",Math.ceil(info.hp??0)+" / "+Math.ceil(info.maxHp??0)],["種族",races[info.race]??info.race],["體型",sizes[info.size]??info.size],["屬性",(survivorRenewalElements[info.element]??info.element)+" Lv."+info.elementLevel],["基礎 DEF",info.baseDef],["基礎 MDEF",info.baseMdef]];
+  const fields=[["怪物 ID",info.id],["HP",Math.ceil(info.hp??0)+" / "+Math.ceil(info.maxHp??0)],["種族",survivorBossRaces[info.race]??info.race],["體型",survivorBossSizes[info.size]??info.size],["屬性",(survivorRenewalElements[info.element]??info.element)+" Lv."+info.elementLevel],["基礎 DEF",info.baseDef],["基礎 MDEF",info.baseMdef]];
   const addRow=(label,value)=>{
     const row=document.createElement("div");row.style.display="flex";row.style.justifyContent="space-between";row.style.padding="4px 0";
     const key=document.createElement("span");key.textContent=label;

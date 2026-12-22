@@ -50,7 +50,8 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
       cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
     const data=response.status===204?null:await response.json().catch(()=>null);
     if(!response.ok){
-      if(path.endsWith("grant_type=refresh_token")&&[400,401,403].includes(response.status))
+      if(path.endsWith("grant_type=refresh_token")&&[400,401,403].includes(response.status)&&
+        ["refresh_token_not_found","refresh_token_already_used","session_not_found","session_expired","user_banned","user_not_found"].includes(data?.error_code??data?.code))
         throw Object.assign(Error("登入已失效，請重新登入。"),{expired:true});
       if(response.status===409||data?.code==="40001")throw new CloudConflict();
       if(response.status===429)throw Error("請求過於頻繁，請稍後再試。");
@@ -63,18 +64,18 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     return data;
   }
   function accept(data,login=crypto.randomUUID()){
-    if(!data?.access_token||!data.refresh_token||!data.user?.id)throw Error("請重新登入。");
+    if(!data?.access_token||!data.refresh_token||!data.user?.id||!data.user.email||!(data.expires_in>0))throw Error("請重新登入。");
     remember({login,id:data.user.id,email:data.user.email,access:data.access_token,
       refresh:data.refresh_token,expires:Date.now()+data.expires_in*1000});
   }
-  async function access(){
+  async function access(rejected){
     updateSession();
     if(!session)throw Error("請先登入。");
-    if(session.expires>Date.now()+60000)return session.access;
+    if(session.access!==rejected&&session.expires>Date.now()+60000)return session.access;
     return locked(async()=>{
       updateSession();
       if(!session)throw Error("請重新登入。");
-      if(session.expires>Date.now()+60000)return session.access;
+      if(session.access!==rejected&&session.expires>Date.now()+60000)return session.access;
       const {id,login,refresh}=session;
       let data;
       try{
@@ -95,11 +96,18 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     });
   }
   let refreshing;
-  function token(){
-    return refreshing??=access().finally(()=>{refreshing=null});
+  function token(rejected){
+    return refreshing??=access(rejected).finally(()=>{refreshing=null});
+  }
+  function revoke(accessToken){
+    updateSession();
+    if(!session||session.access!==accessToken)return false;
+    remember(null);
+    onInvalidated();
+    return true;
   }
   return {
-    token,sessionKey,updateSession,
+    token,sessionKey,updateSession,revoke,
     async invites(op,ticket){
       return call("/rest/v1/rpc/survivor_gate",{method:"POST",token:await token(),body:{op,ticket}});
     },
@@ -196,6 +204,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
           if(count)counts.set(id,count);
         };
         for(const [id,n] of Object.entries(wallet.cards))add(id,n);
+        for(const [id,n] of Object.entries(wallet.capsuleState?.sealedCollection??{}))add(id,n);
         for(const item of wallet.inventory)for(const id of item.cards??[])if(id)add(String(id),1);
         const value=["zeny","kafra","zenyTokens"].map(k=>BigInt(wallet[k]??0));
         return JSON.stringify([String(value[0]+value[1]+100000000n*value[2]),[...counts].sort(),
@@ -429,6 +438,80 @@ export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
   };
 }
 
+// Gate cookies expire sooner than account sessions. Revalidate in place without
+// touching the simulation, offline token, save slot or pending settlement.
+export function sessionHeartbeat(client,{request=fetch,clock=globalThis,connected,waiting}){
+  let timer,pending,failures=0,stopped=false,due=0;
+  function stop(){
+    stopped=true;
+    clock.clearTimeout(timer);
+  }
+  async function verify(){
+    const owner=client.account?.id;
+    if(!owner)return;
+    let access,path=due&&Date.now()>=due?"/gate/renew":"/gate/status",refreshed=false;
+    while(!stopped&&owner===client.account?.id){
+      const headers={"X-Survivor":"1"};
+      if(path!=="/gate/status"){
+        access??=await client.token();
+        if(stopped||owner!==client.account?.id)return;
+        headers.Authorization="Bearer "+access;
+      }
+      const response=await request(path,{method:"POST",headers,
+        signal:AbortSignal.timeout(15000),cache:"no-store",redirect:"error"});
+      const data=await response.json().catch(()=>null);
+      if(stopped||owner!==client.account?.id)return;
+      if(response.status===401){
+        if(data?.reason==="revoked"&&client.revoke(access)){stop();return}
+        if(data?.reason==="cookie"&&path!=="/gate/session"){path="/gate/session";continue}
+        if(data?.reason==="access"&&!refreshed){
+          refreshed=true;
+          access=await client.token(access);
+          continue;
+        }
+      }
+      if(!response.ok||data?.user!==owner)throw Error("續驗尚未完成");
+      if(!Number.isFinite(data.expires)||data.expires<=Date.now())throw Error("素材授權尚未確認");
+      due=data.expires-86400000;
+      if(path==="/gate/status"&&Date.now()>=due){path="/gate/renew";continue}
+      if(due<=Date.now())throw Error("素材授權即將到期");
+      const recovered=failures>0;
+      failures=0;
+      connected(data.admin===true,recovered);
+      return;
+    }
+  }
+  // Long timers must stay below the browser's signed 32-bit timeout limit.
+  function scheduleExpiry(){
+    clock.clearTimeout(timer);
+    timer=clock.setTimeout(wake,Math.min(2_000_000_000,Math.max(0,due-Date.now())));
+  }
+  function wake(){
+    if(stopped||!client.account)return;
+    if(failures||Date.now()>=due)return renew();
+    scheduleExpiry();
+  }
+  function renew(){
+    if(stopped||!client.account)return;
+    if(pending)return pending;
+    clock.clearTimeout(timer);
+    pending=verify().catch(()=>{
+      if(!stopped&&client.account){
+        failures=Math.min(failures+1,5);
+        waiting();
+      }
+    }).finally(()=>{
+      pending=null;
+      if(!stopped&&client.account){
+        if(failures)timer=clock.setTimeout(renew,Math.min(30,2**failures)*1000);
+        else if(due)scheduleExpiry();
+      }
+    });
+    return pending;
+  }
+  return {renew,wake,stop};
+}
+
 export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBattle){
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),status=el("status");
@@ -437,6 +520,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
+    if(localStorage.getItem(client.sessionKey)==="null")void fetch("/gate/logout",{method:"POST",headers:{"X-Survivor":"1"},keepalive:true}).catch(()=>{});
     location.replace("/login");
     render();
   }});
@@ -508,12 +592,17 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
       schedule.resume();
     }
   }
+  function applied(){
+    window.dispatchEvent(new Event("survivor-cloud-restored"));
+    tell("已讀取雲端進度。");
+    enter();
+  }
   async function compare(automatic=true){
     clearTimeout(recheckTimer);
     otherTab=false;
     tell("正在讀取雲端存檔…");
     const row=await sync.compare(automatic,()=>!otherTab&&!inBattle());
-    if(row?.restored){location.reload();return}
+    if(row?.restored){applied();return}
     if(sync.linked&&automatic){
       if(sync.local().count&&sync.local().identity!==row?.identity)await sync.upload(true);
       tell(row?"進度已同步。":"建立角色後會自動上傳。");
@@ -598,7 +687,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
-    clearInterval(heartbeat);
+    heartbeat.stop();
     const revoke=fetch("/gate/logout",{method:"POST",headers:{"X-Survivor":"1"},keepalive:true,signal:AbortSignal.timeout(10000)});
     const results=await Promise.allSettled([revoke,client.logout()]);
     if(!results[0].value?.ok||results[1].status==="rejected")alert("伺服器未確認登出，請關閉共用裝置上的所有遊戲分頁。");
@@ -621,7 +710,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     if(current?.revision!==selected.revision||before!==saveApi.exportSoloSave(localStorage)||otherTab||inBattle())
       throw Error("進度已變更，請再次確認後讀取。");
     sync.restore();
-    location.reload();
+    applied();
   });
   const schedule=backupSchedule(()=>{
     if(sync.linked&&!otherTab)task(async()=>{
@@ -667,7 +756,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   });
   window.addEventListener("survivor-town-ready",recheck);
   window.addEventListener("online",()=>{
-    if(client.account&&!loading&&!sync.busy&&!sync.linked&&!inBattle())task(compare);
+    if(client.account&&!loading&&!sync.busy&&!sync.linked&&!otherTab&&!inBattle()&&!inRun()&&!document.getElementById("solo-offline"))task(()=>compare(false));
   });
   window.addEventListener("survivor-settled",schedule.now);
   for(const event of ["online","survivor-town-ready","pagehide"])
@@ -675,24 +764,26 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.check()});
   setInterval(schedule.check,60000);
   render();
-  async function renew(){
-    try{
-      const access=await client.token();
-      const response=await fetch("/gate/renew",{method:"POST",headers:{"X-Survivor":"1",Authorization:"Bearer "+access},signal:AbortSignal.timeout(15000)});
-      if(response.status===401){location.replace("/");return}
-      if(!response.ok)throw Error();
-      const session=await response.json();
-      if(session.user!==client.account?.id)throw Error();
-      el("admin").hidden=!session.admin;
-    }catch{
+  const heartbeat=sessionHeartbeat(client,{
+    waiting(){
       el("admin").hidden=true;
-      location.replace("/login");
+      labelButtons("重新連線中");
+      tell("連線暫時中斷，正在自動重試。遊戲與掛機繼續進行。",true);
+    },
+    connected(admin,recovered){
+      el("admin").hidden=!admin;
+      if(!recovered)return;
+      if(!otherTab&&sync.linked){
+        tell("已重新連線，將在安全時機同步進度。");
+        schedule.check();
+      }
+      render();
     }
-  }
-  const heartbeat=setInterval(renew,120000);
-  window.addEventListener("pageshow",event=>{if(event.persisted)location.reload()});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)renew()});
-  if(client.account){renew();task(compare)}
+  });
+  window.addEventListener("online",heartbeat.wake);
+  window.addEventListener("pageshow",event=>{if(event.persisted)heartbeat.renew()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)heartbeat.wake()});
+  if(client.account){heartbeat.renew();task(compare)}
   else location.replace("/login");
   async function flushOffline(){
     const owner=client.account?.id;

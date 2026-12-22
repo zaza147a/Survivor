@@ -1,3 +1,4 @@
+const assetLifetime=30*86400;
 const cookieName="__Host-survivor";
 const cookie=(id,seconds)=>cookieName+"="+id+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;
 const error=status=>new Response(null,{status});
@@ -9,16 +10,24 @@ export class GateSession {
   constructor(ctx){this.store=ctx.storage;this.ctx=ctx}
   async fetch(request){
     if(["PUT","PATCH"].includes(request.method)){
-      const expires=Number(await request.text());
+      const {expires,user,admin}=await request.json();
       return this.ctx.blockConcurrencyWhile(async()=>{
         if(request.method==="PATCH"&&!await this.store.get("expires"))return error(401);
+        await this.store.put("identity",{user,admin});
         await this.store.put("expires",expires);
         await this.store.setAlarm(expires);
         return error(204);
       });
     }else if(request.method==="DELETE"){
       await this.store.deleteAll();
-    }else if(!(await this.store.get("expires")>Date.now()))return error(401);
+    }else{
+      const expires=await this.store.get("expires");
+      if(!(expires>Date.now()))return error(401);
+      if(new URL(request.url).pathname==="/status"){
+        const identity=await this.store.get("identity");
+        return identity?json({...identity,expires}):error(401);
+      }
+    }
     return error(204);
   }
   async alarm(){await this.store.deleteAll()}
@@ -54,24 +63,39 @@ async function route(req,env,login,send){
       return json({},{"Set-Cookie":cookie("",0)});
     }
     if(pathname==="/gate/register")return register(req,env,send);
+    // This is only a UI hint. Privileged actions always check the live account.
+    if(pathname==="/gate/status"){
+      const status=current&&await current.fetch("https://session/status");
+      if(!status||status.status===401)return Response.json({reason:"cookie"},{status:401});
+      return status;
+    }
     const renew=pathname==="/gate/renew";
     if(!renew&&pathname!=="/gate/session")return error(404);
-    if(renew&&!current)return error(401);
+    if(renew&&!current)return Response.json({reason:"cookie"},{status:401});
     const authorization=req.headers.get("Authorization");
     if(!authorization?.startsWith("Bearer "))return error(401);
     const check=await send(env.URL+"/rest/v1/rpc/survivor_gate",{
       method:"POST",headers:{apikey:env.KEY,authorization,"Content-Type":"application/json"},
       body:"{}",redirect:"error",signal:AbortSignal.timeout(10000)
     });
-    if(!check.ok)return error(check.status>=500?503:401);
+    if(!check.ok){
+      if(check.status!==401&&check.status!==403)return error(check.status===429?429:503);
+      const detail=await check.json().catch(()=>null);
+      // survivor_gate raises insufficient_privilege for a revoked/disabled session.
+      const revoked=check.status===403&&detail?.code==="42501"&&detail?.message==="insufficient_privilege";
+      return Response.json({reason:revoked?"revoked":"access"},{status:401});
+    }
     const session=await check.json();
-    const seconds=Math.min(300,Math.floor(session?.expires-Date.now()/1000));
-    if(!session?.user||!(seconds>0))return error(401);
+    const seconds=Math.floor(session?.expires-Date.now()/1000);
+    if(!session?.user||!Number.isFinite(seconds))return error(503);
+    if(seconds<=0)return Response.json({reason:"access"},{status:401});
+    const expires=Date.now()+assetLifetime*1000;
     const next=renew?env.SESSIONS.idFromString(id):env.SESSIONS.newUniqueId();
-    const saved=await env.SESSIONS.get(next).fetch("https://session/",{method:renew?"PATCH":"PUT",body:String(Date.now()+seconds*1000)});
+    const saved=await env.SESSIONS.get(next).fetch("https://session/",{method:renew?"PATCH":"PUT",body:JSON.stringify({expires,user:session.user,admin:session.admin===true})});
+    if(renew&&saved.status===401)return Response.json({reason:"cookie"},{status:401});
     if(!saved.ok)return error(503);
     if(!renew&&current)await current.fetch("https://session/",{method:"DELETE"});
-    return json({user:session.user,admin:session.admin===true},{"Set-Cookie":cookie(next.toString(),seconds)});
+    return json({user:session.user,admin:session.admin===true,expires},{"Set-Cookie":cookie(next.toString(),assetLifetime)});
   }
   if(!["GET","HEAD"].includes(req.method))return error(405);
   const valid=current&&(await current.fetch("https://session/")).ok;

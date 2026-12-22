@@ -3603,8 +3603,26 @@ function survivorCreditRunZeny(character,result){
     for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
+        source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
+                              'document.hidden&&survivorShouldAutoPause()&&(W==null?void 0:W.state)')
+        # The Worker serves versioned bundles. Never reload an active page on a
+        # controller handoff, including the gap between automatic retry rounds.
+        source = replace_once(source, 'let s=!1;return a.addEventListener("controllerchange",()=>{!e||s||(s=!0,location.reload())}),',
+                              'return a.addEventListener("controllerchange",()=>{pf=null;clearTimeout(Sy)}),')
+        source = replace_once(source, 'b4({quiet:()=>!W&&!ce,playing:()=>!!W})',
+                              'b4({quiet:()=>!W&&!ce,playing:()=>!!W||!!coffeeTraining||!!document.getElementById("solo-offline")||gi("loading")})')
+        # Allow WebGL restoration. Save the run but leave control of navigation to the player.
+        source = replace_once(source, 'document.addEventListener("webglcontextlost",s=>{var n;',
+                              'document.addEventListener("webglcontextlost",s=>{var n;s.preventDefault();')
+        source = replace_once(source, 'Ts(),ah("webgl"),location.reload()',
+                              'Ts(),ah("webgl"),yt?.toast("繪圖暫時中斷，等待瀏覽器恢復。")')
+        # Repaint only the live character selector. No navigation is needed for a restored slot.
+        for action in ("add", "remove"):
+            listener = f'window.{action}EventListener("keydown",h),window.{action}EventListener("ro-lang",o)'
+            source = replace_once(source, listener, listener + f',window.{action}EventListener("survivor-cloud-restored",o)')
         source = replace_once(source, "  survivorBindLootPanel();", """
   survivorBindLootPanel();
+  window.addEventListener("survivor-cloud-restored",()=>{survivorUi.restore();js()});
   const cloud=survivorCloud=mountCloud(survivorCloudConfig,{...survivorSaveApi,repairSave:survivorRepairSave},()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
     const label=document.querySelector(".lobby-name.self");
     if(!label)return;
@@ -3937,7 +3955,8 @@ function survivorMigrateCash(wallet){
 function survivorRepairSave(wallet,roster){
   const inv=new Map(wallet.inventory.map(i=>[i.uid,i]));
   if(inv.size!==wallet.inventory.length)return false;
-  let changed=survivorMigrateCash(wallet);
+  const moved=survivorMigrateSealed(wallet);
+  let changed=survivorMigrateCash(wallet)||moved;
   for(const hero of roster){
     for(const [slot,uid] of Object.entries(hero.equipped)){
       const item=inv.get(uid);
@@ -4802,7 +4821,7 @@ for (const [id, node] of Object.entries(Js)) {
           <div id="solo-options-pane">
             <div class="solo-settings-controls">
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
-            <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
+            <label class="opt-row opt-check"><b>自動再戰（背景持續）</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
             </div>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">

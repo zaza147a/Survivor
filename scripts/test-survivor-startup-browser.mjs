@@ -25,7 +25,7 @@ const server=createServer((req,res)=>{
   }
   if(path.startsWith("/gate/")){
     res.setHeader("Content-Type","application/json");
-    res.end(JSON.stringify({user:"qa",admin}));
+    res.end(JSON.stringify({user:"qa",admin,expires:Date.now()+30*86400000}));
     return;
   }
   if(/^\/qa-original\/(sprites|cards|atlas)\/[a-zA-Z0-9_]+\.png$/.test(path)){
@@ -182,6 +182,12 @@ try{
       writes.push(row);
       return reply([{...row,payload:undefined}]);
     });
+    async function restoreInPlace(){
+      const before=await page.evaluate(()=>performance.timeOrigin);
+      await page.locator("#cloud-restore").click();
+      await page.locator("#save-cloud").waitFor({state:"hidden",timeout:10000});
+      assert.equal(await page.evaluate(()=>performance.timeOrigin),before);
+    }
     const play=page.locator("#sp-play");
     await page.reload();await ready();
     await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"));
@@ -229,6 +235,37 @@ try{
     await page.evaluate(()=>window.dispatchEvent(new Event("survivor-settled")));
     await page.waitForTimeout(250);
     assert.equal(writes.length,baseline,"checkpoint alone changed the cloud save");
+    // A temporary gate outage during a local checkpoint must not navigate, log out,
+    // or overwrite the active run. Probe the real online/pageshow listeners.
+    const originTime=await page.evaluate(()=>performance.timeOrigin);
+    await page.evaluate(()=>{
+      navigator.serviceWorker?.dispatchEvent(new Event("controllerchange"));
+      const canvas=document.createElement("canvas");
+      canvas.id="test-gl-loss";
+      document.body.append(canvas);
+      const lost=new Event("webglcontextlost",{cancelable:true});
+      canvas.dispatchEvent(lost);
+      if(!lost.defaultPrevented)throw Error("WebGL restoration disabled");
+    });
+    let renewals=0;
+    await page.route("**/gate/status",route=>{
+      renewals++;
+      return renewals===1?route.abort():renewals===2?route.fulfill({status:503}):
+        route.fulfill({json:{user:"qa",admin:false,expires:Date.now()+30*86400000}});
+    });
+    await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
+    await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("重新連線"),null,{timeout:5000});
+    await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"),null,{timeout:15000});
+    assert.ok(renewals>=3);
+    await page.evaluate(()=>{
+      const canvas=document.getElementById("test-gl-loss");
+      canvas.dispatchEvent(new Event("webglcontextrestored"));
+      canvas.remove();
+    });
+    assert.equal(await page.evaluate(()=>performance.timeOrigin),originTime);
+    assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).time,runKey),16);
+    await page.unroute("**/gate/status");
+    console.log("CLOUD_RETRY_IN_PLACE_OK");
     const prior=writes.length;
     for(const reward of [12345,23456]){
       await page.evaluate(([key,zeny])=>{
@@ -276,7 +313,7 @@ try{
     await page.locator("#cloud-restore:enabled").waitFor({timeout:10000});
     assert.equal(writes.length,count);
     page.once("dialog",d=>d.accept());
-    await Promise.all([page.waitForEvent("domcontentloaded"),page.locator("#cloud-restore").click()]);
+    await restoreInPlace();
     await ready();
     await uploaded(()=>writes.length>count);
     const expected=structuredClone(legacy);
@@ -311,7 +348,7 @@ try{
       await page.locator("#cloud-restore:enabled").waitFor({timeout:10000});
       assert.equal(writes.length,count+1);
       page.once("dialog",d=>d.accept());
-      await Promise.all([page.waitForEvent("domcontentloaded"),page.locator("#cloud-restore").click()]);
+      await restoreInPlace();
       await ready();
       await uploaded(()=>writes.length>count+1);
       const expected=structuredClone(legacy);

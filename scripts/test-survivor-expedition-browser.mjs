@@ -115,10 +115,10 @@ export const expeditionQA = {
       ready:w.capsuleState?.ready,items:w.inventory.slice(beforeMachine.inventory.length)};
   },
   resetMachine(){Yo(beforeMachine)},
-  visibility(hidden,autoPause=false,gap=0) {
+  visibility(hidden,autoPause=false,gap=0,retry=false) {
     W.god=true;
     Be.autoPause=autoPause;
-    survivorUi.update({mode:"smart",speed:1,autoCards:true});
+    survivorUi.update({mode:"smart",speed:1,autoCards:true,retry});
     Object.defineProperty(document,"hidden",{configurable:true,value:hidden});
     survivorClock.last-=gap*1000;
     document.dispatchEvent(new Event("visibilitychange"));
@@ -646,11 +646,11 @@ export const expeditionQA = {
   read = () => page.evaluate(() => window.expeditionQA.read());
   if(scenario==="background"){
     await page.waitForFunction(()=>expeditionQA.read()?.time>.2);
-    const start=await page.evaluate(()=>expeditionQA.visibility(true));
+    const start=await page.evaluate(()=>expeditionQA.visibility(true,true,0,true));
     await page.waitForTimeout(2200);
     const hidden=await read();
     assert.ok(hidden.time>start+1,"timer without RAF");
-    await page.evaluate(()=>expeditionQA.visibility(false,false,5));
+    await page.evaluate(()=>expeditionQA.visibility(false,true,5,true));
     await page.waitForFunction(t=>expeditionQA.read().time>=t+5,hidden.time);
     const resumed=await read();
     const paused=await page.evaluate(()=>expeditionQA.visibility(true,true));

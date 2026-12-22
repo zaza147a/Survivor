@@ -246,6 +246,21 @@ function towerPanel(){
   return panel;
 }
 
+function worldBossProfile(id){
+  const mob=survivorMonsterCatalog[survivorMonsterMapping[id]];
+  const row=coffeeElement("div"),portrait=coffeeElement("div"),details=coffeeElement("div");
+  row.className="world-boss-profile";
+  row.style.cssText="display:flex;align-items:center;gap:14px;padding:12px;margin:8px 0;border:1px solid #cad7ed;border-radius:12px;background:#e9f0fc";
+  portrait.innerHTML=survivorMapFace(id,88);
+  portrait.style.cssText="width:88px;flex:none;text-align:center";
+  const element=survivorRenewalElements[mob.Element]??mob.Element;
+  details.append(coffeeElement("h3",d(Xe[id].name)+"　Lv."+mob.Level),
+    coffeeElement("div","屬性　"+element+"屬性 Lv."+mob.ElementLevel),
+    coffeeElement("div","體型　"+(survivorBossSizes[mob.Size]??mob.Size)),
+    coffeeElement("div","種族　"+(survivorBossRaces[mob.Race]??mob.Race)));
+  row.append(portrait,details);
+  return row;
+}
 function worldLobby(c){
   if(coffeeTraining||document.querySelector(".infinite-tower"))return;
   const panel=towerPanel(),client=towerClient(),content=coffeeElement("div","讀取本週首領…");
@@ -254,7 +269,7 @@ function worldLobby(c){
   client.towerBoard("world").then(board=>{
     if(!towerPool().includes(board.boss))throw Error();
     const list=document.createElement("ol");
-    content.replaceChildren(coffeeElement("h3",d(Xe[board.boss].name)),
+    content.replaceChildren(worldBossProfile(board.boss),
       coffeeElement("div","本週最高 "+worldNumber(board.best)+" DPS"+(board.position?" · 第 "+board.position+" 名":"")),
       coffeeButton("入場設定",()=>{panel.close();void towerEnter(c,board)}),
       coffeeElement("h3","本週 DPS · 前 100 名"),list);
@@ -265,7 +280,7 @@ function worldSetup(game,c,begin,cancel){
   const panel=towerPanel();
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
-  panel.append(coffeeElement("h3","世界首領 · 入場設定"),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
+  panel.append(coffeeElement("h3","世界首領 · 入場設定"),worldBossProfile(game.towerRun.pool[0]),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
   const settings=survivorExpeditionSettings(c.id);
   survivorRestoreAttackElements(game,settings);
   for(const kind of ["wind","converter","arrow","spirit","integration","shape","mado","fist","fragment","crest","enemyCrest"]){

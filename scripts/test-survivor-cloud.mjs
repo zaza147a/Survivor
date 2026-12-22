@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as saves from "./survivor-solo-controls.mjs";
-import {backupSchedule,cloudClient,cloudSync,CloudConflict} from "./survivor-cloud.mjs";
+import {sessionHeartbeat,backupSchedule,cloudClient,cloudSync,CloudConflict} from "./survivor-cloud.mjs";
 import {connectRoom,PLAZA,townRefreshMs,matchesRoster,dealTerms,sameTown,tradable} from "./survivor-room.mjs";
 
 test("ten idle town clients stay under one million periodic broadcast events in 31 days",()=>{
@@ -496,14 +496,18 @@ test("persistent sessions rotate once across tabs and logout survives an old tab
 });
 test("transient network errors retain the login, revoked refresh tokens remove it",async()=>{
   const device=storage(),config={url:"https://qa.supabase.co",key:"sb_publishable_qa"};
-  let status=503;
-  const request=async url=>url.includes("password")?Response.json({user:{id:"qa",email:"qa@players.survivor.invalid"},access_token:"one",refresh_token:"two",expires_in:1}):Response.json({},{status});
+  let status=503,error_code;
+  const request=async url=>url.includes("password")?Response.json({user:{id:"qa",email:"qa@players.survivor.invalid"},access_token:"one",refresh_token:"two",expires_in:1}):Response.json({error_code},{status});
   const client=cloudClient(config,device,request);
   await client.authenticate("tester","test-password",false);
   await assert.rejects(client.token());
   const restart=cloudClient(config,device,request);
   assert.equal(restart.account.id,"qa");
-  status=400;
+  for(status of [400,401,403,429,502]){
+    await assert.rejects(restart.token());
+    assert.equal(restart.account.id,"qa");
+  }
+  status=400;error_code="refresh_token_not_found";
   await assert.rejects(restart.token(),/失效/);
   assert.equal(cloudClient(config,device,request).account,null);
 });
@@ -763,4 +767,83 @@ test("town and inbox share one transport, require both joins and retry together"
   t.mock.timers.tick(60000);
   await Promise.resolve();
   assert.equal(sockets.length,2);
+});
+
+test("renewal keeps a running session through an outage and restores its cookie in place",async()=>{
+  const device=storage(),config={url:"https://qa.supabase.co",key:"sb_publishable_qa"};
+  let invalid=0,refresh=0;
+  const client=cloudClient(config,device,async url=>{
+    if(url.includes("refresh_token"))refresh++;
+    return Response.json({user:{id:"qa",email:"qa@players.survivor.invalid"},access_token:"jwt"+refresh,refresh_token:"r"+refresh,expires_in:3600});
+  },{onInvalidated:()=>invalid++});
+  await client.authenticate("tester","test-password",false);
+  const values=new Map([["run","round-582"],["offline",{start:123,token:"once"}]]);
+  for(const [key,n] of values)device.setItem(key,JSON.stringify(n));
+  const paths=[],events=[];
+  let timer,ms;
+  const clock={clearTimeout(){timer=null},setTimeout(fn,time){timer=fn;ms=time;return 1}};
+  const queue=[new TypeError("offline"),new DOMException("timeout","TimeoutError"),
+    new Response("",{status:503}),new Response("",{status:429}),new Response("not json"),
+    new Response(null,{status:401}),Response.json({reason:"cookie"},{status:401}),
+    Response.json({reason:"access"},{status:401}),Response.json({user:"qa",admin:true,expires:Date.now()+30*86400000}),
+    Response.json({reason:"cookie"},{status:401}),Response.json({reason:"revoked"},{status:401})];
+  const h=sessionHeartbeat(client,{clock,waiting:()=>events.push("wait"),connected:(a,r)=>events.push([a,r]),
+    request:async(path,opts)=>{
+      paths.push(path);
+      assert.equal(opts.headers.Authorization,path==="/gate/status"?undefined:"Bearer jwt"+refresh);
+      const response=queue.shift();
+      if(response instanceof Error)throw response;
+      return response;
+    }});
+  for(const delay of [2,4,8,16,30,30]){
+    const go=timer??h.renew;
+    await Promise.all([go(),h.renew()]);
+    assert.equal(ms,delay*1000);assert.equal(client.account.id,"qa");assert.equal(invalid,0);
+  }
+  assert.equal(paths.length,6);
+  await timer();
+  assert.deepEqual(paths.slice(-3),["/gate/status","/gate/session","/gate/session"]);
+  assert.equal(ms,2_000_000_000);assert.equal(refresh,1);assert.deepEqual(events.at(-1),[true,true]);
+  for(const [key,n] of values)assert.equal(device.getItem(key),JSON.stringify(n));
+  await timer();
+  for(let i=0;i<720;i++)await h.wake();
+  assert.equal(paths.length,9,"idle session must not poll");
+  await h.renew();assert.equal(invalid,1);assert.equal(client.account,null);assert.equal(timer,null);
+});
+test("stopping renewal ignores late responses and schedules no more requests",async()=>{
+  let finish;
+  const client={account:{id:"a"},token:async()=>"access",revoke:()=>assert.fail()};
+  const h=sessionHeartbeat(client,{clock:{clearTimeout(){},setTimeout:()=>assert.fail()},
+    connected:()=>assert.fail(),waiting:()=>assert.fail(),
+    request:()=>new Promise(resolve=>finish=resolve)});
+  const done=h.renew();await Promise.resolve();h.stop();
+  finish(Response.json({reason:"revoked"},{status:401}));await done;
+});
+
+test("Cloudflare status skips Auth until the last day and renews once without navigation",async()=>{
+  const calls=[];
+  let remaining=30*86400000,tokenCalls=0,timer;
+  const client={account:{id:"qa"},token:async()=>{tokenCalls++;return "jwt"}};
+  const h=sessionHeartbeat(client,{
+    clock:{clearTimeout(){timer=null},setTimeout(fn,delay){timer={fn,delay};return 1}},
+    waiting:()=>assert.fail(),connected:()=>{},
+    request:async (path,{headers})=>{
+      calls.push(path);
+      if(path==="/gate/status")assert.equal(headers.Authorization,undefined);
+      else{
+        assert.equal(headers.Authorization,"Bearer jwt");
+        remaining=30*86400000;
+      }
+      return Response.json({user:"qa",expires:Date.now()+remaining});
+    }
+  });
+  await h.renew();
+  assert.equal(tokenCalls,0);
+  assert.ok(timer.delay>0&&timer.delay<2147483647);
+  remaining=3600000;
+  await h.renew();
+  assert.equal(tokenCalls,1);
+  assert.deepEqual(calls,["/gate/status","/gate/status","/gate/renew"]);
+  h.stop();
+  assert.equal(timer,null);
 });
