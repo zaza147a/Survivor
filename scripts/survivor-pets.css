@@ -11,10 +11,7 @@
 #cp-pet-detail progress{width:100%;accent-color:#1e9174}
 #cp-pet-detail button{margin:3px}
 .pt-ok{color:#127057}.pt-need{color:#a43926}
-#mvp-machine.pet-mode .mc-meter progress,#mvp-machine.pet-mode [data-count] span{display:none}
-#mvp-machine .pt-draw{display:flex;gap:5px;margin:10px 0;flex-wrap:wrap}
-#mvp-machine .pt-draw button{flex:1;background:#3157aa;color:white;font-weight:bold;padding:8px 3px}
-#mvp-machine .pt-results:not(:empty){padding:12px;color:#573800;background:#fff1ce;border-radius:9px}
+#mvp-machine [data-page=pets] .mc-icon img{object-fit:contain}
 #mvp-machine summary{padding:10px 0;cursor:pointer;font-weight:bold;color:#234993}
 #mvp-machine .pt-pool{grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}
 @media(max-width:650px){#cp-pets{max-height:36dvh}#cp-pet-detail{max-height:none}#cp-pets .pt-list{grid-template-columns:repeat(auto-fill,minmax(87px,1fr))}#mvp-machine nav{flex-wrap:wrap}}

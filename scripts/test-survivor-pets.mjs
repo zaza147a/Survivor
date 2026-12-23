@@ -51,10 +51,10 @@ test("Every evolution consumes only essence once and retains the parent",()=>{
     assert.equal(next.capsuleState.pet.essence,100);
   }
 });
-test("Pet capsule odds, guarantee isolation, egg reserve and collection rollover",()=>{
+test("Pet capsule odds, 100 draw guarantee, independent progress and early stop",()=>{
   const w=wallet();
-  const draw=r=>petDraw(w,{},1,capsuleTable,()=>r);
-  for(const r of [0,.009999])assert.ok(draw(r).results[0].egg);
+  const draw=r=>petDraw(w,{},"poring",1,capsuleTable,()=>r);
+  for(const r of [0,.009999])assert.deepEqual(draw(r).results,[{egg:"poring",pity:false}]);
   for(const r of [.01,.109999])assert.equal(draw(r).next.capsuleState.pet.essence,1);
   assert.equal(draw(.11).results[0].side,"clear");
   assert.equal(draw(.111).results[0].side,"dawn");
@@ -62,18 +62,44 @@ test("Pet capsule odds, guarantee isolation, egg reserve and collection rollover
   const pool=petSidePool(capsuleTable);
   assert.ok(Math.abs(pool.reduce((a,[,v])=>a+v,0)-.89)<1e-12);
   assert.ok(!pool.some(([k])=>["頭獎","1001256"].includes(k)));
-  const {next}=petDraw(w,{poring:loyal},150,capsuleTable,()=>0);
+  let calls=0;
+  const {next,results}=petDraw(w,{},"drops",100,capsuleTable,()=>{calls++;return .07});
+  assert.equal(calls,99);
+  assert.equal(results.length,100);
+  assert.deepEqual(results.at(-1),{egg:"drops",pity:true});
+  assert.equal(next.capsuleState.pet.essence,99);
+  assert.equal(next.capsuleState.pet.misses,0);
   assert.equal(next.capsuleState.misses,149);
   assert.equal(next.capsuleState.target,42);
-  assert.equal(next.mvpCapsules,50);
-  assert.equal(Object.keys(next.capsuleState.pet.eggs).length,81);
-  assert.equal(next.capsuleState.pet.essence,69);
+  assert.equal(next.mvpCapsules,100);
   assert.deepEqual(w,wallet());
   const hatched=petUnlock(next,{poring:loyal},"drops");
   assert.equal(hatched.capsuleState.pet.eggs.drops,undefined);
   assert.throws(()=>petUnlock(hatched,{},"drops"));
-  assert.equal(petDraw(hatched,{poring:loyal},1,capsuleTable,()=>0).next.capsuleState.pet.essence,70);
-  assert.throws(()=>petDraw(w,{},1,capsuleTable,()=>NaN));
+  for(const bad of [hatched,next])assert.throws(()=>petDraw(bad,{},"drops",1,capsuleTable));
+  for(const bad of ["poring","phreeoni","tw_pet_102",null])assert.throws(()=>petDraw(w,{poring:loyal},bad,1,capsuleTable));
+  assert.throws(()=>petDraw(w,{},"drops",1,capsuleTable,()=>NaN));
+  let progress=petDraw(w,{},"drops",50,capsuleTable,()=>.5).next;
+  assert.equal(progress.capsuleState.pet.target,"drops");
+  progress=JSON.parse(JSON.stringify(progress));
+  const switched=petDraw(progress,{},"poring",100,capsuleTable,()=>.5);
+  assert.equal(switched.results.length,50);
+  assert.deepEqual(switched.results.at(-1),{egg:"poring",pity:true});
+  const early=petDraw(progress,{},"poring",100,capsuleTable,()=>0);
+  assert.equal(early.next.mvpCapsules,149);
+  assert.equal(early.next.capsuleState.pet.misses,0);
+  progress.capsuleState.pet.misses=100;
+  assert.throws(()=>petDraw(progress,{},"poring",1,capsuleTable));
+});
+test("A complete roster keeps essence at 10% and never spends a guaranteed roll",()=>{
+  const owned=Object.fromEntries(petFirst.map(id=>[id,loyal]));
+  const w=wallet();
+  assert.ok(Math.abs(petSidePool(capsuleTable,true).reduce((a,[,v])=>a+v,0)-.9)<1e-12);
+  let i=0;
+  const {next}=petDraw(w,owned,null,100,capsuleTable,()=>i++/100);
+  assert.equal(next.capsuleState.pet.essence,10);
+  assert.equal(next.capsuleState.pet.misses,0);
+  assert.equal(Object.values(next.capsuleState.bag).reduce((a,b)=>a+b),90);
 });
 test("Legacy intimacy takes precedence, only current tier applies",()=>{
   const old={poring:{intimacy:900,acc:true}};
@@ -134,4 +160,27 @@ test("Marionette resistance adds to neutral only, expires without altering gear 
     petHurt(g,5,true,()=>0);
     assert.equal(g.hp,0);
   }
+});
+
+test("Old wallet without pet pity preserves eggs, receipts, legacy bond and other pool progress",()=>{
+  const old={poring:{intimacy:980,acc:true},npc_princess:{intimacy:770},dark_snake_lord:{intimacy:432}};
+  const w=wallet(17);
+  Object.assign(w.capsuleState.pet,{eggs:{drops:1},born:{poring:33,lunatic:777}});
+  const owned=petRoster(old,w);
+  for(const target of ["poring","drops","lunatic"])assert.throws(()=>petDraw(w,owned,target,1,capsuleTable));
+  const {next}=petDraw(w,owned,"tw_pet_23",1,capsuleTable,()=>.8);
+  assert.deepEqual(next.capsuleState.pet,{...w.capsuleState.pet,misses:1,target:"tw_pet_23"});
+  const restored=JSON.parse(JSON.stringify(next));
+  assert.deepEqual(petRoster(old,restored),{...old,lunatic:{intimacy:250,at:777}});
+  const hatched=petUnlock(restored,owned,"drops",123);
+  assert.equal(hatched.capsuleState.pet.born.drops,123);
+  assert.equal(hatched.capsuleState.pet.misses,1);
+  assert.equal(hatched.capsuleState.misses,149);
+  assert.equal(hatched.capsuleState.pet.essence,17);
+  assert.deepEqual(petRoster(old,hatched).poring,old.poring);
+  const original={mvpCapsules:1,capsuleState:{misses:70}};
+  const fresh=petDraw(original,old,"drops",1,capsuleTable,()=>.75).next;
+  assert.equal(fresh.capsuleState.pet.misses,1);
+  assert.equal(fresh.capsuleState.misses,70);
+  assert.deepEqual(petRoster(old,fresh),old);
 });

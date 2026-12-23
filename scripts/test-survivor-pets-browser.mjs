@@ -58,9 +58,14 @@ window.qaPetCombat=()=>{
 window.qaRestorePet=()=>({book:Ln().pets,pet:st("pet-test").pet,essence:Pt().capsuleState.pet.essence});
 window.qaPetSetup=()=>{
  const c=survivorPreviewCharacter("swordsman");c.dev=false;c.id="pet-test";
+ c.pet="poring";
  sd([c]);ve("splash");
+ const legacy=Object.fromEntries(Fo.map(({id},i)=>[id,{intimacy:750+i,acc:true}]));
+ ww({pets:legacy});
+ window.qaLegacy=()=>({legacy,available:petAvailable(Ln().pets,{}),active:Zn(st(c.id)),balance:Pt().mvpCapsules,
+  oldOnly:Object.keys(legacy).filter(id=>!petBook[id]),sprites:Object.keys(legacy).map(id=>Wo(id))});
  const w=Pt();
- capsuleSave({...w,mvpCapsules:200,capsuleState:{misses:149,pet:{eggs:{tw_pet_23:1},essence:5}}});
+ capsuleSave({...w,mvpCapsules:200,capsuleState:{misses:149,pet:{misses:99,target:"tw_pet_23",essence:5}}});
  window.qaPetOpen=()=>A3(c.id);
  window.qaPetState=()=>({book:Ln().pets,pet:st(c.id).pet,wallet:Pt().capsuleState});
  window.qaPetAdvance=()=>z_("tw_pet_23",3300);
@@ -96,14 +101,45 @@ try{
   await page.evaluate(()=>window.qaPetCombat());
   await page.evaluate(()=>window.qaPetSetup());
   await page.click('#mvp-machine [data-tab="pets"]');
-  assert.equal(await page.locator(".pt-pool").first().locator("span").count(),82);
-  await page.locator(".pt-draw button").first().click();
+  const old=await page.evaluate(()=>qaLegacy());
+  assert.equal(Object.keys(old.legacy).length,28);
+  assert.equal(old.active,"poring");
+  assert.deepEqual(old.oldOnly,["dark_snake_lord","npc_princess"]);
+  const pool=page.locator('#mvp-machine [data-page="pets"]');
+  assert.equal(await pool.locator("[data-pet-prize]").count(),82);
+  assert.equal(await pool.locator("[data-pet-prize=poring]").isDisabled(),true);
+  assert.equal(await page.locator("#mvp-machine progress").getAttribute("max"),"100");
+  assert.equal(await page.locator("#mvp-machine progress").getAttribute("value"),"99");
+  if(size.width<720)await pool.locator("[data-back]").click();
+  await pool.locator("input").fill("小惡魔");
+  await pool.locator("[data-pet-prize=tw_pet_23]").click();
+  assert.ok((await pool.locator("[data-detail]").textContent()).includes("小惡魔"));
+  assert.equal(await pool.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+  if(process.env.PET_PROOF)await page.screenshot({path:process.env.PET_PROOF+size.width+".png"});
+  await pool.locator("[data-actions] button").last().click();
+  assert.match(await pool.locator("[role=status]").textContent(),/實抽 1 次.*保底.*小惡魔/);
+  assert.equal((await page.evaluate(()=>qaLegacy())).balance,199);
+  const drawn=await page.evaluate(()=>qaPetState());
+  assert.deepEqual(drawn.book,old.legacy);
+  assert.equal(drawn.wallet.pet.misses,0);
+  assert.equal(drawn.wallet.pet.eggs.tw_pet_23,1);
+  await page.click('#mvp-machine [data-tab=draw]');
+  assert.equal(await page.locator("#mvp-machine progress").getAttribute("max"),"150");
+  assert.equal(await page.locator("#mvp-machine progress").getAttribute("value"),"149");
   assert.equal((await page.evaluate(()=>qaPetState())).wallet.misses,149);
   await page.click("#mvp-machine [data-close]");
   assert.ok(await page.evaluate(()=>qaPetSheets()));
   await page.evaluate(()=>qaPetOpen());
   await page.click('#charpanel [data-tab="pets"],.tab-btn[data-tab="pets"]');
   const detail=page.locator("#cp-pet-detail");
+  await page.locator('[data-view="mine"]').click();
+  for(const name of ["墨蛇君","Ms008"]){
+   await page.locator(".pt-choice").filter({hasText:name}).click();
+   await detail.getByText("出戰",{exact:true}).click();
+   assert.ok(old.oldOnly.includes((await page.evaluate(()=>qaLegacy())).active));
+   await detail.getByText("收回",{exact:true}).click();
+  }
+  await page.locator('[data-view="egg"]').click();
   await page.locator(".pt-choice").filter({hasText:"小惡魔"}).first().click();
   await detail.getByText("孵化",{exact:true}).click();
   await detail.getByText("出戰",{exact:true}).click();
@@ -128,6 +164,8 @@ try{
   assert.equal(restored.pet,"tw_pet_23");
   assert.equal(restored.essence,balance-5);
   assert.deepEqual(restored.book,after.book);
+  for(const [id,record] of Object.entries(old.legacy))assert.deepEqual(restored.book[id],record);
+  console.log("PET_LEGACY_SAVE_OK",Object.keys(old.legacy).length);
   assert.deepEqual(errors,[]);
   console.log("PET_BROWSER_OK",size.width);
   await page.close();

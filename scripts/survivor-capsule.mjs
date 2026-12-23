@@ -2203,7 +2203,7 @@ function capsuleTown(){
   #mvp-machine nav button{font-weight:700;border-color:transparent;background:transparent}
   #mvp-machine nav button[aria-pressed=true],#mvp-machine [data-filters] button[aria-pressed=true]{background:#365cb0;color:white;border-color:#365cb0}
   #mvp-machine [data-page]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px}
-  #mvp-machine [data-page=draw]{display:grid;grid-template-columns:40% 1fr;gap:14px;overflow:hidden}
+  #mvp-machine :is([data-page=draw],[data-page=pets]){display:grid;grid-template-columns:40% 1fr;gap:14px;overflow:hidden}
   #mvp-machine .mc-catalog,#mvp-machine .mc-prize{display:flex;flex-direction:column;min-height:0}
   #mvp-machine [data-filters]{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
   #mvp-machine [data-filters] button{padding:5px 10px;font-size:14px}
@@ -2250,7 +2250,7 @@ function capsuleTown(){
     #mvp-machine .mc-head button{margin-left:auto;padding:5px 12px}
     #mvp-machine nav{padding:6px;gap:2px}
     #mvp-machine nav button{flex:1;padding:7px 1px}
-    #mvp-machine [data-page=draw]{grid-template-columns:1fr;padding:8px}
+    #mvp-machine :is([data-page=draw],[data-page=pets]){grid-template-columns:1fr;padding:8px}
     #mvp-machine [data-back]{display:block;align-self:flex-start;margin:6px;padding:6px 10px}
     #mvp-machine:not(.mc-view) .mc-prize,#mvp-machine.mc-view .mc-catalog{display:none}
     #mvp-machine [data-detail],#mvp-machine [data-effects],#mvp-machine .mc-dock{padding:10px 12px}
@@ -2261,7 +2261,7 @@ function capsuleTown(){
     #mvp-machine{height:98dvh;width:98vw}
     #mvp-machine .mc-head,#mvp-machine nav{padding:3px 9px}
     #mvp-machine .mc-meter{order:0;flex:1}
-    #mvp-machine [data-page=draw]{padding:5px;gap:5px}
+    #mvp-machine :is([data-page=draw],[data-page=pets]){padding:5px;gap:5px}
     #mvp-machine .mc-prize,#mvp-machine .mc-catalog{display:block;overflow:auto}
     #mvp-machine [data-effects]{overflow:visible}
     #mvp-machine [data-list]{overflow:visible}
@@ -2318,7 +2318,11 @@ function capsuleTown(){
   }
   function tab(key){
     panel.classList.toggle("pet-mode",key==="pets");
-    if(key==="pets")petMachine(panel,refresh);
+    if(key==="pets")petMachine(panel,refresh,node,row);
+    else{
+      panel.classList.toggle("mc-view",!!picked);
+      updateCounts(Pt());
+    }
     for(const b of panel.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(key===b.dataset.tab));
     for(const page of panel.querySelectorAll("[data-page]"))page.hidden=key!==page.dataset.page;
   }
@@ -2438,8 +2442,12 @@ function capsuleTown(){
     return [n,b];
   });
   function updateCounts(wallet){
-    const n=wallet.mvpCapsules??0,misses=wallet.capsuleState?.misses??0;
-    el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span","距保底 "+(150-misses)+" 抽"));
+    const petMode=panel.classList.contains("pet-mode"),state=wallet.capsuleState;
+    const n=wallet.mvpCapsules??0,misses=(petMode?state?.pet:state)?.misses??0;
+    const max=petMode?100:150,full=petMode&&!petAvailable(Ln().pets,state?.pet??{}).length;
+    el("progress").max=max;
+    el("progress").hidden=full;
+    el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span",full?"一階已集滿":"距保底 "+(max-misses)+" 抽"));
     el("progress").value=misses;
     const missing=picked?.series==="gap"&&prizeParts(picked).some(part=>!validGapStats(selections[part.id]));
     for(const [cost,b] of buttons)b.disabled=!picked||missing||cost>n;

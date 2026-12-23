@@ -38,28 +38,43 @@ export function petUnlock(wallet,owned,id,at=Date.now()){
   p.born[id]=at;
   return next;
 }
-export function petSidePool(table){
+export function petSidePool(table,full=false){
   const other=table.filter(([k])=>!["頭獎","1001256","clear","dawn"].includes(k));
   const sum=other.reduce((n,[,v])=>n+v,0);
-  return [["clear",.001],["dawn",.001],...other.map(([k,v])=>[k,.888*v/sum])];
+  return [["clear",.001],["dawn",.001],...other.map(([k,v])=>[k,(full?.898:.888)*v/sum])];
 }
-export function petDraw(wallet,owned,count,table,random=Math.random){
-  if(![1,10,50,150].includes(count)||!Number.isSafeInteger(wallet.mvpCapsules)||wallet.mvpCapsules<count)throw Error("請確認 MVP 轉蛋數量");
+export function petAvailable(owned,p){
+  return petFirst.filter(id=>!owned[id]&&!Object.hasOwn(p.born??{},id)&&!p.eggs?.[id]);
+}
+export function petDraw(wallet,owned,target,count,table,random=Math.random){
+  if(![1,10,50,100].includes(count)||!Number.isSafeInteger(wallet.mvpCapsules))throw Error("請確認 MVP 轉蛋數量");
   const next=petDraft(wallet),state=next.capsuleState,p=state.pet;
-  const bag=state.bag={...state.bag},side=petSidePool(table),results=[];
-  const available=petFirst.filter(id=>!owned[id]&&!Object.hasOwn(p.born,id)&&!p.eggs[id]);
+  const available=petAvailable(owned,p),full=!available.length;
+  if(full?target!=null:!available.includes(target))throw Error("請選擇尚未收集的一階寵物");
+  let misses=p.misses??0;
+  if(!Number.isInteger(misses)||misses<0||misses>=100)throw Error("寵物保底紀錄異常");
+  const limitCount=full?count:Math.min(count,100-misses);
+  if(wallet.mvpCapsules<limitCount)throw Error("MVP 轉蛋不足");
+  const bag=state.bag={...state.bag},side=petSidePool(table,full),results=[];
+  p.target=target;
   const roll=()=>{const r=random();if(!(r>=0&&r<1))throw Error("無效亂數");return r};
-  for(let i=0;i<count;i++){
-    const r=roll();
-    if(r<.01&&available.length){
-      const [id]=available.splice(Math.floor(roll()*available.length),1);
-      p.eggs[id]=1;
-      results.push({egg:id});
-    }else if(r<.11){
+  const cutoff=full?.10:.11;
+  for(let i=0;i<limitCount;i++){
+    const pity=!full&&misses===99;
+    const r=pity?0:roll();
+    if(!full&&r<.01){
+      p.eggs[target]=1;
+      results.push({egg:target,pity});
+      delete p.target;
+      misses=0;
+      break;
+    }
+    if(!full)misses++;
+    if(r<cutoff){
       if(!Number.isSafeInteger(++p.essence))throw Error("精髓數量異常");
       results.push({essence:1});
     }else{
-      let limit=.11,key=side.at(-1)[0];
+      let limit=cutoff,key=side.at(-1)[0];
       for(const [k,rate] of side){limit+=rate;if(r<limit){key=k;break}}
       let n=bag[key]??0;
       if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(n+1))throw Error("道具數量異常");
@@ -67,7 +82,8 @@ export function petDraw(wallet,owned,count,table,random=Math.random){
       results.push({side:key});
     }
   }
-  next.mvpCapsules-=count;
+  p.misses=full?0:misses;
+  next.mvpCapsules-=results.length;
   return {next,results};
 }
 
