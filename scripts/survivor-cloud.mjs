@@ -53,6 +53,7 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
       if(path.endsWith("grant_type=refresh_token")&&[400,401,403].includes(response.status)&&
         ["refresh_token_not_found","refresh_token_already_used","session_not_found","session_expired","user_banned","user_not_found"].includes(data?.error_code??data?.code))
         throw Object.assign(Error("登入已失效，請重新登入。"),{expired:true});
+      if(path.endsWith("/survivor_gm")&&data?.code==="P0001")throw Error(data.message);
       if(response.status===409||data?.code==="40001")throw new CloudConflict();
       if(response.status===429)throw Error("請求過於頻繁，請稍後再試。");
       if(["user_already_exists","email_exists"].includes(data?.error_code))throw Error("帳號已被使用，請更換帳號或直接登入。");
@@ -108,6 +109,9 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   }
   return {
     token,sessionKey,updateSession,revoke,
+    async gm(op,p={}){
+      return call("/rest/v1/rpc/survivor_gm",{method:"POST",token:await token(),body:{op,p}});
+    },
     async invites(op,ticket){
       return call("/rest/v1/rpc/survivor_gate",{method:"POST",token:await token(),body:{op,ticket}});
     },
@@ -527,6 +531,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),status=el("status");
   const client=cloudClient(config,localStorage,fetch,{legacy:sessionStorage,onInvalidated(){
+    gmAccess(false);
     schedule.cancel();
     clearTimeout(recheckTimer);
     otherTab=false;
@@ -535,6 +540,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     location.replace("/login");
     render();
   }});
+  const gmAccess=mountGM(client,el("gm"));
   const sync=cloudSync(client,localStorage,saveApi);
   let loading=false,otherTab=false,recheckTimer;
   const tabWarning="另一個分頁或遊戲視窗已修改存檔。請只保留要繼續玩的視窗，再按「重新比對」。";
@@ -694,6 +700,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
         if(!confirm("登出前備份未完成。取消可保留登入狀態並重試。仍要只保留本機進度並登出嗎？"))throw err;
       }
     }else if(!confirm("尚未完成同步，登出後只會保留本機進度。確定登出嗎？"))return;
+    gmAccess(false);
     schedule.cancel();
     clearTimeout(recheckTimer);
     otherTab=false;
@@ -779,11 +786,13 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   const heartbeat=sessionHeartbeat(client,{
     waiting(){
       el("admin").hidden=true;
+      gmAccess(false);
       labelButtons("重新連線中");
       tell("連線暫時中斷，正在自動重試。遊戲與掛機繼續進行。",true);
     },
     connected(admin,recovered){
       el("admin").hidden=!admin;
+      gmAccess(admin===true);
       if(!recovered)return;
       if(!otherTab&&sync.linked){
         tell("已重新連線，將在安全時機同步進度。");
@@ -922,3 +931,161 @@ export function registerPostman(town,hero,cloud,active,show,hide,refresh){
   });
   if(valid())cloud.client.mail(hero.id).then(rows=>{if(!request)alert(rows)}).catch(()=>{});
 }
+
+
+// This panel never handles a service key. Each request checks game_owner in Postgres.
+export function mountGM(client,entry){
+  const el=id=>document.getElementById("gm-"+id);
+  const panel=el("panel"),item=el("item"),qty=el("qty"),base=el("base");
+  const type={wallet:"貨幣",gear:"裝備",shadow:"影子裝",materials:"材料",raidMaterials:"副本",cards:"卡片",bag:"轉蛋材料"};
+  const date=iso=>new Date(iso).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});
+  const node=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
+  const tell=value=>el("status").textContent=value;
+  let epoch=0,hero=null,catalog=[],offset=0,ticket=null,busy=false;
+  const label=h=>h.name+" · Base "+h.base+" / Job "+(h.jobLevel??"—")+" · "+h.job+" · "+h.id;
+  function reset(){
+    epoch++;
+    hero=null;
+    ticket=null;
+    busy=false;
+    panel.close();
+    el("query").value="";
+    for(const id of ["results","history","hero","preview"])el(id).replaceChildren();
+    el("detail").hidden=true;
+    el("compose").reset();
+    tell("");
+  }
+  function lock(value){
+    busy=value;
+    for(const input of panel.querySelectorAll("button,input,select"))input.disabled=value;
+    qty.disabled=value||!item.value;
+  }
+  async function task(work){
+    if(busy||entry.hidden||!panel.open)return;
+    const start=epoch;
+    lock(true);tell("處理中…");
+    const current=()=>epoch===start&&panel.open&&!entry.hidden;
+    try{await work(current)}
+    catch(e){if(current())tell(e.message||"操作未完成")}
+    finally{if(current()){lock(false);preview()}}
+  }
+  function options(){
+    const q=el("filter").value.trim().toLowerCase();
+    item.replaceChildren(node("option","無附件"));
+    item.options[0].value="";
+    catalog.forEach(([kind,code,name],i)=>{
+      if(![type[kind],code,name].join(" ").toLowerCase().includes(q))return;
+      const option=node("option",type[kind]+" · "+name+"  #"+code);
+      option.value=String(i);
+      item.append(option);
+    });
+    if(q)item.options[0].textContent=item.options.length>1?"請選擇附件":"找不到道具";
+    item.value="";
+  }
+  function preview(){
+    if(!hero)return;
+    const row=item.value?catalog[Number(item.value)]:null;
+    qty.disabled=busy||!row;
+    qty.max=row?.[0]==="gear"?20:999999999;
+    const lines=[];
+    if(base.value)lines.push("Base "+hero.base+" → "+base.value);
+    if(row)lines.push(row[2]+" #"+row[1]+" × "+qty.value);
+    el("preview").textContent=lines.join("　｜　")||"請選擇附件或填寫 Base 目標等級";
+    el("send").disabled=busy||!lines.length||(!row&&!!el("filter").value.trim());
+  }
+  function history(page,message=""){
+    return task(async current=>{
+      const rows=await client.gm("history",{...hero,offset:page});
+      if(!current())return;
+      offset=page;
+      const list=el("history");
+      list.replaceChildren();
+      if(!rows.length)list.textContent="尚無郵件";
+      for(const row of rows.slice(0,50)){
+        const card=node("article","");
+        const state=node("strong",row.claimed_at?"已領取 · "+date(row.claimed_at):"待領取");
+        state.style.color=row.claimed_at?"#116842":"#984100";
+        card.append(state,node("div",row.subject),node("small","寄出 "+date(row.sent_at)),
+          node("div",row.summary||(row.base?"Base "+row.base:"")));
+        list.append(card);
+      }
+      el("prev").hidden=!page;
+      el("next").hidden=rows.length<=50;
+      el("page").textContent="第 "+(page/50+1)+" 頁";
+      tell(message);
+    });
+  }
+  function choose(h){
+    if(busy)return;
+    hero=h;ticket=null;
+    el("hero").textContent=label(h);
+    el("detail").hidden=false;
+    el("history").replaceChildren();
+    el("compose").reset();
+    base.min=Number(h.base)+1;
+    options();preview();history(0);
+  }
+  entry.onclick=()=>{
+    if(entry.hidden)return;
+    panel.showModal();
+    lock(false);
+    el("query").focus();
+  };
+  panel.oncancel=e=>{if(busy)e.preventDefault();else reset()};
+  el("close").onclick=reset;
+  el("search").onsubmit=e=>{
+    e.preventDefault();
+    task(async current=>{
+      hero=null;
+      el("detail").hidden=true;
+      el("results").replaceChildren();
+      const rows=await client.gm("search",{q:el("query").value.trim()});
+      if(!current())return;
+      if(!catalog.length&&rows.length){
+        const data=await client.gm("catalog");
+        if(!current())return;
+        catalog=[["wallet","mvpCapsules","MVP 轉蛋"],["wallet","zeny","Zeny"],...(data||[])];
+      }
+      for(const h of rows){
+        const button=node("button",label(h));
+        button.onclick=()=>choose(h);
+        el("results").append(button);
+      }
+      tell(rows.length?"請選擇收件角色（最多顯示 50 筆）":"找不到符合的角色");
+    });
+  };
+  el("compose").oninput=e=>{
+    if(e.target===el("filter"))options();
+    ticket=null;preview();
+  };
+  item.onchange=()=>{ticket=null;preview()};
+  el("compose").onsubmit=async e=>{
+    e.preventDefault();
+    if(!hero||busy||el("send").disabled)return;
+    const title=el("title").value.trim();
+    if(!title)return tell("請填寫主旨");
+    if(!confirm("確認寄送給 "+label(hero)+"？\n"+title+"\n"+el("preview").textContent))return;
+    const [kind,code]=item.value?catalog[Number(item.value)]:[];
+    ticket??=crypto.randomUUID();
+    let sent=false;
+    await task(async current=>{
+      try{
+        await client.gm("send",{...hero,title,kind,code,quantity:Number(qty.value),target:Number(base.value)||null,ticket});
+      }catch(e){throw Error(e.message+"。請先重新整理紀錄確認是否寄出。")}
+      if(!current())return;
+      sent=true;
+      ticket=null;
+      el("compose").reset();options();
+      tell("郵件已寄出");
+    });
+    if(sent&&hero)await history(0,"郵件已寄出，玩家領取後才會生效。");
+  };
+  el("refresh").onclick=()=>history(0);
+  el("prev").onclick=()=>history(Math.max(0,offset-50));
+  el("next").onclick=()=>history(offset+50);
+  return allowed=>{
+    entry.hidden=!allowed;
+    if(!allowed)reset();
+  };
+}
+
