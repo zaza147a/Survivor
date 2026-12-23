@@ -70,7 +70,7 @@
     };
   }
   register("g_avarice","貪婪神器",2630,[["zeny",Infinity],["drop",100]]);
-  register("g_war","戰爭神器",1530,[["dmg",100],["crit",6]]);
+  register("g_war","戰爭神器",1530,[["dmg",110],["crit",6]]);
   register("g_executioner","處刑神器",1413,[["dmg",100],["crit",15],["critical",20]]);
   register("g_might","力量神器",2629,[["dmg",100],["str",30],["hit",20]]);
   register("g_thought","思想神器",6599,[["dmg",100],["int",20],["cast",15]]);
@@ -80,7 +80,7 @@
   register("g_life","生命神器",2353,[["regen",100],["hp",80]],true);
   register("g_wisdom","智慧神器",7019,[["exp",80],["drop",100]]);
   register("g_binding","束縛神器",7058,[["area",60],["dmg",100]]);
-  register("g_trickery","詭計神器",1262,[["flee",40],["dodge",300]]);
+  register("g_trickery","詭計神器",1262,[["flee",40],["dodge",130]]);
   register("g_torment","折磨神器",2678,[["poison",250],["dmg",100]]);
   // Ww interpolates low..high at quality/4. Keep the original stored units.
   function pace(item,limit){

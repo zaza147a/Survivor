@@ -27,7 +27,7 @@ export function auditArtifacts(q,app,events){
     const artifacts=Object.values(q.Rs).filter(item=>item.slot==="deity");
     assert.equal(artifacts.length,13);
     const offensive=new Set(["g_war","g_executioner","g_might","g_thought","g_memory","g_binding","g_torment","g_trickery"]);
-    for(const count of [1,10,20,50]){
+    for(const count of [1,10,12,20,50]){
       for(const item of artifacts){
         const vals=Array(count).fill(15);
         game.runItems.grant({slot:item.slot,item:item.id,vals,quality:2});
@@ -53,8 +53,8 @@ export function auditArtifacts(q,app,events){
         row.magicGain=result.magic/baseline.magic-1;
         if(offensive.has(item.id)){
           assert.ok(row.basicGain<=3.01&&row.magicGain<=3.01,item.id);
-          if(count>=20){
-            assert.equal(result.multiplier,item.id==="g_trickery"?4:2,item.id);
+          if(count>=12){
+            assert.equal(result.multiplier,item.id==="g_trickery"?2.3:item.id==="g_war"?2.1:2,item.id);
             assert.ok(row.basicGain>=1-1e-9&&row.magicGain>=1-1e-9,item.id);
             assert.ok(item.capped(count*15),item.id);
           }
@@ -65,12 +65,14 @@ export function auditArtifacts(q,app,events){
     const at=(id,count=10)=>rows.find(r=>r.item===id&&r.count===count);
     assert.ok(at("g_executioner").stats.critical>baseline.critical);
     assert.equal(at("g_wind").stats.flee,baseline.flee+50);
-    assert.equal(at("g_trickery",50).active.multiplier,4);
+    assert.equal(at("g_trickery",50).active.multiplier,2.3);
     assert.equal(at("g_binding",50).stats.multiplier,2);
-    assert.equal(at("g_war",50).stats.multiplier,2);
+    assert.equal(at("g_war",50).stats.multiplier,2.1);
 
     assert.equal(at("g_torment",20).stats.poison,2.5);
     assert.equal(at("g_trickery",20).stats.multiplier,1);
+    assert.equal(at("g_trickery",10).active.multiplier,1+108.33/100);
+    assert.equal(at("g_war",10).stats.multiplier,1+91.67/100);
     assert.equal(at("g_binding",10).stats.multiplier,1+83.33/100);
     assert.equal(at("g_bulwark",50).stats.armor,.4);
     const use=(id,vals)=>{
