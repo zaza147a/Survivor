@@ -252,7 +252,8 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
-    for(const kind of ["wind","arrow","converter","mado","spirit","integration","fragment","fist","shape","crest","enemyCrest"]){
+    for(const kind of ["wind","arrow","converter","endow","mado","spirit","integration","fragment","fist","shape","crest","enemyCrest"]){
+      if(kind==="endow"&&savedElements)continue; // Restored from the run snapshot, not next-run preferences.
       const element=savedElements?.[kind]??saved[kind];
       if(typeof element==="string"&&survivorSelectAttackElement(game,kind,element)&&element!==saved[kind])
         survivorRememberExpedition(characterId,{[kind]:element});
@@ -347,7 +348,7 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     }
     selector.value=game[field]??(["spirit","mado","integration","fragment","fist","shape","crest","enemyCrest"].includes(kind)?options[0]:"");
     if(kind==="endow"){
-      selector.title="肯貝特優先於武器賦予。解除後本局不會自動重新施放。";
+      selector.title="肯貝特優先於武器賦予。依角色記住選擇，解除後下一場也不會自動施放。";
       const pending=document.createElement("option");
       pending.value="";pending.disabled=true;pending.textContent="武器賦予：待施放";
       selector.prepend(pending);
@@ -355,7 +356,7 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
       game.survivorSyncEndow();
     }
     selector.onchange=()=>{
-      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&kind!=="endow"&&game.survivorSettingsId)
+      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&game.survivorSettingsId)
         survivorRememberExpedition(game.survivorSettingsId,{[kind]:selector.value});
       selector.value=game[field]??"";
     };

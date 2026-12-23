@@ -84,12 +84,12 @@ test("card and chest settings follow the promotion after reload",t=>{
 test("remember expeditions, converters and retry after reload and import",()=>{
   const key="survivor-solo.automation.v1";
   const maps={sewer:{sourceId:"prt_sewb4",finalId:"golden_thief_bug"}};
-  const expeditions={hero:{stage:"sewer",maps,meal:10,converter:"fire",arrow:"ghost",wind:"water",integration:"wind",fist:"lightning",fragment:"earth",spirit:"high_poison",mado:"on"},other:{stage:"payon",maps:{},converter:""}};
+  const expeditions={hero:{stage:"sewer",maps,meal:10,converter:"fire",endow:"ro_pr_aspersio",arrow:"ghost",wind:"water",integration:"wind",fist:"lightning",fragment:"earth",spirit:"high_poison",mado:"on"},other:{stage:"payon",maps:{},converter:"",endow:"off"},third:{stage:"payon",maps:{},converter:"",endow:"enchant_poison"}};
   const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify({expeditions,retry:true})});
   const copy=memoryStorage();
   restoreSoloSave(copy,exportSoloSave(storage));
-  const bad=memoryStorage({[key]:JSON.stringify({expeditions:{hero:{wind:"poison",fragment:"ghost",fist:"bash",spirit:"firebolt",integration:"holy",mado:"yes"}}})});
-  for(const field of ["wind","fragment","fist","spirit","integration","mado"])assert.equal(readSoloSettings(bad).expeditions.hero[field],undefined);
+  const bad=memoryStorage({[key]:JSON.stringify({expeditions:{hero:{endow:"fire",wind:"poison",fragment:"ghost",fist:"bash",spirit:"firebolt",integration:"holy",mado:"yes"}}})});
+  for(const field of ["endow","wind","fragment","fist","spirit","integration","mado"])assert.equal(readSoloSettings(bad).expeditions.hero[field],undefined);
   for(const store of [storage,copy]){
     assert.deepEqual(readSoloSettings(store).expeditions,expeditions);
     assert.equal(readSoloSettings(store).retry,true);

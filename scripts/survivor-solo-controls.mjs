@@ -72,6 +72,7 @@ function normalizeExpeditions(value) {
       ...(["fire","water","wind","earth","poison"].includes(row.integration)?{integration:row.integration}:{}),
       ...(["earth","wind","water","fire","ghost","dark","holy"].includes(row.wind)?{wind:row.wind}:{}),
       ...(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"].includes(row.arrow)?{arrow:row.arrow}:{}),
+      ...(["ro_pr_aspersio","enchant_poison","off"].includes(row.endow)?{endow:row.endow}:{}),
       converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
   }));
 }
