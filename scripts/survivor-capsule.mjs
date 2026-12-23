@@ -15,7 +15,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","curse"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -445,6 +445,10 @@ export function capsuleGearEffects(character,equipped,traits){
           const keys=path.split("."),key=keys.pop();
           add(keys.reduce((o,k)=>o[k]??={},result),key,value);
         }
+      }
+      if(id===480968&&A&&character.capsuleRanks?.ro_hn_selfstudy_tatics>=10){
+        cd("HN_SPIRAL_PIERCE_MAX HN_SHIELD_CHAIN_RUSH",-100);
+        extra.strategySlide=true;
       }
       const blackPair=gear.series==="black"&&gear.partner&&has(gear.partner);
       if(blackPair)group(gear.magic?"magicDamageRace":"damageRace",r+ref(gear.partner)+(A&&grade(gear.partner)===4?15:0));
@@ -2394,7 +2398,7 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.id===480968?"初學者系列":picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);

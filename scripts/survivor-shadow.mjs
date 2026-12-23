@@ -60,6 +60,7 @@ export function shadowApply(c,items,fx){
     }else if(o.group==="job4"){
       add(o.magic?"extra.matk":"extra.atk",o.stat*u);
       if(o.crit)add("flat.critical",u);
+      if(o.crateAt9&&r>=9)add("special.crate",o.crateAt9);
       for(const key of o.skills)add("extra.skills."+key,o.boost+w*o.step);
     }else if(o.group!=="job3")switch(b){
       case 1270049:case 24882:
@@ -442,10 +443,13 @@ function shadowMaterialDetail(box,id,count){
   box.innerHTML='<div class="box-title">材料詳情</div><div class="eq-item">'+shadowMaterialIcon(id)+'<div class="eq-info"><b>'+name+'</b> × '+count.toLocaleString()+'<p>'+note+'</p></div></div>';
   return true;
 }
-function shadowItemIcon(id){
+export function shadowIconId(id){
   const o=shadowBook[id];
   const icons=o.group==="job4"||o.group==="universal"?{armor:24920,shoes:24921,acc1:24918,acc2:24919}:
     o.group==="job3"||o.ball==="master"?{armor:24800,shoes:24801,acc1:24802,acc2:24803,weapon:24792,shield:24793}:
     {armor:24663,shoes:24664,acc1:24661,acc2:24662,weapon:24386,shield:24733};
-  return '<img width="24" height="24" style="image-rendering:pixelated;vertical-align:middle" alt="" src="assets/shadow/'+icons[o.slot]+'.png">';
+  return icons[o.slot];
+}
+function shadowItemIcon(id){
+  return '<img width="24" height="24" style="image-rendering:pixelated;vertical-align:middle" alt="" src="assets/shadow/'+shadowIconId(id)+'.png">';
 }

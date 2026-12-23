@@ -1354,7 +1354,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance","curse"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance","curse","strategy"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
   if(t.from||t.series==="black"||(!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
@@ -1586,6 +1586,31 @@ test("Miracle stones count distinct wolves, with CRI and garment bonuses gated b
   assert.equal(pair(120,false,27381,490704,4577,27161)[1].magicDamageElement?.all??0,0);
 });
 
+test("ultimate tactical cloak thresholds and conditional A-grade bonus",()=>{
+ const gear=(refine,equipmentGrade,rank)=>{
+   const traits={};
+   const fx=capsuleGearEffects({job:"super_novice",capsuleRanks:{ro_hn_selfstudy_tatics:rank}},
+     [{slot:"garment",inst:{itemId:480968,refine,equipmentGrade,cards:[]}}],traits);
+   return {...fx,traits};
+ };
+ const a=gear(13,"A",10);
+ assert.equal(a.extra.atk,160);
+ assert.equal(a.traits.POW,12);
+ assert.equal(a.flat.aspdRate,15);
+ assert.equal(a.rates.rangedDamage,32);
+ assert.equal(a.rates.hitDamage,12);
+ assert.equal(a.extra.fixed,200);
+ assert.equal(a.extra.shadowResPierce,10);
+ for(const k of ["damageRace","damageElement","damageSize"])assert.equal(a.affinity[k].all,12);
+ for(const k of ["HN_SHIELD_CHAIN_RUSH","HN_SPIRAL_PIERCE_MAX"]){
+  assert.equal(a.extra.skills[k],20);
+  assert.equal(a.extra.cooldowns[k],-100);
+ }
+ assert.equal(a.extra.strategySlide,true);
+ for(const x of [gear(13,"B",10),gear(13,"A",9)])assert.equal(x.extra.strategySlide,undefined);
+ assert.equal(gear(8,"",0).extra.atk,60);
+ assert.equal(gear(6,"",0).extra.fixed,undefined);
+});
 import pendingRadiance from "./survivor-radiance-pending.json" with {type:"json"};
 test("光輝裝備全目錄與職業開放範圍",()=>{
  const open=depthItems.filter(t=>t.series==="radiance"),all=[...open,...pendingRadiance];

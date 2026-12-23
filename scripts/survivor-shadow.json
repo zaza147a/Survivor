@@ -1,4 +1,77 @@
 {
+  "8100013": {
+    "name": "影子終極怪互音投鎧甲",
+    "slot": "armor",
+    "base": 8100013,
+    "group": "job4",
+    "level": 200,
+    "job": "hyper_novice",
+    "description": "雙重怪物互擊傷害 +8%，每 +3 再加 2%。每 +2 ATK +10。同系列鎧甲、戰靴合穿 ATK +2%、P.ATK +2，合計 +15 對全體型物理傷害 +7%，+18 無視 50% DEF。搭配大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2，三件合計 +27 無視 RES 10%。",
+    "skills": [
+      "HN_DOUBLEBOWLINGBASH"
+    ],
+    "magic": false,
+    "crit": false,
+    "stat": 10,
+    "boost": 8,
+    "step": 2,
+    "tripleCrit": false
+  },
+  "8100014": {
+    "name": "影子終極怪互音投戰靴",
+    "slot": "shoes",
+    "base": 8100013,
+    "group": "job4",
+    "level": 200,
+    "job": "hyper_novice",
+    "description": "巨型音速投擲傷害 +8%，每 +3 再加 2%。每 +2 ATK +10。精煉 +9 以上，C.RATE +2。同系列鎧甲、戰靴合穿 ATK +2%、P.ATK +2，合計 +15 對全體型物理傷害 +7%，+18 無視 50% DEF。搭配大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2，三件合計 +27 無視 RES 10%。",
+    "skills": [
+      "HN_MEGA_SONIC_BLOW"
+    ],
+    "magic": false,
+    "crit": false,
+    "stat": 10,
+    "boost": 8,
+    "step": 2,
+    "tripleCrit": false,
+    "crateAt9": 2
+  },
+  "8100015": {
+    "name": "影子終極螺旋連盾耳環",
+    "slot": "acc1",
+    "base": 8100015,
+    "group": "job4",
+    "level": 200,
+    "job": "hyper_novice",
+    "description": "螺旋擊刺Max傷害 +8%，每 +3 再加 2%。每 +2 ATK +10。同系列耳環、墜子合穿 ATK +2%、P.ATK +2，合計 +15 對全體型物理傷害 +7%，+18 無視 50% DEF。搭配大師手套，對全屬性目標物理傷害 +3%、P.ATK +2，三件合計 +27 無視 RES 10%。",
+    "skills": [
+      "HN_SPIRAL_PIERCE_MAX"
+    ],
+    "magic": false,
+    "crit": false,
+    "stat": 10,
+    "boost": 8,
+    "step": 2,
+    "tripleCrit": false
+  },
+  "8100016": {
+    "name": "影子終極螺旋連盾墜子",
+    "slot": "acc2",
+    "base": 8100015,
+    "group": "job4",
+    "level": 200,
+    "job": "hyper_novice",
+    "description": "連續盾擊衝撞傷害 +8%，每 +3 再加 2%。每 +2 ATK +10。同系列耳環、墜子合穿 ATK +2%、P.ATK +2，合計 +15 對全體型物理傷害 +7%，+18 無視 50% DEF。搭配大師手套，對全屬性目標物理傷害 +3%、P.ATK +2，三件合計 +27 無視 RES 10%。",
+    "skills": [
+      "HN_SHIELD_CHAIN_RUSH"
+    ],
+    "magic": false,
+    "crit": false,
+    "stat": 10,
+    "boost": 8,
+    "step": 2,
+    "tripleCrit": false
+  },
   "24661": {
     "name": "影子天衣無縫貫穿耳環",
     "slot": "acc1",

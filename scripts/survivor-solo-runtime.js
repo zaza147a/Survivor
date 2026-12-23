@@ -231,6 +231,18 @@ function survivorMealWarning(){
   document.body.append(warning);
   setTimeout(()=>warning.remove(),4500);
 }
+// TF_BACKSLIDING Lv.1 moves back five cells, following the same safety rules as slides.
+function survivorBackslide(game){
+  if(!game.stats?.ext?.renewalLoadout?.strategySlide)return false;
+  const p=game.player,b=game.bounds,{x:dx,y:dy}=game.fourDirection??{x:0,y:1};
+  for(let i=5;i>0;i--){
+    const x=p.x-32*i*dx,y=p.y-32*i*dy;
+    if(b&&(x<b.x0||x>b.x1||y<b.y0||y>b.y1))continue;
+    if(game.walk?.lineClear&&!game.walk.lineClear(p.x,p.y,x,y)||game.walk?.walkable&&!game.walk.walkable(x,y)||!survivorSkillLandingSafe(game,x,y))continue;
+    Object.assign(p,{x,y});return true;
+  }
+  return false;
+}
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
   game.survivorNoticePending=survivorBerserkBlocks(game);
   const character=st(characterId)??Ht;
@@ -251,6 +263,13 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   if(relocation){
     relocation.hidden=!game.loadout?.survivorRelocation;
     relocation.onclick=()=>{if(W===game)survivorManualRelocation(game);};
+  }
+  const slide=document.getElementById("solo-backslide");
+  if(slide){
+    slide.hidden=!game.stats?.ext?.renewalLoadout?.strategySlide;
+    slide.onclick=()=>{
+      if(W===game&&game.state==="playing"&&!game.player.dead)survivorBackslide(game);
+    };
   }
   for(const key of ["nc_f_sideslide","nc_b_sideslide","sa_castcancel"]){
     const button=document.getElementById("solo-"+key);
@@ -284,7 +303,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   panel.classList.toggle("party-cards", !!game.coop);
   if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
   if(survivorBerserkBlocks(game)){
-    for(const id of ["solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
+    for(const id of ["solo-backslide","solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
       const button=document.getElementById(id);
       if(button)button.hidden=true;
     }
@@ -1557,7 +1576,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
     <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.bioCard?" · 全怪物減傷 99.99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
-    ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
+    ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，"+shadowPool.length+" 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>

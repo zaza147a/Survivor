@@ -11,7 +11,7 @@ function effects(ids,r=10,character=c){
  return fx;
 }
 test("shadow pool excludes all four exchange items",()=>{
- assert.equal(shadowPool.length,192);
+ assert.equal(shadowPool.length,196);
  assert.equal(shadowDrop(()=>.001),null);
  shadowPool.forEach((id,i)=>{
    const rolls=[.00099,(i+.5)/shadowPool.length];
@@ -112,7 +112,7 @@ test("3.0 all ten jobs: shield, glove, full set and independent +27 checks",()=>
 });
 test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
- assert.equal(sets.length,112);
+ assert.equal(sets.length,116);
  for(const [key,o] of sets){
    const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
    for(let r=0;r<=10;r++){
@@ -143,6 +143,14 @@ test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  }
 });
 
+test("hyper novice boots grant C.RATE starting at +9",()=>{
+ const actor={...c,upperJob:"hyper_novice"};
+ for(const r of [8,9,10])assert.equal(effects([8100014],r,actor).special.crate??0,r<9?0:2);
+ for(const id of [8100013,8100014,8100015,8100016]){
+   assert.ok(shadowPool.includes(id));
+   assert.equal(shadowOptions({id,r:9},1).length,12);
+ }
+});
 test("general and exchange items at every refine level",()=>{
  for(let r=0;r<=10;r++){
    const two=Math.floor(r/2),three=Math.floor(r/3);

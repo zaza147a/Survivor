@@ -4666,6 +4666,9 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
       if(id===27219)grants.DC_FORTUNEKISS=Math.max(grants.DC_FORTUNEKISS??0,high?7:5);
     }
   }
+  if(equipped.some(({inst})=>inst.itemId===480968&&inst.equipmentGrade==="A")&&
+     inheritedSkills(character,survivorHighTree(character)).ro_hn_selfstudy_tatics>=10)
+    grants.IQ_OLEUM_SANCTUM=Math.max(5,grants.IQ_OLEUM_SANCTUM??0);
   if(character.upperJob==="cardinal"&&[540081,400537].every(id=>equipped.some(({inst})=>inst.itemId===id&&inst.equipmentGrade==="A")))grants.ABC_UNLUCKY_RUSH=3;
   if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;
   if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);

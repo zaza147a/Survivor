@@ -93,7 +93,7 @@ for(const {record:{Id:id}} of JSON.parse(readFileSync(new URL("./survivor-sealed
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
 for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance","curse"].includes(w.series)),frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance","curse","strategy"].includes(w.series)),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];
@@ -230,6 +230,23 @@ const fourthJobs=new Set(Object.values(upperRoutes).map(([,fourth])=>fourth));
 for(const [id,c] of Object.entries(classes)){
   c.stage=fourthJobs.has(id)?'四轉':({highSecond:'進階二轉',star_emperor:'三轉'})[c.curve]??(c.parent?'二轉':'一轉');
 }
+import shadowBook from "./survivor-shadow.json" with {type:"json"};
+import {shadowPool,shadowIconId,shadowOptions} from "./survivor-shadow.mjs";
+const shadow={};
+const shadowSlots={armor:"鎧甲",shoes:"戰靴",weapon:"手套",shield:"神盾",acc1:"耳環",acc2:"墜子"};
+const shadowBalls={clear:"清澈",dawn:"純淨",master:"大師"};
+for(const [key,o] of Object.entries(shadowBook)){
+  const id=Number(key);
+  assert(!gear[id]&&!!shadowSlots[o.slot],o.name);
+  const job=o.job==="troubadour"?"天籟頌者、樂之舞靈":upperNames[o.job]??classes[o.job]?.name;
+  const origin=o.ball?"MVP 轉蛋機 → 材料與兌換 · "+shadowBalls[o.ball]+"號碼球 × 1":
+    "影子專屬地圖 · 每隻魔物有 0.1% 機率掉落一件，"+shadowPool.length+" 件等機率，本件約 "+(0.1/shadowPool.length).toFixed(6)+"%。";
+  const options=[0,1,2].map(i=>shadowOptions({id,r:10},i).map(x=>[x.label,x.cost])).filter(slot=>slot.length);
+  shadow[id]={name:o.name,sources:[o.ball?"號碼球兌換":"地圖掉落"],slot:shadowSlots[o.slot],gearLevel:"Lv."+o.level,
+    image:"assets/shadow/"+shadowIconId(id)+".png",desc:[o.description],shadow:true,
+    job:job??(o.ball==="master"?"已開放影子套裝的四轉職業":"全職業"),origin,options,
+    shadowMap:o.ball?null:Object.keys(maps).find(k=>maps[k].code==="shadow_only")};
+}
 const enchants={},recipes={},stones={};
 for(const [id,recipe] of Object.entries(enchantDB.targets)){
   const item=gear[id];
@@ -262,13 +279,13 @@ for(const [id,recipe] of Object.entries(enchantDB.targets)){
 const pool=q.towerPool();
 const tower=Array.from({length:701},(_,cleared)=>q.towerDraw({pool,cleared}));
 assert(tower.every(id=>mobs[id]));
-const data={enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const data={shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
   levelExpRates:Array.from({length:571},(_,i)=>expPercent(286,1+i))};
 for(const [type,rows] of Object.entries(data))console.log(type,Object.keys(rows).length);
-for(const [key,r] of Object.entries({...mobs,...cards,...gear,...skills})){
+for(const [key,r] of Object.entries({...mobs,...cards,...gear,...shadow,...skills})){
   assert(r.name,key);
   if(r.image)assert(existsSync(resolve(root,r.image)),r.image);
 }
@@ -278,7 +295,7 @@ for(const map of Object.values(maps)){
 for(const skill of Object.values(skills)){
   assert(skill.descriptions.every(line=>line&&!/undefined|NaN/.test(line)),skill.name);
 }
-for(const row of [...Object.values(cards),...Object.values(gear)])assert(row.slot,row.name);
+for(const row of [...Object.values(cards),...Object.values(gear),...Object.values(shadow)])assert(row.slot,row.name);
 const template=readFileSync(new URL('./survivor-wiki.html',import.meta.url),'utf8');
 assert(template.includes('__DATA__'));
 writeFileSync(resolve(root,'wiki.html'),template.replace('__DATA__',()=>JSON.stringify(data).replaceAll('<','\\u003c')));
