@@ -136,7 +136,7 @@ function survivorBindLootPanel(){
     lastGame=null;
     if(panel.matches(":popover-open")){
       render();
-      timer=setInterval(render,500);
+      timer=setInterval(()=>{if(!document.hidden)render()},500);
     }
   });
 }
@@ -980,12 +980,28 @@ let survivorClock=null;
 // slow for the bounded simulation loop. Keep battle state on the main thread.
 // Request one wake-up at a time so a frozen page cannot queue stale ticks.
 function survivorEndWake(clock){
+  if(clock?.channel){
+    clock.channel.port1.close();
+    clock.channel.port2.close();
+    clock.channel=null;
+  }
   if(!clock?.worker)return;
   clock.worker.terminate();
   clock.worker=null;
 }
 function survivorShouldAutoPause(){
   return Be.autoPause&&!survivorUi?.preferences.retry;
+}
+// Yield between CPU slices without waiting for a throttled page timer.
+function survivorContinue(clock){
+  if(typeof MessageChannel!=="function")return survivorWake(clock,0);
+  if(!clock.channel){
+    const channel=clock.channel=new MessageChannel();
+    channel.port1.onmessage=()=>{
+      if(clock===survivorClock&&clock.channel===channel)survivorPump(clock);
+    };
+  }
+  clock.channel.port2.postMessage(1);
 }
 function survivorWake(clock,delay){
   if(document.hidden&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
@@ -1064,17 +1080,22 @@ function survivorPump(clock){
   if(!active()&&!automatic())clock.seconds=0;
   const step=Is.STEP/qc;
   if(!survivorShouldAutoPause()){
-    for(let i=0;clock.seconds+1e-10>=step&&active()&&i<120;i++){
+    // Allow a whole watchdog interval at the selected speed (270 steps at 3x).
+    const limit=document.hidden?Math.max(120,Math.ceil(1.5/step)):120;
+    const budget=document.hidden?20:10;
+    for(let i=0;clock.seconds+1e-10>=step&&active()&&i<limit;i++){
       clock.seconds=Math.max(0,clock.seconds-step);
       survivorAdvance(game,Is.STEP);
       if(clock!==survivorClock||game!==W||game.state==="over")return;
       if(!active()&&!automatic())clock.seconds=0;
-      if(performance.now()-now>=10)break;
+      if(performance.now()-now>=budget)break;
     }
     if(W===game)NV(game);
   }
   const behind=clock.seconds>=step&&active()&&!survivorShouldAutoPause();
-  if(behind||document.hidden||automatic()&&clock.seconds>=step){
+  if(document.hidden&&behind){
+    survivorContinue(clock);
+  }else if(behind||document.hidden||automatic()&&clock.seconds>=step){
     survivorWake(clock,behind?0:50);
   }else{
     clock.timer=0;

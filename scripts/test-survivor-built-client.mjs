@@ -2894,6 +2894,21 @@ function verifyStartingCombatAndMonsterStats() {
     const original={...q.ds};
     try{
       Object.assign(q.ds,storage);
+      {
+        const novice={...structuredClone(forms.find(x=>x.upperJob==="hyper_novice")),id:"costume-test",level:240,jobLevel:60,
+          equipped:{},inventory:[],roSkills:{ro_nv_breakthrough:5,ro_nv_transcendence:5,ro_nv_helpangel:1}};
+        const stones={garment:"超級初學者石(披肩)",head_low:"超級初學者石(頭下)"};
+        const equip=()=>data.set(q.Ir,JSON.stringify({inventory:[],capsuleState:{wardrobe:{[novice.id]:{super_novice:{stones}}}}}));
+        const grants=()=>q.survivorEquipmentGrantedRanks(novice,"검",false,q.survivorAttackCard);
+        equip();
+        assert.equal(grants().ro_rk_windcutter,5);
+        assert.equal(grants().ro_ab_judex,10);
+        assert.equal(q.survivorRenewalLoadout(novice).angelMagic,15);
+        novice.roSkills.ro_nv_breakthrough=4;
+        assert.equal(grants().ro_rk_windcutter,undefined);
+        delete stones.garment;equip();
+        assert.equal(grants().ro_ab_judex,undefined);
+      }
       for(const [balances,total] of [[{kafra:300,zeny:500},800],[{kafra:800},800],[{zeny:800},800]]){
         const oldWallet={inventory:c.inventory,cards:c.cards,...balances};
         data.set(q.Ir,JSON.stringify(oldWallet));
