@@ -9,6 +9,52 @@ const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json",".webp":"image/webp"};
 const fixture=`
+
+window.qaPetCombat=()=>{
+ const ctx={complete:true},queue=[];
+ const g={stats:{int:10,matk:30,maxHp:1000,ext:{renewalLoadout:ctx}},state:"playing",hp:50,player:{},time:2,
+  charExp:{level:10,kill:(lv,base,job)=>{g.exp=[base,job]}},fxRoom:()=>false,addBuff(){},healPlayer(n){this.hp+=n},
+  hidePlayer(n){this.hiddenUntil=this.time+n},schedule(n,f){queue.push(n)}};
+ function equip(id,bond=910){
+  const fx={affinity:{}};
+  petApply(id,bond,fx,{resist:{}});
+  ctx.petEffects=fx.pet;
+ }
+ const check=(v,label)=>{if(!v)throw Error(label)};
+ equip("tw_pet_119");
+ petHurt(g,10,false,()=>0);
+ petHurt(g,10,true,()=>.05);
+ check(!g.survivorKyrie,"Kyrie eligibility");
+ petHurt(g,10,true,()=>.049);
+ check(g.survivorKyrie.hp===140&&g.survivorKyrie.until===12,"Kyrie 2");
+ ctx.petEffects.kyrie=8;
+ petHurt(g,10,true,()=>0);
+ check(g.survivorKyrie.hp===260,"Kyrie 8");
+ equip("loli_ruri");
+ petHurt(g,10,true,()=>.009);
+ check(g.hp===104,"Heal 2");
+ equip("whisper");
+ petHide(g);
+ check(g.hiddenUntil===32,"Hiding 1");
+ petHide(g);
+ check(g.hiddenUntil===2,"End hiding");
+ const hit={src:"bash",survivorAttackKind:"weapon",survivorWeaponRange:"ranged"};
+ equip("cat_o_nine_tail");
+ petStrike(g,hit,100,()=>0);
+ equip("tw_pet_102");
+ const enemy={hp:100,def:{id:"pet_test_unknown",exp:100,jobExp:200,level:1}};
+ survivorEquipmentAutocast(g,enemy,hit,1,()=>0);
+ check(!queue.length,"ranged");
+ hit.survivorWeaponRange="melee";
+ survivorEquipmentAutocast(g,enemy,hit,1,()=>.049);
+ check(queue.length===1&&queue[0]===.01,"Fire bolt queue");
+ equip("cat_o_nine_tail");
+ petStrike(g,hit,100,()=>0);
+ check(queue.length===6,"melee recovery");
+ equip("tw_pet_76");
+ survivorMonsterExperience(g,enemy);
+ check(g.exp[0]===105&&g.exp[1]===210,"kill exp");
+};
 window.qaRestorePet=()=>({book:Ln().pets,pet:st("pet-test").pet,essence:Pt().capsuleState.pet.essence});
 window.qaPetSetup=()=>{
  const c=survivorPreviewCharacter("swordsman");c.dev=false;c.id="pet-test";
@@ -47,6 +93,7 @@ try{
   page.setDefaultTimeout(10000);
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   await page.locator("#sp-play.ready").waitFor({timeout:45000});
+  await page.evaluate(()=>window.qaPetCombat());
   await page.evaluate(()=>window.qaPetSetup());
   await page.click('#mvp-machine [data-tab="pets"]');
   assert.equal(await page.locator(".pt-pool").first().locator("span").count(),82);

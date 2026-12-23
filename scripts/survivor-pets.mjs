@@ -78,7 +78,7 @@ export function petApply(id,bond,fx,statusRates){
   for(const [key,n] of Object.entries(petStage(id,bond).fx)){
     const [group,field]=key.split(".");
     const target=group==="status"?statusRates.resist:
-      ["flat","stats","extra","rates","traits","special"].includes(group)?
+      ["pet","flat","stats","extra","rates","traits","special"].includes(group)?
         (fx[group]??={}):(fx.affinity[group]??={});
     target[field]=(target[field]??0)+n;
   }
@@ -89,4 +89,43 @@ function petText(id,n){
 }
 function petSideName(k){
   return capsuleMaterials[k]??capsuleSupplies[k]??(capsuleBalls[k][0]+"號碼球");
+}
+
+export function petStrike(game,hit,damage,random){
+  const p=game.stats.ext?.renewalLoadout?.petEffects;
+  if(!(p?.regen||p?.drain)||!(damage>0&&game.hp>0)||hit.final||hit.survivorSecondary||
+    hit.survivorEquipmentProc||hit.survivorRightLanded===false)return;
+  if(hit.survivorAttackKind!=="weapon"&&!(hit.src===game.basicAttack&&!hit.part&&hit.survivorAttackKind==null))return;
+  if(p.drain&&random()<.03)game.trickleHeal(Math.floor(damage*p.drain/100));
+  if(!p.regen||(p.short&&!survivorCoatedMelee(game,hit))||random()>=p.rate/100)return;
+  const token=game.petRecovery={};
+  for(let i=1;i<=5;i++)game.schedule(i,()=>{
+    if(game.petRecovery===token&&game.hp>0&&!game.player.dead&&game.state!=="over")game.trickleHeal(p.regen);
+  });
+}
+export function petHurt(game,damage,physical,random){
+  const p=game.stats.ext?.renewalLoadout?.petEffects;
+  if(!p||!(damage>0&&game.hp>0)||game.player.dead)return;
+  if(p.marionette&&random()<.1){
+    game.petNeutralUntil=game.time+p.marionette;
+    game.trickleHeal(100);
+  }
+  if(!physical)return;
+  if(p.heal&&random()<.01)survivorRenewalSupport(game,{id:"heal",survivorCastRank:p.heal},survivorRenewal.heal,null);
+  if(p.kyrie&&random()<.05)survivorApplyKyrieShield(game,"ro_pr_kyrie",p.kyrie,survivorRenewal.ro_pr_kyrie.duration/1000,true);
+}
+export function petResists(game,rates){
+  if(!(game.petNeutralUntil>game.time))return rates;
+  const r=rates?.resistElement;
+  return {...rates,resistElement:{...r,neutral:(r?.neutral??0)+20}};
+}
+export function petHide(game){
+  if(!game.stats.ext?.renewalLoadout?.petEffects?.hide||game.state!=="playing"||game.player.dead)return;
+  if(game.hiddenUntil>game.time){
+    if(game.survivorHideSkill==="hiding"&&game.petHideUntil===game.hiddenUntil)survivorEndHiding(game);
+    return;
+  }
+  game.hidePlayer(survivorRenewal.hiding.duration[0]/1000);
+  game.petHideUntil=game.hiddenUntil;
+  game.survivorHideSkill="hiding";
 }

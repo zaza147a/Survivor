@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {capsuleTable} from "./survivor-capsule.mjs";
 import book from "./survivor-pets.json" with {type:"json"};
-import {petApply,petCost,petDraw,petFirst,petIds,petRecipes,petRoster,petSidePool,petUnlock} from "./survivor-pets.mjs";
+import {petStrike,petHurt,petResists,petApply,petCost,petDraw,petFirst,petIds,petRecipes,petRoster,petSidePool,petUnlock} from "./survivor-pets.mjs";
 
 const wallet=(essence=0)=>({mvpCapsules:200,capsuleState:{target:42,misses:149,pet:{essence}}});
 const loyal={intimacy:910};
@@ -89,4 +89,49 @@ test("Legacy intimacy takes precedence, only current tier applies",()=>{
   assert.equal(apply("tw_pet_97",910).extra.atk,9);
   assert.equal(apply("kiel_",910).flat.aspdRate,7);
   assert.equal(apply("moonlight",910).flat.hit,6);
+});
+
+function petBattle(id,bond=910){
+  const fx={affinity:{}};
+  petApply(id,bond,fx,{resist:{}});
+  return {stats:{ext:{renewalLoadout:{petEffects:fx.pet}}},player:{},hp:1,time:8,ticks:[],
+    schedule(n,fn){this.ticks.push([n,fn])},trickleHeal(n){this.hp+=n}};
+}
+test("Pet tiers retain flat HIT and permanent monster experience",()=>{
+  assert.deepEqual(book.phreeoni.stages[3].fx,{"extra.perfectHit":15,"flat.hit":18});
+  assert.equal(book.willow.stages[3].fx["stats.int"],3);
+  assert.equal(book.hornet.stages[3].fx["magicAttackElement.wind"],2);
+  assert.deepEqual(book.tw_pet_76.stages.map(x=>x.fx["pet.exp"]),[5,5,5,5]);
+  assert.deepEqual(book.tw_pet_107.stages.map(x=>x.fx["pet.exp"]??0),[0,0,0,1]);
+  assert.equal(book.dark_lord.stages[3].fx["pet.speed"],25);
+  assert.equal(Object.values(book).filter(p=>p.stages.some(s=>Object.keys(s.fx).length)).length,117);
+});
+test("Physical recovery excludes misses, magic, reflected and secondary hits, refreshes five ticks",()=>{
+  const g=petBattle("moonlight"),h={survivorAttackKind:"weapon"};
+  for(const patch of [{survivorRightLanded:false},{survivorSecondary:true},{final:true},{survivorAttackKind:"magic"},{survivorEquipmentProc:true}])
+    petStrike(g,{...h,...patch},100,()=>0);
+  petStrike(g,h,100,()=>.03);
+  assert.equal(g.ticks.length,0);
+  for(let i=0;i<2;i++)petStrike(g,h,100,()=>.029);
+  assert.deepEqual(g.ticks.slice(5).map(([n])=>n),[1,2,3,4,5]);
+  g.ticks.forEach(([,fn])=>fn());
+  assert.equal(g.hp,2501);
+  const d=petBattle("succubus");
+  for(const r of [.03,.029])petStrike(d,h,1000,()=>r);
+  assert.equal(d.hp,51);
+});
+test("Marionette resistance adds to neutral only, expires without altering gear or reviving",()=>{
+  for(const [bond,seconds] of [[909,3],[910,5]]){
+    const g=petBattle("marionette",bond),rates={resistElement:{neutral:7,water:5}};
+    petHurt(g,5,false,()=>.1);
+    assert.equal(g.hp,1);
+    petHurt(g,5,false,()=>.099);
+    assert.equal(g.hp,101);
+    assert.deepEqual(petResists(g,rates).resistElement,{neutral:27,water:5});
+    g.time+=seconds;
+    assert.equal(petResists(g,rates).resistElement.neutral,7);
+    g.hp=0;
+    petHurt(g,5,true,()=>0);
+    assert.equal(g.hp,0);
+  }
 });

@@ -1,3 +1,4 @@
+import {petResists} from "./survivor-pets.mjs";
 import {upperRoutes as aspdRoutes} from "./survivor-ro-job-progress.mjs";
 import {renewalRankedSkillHitChance,renewalVariableCastFactor,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense} from "./survivor-renewal-stats.mjs";
 import {renewalEffectiveMonsterStats,renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
@@ -3088,7 +3089,7 @@ test("Dragonology adds flat INT and merges Dragon race rates without mutating eq
   const armor = generator.match(/function survivorIncomingArmorAffinity\(game,element\)\{[\s\S]+?\n\}/u)?.[0];
   const sizes = generator.match(/function survivorSizeResistance\(rates,bonus\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(line&&armor&&sizes);
-  const incoming = runInNewContext(sizes+"\n"+armor+"\n"+line+"\nsurvivorIncomingAffinity",{
+  const incoming = runInNewContext(sizes+"\n"+armor+"\n"+line+"\nsurvivorIncomingAffinity",{petResists,
     renewalMonsterRecord:enemy=>enemy.record,survivorMonsterCatalog:{},survivorMonsterMapping:{},
     survivorDragonAffinity:abilities.survivorDragonAffinity,renewalCanonicalElement,renewalAttributeRate,
     survivorAttributeTable:scope.survivorAttributeTable,

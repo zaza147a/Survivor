@@ -265,6 +265,11 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     relocation.hidden=!game.loadout?.survivorRelocation;
     relocation.onclick=()=>{if(W===game)survivorManualRelocation(game);};
   }
+  const hide=document.getElementById("solo-pet-hide");
+  if(hide){
+    hide.hidden=!game.stats?.ext?.renewalLoadout?.petEffects?.hide;
+    hide.onclick=()=>{if(W===game)petHide(game);};
+  }
   const slide=document.getElementById("solo-backslide");
   if(slide){
     slide.hidden=!game.stats?.ext?.renewalLoadout?.strategySlide;
@@ -304,7 +309,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   panel.classList.toggle("party-cards", !!game.coop);
   if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
   if(survivorBerserkBlocks(game)){
-    for(const id of ["solo-backslide","solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
+    for(const id of ["solo-pet-hide","solo-backslide","solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
       const button=document.getElementById(id);
       if(button)button.hidden=true;
     }
