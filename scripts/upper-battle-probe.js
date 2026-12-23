@@ -87,7 +87,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      result.push([key,"selection"]);continue;
    }
    if("upperAP" in g.snapshot().charExp||"cost" in skill||"gain" in skill)throw Error("obsolete combat resource");
-   if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
+   if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","SHC_DANCING_KNIFE","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
    if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
    if(g.survivorPermanentSkills.has(id)){
      if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");

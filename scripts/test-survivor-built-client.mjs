@@ -624,13 +624,26 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
  const queue=[],damage=[];
  Object.assign(g,{walk:{lineClear:()=>true,walkable:()=>true},schedule:(delay,fn)=>queue.push([delay,fn]),damageEnemy:(t,d,hit)=>damage.push(hit)});
  const cast=key=>{const s=byKey(key);return q.survivorUpperCast(g,{id:s.id,rank:s.rank,reach:()=>224,mod:()=>({})},s,{e})};
+ const knife=byKey("SHC_DANCING_KNIFE").id;
+ Object.assign(g,{survivorPermanentSkills:new Set([knife]),buffs:new Map(),
+   addBuff(key,level,duration){this.buffs.set(key,duration)},recomputeStats(){}});
  assert.equal(cast("SHC_DANCING_KNIFE"),true);
+ assert.equal(g.survivorRenewalBuffs.get(knife).until,Infinity);
+ assert.equal(g.buffs.get("ro_"+knife),Infinity);
  assert.equal(cast("SHC_DANCING_KNIFE"),false);
+ assert.equal(queue.length,1);
  assert.equal(queue[0][0],.3);
  queue.shift()[1]();assert.equal(damage.length,1);
  ext.renewalLoadout.weaponType="Katar";
  queue.shift()[1]();assert.equal(damage.length,1);assert.equal(queue.length,0);
  assert.equal(cast("SHC_DANCING_KNIFE"),false);
+ assert.ok(!g.survivorRenewalBuffs.has(knife)&&!g.survivorPermanentSkills.has(knife)&&!g.buffs.has("ro_"+knife));
+ ext.renewalLoadout.weaponType="Dagger";
+ assert.equal(cast("SHC_DANCING_KNIFE"),true);
+ g.player.dead=true;queue.shift()[1]();
+ assert.equal(queue.length,0);assert.equal(damage.length,1);
+ assert.ok(!g.survivorRenewalBuffs.has(knife)&&!g.buffs.has("ro_"+knife));
+ g.player.dead=false;ext.renewalLoadout.weaponType="Katar";
  assert.equal(cast("SHC_SAVAGE_IMPACT"),true);
  assert.equal(g.player.x,128);
  while(queue.length)queue.shift()[1]();

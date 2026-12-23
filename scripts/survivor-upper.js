@@ -2008,10 +2008,18 @@ function frontierAfterCast(g,k,e){
 }
 function upperStartDancingKnife(g,w,s,r){
  const dagger=()=>g.stats.ext?.renewalLoadout?.weaponType==="Dagger";
- if(!dagger()||g.dancingKnifeActive)return false;
- g.dancingKnifeActive=true;
+ if(!dagger()||g.player.dead||upperActive(g,s.key))return false;
+ // The buff owns its pulse chain. A replaced or cancelled entry cannot tick again.
+ survivorSetRenewalBuff(g,s.id,Infinity,()=>{});
+ const entry=g.survivorRenewalBuffs.get(s.id);
  const pulse=()=>{
-  if(!dagger()||g.player.dead){g.dancingKnifeActive=false;g.buffs?.delete("ro_"+s.id);return;}
+  if(g.survivorRenewalBuffs.get(s.id)!==entry)return;
+  if(!dagger()||g.player.dead){
+   g.survivorRenewalBuffs.delete(s.id);
+   g.survivorPermanentSkills?.delete(s.id);
+   g.buffs?.delete("ro_"+s.id);
+   return;
+  }
   const radius=64*survivorAreaScale(g,w),p=g.player;
   const targets=g.enemiesInRadius(p.x,p.y,radius).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time));
   if(targets.length){
