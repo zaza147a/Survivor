@@ -3261,6 +3261,10 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   abilities.survivorRestoreWeaponEndow(game,"ro_sa_frostweapon");
   assert.equal(game.stats.ext.renewalEnchantPoison,undefined);
   assert.equal(game.survivorWeaponEndow,undefined);
+  game.loadout.survivorSupportRanks={};
+  abilities.survivorRestoreWeaponEndow(game,"ro_pr_aspersio");
+  assert.equal(game.stats.ext.renewalAspersio,undefined);
+  delete game.loadout.survivorSupportRanks;
   abilities.survivorRestoreWeaponEndow(game,"ro_pr_aspersio");
   assert.equal(game.stats.ext.renewalAspersio,true);
   assert.equal(game.survivorWeaponEndow,"ro_pr_aspersio");
