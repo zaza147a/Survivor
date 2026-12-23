@@ -48,6 +48,7 @@
         <button class="ro-btn small" id="cloud-logout" type="button">登出</button>
       </div>
       <small>每個帳號保存全部角色。換裝、換卡等變更會立即排入上傳，一般關卡只在結算時同步成果，未完成的戰鬥僅能在原瀏覽器續玩。登入時自動比對版本與備份時間，首次綁定已有進度或雙方進度衝突時需確認。登出後本機角色仍會保留。</small>
+      <button class="ro-btn" type="button" id="cloud-gm" hidden>GM 管理後台</button>
       <details id="cloud-admin" hidden>
         <summary style="cursor:pointer;padding:12px 0;font-weight:bold">邀請碼管理</summary>
         <small>每碼限一個帳號，5 分鐘內有效。完整邀請碼只在產生時顯示。</small>
@@ -59,4 +60,60 @@
     </section>
     <div id="cloud-status" role="status" aria-live="polite"></div>
   </div>
+</dialog>
+
+<style>
+#gm-panel{width:min(780px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box;border:1px solid #91aee0;border-radius:16px;padding:0;background:#f4f8ff;color:#17345d;font:15px/1.55 system-ui,sans-serif;text-align:left;box-shadow:0 16px 60px #05163266;user-select:text}
+#gm-panel::backdrop{background:#06173599}
+#gm-panel [hidden]{display:none!important}
+#gm-panel header,#gm-panel section,#gm-panel footer{padding:14px 18px}
+#gm-panel header{background:#e3edff;border-bottom:1px solid #c3d4f7}
+#gm-panel .gm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#gm-panel input,#gm-panel select,#gm-panel button{font:inherit;min-height:38px;padding:6px 10px;background:white;color:#163a6d;border:1px solid #a6bfe6;border-radius:8px;box-sizing:border-box;min-width:0}
+#gm-panel input,#gm-panel select{width:100%}
+#gm-panel .gm-row input{flex:1;min-width:110px}
+#gm-panel button{cursor:pointer;font-weight:600}
+#gm-panel button:hover{background:#e3edff}
+#gm-panel button.primary{background:#215cb7;color:white}
+#gm-panel button:disabled{opacity:.5;cursor:default}
+#gm-panel #gm-results{max-height:22dvh;overflow:auto}
+#gm-panel #gm-results button{display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere}
+#gm-panel #gm-hero{background:#163e78;color:white;padding:10px 16px;overflow-wrap:anywhere}
+#gm-panel .gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#gm-panel label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
+#gm-panel small{color:#486187}
+#gm-panel article{padding:12px;background:white;border:1px solid #cedef5;border-radius:10px;margin:8px 0;white-space:pre-line;overflow-wrap:anywhere}
+#gm-panel footer{position:sticky;bottom:0;background:#e3edff;color:#194889;white-space:pre-line}
+#gm-panel footer:empty{display:none}
+@media(max-width:550px){#gm-panel .gm-grid{grid-template-columns:1fr}}
+</style>
+<dialog id="gm-panel" aria-labelledby="gm-heading">
+ <header class="gm-row"><strong id="gm-heading">GM 管理後台</strong><button id="gm-close">關閉</button></header>
+ <section>
+  <form id="gm-search" class="gm-row"><input id="gm-query" placeholder="輸入角色名稱或關鍵字" aria-label="角色名稱" maxlength="64" required><button class="primary">搜尋角色</button></form>
+  <div id="gm-results"></div>
+ </section>
+ <div id="gm-detail" hidden>
+  <div id="gm-hero"></div>
+  <section>
+   <strong>寄送獎勵</strong>　<small>玩家領取後寫入雲端，Base 只升不降，Job 不變。</small>
+   <form id="gm-compose">
+    <div class="gm-grid">
+     <label>郵件主旨<input id="gm-title" maxlength="100" value="GM 獎勵" required></label>
+     <label>Base 目標等級<input type="number" id="gm-base" min="2" max="285" placeholder="留空維持原等級"></label>
+     <label>搜尋道具<input id="gm-filter" placeholder="名稱或編號"></label>
+     <label>數量<input id="gm-qty" type="number" min="1" max="999999999" value="1" required disabled></label>
+    </div>
+    <label>附件<select id="gm-item"></select></label>
+    <article id="gm-preview"></article>
+    <div class="gm-row"><small>每封可附一種道具，也可單獨調整 Base。</small><button class="primary" id="gm-send">確認寄送</button></div>
+   </form>
+  </section>
+  <section>
+   <div class="gm-row"><strong>郵件紀錄 · 台灣時間</strong><button id="gm-refresh">重新整理</button></div>
+   <div id="gm-history"></div>
+   <div class="gm-row"><button id="gm-prev">上一頁</button><span id="gm-page"></span><button id="gm-next">下一頁</button></div>
+  </section>
+ </div>
+ <footer role="status" id="gm-status"></footer>
 </dialog>
