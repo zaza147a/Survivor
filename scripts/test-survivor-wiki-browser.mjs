@@ -17,7 +17,7 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',4],['一般',537]]){
+  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',57],['一般',549]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
@@ -78,14 +78,14 @@ try{
   await p.waitForSelector('.slot-summary');
   assert.deepEqual(await p.locator('.slot-summary section').evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll('li').length)),[12,6,5]);
   assert.equal(await p.locator('.drop-list .tile').count(),7);
-  assert.match(await p.locator('.drop-meta').innerText(),/0\.08333%/);
+  assert.match(await p.locator('.drop-meta').innerText(),/每隻掉率 1%/);
   assert.equal(await p.locator('.drop-list svg.thumb > svg[overflow="hidden"]').count(),7);
   assert.doesNotMatch(await p.locator('article').innerText(),/0\.08333333|STR\+1。/);
   await check();
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),226);
+  assert.equal(await rows.count(),274);
   for(const id of [400537,400983,540081,550130,550156,550176])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
@@ -122,6 +122,39 @@ try{
   const level=p.locator('.recipe[open] section').first();
   assert.equal(await level.locator('dt').count(),5);
   assert.equal((await level.innerText()).match(/POW 每 15/g)?.length,1);
+  await check();
+  await p.locator('nav a[href="#pets"]').click();
+  await p.locator('article .pet-tiers').waitFor();
+  assert.equal(await rows.count(),132);
+  assert.equal(await rows.locator("svg.thumb").count(),132);
+  for(const [label,n] of [['一階蛋',82],['進化型',39],['MVP',11],['暫時絕版',12],['無額外能力',15],['全部',132]]){
+   await facet(label);
+   assert.equal(await rows.count(),n);
+   await check();
+  }
+  await p.locator('#query').fill('霸邪之陣');
+  assert.equal(await rows.locator('b').getByText('藍月魔女').count(),1);
+  await p.locator('#query').fill('土波利');
+  await p.locator('#results a[href="#pets/drops"]').click();
+  await p.locator('article a[href="#pets/tw_pet_107"]').waitFor();
+  assert.equal(await p.locator('article .tile').count(),2);
+  assert.match(await p.locator('article').innerText(),/第 100 抽/);
+  await check();
+  if(process.env.WIKI_PROOF){
+   await p.evaluate(()=>window.scrollTo(0,0));
+   await p.screenshot({path:process.env.WIKI_PROOF+width+'.png',fullPage:true});
+  }
+  await p.locator('article a[href="#pets/tw_pet_107"]').click();
+  await p.locator('article .path a[href="#pets/drops"]').waitFor();
+  assert.equal(await p.locator('.pet-tiers .rule').count(),4);
+  assert.match(await p.locator("article").innerText(),/強烈靈魂精髓 5 個/);
+  await p.goto(url+'#pets/moonlight');
+  await p.locator('article .path a[href="#pets/cat_o_nine_tail"]').waitFor();
+  assert.match(await p.locator("article").innerText(),/本次消耗強烈靈魂精髓 20 個.*共需 25 個/);
+  await p.goto(url+'#pets/phreeoni');
+  await p.getByRole('heading',{name:'皮里恩',exact:true}).waitFor();
+  assert.match(await p.locator("article").innerText(),/直接兌換/);
+  assert.match(await p.locator("article").innerText(),/HIT\+18(?!%)/);
   await check();
   assert.deepEqual(errors,[]);
   console.log('WIKI_OK',width);await p.close();

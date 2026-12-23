@@ -10,7 +10,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -279,7 +279,27 @@ for(const [id,recipe] of Object.entries(enchantDB.targets)){
 const pool=q.towerPool();
 const tower=Array.from({length:701},(_,cleared)=>q.towerDraw({pool,cleared}));
 assert(tower.every(id=>mobs[id]));
-const data={shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const pets={};
+for(const [id,p] of Object.entries(q.petBook)){
+  const sprite=manifest.sprites[p.sprite],atlas=JSON.parse(read('assets/'+sprite));
+  const image='assets/'+sprite.slice(0,sprite.lastIndexOf('/')+1)+atlas.image;
+  const bytes=readFileSync(resolve(root,image));
+  const [width,height]=atlas.imageSize??[bytes.readUInt32BE(16),bytes.readUInt32BE(20)];
+  const frame=atlas.frames[atlas.actions.idle.dirs[0][0]].slice(0,4);
+  const [x,y,w,h]=frame;
+  assert(w>0&&h>0&&x>=0&&y>=0&&x+w<=width&&y+h<=height,image);
+  const cost=q.petCost(id),kind=p.mvp?'MVP':p.parent?'進化型':'一階蛋';
+  const path=[id];
+  for(let k=p.parent;k;k=q.petBook[k].parent){
+    assert(Object.hasOwn(q.petBook,k)&&!path.includes(k),id);
+    path.unshift(k);
+  }
+  const effects=p.stages.map(s=>s.text);
+  assert.equal(effects.length,4,id);
+  pets[id]={name:p.name,kind,limited:!!p.limited,cost,path,effects,
+    next:q.petRecipes.filter(k=>q.petBook[k].parent===id),image,width,height,frame};
+}
+const data={pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
