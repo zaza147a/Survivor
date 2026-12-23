@@ -47,7 +47,20 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,200);
+assert.equal(machineRows.length,201);
+assert.equal(wiki.gear[480968].capsule,true);
+assert.equal(Object.keys(wiki.shadow).length,200);
+assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,196);
+for(const key of Object.keys(wiki.shadow))assert.ok(!wiki.gear[key],key);
+for(const id of [8100013,8100014,8100015,8100016]){
+  assert.equal(wiki.shadow[id].job,"終極初學者");
+  assert.equal(wiki.shadow[id].options.length,2);
+}
+for(const [id,row] of Object.entries(wiki.gear))if(row.name.startsWith("光輝符文頭冠")){
+  const slots=wiki.recipes[wiki.enchants[id].recipe];
+  assert.equal(slots.length,1);
+  assert.equal(slots[0].length,10);
+}
 for(const id of [480341,480939,480737,480738])assert.ok(wiki.gear[id].capsule&&wiki.gear[id].image.includes(String(id)));
 for(const id of [22071,470354])assert.ok(wiki.gear[id].capsule&&wiki.gear[id].name.startsWith("尼羅河貴族高跟鞋"));
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
@@ -2348,6 +2361,20 @@ function verifyStartingCombatAndMonsterStats() {
         q.hI(c,"head_top");
         assert.ok(!q.survivorRenewalLoadout(c).equipmentIds.includes(weapon.crown),job);
       }
+    }
+    {
+      const c={...structuredClone(forms.find(x=>x.upperJob==="hyper_novice")),level:240,jobLevel:60,equipped:{},inventory:[],roSkills:{ro_hn_selfstudy_tatics:10}};
+      const item=Object.assign(gear(480968),{equipmentGrade:"A",refine:13});
+      assert.ok(q.Ao(c,q.Ae[480968]));
+      assert.equal(item.cards.length,1);
+      c.inventory.push(item);q.X5(c,item.uid,"garment");
+      const oil=()=>q.survivorEquipmentGrantedRanks(c,null,false,q.survivorAttackCard).ro_iq_oleum_sanctum;
+      assert.equal(oil(),5);
+      const ctx=q.survivorRenewalLoadout(c);
+      assert.equal(ctx.strategySlide,true);
+      assert.equal(ctx.skillWeapons.cooldowns.HN_SHIELD_CHAIN_RUSH,-100);
+      q.hI(c,"garment");
+      assert.equal(oil(),undefined);
     }
     console.log("RADIANCE_EQUIP_OK");
     // Equip through the client so grade checks, set bonuses and removal use real slots.

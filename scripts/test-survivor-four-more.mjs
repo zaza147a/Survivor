@@ -27,6 +27,7 @@ const ctx={
  survivorRenewalValue:(v,r)=>Array.isArray(v)?v[r-1]:v??0
 };
 const api=runInNewContext(read("survivor-upper.js")+"\n"+
+ slice("function survivorAvoidWarnings(","function survivorDashLanding(")+
  slice("function survivorRenewalStats(","function survivorDualHandDamage")+
  slice("function survivorFixedCastMs","function survivorMultiTargetSkill")+
  slice("function survivorEffectiveMonsterStats","function survivorEffectiveMonster(")+
