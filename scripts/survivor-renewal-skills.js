@@ -434,7 +434,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒、冷卻3秒。";
   if (id === "ro_sa_freecast") return "減輕詠唱移動懲罰（未學習時為50％），移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
-  if(id==="enchant_poison")return "賦予武器毒屬性，整場有效。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
+  if(id==="enchant_poison")return "賦予武器毒屬性，局內可切換或解除。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
   if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
   if(id==="ro_as_right")return "雙持武器時，右手傷害恢復至 "+(50+10*rank)+"％，不增加攻擊次數。";
   if(id==="ro_as_left")return "雙持武器時，左手傷害恢復至 "+(30+10*rank)+"％，不增加攻擊次數。";
@@ -536,7 +536,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (["tornado_kick","heel_drop","roundhouse","counter_kick"].includes(id)) return "可直接施放，三段顯示，總倍率"+survivorRenewalValue(skill.ratio,rank)+"％ATK。";
   if (skill.kind === "mildWind") return "攜帶後整場有效，依配置等級切換普通攻擊及隨附魔屬性的技能："+(survivorRenewalElements[survivorRenewalValue(skill.element,rank)]??survivorRenewalValue(skill.element,rank))+"。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
-  if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
+  if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，局內可切換或解除。不改固定屬性的技能。";
   if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
   if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
@@ -1135,7 +1135,9 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "armorEndow": return survivorApplyArmorEndow(game);
     case "elementalEndow":
     case "aspersio":
-    case "enchantPoison": return survivorApplyWeaponEndow(game, weapon, rank);
+    case "enchantPoison":
+      if(game.survivorWeaponEndow==="off"&&survivorSelectableEndows.includes(weapon.id))return false;
+      return survivorApplyWeaponEndow(game, weapon, rank);
     case "sight": return survivorSightCast(game, skill);
     case "ruwach": return survivorSightCast(game, skill, weapon);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
@@ -1928,6 +1930,7 @@ function survivorApplyWeaponEndow(game, weapon, rank) {
     game.buffs?.delete("ro_" + replaced);
   }
   game.survivorWeaponEndow = id;
+  game.survivorSyncEndow?.();
   survivorSetRenewalBuff(game, id, Infinity, stats => {
     stats.ext.renewalWeaponEndowElement = survivorWeaponEndowElements[id];
     if (id === "ro_pr_aspersio") stats.ext.renewalAspersio = true;
@@ -2208,7 +2211,12 @@ function survivorRestoreArmorEndow(game, id) {
     survivorApplyArmorEndow(game);
 }
 
+const survivorSelectableEndows=["ro_pr_aspersio","enchant_poison"];
 function survivorRestoreWeaponEndow(game, id) {
+  if(id==="off"||survivorSelectableEndows.includes(id)){
+    survivorSelectAttackElement(game,"endow",id);
+    return;
+  }
   if (!Object.hasOwn(survivorWeaponEndowElements, id)) return;
   const weapon = game.weapons.find(weapon => weapon.id === id);
   if (weapon) survivorApplyWeaponEndow(game, weapon, survivorBaseSkillRank(game, weapon));
@@ -2217,6 +2225,11 @@ function survivorRestoreWeaponEndow(game, id) {
 const survivorArrowElements=Object.freeze(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"]);
 const survivorConverterElements=Object.freeze(["fire","water","wind","earth"]);
 function survivorElementOptions(game,kind){
+  if(kind==="endow"){
+    if(!game.loadout?.weapon)return [];
+    const equipped=survivorSelectableEndows.filter(id=>game.loadout.survivorSupportRanks?.[id]>0&&game.weapons?.some(w=>w.id===id));
+    return equipped.length?["off",...equipped]:[];
+  }
   const ranks=game.stats?.ext?.renewalLoadout?.upperRanks??{};
   if(kind==="shape")return ["off","fire","earth","wind","water"].slice(0,ranks.ro_nc_shapeshift?1+ranks.ro_nc_shapeshift:0);
   if(kind==="crest"||kind==="enemyCrest"){
@@ -2245,6 +2258,20 @@ function survivorElementOptions(game,kind){
 }
 function survivorSelectAttackElement(game,kind,element){
   if(!survivorElementOptions(game,kind).includes(element))return false;
+  if(kind==="endow"){
+    if(element==="off"){
+      for(const id of survivorSelectableEndows){
+        game.survivorRenewalBuffs?.delete(id);
+        game.buffs?.delete("ro_"+id);
+      }
+      game.survivorWeaponEndow="off";
+      game.recomputeStats();
+      game.survivorSyncEndow?.();
+      return true;
+    }
+    const weapon=game.weapons.find(w=>w.id===element);
+    return survivorEndowActive(game,element)||survivorApplyWeaponEndow(game,weapon,survivorBaseSkillRank(game,weapon));
+  }
   if(kind==="shape"){game.survivorShape=element;game.recomputeStats?.()}
   if(kind==="crest"){game.survivorCrest=element;game.recomputeStats?.();fourStartCrest(game)}
   if(kind==="enemyCrest")game.survivorEnemyCrest=element;
@@ -4392,6 +4419,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (skill.kind==="hindsight"&&!survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)).length)return null;
     if (skill.kind==="elementField") return game.survivorActiveField ? null : {kind:"self",e:game.player};
     if (Object.hasOwn(survivorWeaponEndowElements, id)) {
+      if(game.survivorWeaponEndow==="off"&&survivorSelectableEndows.includes(id))return null;
       if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
       return {kind: "self", e: game.player};
     }

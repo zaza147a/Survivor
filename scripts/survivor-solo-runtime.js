@@ -330,7 +330,7 @@ function survivorBindHindsightSelector(game){
 }
 function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",active=()=>W===game){
   const names={neutral:"無",fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒","":"不使用"};
-  for(const [kind,label,field] of [["spirit","召喚精靈","survivorElementalSpirit"],["fist","魔力拳","survivorFist"],["shape", "形態轉換", "survivorShape"],["crest", "自身紋章", "survivorCrest"],["enemyCrest", "對敵紋章", "survivorEnemyCrest"],["fragment","榴彈碎片","survivorFragment"],["integration","元素整合","survivorIntegration"],["mado","魔導機甲","survivorMado"],["wind","溫暖的風","survivorMildWind"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
+  for(const [kind,label,field] of [["spirit","召喚精靈","survivorElementalSpirit"],["fist","魔力拳","survivorFist"],["shape", "形態轉換", "survivorShape"],["crest", "自身紋章", "survivorCrest"],["enemyCrest", "對敵紋章", "survivorEnemyCrest"],["fragment","榴彈碎片","survivorFragment"],["integration","元素整合","survivorIntegration"],["mado","魔導機甲","survivorMado"],["wind","溫暖的風","survivorMildWind"],["endow","武器賦予","survivorWeaponEndow"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
     const selector=document.getElementById(prefix+kind);
     if(!selector)continue;
     const options=survivorElementOptions(game,kind);
@@ -341,13 +341,21 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     for(const [index,element] of options.entries()){
       const option=document.createElement("option");
       option.value=element;
-      option.textContent=label+"："+({clear:"解除",firebolt:"火箭術",coldbolt:"冰箭術",lightning:"雷擊術",none:"不召喚",on:"啟動",off:"解除",high_fire:"阿爾多雷",high_water:"迪盧比奧",high_wind:"普羅賽拉",high_earth:"泰雷莫圖斯",high_poison:"塞爾彭斯"}[element]??names[element])+(kind==="wind"||kind==="integration"||kind==="fragment"?" Lv."+(index+1):"");
+      option.textContent=label+"："+({ro_pr_aspersio:"灑水祈福（聖）",enchant_poison:"塗毒（毒）",clear:"解除",firebolt:"火箭術",coldbolt:"冰箭術",lightning:"雷擊術",none:"不召喚",on:"啟動",off:"解除",high_fire:"阿爾多雷",high_water:"迪盧比奧",high_wind:"普羅賽拉",high_earth:"泰雷莫圖斯",high_poison:"塞爾彭斯"}[element]??names[element])+(kind==="wind"||kind==="integration"||kind==="fragment"?" Lv."+(index+1):"");
       if((kind==="crest"||kind==="enemyCrest")&&element!=="off")option.textContent=label+"："+names[element.slice(0,-1)]+" Lv."+element.slice(-1);
       selector.append(option);
     }
     selector.value=game[field]??(["spirit","mado","integration","fragment","fist","shape","crest","enemyCrest"].includes(kind)?options[0]:"");
+    if(kind==="endow"){
+      selector.title="肯貝特優先於武器賦予。解除後本局不會自動重新施放。";
+      const pending=document.createElement("option");
+      pending.value="";pending.disabled=true;pending.textContent="武器賦予：待施放";
+      selector.prepend(pending);
+      game.survivorSyncEndow=()=>{selector.value=options.includes(game[field])?game[field]:""};
+      game.survivorSyncEndow();
+    }
     selector.onchange=()=>{
-      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&game.survivorSettingsId)
+      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&kind!=="endow"&&game.survivorSettingsId)
         survivorRememberExpedition(game.survivorSettingsId,{[kind]:selector.value});
       selector.value=game[field]??"";
     };
