@@ -847,3 +847,119 @@ test("Cloudflare status skips Auth until the last day and renews once without na
   h.stop();
   assert.equal(timer,null);
 });
+
+test("replay a 16-write minute with passive town checks and a final change",t=>{
+  t.mock.timers.enable({apis:["setTimeout","Date"],now:1700000000000});
+  const times=[1,15,16,16,16,17,17,17,17,18,18,18,19,20,20,22];
+  for(const big of [false,true]){
+    let value=0,prev=0;
+    const saved=[];
+    const s=backupSchedule(()=>saved.push(value),()=>false,globalThis,()=>false,()=>big);
+    for(const sec of times){
+      t.mock.timers.tick((sec-prev)*1000);
+      prev=sec;
+      value++;
+      s.changed(account);
+      s.check();
+    }
+    t.mock.timers.tick(24000);
+    assert.deepEqual(saved,[1,16]);
+    s.changed(account);
+    value++;
+    s.exit();
+    t.mock.timers.tick(24000);
+    assert.deepEqual(saved,[1,16,17]);
+  }
+});
+
+test("large saves have a bounded deadline and the latest state survives cooldown",t=>{
+  t.mock.timers.enable({apis:["setTimeout","Date"],now:1700000000000});
+  let value=0;
+  const saved=[];
+  const s=backupSchedule(()=>saved.push(value),()=>false,globalThis,()=>false,()=>true);
+  for(let i=0;i<60;i++){
+    value++;
+    s.changed(account);
+    t.mock.timers.tick(1000);
+  }
+  assert.deepEqual(saved,[24,48]);
+  t.mock.timers.tick(8000);
+  assert.deepEqual(saved,[24,48,60]);
+  value++;
+  s.changed(account);
+  s.now();
+  assert.equal(saved.at(-1),61);
+});
+
+import {mountParty} from "./survivor-party.mjs";
+test("quick returns reuse a joined socket only for the same account, with no stale retry",async t=>{
+  t.mock.timers.enable({apis:["setTimeout","setInterval","Date"],now:1700000000000});
+  const sockets=[],events={},elements=new Map();
+  function replace(key,value){
+    const old=Object.getOwnPropertyDescriptor(globalThis,key);
+    globalThis[key]=value;
+    t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key]});
+  }
+  replace("window",{addEventListener:(key,fn)=>events[key]=fn});
+  replace("document",{getElementById(id){
+    if(!elements.has(id))elements.set(id,{dataset:{},close(){},replaceChildren(){}});
+    return elements.get(id);
+  }});
+  replace("WebSocket",class {
+    constructor(){this.readyState=1;this.sent=[];sockets.push(this)}
+    send(json){this.sent.push(JSON.parse(json))}
+    close(){if(this.readyState!==3){this.readyState=3;this.onclose()}}
+    join(){
+      this.onopen();
+      for(const {topic} of [...this.sent])
+        this.onmessage({data:JSON.stringify({topic,event:"phx_reply",payload:{status:"ok"}})});
+    }
+  });
+  const client={account:{id:"a".repeat(36)},token:async()=>"token"};
+  const party=mountParty({url:"https://example.invalid",key:"test"},{client,sync:{linked:true}},{look:()=>({})});
+  const enter=()=>party.town({clearOthers(){}},{id:1,name:"test"});
+  enter();
+  await Promise.resolve();
+  const first=sockets[0];
+  first.join();
+  for(let i=0;i<3;i++){
+    party.exit();
+    assert.equal(first.sent.at(-1).payload.payload.type,"leave");
+    t.mock.timers.tick(2000);
+    enter();
+    assert.equal(first.sent.at(-1).payload.payload.type,"hello");
+  }
+  assert.equal(sockets.length,1);
+  party.exit();
+  first.close();
+  t.mock.timers.tick(65000);
+  await Promise.resolve();
+  assert.equal(sockets.length,1);
+  enter();
+  await Promise.resolve();
+  sockets[1].join();
+  party.exit();
+  client.account={id:"b".repeat(36)};
+  enter();
+  await Promise.resolve();
+  assert.equal(sockets[1].readyState,3);
+  sockets[2].join();
+  party.exit();
+  for(let i=0;i<6;i++){
+    sockets[2].onmessage({data:JSON.stringify({topic:"phoenix"})});
+    t.mock.timers.tick(10000);
+  }
+  assert.equal(sockets[2].readyState,3);
+  enter();
+  await Promise.resolve();
+  sockets[3].join();
+  events.pagehide({});
+  assert.equal(sockets[3].readyState,3);
+  t.mock.timers.tick(5000);
+  await Promise.resolve();
+  assert.equal(sockets.length,4);
+  events.pageshow();
+  await Promise.resolve();
+  assert.equal(sockets.length,5);
+  events.pagehide();
+});

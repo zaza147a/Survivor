@@ -80,15 +80,34 @@ export function mountParty(config,cloud,game){
     el("request").disabled=ready||!p?.free||p.ready||!!request;
     el("invite").disabled=!allowParties||ready||!!pending||!!host&&!leader||!p?.free||!!p.captain||invites.has(p.mid);
   }
-  function leave(){
+  // Keep only an already joined, same-account transport for quick returns.
+  // Depart immediately in the roster. No messages or retries while away.
+  let idleTimer,idleUntil=0,suspended=false;
+  function disconnect(){
+    clearTimeout(idleTimer);
+    idleUntil=0;
+    room?.close();
+    room=user=null;
+    online=false;
+  }
+  function leave(quick=false){
+    const reuse=quick===true&&online&&!swap&&!trip&&user===client.account?.id;
     if(swap)cancel("交易已取消");
-    send("leave",{depart:!!trip});room?.close();room=user=request=null;
-    online=launching=false;resetTeam();city?.clearOthers();peers.clear();render();
+    if(city)send("leave",{depart:!!trip});
+    if(reuse){
+      clearTimeout(idleTimer);
+      idleUntil=Date.now()+60000;
+      idleTimer=setTimeout(disconnect,60000);
+    }else disconnect();
+    request=null;
+    launching=false;resetTeam();city?.clearOthers();peers.clear();render();
   }
   function enter(){
-    if(room||!city||!client.account)return;
+    if(room&&user!==client.account?.id)disconnect();
+    if(suspended||room||!city||!client.account)return;
     user=client.account.id;
     function state(connected){
+      if(!city){disconnect();return}
       online=connected;
       if(!online){
         resetTeam();city?.clearOthers();peers.clear();
@@ -374,7 +393,8 @@ export function mountParty(config,cloud,game){
       else if(swap.locked&&!swap.cancelling&&now>(swap.next??0)){swap.next=now+2500;check("view")}
     }
   },1000);
-  window.addEventListener("pagehide",leave);
+  window.addEventListener("pagehide",()=>{suspended=true;leave()});
+  window.addEventListener("pageshow",()=>{suspended=false;enter()});
   return {
     select(id){
       const p=peers.get(id);
@@ -390,8 +410,13 @@ export function mountParty(config,cloud,game){
       const look=JSON.stringify(game.look(hero));
       if(look!==lastLook)hello();
     },
-    town(c,h){city=c;hero=h;ready=false;peers.clear();enter();hello();render()},
-    exit(){leave();city=hero=null;dialog.close()},
+    town(c,h){
+      clearTimeout(idleTimer);
+      if(idleUntil&&Date.now()>=idleUntil)disconnect();
+      idleUntil=0;
+      city=c;hero=h;ready=false;peers.clear();enter();hello();render();
+    },
+    exit(){leave(true);city=hero=null;dialog.close()},
     battle(on){
       if(!allowParties||!trip)throw Error("隊伍已解散");
       const members=trip.members.filter(m=>m.mid!==me);

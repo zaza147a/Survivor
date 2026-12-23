@@ -92,6 +92,9 @@ test("Registration requires a code and the Worker supplies only fixed Auth field
 test("Worker runs before every static asset",()=>{
   const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
   assert.equal(config.assets.run_worker_first,true);
+  assert.equal(config.observability.logs.enabled,true);
+  assert.equal(config.observability.logs.head_sampling_rate,0.05);
+  assert.equal(config.observability.traces.head_sampling_rate,0.01);
   assert.equal(config.assets.directory,"./dist");
   assert.ok(!config.vars.REGISTRATION_KEY);
 });

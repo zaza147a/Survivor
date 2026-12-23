@@ -406,8 +406,9 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
 }
 
 // Coalesce inventory writes. An immediate trigger during a request runs once it finishes.
-export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
-  let timer,deadline,queued=false;
+export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false,large=()=>false){
+  let timer,deadline,queued=false,last=-Infinity;
+  const time=()=>clock.Date?.now()??Date.now();
   function cancel(){
     clock.clearTimeout(timer);
     clock.clearTimeout(deadline);
@@ -417,7 +418,7 @@ export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
   function now(){
     cancel();
     if(busy())queued=true;
-    else run();
+    else {last=time();run()}
   }
   function flushBatch(){
     cancel();
@@ -425,14 +426,24 @@ export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
   }
   return {
     now,cancel,
-    check(){if(!inRun())now()},
+    // Passive town/online events must not drain a pending batch. A true
+    // exit, settlement, or explicit snapshot still goes through now().
+    check(){
+      if(inRun()||deadline!==undefined)return;
+      const wait=last+(large()?20000:10000)-time();
+      if(wait>0)deadline=clock.setTimeout(flushBatch,wait);
+      else now();
+    },
+    exit(){if(!inRun())now()},
     changed(key){
       if(localRunKey(key)||inRun())return;
       clock.clearTimeout(timer);
       // Local saves and the pending marker are immediate. Bound cloud latency
       // even when edits never pause. Explicit settlement/exit bypasses both.
-      if(deadline===undefined)deadline=clock.setTimeout(flushBatch,12000);
-      timer=clock.setTimeout(flushBatch,3000);
+      const big=large(),gap=big?20000:10000;
+      const wait=Math.max(big?6000:3000,last+gap-time());
+      if(deadline===undefined)deadline=clock.setTimeout(flushBatch,big?24000:12000);
+      timer=clock.setTimeout(flushBatch,wait);
     },
     resume(){if(queued)now()}
   };
@@ -718,7 +729,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
       const written=await sync.upload(true);
       tell(written?"自動備份完成。":"進度一致，無需重複上傳。");
     });
-  },()=>loading,globalThis,inRun);
+  },()=>loading,globalThis,inRun,()=>sync.remote?.text.length>=250000);
   window.addEventListener("survivor-save-changed",event=>{
     if(event.detail&&(localRunKey(event.detail)||!saveApi.isSoloSaveKey(localStorage,event.detail)))return;
     if(!client.account)return;
@@ -759,9 +770,10 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     if(client.account&&!loading&&!sync.busy&&!sync.linked&&!otherTab&&!inBattle()&&!inRun()&&!document.getElementById("solo-offline"))task(()=>compare(false));
   });
   window.addEventListener("survivor-settled",schedule.now);
-  for(const event of ["online","survivor-town-ready","pagehide"])
+  for(const event of ["online","survivor-town-ready"])
     window.addEventListener(event,schedule.check);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.check()});
+  window.addEventListener("pagehide",schedule.exit);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.exit()});
   setInterval(schedule.check,60000);
   render();
   const heartbeat=sessionHeartbeat(client,{
