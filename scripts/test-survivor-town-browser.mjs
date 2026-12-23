@@ -183,8 +183,9 @@ try{
   await page.waitForTimeout(1200);
   if(process.env.TOWN_SHOT)await page.screenshot({path:process.env.TOWN_SHOT});
   console.log("TOWN_NPCS",JSON.stringify(spots));
+  assert.ok(!spots.some(([id])=>id==="petkeeper"));
   const groups=[
-    ["sealed","petkeeper","smith","vendor"],
+    ["sealed","smith","vendor"],
     ["worldGuide","infiniteGuide","captain","hardGuide","raidGuide"],
     [...(hasCloud?["postman"]:[]),"stylist","rebirth","capsule"]
   ];
@@ -249,8 +250,8 @@ try{
         assert.ok(label.x>55&&row[1].x-label.x>130,"world boss NPC spacing");
         continue;
       }
-      const col=i===1?j-1:i===2&&!hasCloud?j+1:j;
-      assert.ok(Math.abs(label.x-grid[0][col].x)<6,"column alignment");
+      const col=i===0&&j>0?j+1:i===1?j-1:i===2&&!hasCloud?j+1:j;
+      assert.ok(Math.abs(label.x-grid[1][col+1].x)<6,"column alignment");
       assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
     }
   }

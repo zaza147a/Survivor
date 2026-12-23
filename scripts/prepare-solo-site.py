@@ -917,6 +917,8 @@ function survivorRenewalLoadout(character,meal){
   const prizeFx=capsuleGearEffects({...character,traits:allocatedTraits,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
   costumeApply(costumeState(Pt(),character).stones,prizeFx,upperRanks??(survivorSkillTree.jobs[character.job]?inheritedSkills(character):{}));
+  const petId=Zn(character);
+  if(petId&&Object.hasOwn(petBook,petId))petApply(petId,mg(petId).intimacy,prizeFx,statusRates);
   if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
@@ -927,6 +929,7 @@ function survivorRenewalLoadout(character,meal){
   capsuleMerge(damageRates,prizeFx.rates);
   for(const [k,values] of Object.entries(prizeFx.affinity))capsuleMerge(affinityRates[k]??={},values);
   const prize=prizeFx.extra;
+  if(prize.petIgnoreSize)cardSpecial.noSizeFix=true;
   for(const {inst} of equipped)for(const id of inst.cards??[]){
     const r=inst.refine??0;
     if([300378,300193,300192].includes(id)){
@@ -3712,7 +3715,7 @@ function survivorCreditRunZeny(character,result){
     # three aligned rows with the departures together just north of spawn.
     # Keep a wider central aisle. Scale column offsets for perspective.
     rows = [
-        (-142, 98, [("sealed",-284),("petkeeper",-122),("smith",122),("vendor",284)]),
+        (-142, 98, [("sealed",-284),("smith",122),("vendor",284)]),
         (87, 105, [("worldGuide",-405),("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
         (279, 110, [("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
     ]
@@ -4889,6 +4892,9 @@ for (const [id, node] of Object.entries(Js)) {
     html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
     html = replace_once(html, '<div id="cp-gs" class="gs-total"></div>', '')
     html = replace_once(html, '<div id="stg-gs" class="stg-gs"></div>', '')
+    html = replace_section(html, '<div id="petkeeper"', '<div id="presets"', '')
+    pet_style = (ROOT / "scripts/survivor-pets.css").read_text(encoding="utf-8")
+    html = replace_once(html, "</head>", "<style>" + pet_style + "</style></head>")
     entry.write_text(html, encoding="utf-8")
 
     assets = client / "assets" / "manifest.json"
@@ -5428,6 +5434,12 @@ for (const [id, node] of Object.entries(Js)) {
         if row.get("kro") and key.lower() not in icons:
             fallback = key.removesuffix("_ATK") if key.startswith("WH_") and key.endswith("_ATK") else next(iter(row["requires"]))
             icons[key.lower()] = icons[fallback.lower()]
+    for row in json.loads((ROOT / "scripts/survivor-pets.json").read_text(encoding="utf-8")).values():
+        sprite = row["sprite"]
+        path = "sprites/" + sprite + ".json"
+        if not (assets.parent / path).is_file():
+            raise ValueError("Missing pet sprite: " + sprite)
+        asset_catalog["sprites"][sprite] = path
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Keep existing bookmarks, but use the same data and validator as the character panel.
@@ -5686,6 +5698,46 @@ def version_browser_modules(client: Path):
     planner.write_text(planner.read_text(encoding="utf-8").replace("./build/", f"./{directory}/"), encoding="utf-8")
 
 
+def install_solo_pets(source):
+    scripts = ROOT / "scripts"
+    book = (scripts / "survivor-pets.json").read_text(encoding="utf-8")
+    runtime = (scripts / "survivor-pets.mjs").read_text(encoding="utf-8")
+    runtime = replace_once(runtime, 'import petBook from "./survivor-pets.json" with {type:"json"};', 'const petBook=' + book + ';')
+    runtime = runtime.replace("export function ", "function ").replace("export const ", "const ")
+    # Install before the native roster's first read. Keep old IDs and save records.
+    source = replace_once(source, "function Ln(){", runtime + "\nfunction Ln(){")
+    source = replace_section(source, "function Ln(){", "function ww(a)", """
+function Ln(){
+  let old;
+  try{old=JSON.parse(ds.getItem(xa(bw))||"null")?.pets}catch{}
+  return {pets:petRoster(old,Pt())};
+}
+""")
+    source = replace_section(source, "function mg(a,e=Ln())", "function Aa(a)", """
+function mg(a,e=Ln()){return Object.hasOwn(petBook,a)||$n[a]?e.pets[a]:undefined}
+function vu(a){return Object.hasOwn(petBook,a)?[petText(a,910)]:[]}
+function z_(id,seconds){
+  const state=Ln(),pet=state.pets[id];
+  if(!pet||!Number.isFinite(seconds)||seconds<=0)return;
+  pet.intimacy=Math.min(fb,pet.intimacy+Math.floor(seconds/O_));
+  ww(state);
+}
+""")
+    source = replace_once(source, "function Aa(a){", "function Aa(a){if(Object.hasOwn(petBook,a))return petBook[a].name;")
+    source = replace_section(source, "function Zn(a){", "const z5=new Set", "function Zn(a){return a.pet&&mg(a.pet)?a.pet:null}")
+    source = replace_section(source, "function oo(a,e=Ln())", "function Wo(a)", "function oo(a){return a}")
+    source = replace_once(source, "function Wo(a){", "function Wo(a){if(Object.hasOwn(petBook,a))return petBook[a].sprite;")
+    source = replace_once(source, "function fg(a){", "function fg(a){if(Object.hasOwn(petBook,a))return a;")
+    source = replace_section(source, "function U5(a,e){", "const sI=xw/2", "function U5(){return 0}")
+    source = replace_once(source, "const m=Zn(a);if(m)for(const v of F5(m))o.push(x=>v.apply(x,1));", "const m=Zn(a);")
+    source = replace_section(source, "const h=$n[e.def.id]", 'const f=!!e.def.boss', "")
+    source = replace_section(source, 'De=rt("pets",', ';let he="head_top"', 'De=rt("pets",()=>petPanel(t,n,()=>{De();zh()}))')
+    source = replace_section(source, 'ce.addNpc("petkeeper",', 'ce.addNpc("stylist",', '')
+    source = replace_section(source, 'function f9(a){let e="acc"', 'const ss=a=>document.getElementById(a)', '')
+    source = replace_once(source, 've("petkeeper"),', '')
+    return source + "\n" + (scripts / "survivor-pet-panel.js").read_text(encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -5770,6 +5822,7 @@ function survivorGearDetailImage(id){
         if marker not in source:
             raise ValueError("Missing equipment detail image: " + marker)
         source = source.replace(marker, marker.replace("Ee(", "survivorGearDetailImage("))
+    source = install_solo_pets(source)
     bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the

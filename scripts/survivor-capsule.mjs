@@ -2272,7 +2272,7 @@ function capsuleTown(){
     <div class="mc-meter"><div data-count></div><progress aria-label="保底進度" max="150"></progress></div>
     <button data-close>關閉</button>
   </div>
-  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
+  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="pets">寵物</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
   <div data-page="draw">
     <div class="mc-catalog">
       <input type="search" aria-label="搜尋頭獎" placeholder="搜尋裝備名稱或效果" autocomplete="off">
@@ -2287,6 +2287,7 @@ function capsuleTown(){
       </div>
     </div>
   </div>
+  <div data-page="pets" hidden></div>
   <div data-page="bag" hidden><div class="mc-info"><strong>遠征補給袋</strong>
     <small>點選備用，再點一下取消。單人遠征每場各消耗 1 件，直到取消或用完。掉寶道具二選一，離線每場另扣經驗書和掉寶糖。</small><div data-error role="alert"></div><div data-bag></div></div></div>
   <div data-page="other" hidden><div class="mc-info"><strong>改造與精煉材料</strong>
@@ -2316,6 +2317,8 @@ function capsuleTown(){
     return r;
   }
   function tab(key){
+    panel.classList.toggle("pet-mode",key==="pets");
+    if(key==="pets")petMachine(panel,refresh);
     for(const b of panel.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(key===b.dataset.tab));
     for(const page of panel.querySelectorAll("[data-page]"))page.hidden=key!==page.dataset.page;
   }

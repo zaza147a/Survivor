@@ -1,0 +1,20 @@
+#cp-pets{display:flex;flex-direction:column;gap:8px;max-height:52vh;min-height:0;overflow:hidden}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.pt-list,.pt-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;overflow:auto;min-height:0;align-content:start}
+.pt-choice,.pt-pool span{border:1px solid #c6d8e9;background:white;color:#234067;border-radius:9px;padding:7px;font:14px/1.35 system-ui}
+.pt-choice{display:flex;align-items:center;flex-direction:column;justify-content:center;cursor:pointer;gap:3px;min-height:84px}
+.pt-choice img{height:40px;max-width:68px;object-fit:contain;image-rendering:pixelated}
+.pt-choice small{color:#52647b}
+#cp-pets [aria-pressed=true]{background:#def0ff;border-color:#417fc3;box-shadow:inset 0 0 0 1px #417fc3}
+#cp-pet-detail{overflow:auto;max-height:55vh;line-height:1.45}
+#cp-pet-detail p{margin:6px 0}
+#cp-pet-detail progress{width:100%;accent-color:#1e9174}
+#cp-pet-detail button{margin:3px}
+.pt-ok{color:#127057}.pt-need{color:#a43926}
+#mvp-machine.pet-mode .mc-meter progress,#mvp-machine.pet-mode [data-count] span{display:none}
+#mvp-machine .pt-draw{display:flex;gap:5px;margin:10px 0;flex-wrap:wrap}
+#mvp-machine .pt-draw button{flex:1;background:#3157aa;color:white;font-weight:bold;padding:8px 3px}
+#mvp-machine .pt-results:not(:empty){padding:12px;color:#573800;background:#fff1ce;border-radius:9px}
+#mvp-machine summary{padding:10px 0;cursor:pointer;font-weight:bold;color:#234993}
+#mvp-machine .pt-pool{grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}
+@media(max-width:650px){#cp-pets{max-height:36dvh}#cp-pet-detail{max-height:none}#cp-pets .pt-list{grid-template-columns:repeat(auto-fill,minmax(87px,1fr))}#mvp-machine nav{flex-wrap:wrap}}
