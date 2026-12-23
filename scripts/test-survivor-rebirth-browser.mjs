@@ -135,6 +135,12 @@ async function capeProbe(){
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
+   // The isolated client has no cloud account. Supply a local weekly board only
+   // in this browser fixture so the tower can exercise real assets and movement.
+   .replace("function towerClient(){",`function towerClient(){
+     if(typeof survivorCloud==="undefined"||!survivorCloud?.client?.account)
+       return {account:{id:"test-tower"},towerBoard:async()=>({leaders:[],best:0,week:"test"}),
+         towerSubmit:async(hero,points)=>({best:points,position:1})};`)
    .replace("const {id,sheet}=entry;","$& window.relay.decoded+=+sheet.loaded;window.relay.cold+=+(sheet.pixels>0);")
 
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
@@ -2227,6 +2233,13 @@ try{
        return [html.includes("皇家禁衛隊系列限定"),html.includes("基因學者系列限定"),document.querySelectorAll(".rule b").length>=10];
      });
      assert.ok(checks.every(Boolean));
+     await p.goto("http://localhost/wiki.html#shadow/8100014");
+     await p.waitForSelector("article .effects",{timeout:4000});
+     assert.match(await article.innerText(),/C.RATE \+2/);
+     assert.equal(await p.locator("#results a").count(),200);
+     await p.locator("#query").fill("螺旋連盾");
+     assert.equal(await p.locator("#results a").count(),2);
+     assert.ok(await article.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
      console.log("WIKI_GEAR_OK",width);
    }
    await p.setViewportSize({width:1280,height:720});
