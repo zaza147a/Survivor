@@ -1,70 +1,150 @@
 function petPanel(c,save,redraw){
- const grid=Se("cp-pets"),detail=Se("cp-pet-detail"),owned=Ln().pets,bag=Pt().capsuleState?.pet??{},qty=bag.essence??0;
+ const grid=Se("cp-pets"),owned=Ln().pets,bag=Pt().capsuleState?.pet??{},qty=bag.essence??0;
  const legacy=Object.keys(owned).filter(id=>Object.hasOwn($n,id)&&!Object.hasOwn(petBook,id));
  const info=id=>petBook[id]??{name:Aa(id),sprite:Wo(id),legacy:true};
  const current=petIds.filter(id=>owned[id]),have=[...current,...legacy],eggs=petFirst.filter(id=>bag.eggs?.[id]&&!owned[id]);
- Se("cp-pet-count").textContent=current.length+" / "+petIds.length+(legacy.length?" · 舊版 "+legacy.length:"");
- const view=grid.dataset,filter=view.filter??(eggs.length?"egg":have.length?"mine":"all");
- const filters={mine:"持有寵物 "+have.length,egg:"待孵化 "+eggs.length,evo:"進化",mat:"精髓",all:"圖鑑"};
- const ids=({mine:have,egg:eggs,evo:petRecipes,all:petIds,mat:[]})[filter];
- const selected=ids.includes(view.pick)?view.pick:ids.includes(c.pet)?c.pet:ids[0];
- const buttons=Object.entries(filters).map(([k,v])=>'<button class="ro-btn small" data-view="'+k+'" aria-pressed="'+(filter===k)+'">'+v+'</button>').join("");
+ const view=grid.dataset,filter=view.filter??(have.length?"mine":eggs.length?"egg":"all");
+ const ids=({mine:have,egg:eggs,all:petIds})[filter];
+ const selected=ids.includes(view.pick)?view.pick:c.pet;
  const jump=(tab,id)=>{view.filter=tab;view.pick=id??"";petPanel(c,save,redraw)};
- const tip="在 MVP 轉蛋機的「寵物」頁抽蛋及精髓。寵物全帳號共用，每位角色可帶一隻。";
- grid.innerHTML='<div class="pt-tabs">'+buttons+'</div><div class="pt-list"></div>';
- const list=grid.lastElementChild;
- grid.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>jump(b.dataset.view));
- if(filter==="mat"){
-  list.textContent="強烈靈魂精髓 × "+qty;
- }else{
-  for(const id of ids){
-   const row=info(id),b=document.createElement("button");
-   b.className="pt-choice";b.setAttribute("aria-pressed",String(selected===id));
-   const art=Tt(row.sprite,1);
-   if(art){const img=document.createElement("img");img.src=art;img.alt="";b.append(img)}
-   b.append(row.name);
-   const sub=document.createElement("small");sub.textContent=owned[id]?(id===c.pet?"出戰中":petLevels[petTier(owned[id].intimacy)]):bag.eggs?.[id]?"待孵化":row.mvp?"MVP":row.parent?"進化型":"未取得";b.append(sub);
-   b.onclick=()=>{const top=list.scrollTop;jump(filter,id);grid.lastElementChild.scrollTop=top};
-   list.append(b);
+ const node=(tag,cls,text)=>{
+  const e=document.createElement(tag);e.className=cls;
+  if(text!=null)e.textContent=text;return e;
+ };
+ const button=(label,fn,cls="")=>{
+  const b=node("button",cls,label);b.type="button";b.onclick=fn;return b;
+ };
+ const art=id=>{
+  const img=node("img","");img.alt="";const src=Tt(info(id).sprite,1);if(src)img.src=src;return img;
+ };
+ const costOK=id=>qty>=petCost(id);
+ const ready=id=>!petBook[id].parent||owned[petBook[id].parent]?.intimacy>=910;
+ const eligible=id=>ready(id)&&costOK(id)&&!owned[id];
+ function openDialog(dialog){
+  dialog.onclose=()=>dialog.remove();
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclick=e=>{
+   const box=dialog.getBoundingClientRect();
+   if(e.target===dialog&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))dialog.close();
+  };
+  document.body.append(dialog);dialog.showModal();
+ }
+ function closeButton(dialog){
+  const close=button("×",()=>dialog.close());close.setAttribute("aria-label","關閉");
+  return close;
+ }
+ function unlock(id,...dialogs){
+  capsuleSave(petUnlock(Pt(),Ln().pets,id));
+  for(const dialog of dialogs)dialog.close();
+  jump("mine",id);
+  grid.querySelector('[data-pet="'+id+'"]')?.click();
+ }
+ function evolve(parent,options,initial){
+  const dialog=node("dialog","pt-dialog");
+  dialog.setAttribute("aria-labelledby","pt-title");
+  const head=node("header",""),title=node("strong","",initial&&!petBook[initial].parent?"兌換寵物":"選擇進化目標");
+  title.id="pt-title";
+  head.append(title,closeButton(dialog));
+  const list=node("div","pt-routes"),preview=node("div","pt-preview"),footer=node("footer","");
+  const cancel=button("取消",()=>dialog.close()),confirm=button("",commit,"pt-primary");
+  const alert=node("div","pt-need");alert.setAttribute("role","alert");
+  footer.append(cancel,confirm);
+  dialog.append(head,list,preview,alert,footer);
+  const choices=new Map();
+  let target;
+  function select(id){
+   target=id;
+   for(const [key,b] of choices)b.setAttribute("aria-pressed",String(key===id));
+   const r=petBook[id],from=r.parent,cost=petCost(id);
+   const parent=from?info(from).name:"直接兌換";
+   const bond=from?(owned[from]?"親密度 "+owned[from].intimacy+"　需求 910":"尚未持有 "+parent):"不需前置寵物";
+   preview.replaceChildren(node("strong","",from?parent+" → "+r.name:r.name),
+    node("div",ready(id)?"pt-ok":"pt-need",bond),
+    node("div",costOK(id)?"pt-ok":"pt-need","強烈靈魂精髓 "+qty+"　需求 "+cost),
+    node("div","pt-bonus","非常親密時 · "+petText(id,910)),
+    node("small","",from?"保留原寵物，新寵物親密度從 250 開始。":"取得後親密度從 250 開始。"));
+   alert.textContent="";
+   confirm.disabled=!eligible(id);
+   confirm.textContent=owned[id]?"已持有":!ready(id)?"前置條件未達":!costOK(id)?"精髓不足":(from?"確認進化":"確認兌換")+" · "+cost+" 精髓";
   }
-  if(!ids.length)list.textContent=filter==="egg"?"尚無待孵化的蛋":"尚未持有寵物";
+  function commit(){
+   if(confirm.disabled||!dialog.open)return;
+   confirm.disabled=true;
+   try{unlock(target,dialog,parent)}catch(err){alert.textContent=err.message}
+  }
+  for(const id of options){
+   const r=petBook[id],b=button("",()=>select(id),"pt-route");
+   b.dataset.route=id;
+   const copy=node("span","");
+   copy.append(node("b","",r.name),node("small","",(r.parent?info(r.parent).name:"直接兌換")+" · "+petCost(id)+" 精髓"));
+   b.append(art(id),copy,node("small",eligible(id)?"pt-ok":"",owned[id]?"已持有":eligible(id)?(r.parent?"可進化":"可兌換"):!ready(id)?"未達條件":"缺精髓"));
+   list.append(b);choices.set(id,b);
+  }
+  select(initial??options.find(eligible)??options.find(id=>!owned[id])??options[0]);
+  openDialog(dialog);choices.get(target).focus();
+  choices.get(target).scrollIntoView({block:"nearest"});
  }
- detail.innerHTML="";
- const put=(text,tag="p")=>{const el=document.createElement(tag);el.textContent=text;detail.append(el);return el};
- const action=(text,fn,disabled=false)=>{const b=put(text,"button");b.className="ro-btn small primary";b.disabled=disabled;b.onclick=()=>{try{fn()}catch(err){put(err.message).setAttribute("role","alert")}}};
- if(!selected){
-  put(filter==="mat"?"精髓":"寵物蛋","strong");put(tip);
-  put("進化時保留原寵物。每次抽中強烈靈魂精髓獲得 1 個。一般進化 5 個、再進化 10 個、MVP 20 個。");
-  action("查看進化條件",()=>jump("evo"));return;
+ grid.classList.remove("item-grid");
+ grid.replaceChildren();
+ Se("cp-pet-count").textContent=current.length+" / "+petIds.length+(legacy.length?" · 舊版 "+legacy.length:"");
+ const tabs=node("div","pt-tabs"),list=node("div","pt-list");
+ grid.append(tabs,list);
+ for(const [k,v] of Object.entries({mine:"持有 "+have.length,egg:"待孵化 "+eggs.length,all:"圖鑑"})){
+  const b=button(v,()=>jump(k));b.dataset.view=k;b.setAttribute("aria-pressed",String(filter===k));tabs.append(b);
  }
- const id=selected,r=info(id),pet=owned[id];
- put(r.name+(pet?"":bag.eggs?.[id]?"寵物蛋":""),"strong");
- if(r.limited)put("台服暫時絕版 · 單人模式收錄");
- if(r.source?.includes("ntome"))put("圖鑑資料 · 台服公告待補");
- const unlock=()=>{capsuleSave(petUnlock(Pt(),Ln().pets,id));jump("mine",id)};
- if(pet){
-  put(petLevels[petTier(pet.intimacy)]+" · 親密度 "+pet.intimacy+" / 1000");
-  const bar=put("","progress");bar.max=1000;bar.value=pet.intimacy;
-  put(r.legacy?"舊版收藏 · 無額外能力":"目前效果 · "+petText(id,pet.intimacy));
-  action(c.pet===id?"收回":"出戰",()=>{c.pet=c.pet===id?undefined:id;save();redraw()});
-  if(r.legacy)return;
-  for(const target of petRecipes.filter(k=>petBook[k].parent===id))action("進化 → "+petBook[target].name,()=>jump("evo",target));
- }else if(bag.eggs?.[id])action("孵化",unlock);
- else if(!petCost(id))put(tip);
- const cost=petCost(id);
- if(cost){
-  const bond=owned[r.parent]?.intimacy??0;
-  if(r.parent)put("前置 · "+petBook[r.parent].name+"（"+bond+" / 910）");
-  else put("限定 MVP · 精髓兌換，無需前置");
-  put("強烈靈魂精髓　"+qty+" / "+cost).className=qty>=cost?"pt-ok":"pt-need";
-  if(!pet)action(r.parent?"進化":"兌換",()=>{
-   if(window.confirm("消耗 "+cost+" 個強烈靈魂精髓取得"+r.name+"？保留原寵物。"))unlock()
-  },qty<cost||!!r.parent&&bond<910);
-  else put("已取得");
+ const material=node("span","pt-material","精髓 × "+qty);material.title="強烈靈魂精髓";tabs.append(material);
+ const tip="到 MVP 轉蛋機的「寵物」頁選擇寵物蛋。寵物全帳號共用，每位角色可帶一隻。";
+ for(const id of ids){
+  const row=info(id),b=button("",()=>showPet(id),"pt-choice");
+  b.dataset.pet=id;b.setAttribute("aria-haspopup","dialog");
+  const active=owned[id]&&id===c.pet;
+  if(active)b.classList.add("pt-equipped");
+  b.append(art(id),node("b","",row.name),node("small",active?"pt-active":"",owned[id]?(active?"出戰中":petLevels[petTier(owned[id].intimacy)]):bag.eggs?.[id]?"待孵化":row.mvp?"MVP":row.parent?"進化型":"未取得"));
+  list.append(b);
+  if(view.pick&&selected===id)list.scrollTop=Math.max(0,b.offsetTop-list.offsetTop-4);
  }
- put("親密度與能力","strong");
- for(const [n,label] of [[0,"陌生"],[250,"普通"],[750,"有點親密"],[910,"非常親密"]])put(label+" · "+n+"　"+petText(id,n));
- put("出戰每 5 秒 +1，結算時累加。不需餵食，進化保留原寵物。");
+ if(!ids.length){
+  list.append(node("p","pt-empty",(filter==="egg"?"尚無待孵化的蛋。":"尚未持有寵物。")+tip));
+ }
+ function showPet(id){
+  const dialog=node("dialog","pt-dialog pt-profile"),detail=node("section","pt-info");
+  dialog.setAttribute("aria-label",info(id).name+"詳細資料");
+  const r=info(id),pet=owned[id],header=node("header","pt-head"),copy=node("div","");
+  copy.append(node("strong","",r.name),node("small","",pet?petLevels[petTier(pet.intimacy)]+(c.pet===id?" · 出戰中":""):bag.eggs?.[id]?"待孵化":r.mvp?"MVP 寵物":r.parent?"進化型":"未取得"));
+  header.append(art(id),copy,closeButton(dialog));dialog.append(header,detail);
+  const actions=node("footer","pt-actions");
+  if(pet){
+   const bar=node("progress","");bar.max=1000;bar.value=pet.intimacy;bar.setAttribute("aria-label","親密度");
+   detail.append(node("div","pt-bond","親密度　"+pet.intimacy+" / 1000"),bar);
+   actions.append(button(c.pet===id?"收回":"出戰",()=>{
+    const top=list.scrollTop;
+    c.pet=c.pet===id?undefined:id;save();dialog.close();redraw();
+    grid.lastElementChild.scrollTop=top;
+   },"pt-primary"));
+   const paths=petRecipes.filter(k=>petBook[k].parent===id);
+   if(paths.length)actions.append(button("進化",()=>evolve(dialog,paths)));
+  }else if(bag.eggs?.[id]){
+   actions.append(button("孵化",()=>{try{unlock(id,dialog)}catch(err){detail.append(node("p","pt-need",err.message))}},"pt-primary"));
+  }else if(petCost(id)){
+   const paths=r.parent?petRecipes.filter(k=>petBook[k].parent===r.parent):[id];
+   detail.append(node("div","pt-bond",(r.parent?"前置 · "+info(r.parent).name:"直接兌換")+"　精髓 × "+petCost(id)));
+   actions.append(button(r.parent?"進化":"兌換",()=>evolve(dialog,paths,id),"pt-primary"));
+  }else detail.append(node("p","",tip));
+  if(actions.childElementCount)dialog.append(actions);
+  if(r.legacy)detail.append(node("p","","舊版收藏 · 無額外能力"));
+  else{
+   detail.append(node("h3","","親密度與能力"));
+   for(const [n,label] of [[0,"陌生"],[250,"普通"],[750,"有點親密"],[910,"非常親密"]]){
+    const active=pet&&petStage(id,pet.intimacy)===petStage(id,n);
+    const line=node("div","pt-tier"+(active?" pt-now":""));
+    line.append(node("b","",label+" "+n),node("span","",petText(id,n)));detail.append(line);
+   }
+   detail.append(node("small","pt-hint","出戰每 5 秒增加 1 點，結算時累加。進化需親密度 910，保留原寵物。"));
+   if(r.limited)detail.append(node("small","pt-hint","台服暫時絕版 · 單人模式收錄"));
+   if(r.source?.includes("ntome"))detail.append(node("small","pt-hint","圖鑑資料 · 台服公告待補"));
+  }
+  openDialog(dialog);
+ }
 }
 function petMachine(panel,refresh,node,row,message=""){
  const page=panel.querySelector('[data-page="pets"]'),wallet=Pt(),p=wallet.capsuleState?.pet??{},owned=Ln().pets;
