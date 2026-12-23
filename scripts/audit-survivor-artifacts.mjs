@@ -71,7 +71,8 @@ export function auditArtifacts(q,app,events){
     for(const points of [90,180,750]){
       const stats={ext:{},critChance:0};
       q.Rs.g_war.apply(stats,points);
-      assert.equal(stats.critChance,points===90 ? .1:.2);
+      assert.equal(stats.critChance,0);
+      assert.equal(stats.ext.runHitDamage,points===90 ? 10:20);
       assert.equal(stats.ext.artifactDamage,points===90 ? .55:1.1);
     }
 

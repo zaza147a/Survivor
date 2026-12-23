@@ -1177,7 +1177,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const fusion=survivorFusionWeaponHit(game,hit);
   const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,property,target,enemy))/100;
   const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
-  const inputs={hitDamage:damageRates.hitDamage??0,piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:Math.max(0,weapon.damage+(game.crescentAtk??0))*(game.stats.ext.upper?.earthCharm?2.5:1),equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:survivorNoboruRangeBonus(stats.ext)+(ranged?(damageRates.rangedDamage??0)+upperRangedBonus(stats.ext):damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const inputs={hitDamage:(damageRates.hitDamage??0)+(stats.ext?.runHitDamage??0),piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:Math.max(0,weapon.damage+(game.crescentAtk??0))*(game.stats.ext.upper?.earthCharm?2.5:1),equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:survivorNoboruRangeBonus(stats.ext)+(ranged?(damageRates.rangedDamage??0)+upperRangedBonus(stats.ext):damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -1245,7 +1245,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
       bonusRate=bonus*(accuracy?1:.5);
       finalCrit=renewalCriticalMultiplier(traits?.crate??0);
     }
-    const hitDamage=twHitDamageRate((ctx?.damageRates?.hitDamage??0)+(stats.ext?.upper?.venomIgnition?25+15*stats.ext.upper.venomIgnition:0)+10*(stats.ext?.upper?.noboru??0),physical,critical,accuracy?null:survivorRenewal[hit.src]?.key);
+    const hitDamage=twHitDamageRate((ctx?.damageRates?.hitDamage??0)+(stats.ext?.runHitDamage??0)+(stats.ext?.upper?.venomIgnition?25+15*stats.ext.upper.venomIgnition:0)+10*(stats.ext?.upper?.noboru??0),physical,critical,accuracy?null:survivorRenewal[hit.src]?.key);
     hit={...hit,survivorSpecialRate:special??0,survivorCritRate:bonusRate,survivorHitDamage:hitDamage};
     if(accuracy&&survivorPhysicalRanged(hit.src)&&hit.survivorWeaponRange!=="ranged")factor*=Math.max(0,1+((ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(stats.ext))/100);
     if(game.survivorPlayerStatuses?.curse>game.time&&(accuracy||hit.survivorAttackKind==="weapon"))factor*=.75;
@@ -1871,7 +1871,7 @@ function survivorDetailRows(stats){
   const rangeBonus=rune+survivorNoboruRangeBonus(ext);
   put(0,"近距離物理傷害",(r.meleeDamage??0)+rangeBonus);put(0,"遠距離物理傷害",(r.rangedDamage??0)+rangeBonus+upperRangedBonus(ext));
   put(0,"物理技能倍率加值",survivorPhysicalRatioBonus(ext)," 個百分點");
-  put(0,"命中物理傷害",r.hitDamage);
+  put(0,"命中物理傷害",(r.hitDamage??0)+(ext.runHitDamage??0));
   put(0,"暴擊傷害",(r.criticalDamage??0)+rune+(ext.runCritical??0)+100*(ext.songCritDamage??0));
   put(0,"必中率",ctx.capsulePerfectHit);
   for(const [name,prefix] of [["物理","damage"],["魔法","magicDamage"]]){
