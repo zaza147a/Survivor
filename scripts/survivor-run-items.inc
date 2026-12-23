@@ -70,7 +70,7 @@
     };
   }
   register("g_avarice","貪婪神器",2630,[["zeny",Infinity],["drop",100]]);
-  register("g_war","戰爭神器",1530,[["dmg",110],["crit",6]]);
+  register("g_war","戰爭神器",1530,[["dmg",110],["crit",20]]);
   register("g_executioner","處刑神器",1413,[["dmg",100],["crit",15],["critical",20]]);
   register("g_might","力量神器",2629,[["dmg",100],["str",30],["hit",20]]);
   register("g_thought","思想神器",6599,[["dmg",100],["int",20],["cast",15]]);

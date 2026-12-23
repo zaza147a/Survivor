@@ -68,6 +68,12 @@ export function auditArtifacts(q,app,events){
     assert.equal(at("g_trickery",50).active.multiplier,2.3);
     assert.equal(at("g_binding",50).stats.multiplier,2);
     assert.equal(at("g_war",50).stats.multiplier,2.1);
+    for(const points of [90,180,750]){
+      const stats={ext:{},critChance:0};
+      q.Rs.g_war.apply(stats,points);
+      assert.equal(stats.critChance,points===90 ? .1:.2);
+      assert.equal(stats.ext.artifactDamage,points===90 ? .55:1.1);
+    }
 
     assert.equal(at("g_torment",20).stats.poison,2.5);
     assert.equal(at("g_trickery",20).stats.multiplier,1);
