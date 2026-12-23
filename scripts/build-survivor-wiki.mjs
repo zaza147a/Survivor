@@ -299,7 +299,12 @@ for(const [id,p] of Object.entries(q.petBook)){
   pets[id]={name:p.name,kind,limited:!!p.limited,cost,path,effects,
     next:q.petRecipes.filter(k=>q.petBook[k].parent===id),image,width,height,frame};
 }
-const data={pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const noviceSlots={garment:'披肩',head_top:'頭上',head_mid:'頭中',head_low:'頭下'};
+const noviceStones=JSON.parse(readFileSync(new URL('./survivor-costume-stones.json',import.meta.url),'utf8'))
+  .filter(([,name,,effects])=>name.includes('初學者石')||effects.some(([, ,required])=>required?.includes('超級初學者石(披肩)')))
+  .map(([slot,name,desc])=>({name:name+'（'+noviceSlots[slot]+'）',desc}));
+assert(noviceStones.length>=12 && noviceStones.every(row=>row.desc&&!row.name.includes('undefined')));
+const data={noviceStones,pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
