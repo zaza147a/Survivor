@@ -132,7 +132,8 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--enable-unsafe-swiftshader"]});
   const page=await browser.newPage({locale:"zh-TW",serviceWorkers:"block"});
   if(statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false})){
-    const {vars}=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
+    const config=JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+      .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]);
     await page.routeWebSocket("wss://*.supabase.co/**",()=>{});
     await page.addInitScript(host=>{
       const id="12345678-1234-4567-89ab-123456789abc";
@@ -140,7 +141,7 @@ try{
       window.fetch=(url,opts)=>String(url).includes(".supabase.co/")?Promise.resolve(Response.json([])):
         String(url)==="/gate/status"?Promise.resolve(Response.json({user:id,admin:false,expires:Date.now()+30*86400000})):original(url,opts);
       localStorage.setItem("survivor-cloud.session."+host,JSON.stringify({id,login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
-    },new URL(vars.URL).host);
+    },new URL(config.url).host);
   }
   const errors=[];
   page.on("pageerror",err=>errors.push(err.message));
