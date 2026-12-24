@@ -1004,12 +1004,12 @@ test("silent socket reconnects after the grace probe",async t=>{
   room.close();
 });
 
-test("cloud loot budget stops between complete runs and preserves the next roll",async()=>{
+test("large offline loot is settled in one cloud write when local capacity permits",async()=>{
   const {readFileSync}=await import("node:fs");
   const {runInNewContext}=await import("node:vm");
   const code=readFileSync(new URL("./survivor-offline.js",import.meta.url),"utf8");
   const item={name:"影子".repeat(50),id:1,desc:'"甲"'};
-  const source=code.slice(code.indexOf("function survivorOfflineDraft("),code.indexOf("async function survivorClaimOffline("));
+  const source=code.slice(code.indexOf("function survivorOfflineDraft("),code.indexOf("function survivorDeferOffline("));
   const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a"}}});
   const rolls=[];
   const env={Blob,performance:{now:()=>0},localStorage:{length:0},xa:k=>k,Ir:1,Cw:2,
@@ -1018,17 +1018,25 @@ test("cloud loot budget stops between complete runs and preserves the next roll"
     survivorOfflineRandom:(s,i)=>rolls.push(i),survivorOfflineRun:()=>{},
     Rw:c=>{for(let i=0;i<50;i++)c.inventory.push(item)}};
   runInNewContext(source,env);
-  const draft=env.survivorOfflineDraft("a");
-  await env.survivorAdvanceOffline(draft,312,()=>{});
-  const wire=inv=>Buffer.byteLength(JSON.stringify(JSON.stringify(inv)));
-  assert.ok(wire(Array(312*50).fill(item))>5000000);
-  assert.ok(wire(draft.wallet.inventory)<=524288+wire(Array(50).fill(item)));
-  assert.ok(draft.total.count>0&&draft.total.count<312);
-  assert.equal(draft.wallet.inventory.length,50*draft.total.count);
-  await env.survivorAdvanceOffline(draft,312,()=>{});
-  assert.deepEqual(rolls,Array.from({length:draft.total.count},(_,i)=>i));
-  env.survivorOfflineCloud=()=>null;
-  const local=env.survivorOfflineDraft("a");
-  await env.survivorAdvanceOffline(local,100,()=>{});
-  assert.equal(local.total.count,100);
+  let writes=0;
+  const cloud={flushOffline:async()=>{},render(){},sync:{async settleOffline(token,account){
+    writes++;
+    assert.equal(token,"a");
+    assert.equal(account.inventory.length,312*50);
+    assert.ok(Buffer.byteLength(JSON.stringify(JSON.stringify(account)))>5000000);
+    assert.equal(account.offline.remaining,0);
+  }}};
+  Object.assign(env,{survivorOfflineCloud:()=>cloud,survivorOfflineLock:fn=>fn(),
+    survivorOfflineCount:()=>({count:312}),survivorOfflineRoster:()=>[{}],bankSurplusZeny:()=>{}});
+  const preview=env.survivorOfflineDraft("a");
+  await env.survivorAdvanceOffline(preview,200,()=>{});
+  assert.equal(writes,0);
+  const result=await env.survivorClaimOffline("a",()=>{},10,preview);
+  assert.equal(result.count,312);
+  assert.equal(writes,1);
+  assert.deepEqual(rolls,Array.from({length:312},(_,i)=>i));
+  const limited=env.survivorOfflineDraft("a");
+  limited.free=1;
+  await env.survivorAdvanceOffline(limited,312,()=>{});
+  assert.equal(limited.total.count,1);
 });

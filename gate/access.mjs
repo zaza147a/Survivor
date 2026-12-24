@@ -1,5 +1,5 @@
-const assetLifetime=30*86400;
-const revalidate="private, no-cache, must-revalidate";
+const sessionLifetime=30*86400;
+const effectCache="public, max-age=31536000, immutable";
 const cookieName="__Host-survivor";
 const cookie=(id,seconds)=>cookieName+"="+id+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;
 const error=status=>new Response(null,{status});
@@ -54,9 +54,16 @@ async function register(req,env,send){
 
 async function route(req,env,login,send){
   const {pathname,origin}=new URL(req.url);
+  // Static files are served by the Assets router. Packed WebP URLs have
+  // no uploaded file, so they fall through to this public decoder.
+  if(req.method==="GET"||req.method==="HEAD"){
+    const effect=pathname.match(/^\/assets\/advanced\/effects\/([a-f0-9]{24}-[a-f0-9]{16}\.webp)$/);
+    if(effect)return effectImage(req,env,origin,effect[1]);
+    if(pathname!=="/"&&pathname!=="/login")return error(404);
+  }else if(req.method!=="POST")return error(405);
   const id=req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-survivor=([a-f0-9]{64})(?:;|$)/)?.[1];
   let current;
-  if(id)try{current=env.SESSIONS.get(env.SESSIONS.idFromString(id))}catch{}
+  if(id&&pathname!=="/login")try{current=env.SESSIONS.get(env.SESSIONS.idFromString(id))}catch{}
   if(req.method==="POST"){
     if(req.headers.get("Origin")!==origin||req.headers.get("X-Survivor")!=="1")return error(403);
     if(pathname==="/gate/logout"){
@@ -90,51 +97,39 @@ async function route(req,env,login,send){
     const seconds=Math.floor(session?.expires-Date.now()/1000);
     if(!session?.user||!Number.isFinite(seconds))return error(503);
     if(seconds<=0)return Response.json({reason:"access"},{status:401});
-    const expires=Date.now()+assetLifetime*1000;
+    const expires=Date.now()+sessionLifetime*1000;
     const next=renew?env.SESSIONS.idFromString(id):env.SESSIONS.newUniqueId();
     const saved=await env.SESSIONS.get(next).fetch("https://session/",{method:renew?"PATCH":"PUT",body:JSON.stringify({expires,user:session.user,admin:session.admin===true})});
     if(renew&&saved.status===401)return Response.json({reason:"cookie"},{status:401});
     if(!saved.ok)return error(503);
     if(!renew&&current)await current.fetch("https://session/",{method:"DELETE"});
-    return json({user:session.user,admin:session.admin===true,expires},{"Set-Cookie":cookie(next.toString(),assetLifetime)});
+    return json({user:session.user,admin:session.admin===true,expires},{"Set-Cookie":cookie(next.toString(),sessionLifetime)});
   }
-  if(!["GET","HEAD"].includes(req.method))return error(405);
-  const valid=current&&(await current.fetch("https://session/")).ok;
-  if(pathname==="/login"||(!valid&&pathname==="/")){
+  if(pathname==="/login"||!current||!(await current.fetch("https://session/")).ok){
     return new Response(login.replace("__PUBLIC_CONFIG__",JSON.stringify({url:env.URL,key:env.KEY})),
       {headers:{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":
       "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' "+env.URL+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
   }
-  if(!valid)return error(401);
-  if(pathname.startsWith("/_fx/"))return error(404);
-  const effect=pathname.match(/^\/assets\/advanced\/effects\/([a-f0-9]{24}-[a-f0-9]{16}\.webp)$/);
-  const versioned=/^\/(?:build-[a-f0-9]{16}\/[a-zA-Z0-9_.-]+\.(?:m?js|css)|assets\/start-[a-f0-9]{20}\.pack)$/.test(pathname)||effect;
-  const tag=versioned?'W/"sv-'+pathname.slice(1)+'"':null;
-  if(tag&&req.headers.get("If-None-Match")===tag)return new Response(null,{status:304,headers:{"Cache-Control":revalidate,ETag:tag}});
-  if(effect){
-    const file=effect[1];
-    const pack=await env.ASSETS.fetch(new Request(origin+"/_fx/"+file.slice(0,2)+".json"));
-    if(!pack.ok)return error(404);
-    const data=(await pack.json())[file];
-    if(!data)return error(404);
-    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-    return new Response(req.method==="HEAD"?null:bytes,{headers:{"Content-Type":"image/webp","Content-Length":String(bytes.length),"Cache-Control":revalidate,ETag:tag}});
-  }
-  // For unversioned artwork and music, use the asset server's own validator.
-  const asset=await env.ASSETS.fetch(req);
-  const media=/^\/(?:assets|splash|app-icons)\/.*\.(?:png|webp|jpe?g|ogg|mp3|wav|pack|woff2?)$/i.test(pathname);
-  if(!tag&&!media||![200,206,304].includes(asset.status))return asset;
-  const result=new Response(asset.body,asset);
-  result.headers.set("Cache-Control",revalidate);
-  if(tag)result.headers.set("ETag",tag);
-  return result;
+  return env.ASSETS.fetch(req);
+}
+
+async function effectImage(req,env,origin,file){
+  const tag='W/"sv-assets/advanced/effects/'+file+'"';
+  const headers={"Cache-Control":effectCache,ETag:tag,"Content-Type":"image/webp"};
+  if(req.headers.get("If-None-Match")===tag)return new Response(null,{status:304,headers});
+  const pack=await env.ASSETS.fetch(new Request(origin+"/_fx/"+file.slice(0,2)+".json"));
+  if(!pack.ok)return error(404);
+  const data=(await pack.json())[file];
+  if(!data)return error(404);
+  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  return new Response(req.method==="HEAD"?null:bytes,{headers:{...headers,"Content-Length":String(bytes.length)}});
 }
 
 export async function handle(req,env,login,send=fetch){
   let result;
   try{result=await route(req,env,login,send)}catch{result=error(503)}
   const response=new Response(result.body,result);
-  if(response.headers.get("Cache-Control")!==revalidate)response.headers.set("Cache-Control","private, no-store");
+  if(response.headers.get("Cache-Control")!==effectCache||response.headers.get("Content-Type")!=="image/webp")response.headers.set("Cache-Control","private, no-store");
   response.headers.set("Cross-Origin-Resource-Policy","same-origin");
   response.headers.set("X-Content-Type-Options","nosniff");
   response.headers.set("X-Frame-Options","DENY");

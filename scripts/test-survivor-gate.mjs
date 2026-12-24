@@ -35,18 +35,20 @@ function fixture(){
   return {env,call};
 }
 const post={Origin:origin,"X-Survivor":"1",Authorization:"Bearer valid"};
-test("Only login is public, including direct requests, HEAD, alternate paths and arbitrary cookies",async()=>{
+test("Login page and protected RPC endpoints never serve unauthenticated player data",async()=>{
   const {call}=fixture();
-  for(const path of ["/index.html","/build/main.js","/assets/start-1","/assets/a.png?x","/wiki.html","/admin","/login/../index.html","/sw.js"]){
-    for(const method of ["GET","HEAD"])assert.equal((await call(path,{Cookie:"__Host-survivor="+"a".repeat(64)},method)).status,401);
+  for(const path of ["/gate/status","/gate/session","/gate/renew","/gate/logout","/admin","/api/save","/_fx/aa.json"]){
+    for(const method of ["GET","HEAD"])assert.equal((await call(path,{},method)).status,404);
   }
+  for(const path of ["/gate/status","/gate/renew"])
+    assert.equal((await call(path,post,"POST")).status,401);
   const html=await (await call("/")).text();
   assert.match(html,/申請帳號/);
   assert.doesNotMatch(html,/sb_secret|cloud-guest|__PUBLIC_CONFIG__/);
   assert.equal((await call("/gate/session",{...post,Origin:"https://evil.example"},"POST")).status,403);
   assert.equal((await call("/gate/session",{...post,Authorization:"Bearer bad"},"POST")).status,401);
 });
-test("Server session protects assets, survives renewal and rejects replay after logout",async()=>{
+test("Server session controls game entry, survives renewal and rejects replay after logout",async()=>{
   const {call}=fixture();
   const response=await call("/gate/session",post,"POST");
   assert.equal((await response.json()).admin,false);
@@ -57,12 +59,12 @@ test("Server session protects assets, survives renewal and rejects replay after 
   const info=await status.json();
   assert.equal(info.user,"qa");
   assert.ok(info.expires>Date.now()+29*86400000);
-  const asset=await call("/build/main.js",headers);
+  const asset=await call("/",headers);
   assert.equal(await asset.text(),"protected");
   assert.equal(asset.headers.get("Cache-Control"),"private, no-store");
   assert.equal((await call("/gate/renew",headers,"POST")).status,200);
   assert.equal((await call("/gate/logout",headers,"POST")).status,200);
-  assert.equal((await call("/build/main.js",headers)).status,401);
+  assert.match(await (await call("/",headers)).text(),/申請帳號/);
   assert.equal((await call("/gate/renew",headers,"POST")).ok,false);
   assert.equal((await call("/gate/status",headers,"POST")).status,401);
 });
@@ -89,9 +91,17 @@ test("Registration requires a code and the Worker supplies only fixed Auth field
 
   assert.equal(requests,1);
 });
-test("Worker runs before every static asset",()=>{
+test("Cloudflare serves public static content without running the session Worker",()=>{
   const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
-  assert.equal(config.assets.run_worker_first,true);
+  const rules=config.assets.run_worker_first;
+  assert.deepEqual(rules,["/", "/login", "/gate/*", "/_fx/*", "/assets/advanced/effects/*.webp"]);
+  const first=path=>rules.some(rule=>rule.includes("*")?path.startsWith(rule.split("*")[0])&&path.endsWith(rule.split("*")[1]):path===rule);
+  for(const path of ["/assets/cards/123.png","/assets/start-abc.pack","/assets/maps/a.bin.pack",
+      "/assets/bgm/endless.mp3","/assets/manifest.json","/build-abc/main.js","/build/auth.mjs","/wiki.html","/sw.js"])
+    assert.equal(first(path),false,path);
+  for(const path of ["/","/login","/gate/session","/gate/status","/gate/register","/_fx/ab.json","/assets/advanced/effects/a.webp"])
+    assert.equal(first(path),true,path);
+  assert.equal(config.assets.not_found_handling,undefined);
   assert.equal(config.observability.logs.enabled,true);
   assert.equal(config.observability.logs.head_sampling_rate,0.05);
   assert.equal(config.observability.traces.head_sampling_rate,0.01);
@@ -99,7 +109,7 @@ test("Worker runs before every static asset",()=>{
   assert.ok(!config.vars.REGISTRATION_KEY);
 });
 
-test("Effect packs return original image bytes only to a live session",async()=>{
+test("Public effects bypass sessions and support HEAD and cached responses",async()=>{
   const {env,call}=fixture();
   const file="a".repeat(24)+"-"+"b".repeat(16)+".webp";
   const path="/assets/advanced/effects/"+file;
@@ -107,10 +117,15 @@ test("Effect packs return original image bytes only to a live session",async()=>
     assert.equal(new URL(req.url).pathname,"/_fx/aa.json");
     return Response.json({[file]:"AAH+/w=="});
   };
-  assert.equal((await call(path)).status,401);
-  const session=await call("/gate/session",post,"POST");
-  const headers={Cookie:session.headers.get("set-cookie").split(";")[0]};
-  const response=await call(path,headers);
+  env.SESSIONS.get=()=>assert.fail("looked up session for public file");
+  const headers={Cookie:"__Host-survivor="+"a".repeat(64)};
+  const response=await call(path);
+  assert.equal(response.headers.get("Cache-Control"),"public, max-age=31536000, immutable");
+  const head=await call(path,headers,"HEAD");
+  assert.equal(head.headers.get("Content-Length"),"4");
+  assert.equal(await head.text(),"");
+  assert.equal((await call(path,{"If-None-Match":response.headers.get("ETag")})).status,304);
+  assert.equal((await call(path.replace("bbbb","cccc"))).status,404);
   assert.equal(response.headers.get("Content-Type"),"image/webp");
   assert.deepEqual([...new Uint8Array(await response.arrayBuffer())],[0,1,254,255]);
   assert.equal((await call("/_fx/aa.json",headers)).status,404);
@@ -133,45 +148,31 @@ test("lost cookies, transient upstream errors and revoked accounts have distinct
   assert.equal(bad.status,503);
 });
 
-test("only authenticated versioned assets can revalidate without another body",async()=>{
+test("only hashed paths get immutable caching, entry and gate responses remain private",async()=>{
   const {call}=fixture();
   const login=await call("/gate/session",post,"POST");
-  const headers={Cookie:login.headers.get("set-cookie").split(";")[0]};
-  for(const path of ["/build-0123456789abcdef/main-B5fPZH1M.js","/build-0123456789abcdef/survivor-cloud.mjs","/assets/start-0123456789abcdef0123.pack"]){
-    const first=await call(path,headers);
-    assert.equal(first.status,200);
-    assert.equal(first.headers.get("cache-control"),"private, no-cache, must-revalidate");
-    const tag=first.headers.get("etag");
-    assert.ok(tag);
-    const conditional={"If-None-Match":tag};
-    assert.equal((await call(path,conditional)).status,401);
-    const cached=await call(path,{...headers,...conditional});
-    assert.equal(cached.status,304);
-    assert.equal(await cached.text(),"");
-    assert.equal((await call(path.replace("0123","4321"),{...headers,...conditional})).status,200);
-    await call("/gate/logout",{...headers,...post},"POST");
-    assert.equal((await call(path,{...headers,...conditional})).status,401);
-    headers.Cookie=(await call("/gate/session",post,"POST")).headers.get("set-cookie").split(";")[0];
+  const headers={...post,Cookie:login.headers.get("set-cookie").split(";")[0]};
+  for(const response of [login,await call("/"),await call("/",headers),await call("/login"),
+      await call("/gate/status",headers,"POST"),await call("/gate/logout",headers,"POST")]){
+    assert.equal(response.headers.get("cache-control"),"private, no-store");
+    assert.equal(response.headers.get("X-Frame-Options"),"DENY");
   }
-  for(const path of ["/","/login","/assets/manifest.json","/build/main.js"]){
-    assert.equal((await call(path,headers)).headers.get("cache-control"),"private, no-store");
-  }
-});
-
-test("music revalidates through the asset server only after the gate",async()=>{
-  const {call,env}=fixture();
-  const session=await call("/gate/session",post,"POST");
-  const Cookie=session.headers.get("set-cookie").split(";")[0];
-  const music="/assets/bgm/endless.mp3";
-  let calls=0;
-  env.ASSETS.fetch=req=>{
-    calls++;
-    return new Response(null,{status:req.headers.get("If-None-Match")==='"track"'?304:200,headers:{ETag:'"track"'}});
-  };
-  const song=await call(music,{Cookie});
-  assert.equal(song.headers.get("Cache-Control"),"private, no-cache, must-revalidate");
-  const validator={"If-None-Match":song.headers.get("ETag")};
-  assert.equal((await call(music,{Cookie,...validator})).status,304);
-  assert.equal((await call(music,validator)).status,401);
-  assert.equal(calls,2);
+  const {mkdtempSync,mkdirSync,writeFileSync,rmSync}=await import("node:fs");
+  const {tmpdir}=await import("node:os");
+  const {join}=await import("node:path");
+  const {execFileSync}=await import("node:child_process");
+  const {fileURLToPath}=await import("node:url");
+  const root=mkdtempSync(join(tmpdir(),"survivor-assets-"));
+  try{
+    const dir=join(root,"assets/advanced/effects");
+    mkdirSync(dir,{recursive:true});
+    const file="a".repeat(24)+"-"+"b".repeat(16)+".webp";
+    writeFileSync(join(dir,file),Buffer.from([0,1,254,255]));
+    execFileSync(process.execPath,[fileURLToPath(new URL("./pack-worker-assets.mjs",import.meta.url)),root]);
+    assert.equal(JSON.parse(readFileSync(join(root,"_fx/aa.json")))[file],"AAH+/w==");
+    const policy=readFileSync(join(root,"_headers"),"utf8");
+    assert.deepEqual(policy.trim().split("\n\n").map(rule=>rule.split("\n")[0]),["/*","/build-*","/assets/start-*.pack"]);
+    assert.equal(policy.match(/immutable/g)?.length,2);
+    assert.ok(policy.includes("X-Content-Type-Options: nosniff"));
+  }finally{rmSync(root,{recursive:true,force:true})}
 });
