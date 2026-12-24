@@ -93,6 +93,7 @@ export function soloSettings(value = {}) {
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
     ...(value?.panelCollapsed===true?{panelCollapsed:true}:{}),
+    ...(value?.sellGlacier===true?{sellGlacier:true}:{}),
     ...(validSellRule(value?.sellRule)?{sellRule:value.sellRule}:{}),
     autoSellQuality: value?.autoSellQuality===5?5:value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
@@ -624,6 +625,8 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const speed = select("solo-speed"), mode = select("solo-movement");
   const quick = select("solo-card-toggle"), quickRetry = select("solo-retry-toggle");
   const sell = select("solo-auto-sell"), quickSell = select("solo-battle-sell");
+  const glacier=select("solo-sell-glacier");
+  if(glacier)glacier.onclick=()=>update({sellGlacier:!preferences.sellGlacier});
   quickSell.replaceChildren(...Array.from(sell.options, option => option.cloneNode(true)));
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
   const stop = select("solo-stop-retry");
@@ -656,6 +659,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     quickRetry.setAttribute("aria-checked",String(preferences.retry));
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
+    glacier?.setAttribute("aria-checked",String(!!preferences.sellGlacier));
     quickSell.value = sell.value = String(preferences.autoSellQuality);
     if(!Object.keys(record).length)return;
     try {
@@ -701,12 +705,17 @@ const capsuleGearIds=new Set([...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.
   401339,530087,401391,550215,401393,500159,401401,700142,401448,540142,401524,540147,401523,510234,510235,401525,650067,401551,600088,401552,700145,401553,560102,986616,986716,986617,986817,401338,590124,401446,550227,986717,986618,986718,400977,400982,400986,400988,400531,400536,400540,400542,490973,490906,491016,490939]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
-export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){
-  if(!Number.isInteger(limit)||limit<0||limit>5||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
+export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule,sellGlacier){
+  const active=Number.isInteger(limit)&&limit>=0&&limit<=5&&(limit!==4||validSellRule(rule));
+  if(!active&&!sellGlacier)return {kept:loot.slice(),zeny:0,count:0};
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
-    const price=!isCapsuleEquipment(item?.itemId??item?.id)&&Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    const id=item?.itemId??item?.id;
+    const glacier=sellGlacier?.(id)===true;
+    const ordinary=active&&!isCapsuleEquipment(id)&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule));
+    const eligible=(glacier||ordinary)&&Number.isInteger(quality)&&quality>=0&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean);
+    const price=eligible?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
     zeny+=price;count++;
   }

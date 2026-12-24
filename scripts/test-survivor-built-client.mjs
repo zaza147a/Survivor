@@ -1921,6 +1921,16 @@ function verifyStartingCombatAndMonsterStats() {
     const m=q.survivorMonsterCatalog[num],picked=[];
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.19999);
     assert.equal(picked.filter(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])&&d[5]===4).length,count);
+    for(const id of m.GlacierGear){
+      const item={id,quality:4,tier:1,affixes:[]};
+      const actor={id:"hero",job:"dancer",upperJob:"trouvere",roSkills:{}};
+      const quote=(sellGlacier,limit=-1)=>q.survivorSalePlan(actor,{loot:[item,{...item,safe:true},{id:980106}]},{sellGlacier,limit,wallet:{}});
+      assert.equal(quote(false).count,0);
+      const sold=quote(true);
+      assert.equal(sold.count,1,id);
+      assert.ok(sold.zeny>0);
+      assert.equal(quote(true,5).zeny,sold.zeny);
+    }
     picked.length=0;
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.20);
     assert.ok(!picked.some(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])));
@@ -2740,7 +2750,7 @@ function verifyStartingCombatAndMonsterStats() {
       if(monster.Modes?.Mvp!==true)continue;
       for(const drop of [...monster.Drops,...monster.MvpDrops]){
         const item=q.survivorOriginalDropItems[drop.Item];
-        if(item?.category==="card")mvpOnly.add(item.Id);
+        if(item?.category==="card"&&(!Object.hasOwn(monster,"RaidCard")||item.Id===monster.RaidCard||item.Id===27262))mvpOnly.add(item.Id);
       }
     }
     const recyclable=q.ordinaryCardIds(q.survivorMonsterCatalog,q.survivorOriginalDropItems);
@@ -5933,8 +5943,16 @@ function verifyExpeditionFinales() {
             verifiedRaids.add(route.name);continue;
           }
           const captainCards=Array.from({length:18},(_,i)=>300585+i);
-          for(const id of [300532,300533,...captainCards])assert.equal(pool.includes(id),route.name==="海洋迷宮");
-          assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.bosses.includes("raid_3097")?2:0)+(route.name==="海洋迷宮"?captainCards.length:0)+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
+          for(const id of [300532,300533])assert.equal(pool.includes(id),route.name==="海洋迷宮");
+          for(const id of [4556,27321])assert.equal(pool.includes(id),route.bosses.includes("raid_2564"));
+          assert.equal(pool.length,route.bosses.length-Number(route.bosses.includes("raid_20994")));
+          for(const id of [...captainCards,4557,27262,27322,27323]){
+            assert.ok(!pool.includes(id));
+            const wallet={cards:{[id]:5,[pool[0]]:5}};
+            const swap=(a,b)=>q.survivorExchangeRaidCards(wallet,route,new Map([[a,5]]),b);
+            assert.throws(()=>swap(id,pool[0]),/王卡/);
+            assert.throws(()=>swap(pool[0],id),/王卡/);
+          }
           const [x,y,z]=pool,foreign=q.survivorRaidCardPool(q.survivorRaids.find(r=>r!==route))[0];
           const wallet={cards:{[x]:5,[y]:3,[foreign]:8},inventory:[{cards:[x]}]};
           const swap=(rows,target)=>q.survivorExchangeRaidCards(wallet,route,new Map(rows),target);

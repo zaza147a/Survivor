@@ -17,6 +17,7 @@ export const cardDropRate = (monster,drop) => (monster.Id===22370&&drop?.Yorscal
 export const mvpCardLimit=500;
 export function mvpCardId(monster,items){
   if(monster?.Modes?.Mvp!==true)return;
+  if(Object.hasOwn(monster,"RaidCard"))return monster.RaidCard??undefined;
   for(const drop of [...(monster.Drops??[]),...(monster.MvpDrops??[])]){
     const item=items[drop.Item];
     if(item?.category==="card")return item.Id;

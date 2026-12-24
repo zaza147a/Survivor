@@ -107,10 +107,12 @@ export function survivorMigrateSealed(wallet){
 export function survivorCardFamilies(monsters,items){
   const ordinary=new Set(),bosses=new Set(),sealed=new Set(sealedPool.map(p=>p.id));
   for(const m of Object.values(monsters)){
-    const family=m.Modes?.Mvp===true?bosses:ordinary;
+
     for(const drop of [...(m.Drops??[]),...(m.MvpDrops??[])]){
       const item=items[drop.Item];
-      if(item?.category==="card"&&!sealed.has(item.Id))family.add(item.Id);
+      if(item?.category!=="card"||sealed.has(item.Id))continue;
+      const boss=m.Modes?.Mvp===true&&(!Object.hasOwn(m,"RaidCard")||m.RaidCard===item.Id);
+      (boss||item.Id===27262?bosses:ordinary).add(item.Id);
     }
   }
   for(const id of bosses)ordinary.delete(id);
@@ -164,6 +166,7 @@ export function recyclerPools(monsters,items,fieldMonsters,usable){
       if(t?.category!=="card")continue;
       // Match mvpCardId. Raid bosses may also carry unrelated encounter cards.
       if(mvp){
+        if(Object.hasOwn(m,"RaidCard")&&m.RaidCard!==t.Id)continue;
         if(!sealed.has(t.Id)&&usable(t.Id)){
           inputs.add(t.Id);
           if(fieldMonsters.has(m.Id))field.add(t.Id);

@@ -85,7 +85,7 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
+    const key=[!!settled,survivorUi.preferences.sellGlacier,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});
@@ -1236,8 +1236,11 @@ function survivorMapIndex(all){
 }
 let survivorDeparturePool;
 function survivorRaidCardPool(route){
-  // Dwigh is a bonus drop, not a raid exchange currency or prize.
-  return [...new Set(route.bosses.flatMap(id=>survivorDropPreview(id).cards))].filter(id=>id!==27262);
+  if(route.bossOnly)return [];
+  return [...new Set(route.bosses.map(id=>{
+    const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
+    return monster?.Modes?.Mvp===true?monster.RaidCard:null;
+  }).filter(id=>id&&Zt[id]))];
 }
 
 // Only loose cards in the shared wallet are spendable. Check against the live
@@ -1267,7 +1270,7 @@ function survivorRaidExchangeDialog(route){
   dialog.id="raid-exchange";
   dialog.className="ro-window";
   dialog.style.cssText="box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;padding:16px;border:2px solid #94afe5;border-radius:15px;color:#233e79;background:#f5f8ff;font:15px/1.5 system-ui";
-  dialog.innerHTML='<button type="button" class="ro-btn small" style="float:right">關閉</button><strong style="font-size:19px"></strong><p>選 5 張本副本王卡，可重複。只會扣除卡冊中的卡片。</p><section style="max-height:32dvh;overflow:auto"></section><p data-total></p><label>自選獎勵<select style="width:100%;padding:8px;font:inherit"></select></label><p data-effect></p><div role="status"></div><button type="button" class="ro-btn primary" style="margin-top:10px;width:100%" data-commit>預覽兌換</button>';
+  dialog.innerHTML='<button type="button" class="ro-btn small" style="float:right">關閉</button><strong style="font-size:19px"></strong><p>限本副本 MVP 本體卡，額外掉落卡不能投入或兌換。選 5 張，可重複，只扣卡冊中的卡片。</p><section style="max-height:32dvh;overflow:auto"></section><p data-total></p><label>自選獎勵<select style="width:100%;padding:8px;font:inherit"></select></label><p data-effect></p><div role="status"></div><button type="button" class="ro-btn primary" style="margin-top:10px;width:100%" data-commit>預覽兌換</button>';
   const el=s=>dialog.querySelector(s),target=el("select"),status=el("[role=status]"),submit=el("[data-commit]");
   const pool=survivorRaidCardPool(route),cost=new Map(),wallet=Pt();
   const name=id=>re.manifest.cards[id].name;

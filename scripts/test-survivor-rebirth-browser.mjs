@@ -722,6 +722,15 @@ try{
          for(const k of ["str","agi","luk"])form.elements[k].value=5;
          form.onchange();form.requestSubmit();
          if(survivorUi.preferences.autoSellQuality!==4)throw Error("rule did not persist");
+         const glacier=va("solo-sell-glacier");
+         glacier.click();
+         if(!survivorUi.preferences.sellGlacier||glacier.getAttribute("aria-checked")!=="true")throw Error("glacier switch");
+         glacier.click();
+         if(survivorUi.preferences.sellGlacier||survivorUi.preferences.autoSellQuality!==4)throw Error("independent filters");
+         const singer={...c,job:"dancer",upperJob:"trouvere",level:200};
+         const potion=survivorPotionSelector(singer);
+         potion.value="656";potion.onchange();
+         if(potion.selectedOptions[0].disabled||survivorSpeedPotion(singer)?.rate!==15)throw Error("trouvere potion");
        }else if(limit===5){
          survivorUi.update({speed,autoSellQuality:-1});
          document.querySelector("[data-sale-rule]").click();
@@ -773,6 +782,15 @@ try{
          va("shop-token").click();
          if(Pt().zeny!==wallet.zeny+1e8||(Pt().zenyTokens??0)!==wallet.zenyTokens-1)throw Error("redeem mismatch");
          const saved=Pt();
+         const ring={...Lh(980106,1),cards:[4001]},locked={...Lh(980107,1),safe:true},armor=Lh(980100,1);
+         Yo({...saved,inventory:[...saved.inventory,ring,locked,armor]});
+         KU(null,id,true);
+         va("shop-special").click();
+         if(!va("npc-name").textContent.includes("特殊裝備")||document.querySelectorAll("#shop-items .picked").length!==2)throw Error("special selection");
+         document.querySelector("#npc-options .primary").click();
+         const after=Pt();
+         if(after.inventory.length!==saved.inventory.length+1||!after.inventory.some(i=>i.uid===locked.uid)||after.zeny<=saved.zeny||
+            after.cards[4001]!==((saved.cards[4001]??0)+1))throw Error("protected sale or card return");
          saved.offline.start=Date.now()-800000;
          saved.offline.token=hC();
          Yo(saved);

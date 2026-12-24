@@ -411,6 +411,12 @@ function survivorChooseWaveMonster(game,pool){
     raid = json.loads((ROOT / "scripts/survivor-raids.json").read_text())
     # Keep original mob_db values separate from the agreed instance rule.
     for mid, mob in raid["monsters"].items():
+        # Only the boss's own verified card can be exchanged. Drop order is irrelevant.
+        mob["RaidCard"] = raid["exchangeCards"].get(mid)
+        if mob["RaidCard"] is not None:
+            pool = [raid["items"].get(drop["Item"], {}) for drop in mob["Drops"] + mob.get("MvpDrops", [])]
+            if not mob["Modes"].get("Mvp") or not any(row.get("category") == "card" and row["Id"] == mob["RaidCard"] for row in pool):
+                raise ValueError(f"Invalid raid exchange card for {mid}")
         confirmed = raid["twDamageTaken"].get(mid)
         original = mob["DamageTaken"]
         rate = confirmed if confirmed is not None else original if original != 100 else raid["defaultRaidDamageTaken"]
@@ -2979,12 +2985,13 @@ function survivorTradePrice(characterId,price,direction){
       const root=Xt("shop");
       root.classList.toggle("bag-sale",bag);
       root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
+      let specialOnly=false;
       const ruleButton=Xt("shop-rule");
       ruleButton.onclick=()=>survivorEditSaleRule(()=>{o.clear();i.clear();c()});
       const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
     ''')
     shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
-                        'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)&&!survivorKeepGear(A)),M=bag?[]:Object.entries(v.cards)')
+                        'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)&&!survivorKeepGear(A,specialOnly)),M=bag||specialOnly?[]:Object.entries(v.cards)')
     shop = replace_once(shop, 'for(const A of k)E.set(A.uid,En(A));',
                         '''for(const A of k){
                           E.set(A.uid,survivorGearCode(Ae[A.itemId]));
@@ -3003,7 +3010,30 @@ function survivorTradePrice(characterId,price,direction){
     shop = replace_once(shop, 'data-uid="${A.uid}"><img', 'data-uid="${A.uid}" aria-label="${Fn(ea(A))}" aria-pressed="${o.has(A.uid)}"><img')
     shop = replace_once(shop, 'return gl(_,F?', 'return gl(_,F==="不可販售"?"<div class=worn-note>此裝備無售價，不能販售。</div>":F?')
     shop = replace_once(shop, 'if(V)n=', 'if(V==="不可販售")n="此裝備無售價，不能販售。";else if(V)n=')
+    shop = replace_once(shop, '${Ue[J].name} · ${fs(tradeGear(F))}', '${specialOnly?"特殊":Ue[J].name} · ${fs(tradeGear(F))}')
     shop = replace_once(shop, 'const G=l();Xt("shop-total")', '''const G=l();
+      // Never include special items in ordinary quality or select-all operations.
+      const quality=Xt("shop-quality");
+      const specials=v.inventory.filter(item=>isCapsuleEquipment(item.itemId)&&Ae[item.itemId]&&
+        (!item.owner||item.owner===e)&&!item.safe&&!x.has(item.uid)&&tradeGear(item)>0);
+      const toggle=document.createElement("button");
+      toggle.id="shop-special";
+      toggle.className="inv-chip";
+      toggle.type="button";
+      toggle.textContent=specialOnly?"返回一般裝備":"一鍵販售特殊裝備（"+specials.length+"）";
+      toggle.disabled=!specialOnly&&!specials.length;
+      if(specialOnly){
+        quality.querySelector(".muted").textContent="特殊裝備";
+        for(const b of quality.querySelectorAll(".q-chip"))b.remove();
+      }
+      toggle.onclick=()=>{
+        o.clear();i.clear();s.clear();t="all";n="";
+        specialOnly=!specialOnly;
+        if(specialOnly)for(const item of specials)o.add(item.uid);
+        c();
+        if(specialOnly&&o.size)u();
+      };
+      quality.prepend(toggle);
       const tokenButton=Xt("shop-token");
       tokenButton.hidden=!v.zenyTokens;
       tokenButton.textContent="一億 Zeny 代幣 × "+(v.zenyTokens??0).toLocaleString()+" · 賣出 1 枚";
@@ -3014,26 +3044,27 @@ function survivorTradePrice(characterId,price,direction){
         }
       };
       ruleButton.textContent=survivorUi?.preferences.autoSellQuality===5?"新掉落裝備全賣 · 修改篩選":survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
-      if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
+      if(!n)Xt("shop-info").textContent=specialOnly?"可取消勾選要保留的特殊裝備。需要長期保留時，請在背包設為保護。":"先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
       Xt("shop-total")''')
     shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
       const counts=new Map;
       for(const item of selected){
-        const key=qualityName(item.quality??0)+" · "+d(T$.find(group=>group.slots?.includes(Ae[item.itemId].slot)).name);
+        const key=specialOnly?ea(item):qualityName(item.quality??0)+" · "+d(T$.find(group=>group.slots?.includes(Ae[item.itemId].slot)).name);
         counts.set(key,(counts.get(key)??0)+1);
       }
       const refined=selected.filter(item=>item.refine>0).length,slotted=selected.filter(item=>item.cards?.some(Boolean)).length;
       const breakdown=[...counts].map(([key,num])=>Fn(key)+" × "+num).join("、");
       const quote=r();
-      ga("確認販售",d(v===1?''')
+      ga(specialOnly?"確認販售特殊裝備":"確認販售",d(v===1?''')
     shop = replace_once(shop, '+M+E,d("Vender"),()=>m(v)', '''+M+E+
-      (breakdown?"<p>"+breakdown+"</p>":"")+
+      (specialOnly?"<p>只販售未上鎖且未穿戴的特殊裝備。請先在背包保護要保留的裝備，出售後精煉、評級及附魔會消失。</p>":"")+
+      (breakdown?"<p style='max-height:26dvh;overflow:auto'>"+breakdown+"</p>":"")+
       (refined?"<p>含 "+refined+" 件精煉裝備。</p>":"")+
       (slotted?"<p>"+slotted+" 件裝備上的卡片會退回卡冊。</p>":""),
       "確認賣出",()=>{
         priceFor=survivorTradeQuote(e);
         const wallet=Pt(),worn=Zm();
-        const valid=wallet.inventory.filter(item=>o.has(item.uid)&&!survivorKeepGear(item)&&!item.safe&&!worn.has(item.uid)&&(!item.owner||item.owner===e)&&Ae[item.itemId]&&tradeGear(item)>0);
+        const valid=wallet.inventory.filter(item=>o.has(item.uid)&&!survivorKeepGear(item,specialOnly)&&!item.safe&&!worn.has(item.uid)&&(!item.owner||item.owner===e)&&Ae[item.itemId]&&tradeGear(item)>0);
         if(valid.length!==o.size||[...i].some(([key,num])=>!(wallet.cards[key]>=num))||quote!==r()||!Number.isSafeInteger(wallet.zeny+quote)){
           o.clear();i.clear();n="背包已變更，請重新選取。";c();return;
         }
@@ -3427,10 +3458,17 @@ function survivorSalePlan(character,result,draft){
   if(!survivorSolo||!character||character.dev||character.id==="dev"||result.skipped)return {kept:result.loot,zeny:0,count:0};
   const limit=draft?.limit??survivorUi?.preferences?.autoSellQuality??-1;
   const wallet=draft?.wallet??Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
+  const glacier=draft?draft.sellGlacier:survivorUi?.preferences?.sellGlacier;
+  const isGlacier=id=>frontierById[id]?.series==="glacier";
   return autoSellRunLoot(result.loot,limit,item=>{
+    if(isGlacier(item.id)){
+      if(!glacier||!Ae[item.id])return null;
+      const gear={...item,itemId:item.id,cards:Array(ig(item.id,item.quality)??0).fill(null)};
+      return merchantNpcPrice(character,Kd(gear),"sell");
+    }
     const base=survivorNpcPrices[item.id]?.sell;
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
-  },balance,draft?.rule??survivorUi?.preferences?.sellRule);
+  },balance,draft?.rule??survivorUi?.preferences?.sellRule,glacier?isGlacier:undefined);
 }
 function survivorAutoSellLoot(character,result,draft){
   const sold=survivorSalePlan(character,result,draft);
@@ -4820,7 +4858,7 @@ for (const [id, node] of Object.entries(Js)) {
           <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
           <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
           <button class="solo-view" type="button" popovertarget="solo-loot">累積戰利品</button>
-          <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label><button type="button" class="solo-view" data-sale-rule>詞條保留設定</button>
+          <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label><button id="solo-sell-glacier" type="button" class="solo-switch" role="switch" aria-checked="false">自動賣黯淡冰晶</button><button type="button" class="solo-view" data-sale-rule>詞條保留設定</button>
         </div>
       </div>
       <div id="skillbar" style="max-width:94vw;overflow-x:auto"></div>""")
@@ -5097,7 +5135,7 @@ for (const [id, node] of Object.entries(Js)) {
             elif gear and gear.get("series")=="bio":
                 description.append("使用 +10 以上對應侵蝕武器改造，共用邊界武器附魔。")
             elif gear and gear.get("series")=="glacier":
-                description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。")
+                description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。局內可獨立開啟「自動賣黯淡冰晶」。")
             elif gear and gear.get("series")=="gap":
                 description.append("MVP 轉蛋 · 固定傳說，抽取前自選 3 種不同素質各 +5，取得後自動上鎖。"+("暗殺秘刃 A、B 成對取得，分別選擇詞條。" if int(item_id) in (510165,510166) else ""))
             elif gear and gear.get("series")=="depth":

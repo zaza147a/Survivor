@@ -223,7 +223,9 @@ for(const card of Object.values(cards))card.sources=card.vtShop||card.bio?["一�
 for(const m of Object.values(mobs))for(const drop of m.drops){
   if(drop.type!=='cards')continue;
   const sources=cards[drop.key].sources;
-  const rank=m.capsule?'MVP':m.boss?'BOSS':'一般';
+  const mob=q.survivorMonsterCatalog[m.num];
+  const extra=mob&&Object.hasOwn(mob,"RaidCard")&&mob.RaidCard!==drop.key;
+  const rank=extra?(drop.key===27262?"BOSS":"一般"):m.capsule?"MVP":m.boss?"BOSS":"一般";
   if(!sources.includes(rank))sources.push(rank);
 }
 const fourthJobs=new Set(Object.values(upperRoutes).map(([,fourth])=>fourth));

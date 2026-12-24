@@ -74,6 +74,13 @@ for(const [poison,status] of [[12718,"blind"],[12718,"stun"],[12719,"curse"],[12
  assert.equal(renewalApplyPlayerStatus({stats:{ext:{newPoison:poison}}},status,5),false);
 console.log("Rune slots, cooldowns, shield overflow and all 8 poison selections passed");
 
+for(const [job,upperJob] of [["dancer","trouvere"],["bard","troubadour"],["super_novice","hyper_novice"]]){
+ for(const level of [39,40,250]){
+  const rows=api.survivorSpeedPotions({job,upperJob,level});
+  assert.equal(rows.find(p=>p.id===656).allowed,level>=40);
+  assert.equal(rows.find(p=>p.id===657).allowed,false);
+ }
+}
 for(const [job,level,rates] of [["rogue",39,[10]],["rogue",40,[10,15]],["rogue",84,[10,15]],["rogue",85,[10,15,20]],["priest",265,[10]],["monk",265,[10,15]],["hunter",265,[10,15]],["knight",85,[10,15,20]]]){
  assert.deepEqual(Array.from(api.survivorSpeedPotions({job,level})).filter(o=>o.allowed).map(o=>o.rate),rates);
 }
