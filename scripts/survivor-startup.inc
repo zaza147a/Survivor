@@ -69,21 +69,16 @@ async load(progress){
     const path=Ys+file,meta=get(path),image=path.slice(0,path.lastIndexOf("/")+1)+meta.image;
     this.sheets.set(id,new fx(id,nD.test(id)?await texture(image):image,meta));
   });
-  // Keep stable short URLs in DOM and virtual lists. Never persist private art.
-  // Leave texture loaders, audio, and unpacked custom art on their original paths.
-  const thumbs=new Map();
-  const thumb=path=>{
-    if(thumbs.has(path))return thumbs.get(path);
-    const data=files.get(path);
-    if(typeof data!=="string"||!data.startsWith("data:image/png;base64,"))return path;
-    const bytes=Uint8Array.from(atob(data.slice(22)),c=>c.charCodeAt(0));
-    const url=URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
-    thumbs.set(path,url);
-    return url;
-  };
   let done=0;
   await queue(tasks,12,async task=>{await task();if(++done===tasks.length||done%32===0)progress?.(.65+.35*(done/tasks.length))});
-  for(const [id,path] of this.icons)this.icons.set(id,thumb(path));
-  for(const item of Object.values(catalog.items??{}))thumb(Ys+item.icon);
-  this.itemThumbs=thumbs;
+  // Reuse PNG strings from the authenticated pack. No extra requests,
+  // persistent cache, or per-image object URLs at startup.
+  for(const [id,path] of this.icons){
+    if(files.has(path))this.icons.set(id,get(path));
+  }
+  this.itemThumbs=new Map();
+  for(const item of Object.values(catalog.items??{})){
+    const path=Ys+item.icon;
+    this.itemThumbs.set(path,get(path));
+  }
 }

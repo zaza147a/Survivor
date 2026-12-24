@@ -75,7 +75,14 @@ try{
   page.on("pageerror",err=>errors.push(err.message));
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
-  await ready();
+  const startupErrors=[];
+  page.on("console",msg=>{
+    if(msg.type()==="error"&&startupErrors.length<6)startupErrors.push(msg.text().slice(0,300));
+  });
+  try{await ready()}catch(error){
+    console.error("Startup failed",errors.slice(0,5),startupErrors,attempts.size,await page.locator("#sp-play").allTextContents());
+    throw error;
+  }
   // Compare actual browser decoding against the source PNG, including alpha.
   const checkedArt=await page.evaluate(async()=>{
     const json=async p=>(await fetch("assets/"+p)).json();
