@@ -729,8 +729,12 @@ try{
          if(potion.selectedOptions[0].disabled||survivorSpeedPotion(singer)?.rate!==15)throw Error("trouvere potion");
        }else if(limit===5){
          survivorUi.update({speed,autoSellQuality:-1});
+         const settings=va("solo-auto-sell");
+         settings.value="5";settings.dispatchEvent(new Event("change"));
          document.querySelector("[data-sale-rule]").click();
-         document.querySelector("#sale-rule-dialog [name=sellAll]").click();
+         if(document.querySelector("#sale-rule-dialog [name=sellAll]"))throw Error("duplicate sell all button");
+         document.querySelector("#sale-rule-dialog [name=back]").click();
+         if(survivorUi.preferences.autoSellQuality!==5)throw Error("cancel changed sell all");
          if(va("solo-auto-sell").value!=="5"||va("solo-battle-sell").value!=="5")throw Error("sell all controls");
          const picker=va("solo-battle-sell");
          for(const value of ["-1","5"]){picker.value=value;picker.dispatchEvent(new Event("change"))}

@@ -481,7 +481,7 @@ function survivorEditSaleRule(refresh){
   const prefs=survivorUi.preferences,rule=prefs.sellRule??{need:1,stats:{}};
   const dialog=document.createElement("dialog");
   dialog.id="sale-rule-dialog";
-  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="sellAll">裝備全賣（新掉落，含最高品質）</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
+  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
   const form=dialog.querySelector("form"),fields=form.elements;
   fields.need.value=rule.need;
   for(const key of saleStats){
@@ -503,7 +503,6 @@ function survivorEditSaleRule(refresh){
   const save=patch=>{survivorUi.update(patch);dialog.close();refresh?.()};
   form.onsubmit=e=>{e.preventDefault();save({sellRule:read(),autoSellQuality:4})};
   fields.back.onclick=()=>dialog.close();
-  fields.sellAll.onclick=()=>save({autoSellQuality:5});
   fields.off.onclick=()=>save({autoSellQuality:-1});
   dialog.onclose=()=>dialog.remove();
   document.body.append(dialog);
