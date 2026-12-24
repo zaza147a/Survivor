@@ -1924,12 +1924,14 @@ function verifyStartingCombatAndMonsterStats() {
     for(const id of m.GlacierGear){
       const item={id,quality:4,tier:1,affixes:[]};
       const actor={id:"hero",job:"dancer",upperJob:"trouvere",roSkills:{}};
-      const quote=(sellGlacier,limit=-1)=>q.survivorSalePlan(actor,{loot:[item,{...item,safe:true},{id:980106}]},{sellGlacier,limit,wallet:{}});
-      assert.equal(quote(false).count,0);
-      const sold=quote(true);
+      item.affixes=[{stat:"str",value:4}];
+      const quote=(limit,rule)=>q.survivorSalePlan(actor,{loot:[item,{...item,safe:true},{id:980106,quality:4}]},{limit,rule,wallet:{}});
+      for(const limit of [-1,0,1,2,3])assert.equal(quote(limit).count,0);
+      const sold=quote(5);
       assert.equal(sold.count,1,id);
       assert.ok(sold.zeny>0);
-      assert.equal(quote(true,5).zeny,sold.zeny);
+      assert.equal(quote(4,{need:1,stats:{str:4}}).count,0);
+      assert.equal(quote(4,{need:1,stats:{str:5}}).zeny,sold.zeny);
     }
     picked.length=0;
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.20);
@@ -2733,13 +2735,13 @@ function verifyStartingCombatAndMonsterStats() {
     const catalogCards=Object.keys(manifest.cards).map(Number);
     const collection=new Set([300006,4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
-    const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
-    for(const {id} of cheapWeapons){
+    const cheapGear=[600008,700008,15048].map(id=>({id,quality:0}));
+    for(const {id} of cheapGear){
       assert.equal(q.survivorOriginalEquipment[id].npcSell,1);
       assert.equal(q.Kd(gear(id)),1);
     }
     const withCard={id:700008,quality:0,cards:[4153]};
-    assert.deepEqual(autoSellRunLoot([...cheapWeapons,withCard],0,item=>q.Kd(gear(item.id))),{kept:[withCard],zeny:2,count:2});
+    assert.deepEqual(autoSellRunLoot([...cheapGear,withCard],0,item=>q.Kd(gear(item.id))),{kept:[withCard],zeny:3,count:3});
     assert.ok(!source.includes('addNpc("chronicle"'));
     assert.ok(!source.includes('setNpcAlert("chronicle"'));
     assert.equal(q.survivorOriginalEquipment[1455].npcSell,10000);

@@ -85,7 +85,7 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,survivorUi.preferences.sellGlacier,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
+    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});

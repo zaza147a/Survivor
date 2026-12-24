@@ -66,7 +66,7 @@ function survivorOfflineTemplate(g,id){
   if(!map)return;
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
   return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
-    speed:survivorUi.preferences.speed,sellGlacier:!!survivorUi.preferences.sellGlacier,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
+    speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
     meal:g.loadout?.survivorMealChoice??g.loadout?.survivorMeal,
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,spirit:g.survivorElementalSpirit,integration:g.survivorIntegration,mado:g.survivorMado,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
@@ -124,7 +124,7 @@ async function survivorStartOffline(template){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
         const active=old?.remaining?old.template:template;
-        wallet.offline={template:{...active,sellGlacier:!!survivorUi.preferences.sellGlacier,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
+        wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -259,7 +259,7 @@ function survivorOfflineDraft(token){
     const key=localStorage.key(i);
     free-=key.length+(localStorage.getItem(key)?.length??0);
   }
-  return {originalWallet,originalRoster,wallet,c,session,total,free,sellGlacier:!!t.sellGlacier,limit:t.limit,rule:t.rule};
+  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule};
 }
 function survivorOfflineUnchanged(draft){
   return ds.getItem(xa(Ir))===draft.originalWallet&&ds.getItem(xa(Cw))===draft.originalRoster;
@@ -351,7 +351,7 @@ function survivorResumeOffline(){
   if(t.aspdPotion)options.push(t.aspdPotion);
   const meal=survivorMealByValue(t.meal);
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
-  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,...(t.sellGlacier?["黯淡冰晶自動販售"]:[]),t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留一般裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
+  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場獨立抽取，預覽不入庫，停止領取時才存檔。";
   if(meal?.cost)note.textContent+=" 以通關擊殺紀錄計算，逐場先扣料理費再領獎，餘額不足的場次不吃。";
   const cloud=survivorOfflineCloud();
@@ -468,9 +468,8 @@ function survivorResumeOffline(){
   return true;
 }
 
-function survivorKeepGear(item,specialOnly=false){
-  if(specialOnly)return !isCapsuleEquipment(item.itemId);
-  if(isCapsuleEquipment(item.itemId))return true;
+function survivorKeepGear(item){
+  if(isCapsuleEquipment(item.itemId))return false;
   const p=survivorUi?.preferences;
   return p?.autoSellQuality===4&&keepByAffix(item,p.sellRule);
 }
@@ -482,7 +481,7 @@ function survivorEditSaleRule(refresh){
   const prefs=survivorUi.preferences,rule=prefs.sellRule??{need:1,stats:{}};
   const dialog=document.createElement("dialog");
   dialog.id="sale-rule-dialog";
-  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="sellAll">裝備全賣（新掉落，含最高品質）</button><button class="ro-btn" type="button" name="off">關閉一般裝備自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
+  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="sellAll">裝備全賣（新掉落，含最高品質）</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
   const form=dialog.querySelector("form"),fields=form.elements;
   fields.need.value=rule.need;
   for(const key of saleStats){
