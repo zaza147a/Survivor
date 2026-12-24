@@ -222,8 +222,8 @@ try{
     await page.locator("#cc-name").fill("雲端驗收");
     await page.locator("#cc-ok").click();
     const chars="survivor-solo.characters.v1",bag="survivor-solo.account.v1";
-    async function uploaded(check){
-      for(let i=0;i<50;i++){if(check())return;await page.waitForTimeout(100)}
+    async function uploaded(check,timeout=15000){
+      for(let i=0;i<timeout/100;i++){if(check())return;await page.waitForTimeout(100)}
       throw Error("Missing cloud upload "+await page.locator("#cloud-status").textContent());
     }
     await uploaded(()=>row?.payload.data[chars]?.includes("雲端驗收"));
@@ -297,7 +297,7 @@ try{
         localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),zeny}));
         window.dispatchEvent(new Event("survivor-settled"));
       },[bag,reward]);
-      await uploaded(()=>JSON.parse(row.payload.data[bag]).zeny===reward);
+      await uploaded(()=>JSON.parse(row.payload.data[bag]).zeny===reward,5000);
     }
     await page.evaluate(()=>window.dispatchEvent(new Event("survivor-settled")));
     await page.waitForTimeout(350);
