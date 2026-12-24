@@ -123,6 +123,9 @@ async function survivorStartOffline(template){
         if(old?.remaining&&(old.template.id!==template.id||old.template.job!==template.job)){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
+        if(survivorOfflineCloud()&&survivorUi.preferences.autoSellQuality!==5&&survivorLootBytes(wallet.inventory??[])>=512*1024){
+          alert("雲端背包已達離線領取容量，請先整理背包或選擇裝備全賣。剩餘場次會保留。");return;
+        }
         const active=old?.remaining?old.template:template;
         wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
@@ -259,7 +262,14 @@ function survivorOfflineDraft(token){
     const key=localStorage.key(i);
     free-=key.length+(localStorage.getItem(key)?.length??0);
   }
-  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule};
+  // A cloud save embeds the account as a JSON string. Count escaped UTF-8,
+  // not localStorage code units. Stop only between complete rolls. Reuse
+  // remaining/rollOffset; never queue another full upload automatically.
+  const lootBudget=survivorOfflineCloud()?Math.max(1,512*1024-survivorLootBytes(wallet.inventory)):Infinity;
+  return {originalWallet,originalRoster,wallet,c,session,total,free,lootBudget,limit:t.limit,rule:t.rule};
+}
+function survivorLootBytes(items){
+  return new Blob([JSON.stringify(JSON.stringify(items))]).size;
 }
 function survivorOfflineUnchanged(draft){
   return ds.getItem(xa(Ir))===draft.originalWallet&&ds.getItem(xa(Cw))===draft.originalRoster;
@@ -267,7 +277,7 @@ function survivorOfflineUnchanged(draft){
 async function survivorAdvanceOffline(draft,count,report){
   const {session,wallet,c,total}=draft,t=session.template;
   let last=performance.now();
-  while(total.count<count&&draft.free>0){
+  while(total.count<count&&draft.free>0&&draft.lootBudget>0){
     const meal=survivorTakeMeal(wallet,t.meal);
     if(meal){total.mealRuns++;total.mealCost+=meal.cost}
     const begin=c.inventory.length;
@@ -275,7 +285,11 @@ async function survivorAdvanceOffline(draft,count,report){
     if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
     const run=used.exp?{...t,baseExp:t.baseExp*2,jobExp:t.jobExp*2}:t;
     Rw(c,survivorOfflineRun(run,used,survivorOfflineRandom(session,total.count)),draft);
-    draft.free-=JSON.stringify(c.inventory.slice(begin)).length;
+    if(c.inventory.length>begin){
+      const retained=c.inventory.slice(begin);
+      draft.free-=JSON.stringify(retained).length;
+      if(Number.isFinite(draft.lootBudget))draft.lootBudget-=survivorLootBytes(retained);
+    }
     total.base+=Math.round(run.baseExp);
     total.job+=c.promotion?0:Math.round(run.jobExp);
     total.count++;
@@ -403,7 +417,7 @@ function survivorResumeOffline(){
         const list=survivorRetainedLoot(total);
         previewBox.replaceChildren(list);
         list.scrollTop=old;
-        if(total.count<count)previewBox.append("背包空間不足，另有 "+(count-total.count)+" 場待領。");
+        if(total.count<count)previewBox.append("已達背包或雲端單批容量，另有 "+(count-total.count)+" 場待領。");
       }catch(error){
         preview=null;shown=count;
         title.textContent="保留戰利品";
@@ -446,7 +460,7 @@ function survivorResumeOffline(){
       }
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
-      note.textContent="保留一般裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      note.textContent="保留一般裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n已達背包或雲端單批容量，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
       if(meal)output.textContent+="\n料理 "+result.mealRuns+" 場，未使用 "+(result.count-result.mealRuns)+" 場，花費 "+result.mealCost.toLocaleString()+" Zeny";
       output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
       const heading=document.createElement("h4");

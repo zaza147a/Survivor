@@ -460,7 +460,16 @@ test("invite-only registration, session refresh, stale PATCH, credential exclusi
   assert.equal(calls[2].headers.Authorization,"Bearer tokenC");
   const text=saves.exportSoloSave(store);
   assert.doesNotMatch(text,/dummy-password|tokenB|tokenC|survivor.invalid/);
-  await assert.rejects(client.write(JSON.parse(text),4),CloudConflict);
+  const slot=JSON.parse(text);
+  slot.data["survivor-solo.run.v1.local"]="private-run";
+  slot.data[account]=JSON.stringify({inventory:[{name:"測".repeat(90000)}]});
+  await assert.rejects(client.write(slot,4),CloudConflict);
+  assert.doesNotMatch(calls[3].body,/private-run|survivor-solo.run/);
+  assert.equal(JSON.parse(calls[3].body).payload.data[account],slot.data[account]);
+  const peak=JSON.parse(store.getItem("survivor-cloud.peak-bytes.v1"));
+  assert.equal(peak.bytes,Buffer.byteLength(calls[3].body));
+  assert.ok(peak.inventory>=270000);
+  assert.doesNotMatch(JSON.stringify(peak),/測|token|private-run/);
   assert.equal(calls[3].method,"PATCH");
   assert.match(calls[3].url,/user_id=eq.id&revision=eq.4/);
   await client.logout();
@@ -754,6 +763,15 @@ test("town and inbox share one transport, require both joins and retry together"
   }
   await Promise.resolve();
   assert.deepEqual(ws.sent.filter(m=>m.event==="access_token").map(m=>m.topic),topics);
+  // Background timers can resume a minute late before a queued reply arrives.
+  for(let i=0;i<3;i++){
+    t.mock.timers.setTime(Date.now()+60000);
+    t.mock.timers.tick(0);
+    assert.equal(ws.readyState,1);
+    assert.equal(ws.sent.at(-1).event,"heartbeat");
+    ws.reply("phoenix","phx_reply",{status:"ok"});
+  }
+  assert.equal(sockets.length,1);
   ws.reply(topics[1],"phx_error",{});
   assert.deepEqual(states,[true,false]);
   t.mock.timers.tick(2000);
@@ -962,4 +980,55 @@ test("quick returns reuse a joined socket only for the same account, with no sta
   await Promise.resolve();
   assert.equal(sockets.length,5);
   events.pagehide();
+});
+
+test("silent socket reconnects after the grace probe",async t=>{
+  t.mock.timers.enable({apis:["setTimeout","setInterval","Date"],now:1700000000000});
+  const sockets=[],states=[],original=globalThis.WebSocket;
+  t.after(()=>{globalThis.WebSocket=original});
+  globalThis.WebSocket=class{
+    constructor(){this.readyState=1;sockets.push(this)}
+    send(){}
+    close(){this.readyState=3;this.onclose()}
+  };
+  const room=connectRoom({url:"https://example.invalid",key:"test"},async()=>"token",
+    PLAZA,()=>{},v=>states.push(v));
+  await Promise.resolve();
+  sockets[0].onopen();
+  sockets[0].onmessage({data:JSON.stringify({topic:"realtime:survivor:"+PLAZA,event:"phx_reply",payload:{status:"ok"}})});
+  for(let i=0;i<5;i++)t.mock.timers.tick(10000);
+  assert.deepEqual(states,[true,false]);
+  t.mock.timers.tick(2000);
+  await Promise.resolve();
+  assert.equal(sockets.length,2);
+  room.close();
+});
+
+test("cloud loot budget stops between complete runs and preserves the next roll",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {runInNewContext}=await import("node:vm");
+  const code=readFileSync(new URL("./survivor-offline.js",import.meta.url),"utf8");
+  const item={name:"影子".repeat(50),id:1,desc:'"甲"'};
+  const source=code.slice(code.indexOf("function survivorOfflineDraft("),code.indexOf("async function survivorClaimOffline("));
+  const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a"}}});
+  const rolls=[];
+  const env={Blob,performance:{now:()=>0},localStorage:{length:0},xa:k=>k,Ir:1,Cw:2,
+    ds:{getItem:k=>k===1?wallet:JSON.stringify([{id:1,job:"a"}])},BI:x=>x,
+    survivorOfflineCloud:()=>true,survivorTakeMeal:()=>false,capsuleConsume:()=>({used:{}}),
+    survivorOfflineRandom:(s,i)=>rolls.push(i),survivorOfflineRun:()=>{},
+    Rw:c=>{for(let i=0;i<50;i++)c.inventory.push(item)}};
+  runInNewContext(source,env);
+  const draft=env.survivorOfflineDraft("a");
+  await env.survivorAdvanceOffline(draft,312,()=>{});
+  const wire=inv=>Buffer.byteLength(JSON.stringify(JSON.stringify(inv)));
+  assert.ok(wire(Array(312*50).fill(item))>5000000);
+  assert.ok(wire(draft.wallet.inventory)<=524288+wire(Array(50).fill(item)));
+  assert.ok(draft.total.count>0&&draft.total.count<312);
+  assert.equal(draft.wallet.inventory.length,50*draft.total.count);
+  await env.survivorAdvanceOffline(draft,312,()=>{});
+  assert.deepEqual(rolls,Array.from({length:draft.total.count},(_,i)=>i));
+  env.survivorOfflineCloud=()=>null;
+  const local=env.survivorOfflineDraft("a");
+  await env.survivorAdvanceOffline(local,100,()=>{});
+  assert.equal(local.total.count,100);
 });

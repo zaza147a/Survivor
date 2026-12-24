@@ -46,7 +46,7 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
     if(body)headers["Content-Type"]="application/json";
     if(token)headers.Authorization="Bearer "+token;
     if(returnRow)headers.Prefer="return=representation";
-    const response=await request(base.origin+path,{method,headers,body:JSON.stringify(body),
+    const response=await request(base.origin+path,{method,headers,body:typeof body==="string"?body:JSON.stringify(body),
       cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
     const data=response.status===204?null:await response.json().catch(()=>null);
     if(!response.ok){
@@ -163,11 +163,30 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
       if(!Array.isArray(rows)||rows.length>1)throw Error("雲端回應異常。");
       return rows[0]??null;
     },
-    async write(payload,revision){
+    async write(payload,revision,source="save"){
       const jwt=await token();
+      // Last boundary, including offline settlements and future direct callers.
+      if(Object.keys(payload.data).some(localRunKey))
+        payload={...payload,data:Object.fromEntries(Object.entries(payload.data).filter(([k])=>!localRunKey(k)))};
+      const body=revision?{revision:revision+1,payload}:{payload};
+      // Keep only byte counts on this device. No account, character or item data.
+      const json=JSON.stringify(body);
+      if(json.length>=85000){
+        try{
+          const size=value=>new Blob([value]).size;
+          const field=name=>payload.data["survivor-solo."+name+".v1"]??"";
+          const wallet=field("account");
+          const inventory=JSON.parse(wallet||"{}").inventory??[];
+          const stats={bytes:size(json),offline:source==="offline",wallet:size(JSON.stringify(wallet)),
+            inventory:size(JSON.stringify(JSON.stringify(inventory))),characters:size(JSON.stringify(field("characters"))),
+            automation:size(JSON.stringify(field("automation")))};
+          const key="survivor-cloud.peak-bytes.v1";
+          if(stats.bytes>(Number(JSON.parse(storage.getItem(key))?.bytes)||0))storage.setItem(key,JSON.stringify(stats));
+        }catch{/* diagnostic storage must never block a save */}
+      }
       const filter=revision?"&user_id=eq."+encodeURIComponent(session.id)+"&revision=eq."+revision:"";
       const rows=await call("/rest/v1/survivor_saves?select=revision,updated_at"+filter,
-        {method:revision?"PATCH":"POST",token:jwt,returnRow:true,body:revision?{revision:revision+1,payload}:{payload}});
+        {method:revision?"PATCH":"POST",token:jwt,returnRow:true,body:json});
       if(!Array.isArray(rows)||rows.length!==1||rows[0].revision!==revision+1)throw new CloudConflict();
       return rows[0];
     }
@@ -365,7 +384,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         const next=snapshot(JSON.stringify(payload)),hash=await fingerprint(next.identity);
         if(started!==generation||local().identity!==previous.identity)throw new CloudConflict();
         try{
-          const row=await client.write(payload,previous.revision);
+          const row=await client.write(next.payload,previous.revision,"offline");
           if(started!==generation||local().identity!==previous.identity)throw new CloudConflict();
           restoreSlot(next);
           remote={...next,revision:row.revision,date:row.updated_at,digest:hash};

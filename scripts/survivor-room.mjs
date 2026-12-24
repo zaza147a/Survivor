@@ -32,6 +32,7 @@ export function connectRoom(config,token,code,onData,onState,mailbox){
       ws=new WebSocket(config.url.replace("https:","wss:")+"/realtime/v1/websocket?apikey="+config.key+"&vsn=1.0.0");
       watchdog=setTimeout(()=>ws.close(),12000);
       const joined=new Set();
+      let joinedAt,probeAt=null;
       ws.onopen=()=>{
         if(closed)return;
         for(const target of routes.keys())push("phx_join",{access_token,config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}},target);
@@ -40,17 +41,25 @@ export function connectRoom(config,token,code,onData,onState,mailbox){
         if(closed)return;
         let msg;
         try{msg=JSON.parse(e.data)}catch{return}
-        lastPacket=Date.now();
+        lastPacket=Date.now();probeAt=null;
         if(!routes.has(msg.topic))return;
         if(msg.event==="phx_error"||msg.event==="phx_close"||msg.payload?.status==="error"){ws.close();return}
         if(msg.event==="phx_reply"&&!online&&msg.payload.status==="ok"){
           joined.add(msg.topic);
           if(joined.size!==routes.size)return;
           clearTimeout(watchdog);
+          joinedAt=lastPacket;
           online=true;
+          // A throttled tab can wake up before queued WebSocket replies.
+          // Give a stale connection one fresh probe, not unlimited grace.
           heartbeat=setInterval(()=>{
-            if(Date.now()-lastPacket>35000)ws.close();
-            else {failures=0;push("heartbeat",{},"phoenix")}
+            const now=Date.now();
+            if(now-lastPacket<=35000){
+              probeAt=null;
+              if(lastPacket>joinedAt)failures=0;
+            }else if(probeAt===null)probeAt=now;
+            else if(now-probeAt>=10000){ws.close();return}
+            push("heartbeat",{},"phoenix");
           },10000);
           onState(true);
         }

@@ -5516,9 +5516,9 @@ def pack_startup(client: Path):
     """Keep all startup data together with the exact manifest that references it."""
     root = client / "assets"
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    # UI icons use their original URLs. Only direct combat texture consumers need eager decoding.
+    # Pack menu icons too. Only combat textures require eager decoding.
     combat_icons = ("gem_blue", "gem_yellow", "gem_red", "meat", "card", "jewel_g", "crit_burst")
-    paths = {"manifest.json", *(manifest["icons"][key] for key in combat_icons), *manifest["str"].values(),
+    paths = {"manifest.json", *manifest["icons"].values(), *manifest["str"].values(),
              *manifest["fxTextures"].values(), *manifest["sprites"].values()}
     paths.update(item["icon"] for item in manifest["items"].values())
     for key, path in manifest["sprites"].items():
@@ -5559,6 +5559,9 @@ def pack_startup(client: Path):
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
     loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs)).replace("__COMBAT_ICONS__", json.dumps(combat_icons))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    # Reuse authenticated startup bytes for inventory thumbnails as well.
+    source = replace_once(source, "function KY(t){",
+        "function KY(t){const url=survivorItemUrl(t);return Ma.itemThumbs?.get(url)??url}function survivorItemUrl(t){")
     # Bound real requests so a stalled download releases its texture queue slot.
     source = replace_once(source, "const response = await fetch(url);",
                           "const response = await fetch(url,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
