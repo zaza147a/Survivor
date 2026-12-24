@@ -1999,13 +1999,14 @@ try{
    };
    async function login(page){
      await page.route("https://*.supabase.co/**",api);
+     await page.route("http://localhost/gate/status",route=>route.fulfill({json:{user:"qa",admin:false,expires:Date.now()+30*86400000}}));
+     const config=JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+       .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]);
+     await page.addInitScript(key=>{
+       if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({id:"qa",login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
+     },"survivor-cloud.session."+new URL(config.url).host);
      await page.goto("http://localhost/index.html");
      await page.waitForFunction(()=>!!window.qa);
-     await page.evaluate(()=>{
-       window.submittedLogin=true;
-       const f=document.getElementById("cloud-auth");
-       f.elements.username.value="tester";f.elements.password.value="mock-account";f.requestSubmit();
-     });
    }
    await login(p);
    await p.waitForFunction(()=>document.getElementById("cloud-open").textContent.includes("已同步"));
@@ -2014,7 +2015,7 @@ try{
    const start=JSON.parse(row.payload.data["survivor-solo.account.v1"]).offline;
    assert.equal(start.start,a.start);assert.equal(start.token,a.token);
    await login(second);
-   await second.waitForFunction(()=>!window.submittedLogin&&window.qa?.synced()&&qa.offlineInfo().start);
+   await second.waitForFunction(()=>window.qa?.synced()&&qa.offlineInfo().start);
    const b=await second.evaluate(()=>qa.offlineInfo());
    assert.equal(b.start,a.start);assert.equal(b.token,a.token);
    assert.ok(await second.evaluate(()=>qa.resumeOffline()));
@@ -2035,10 +2036,10 @@ try{
    assert.equal(claimed.runs,432);assert.equal(claimed.capsules,432);
    await assert.rejects(p.evaluate(()=>qa.claimDay()),/無法確認雲端/);
    assert.equal((await p.evaluate(()=>qa.offlineInfo())).runs,0);
-   // Wait for the automatic restore and its second navigation, not the old document.
+   // Automatic restore must apply in place after a single navigation.
    await p.addInitScript(()=>sessionStorage.setItem("reloadProbe",String(Number(sessionStorage.getItem("reloadProbe"))+1)));
    await p.reload();
-   await p.waitForFunction(()=>sessionStorage.getItem("reloadProbe")==="2"&&window.qa?.synced()&&qa.offlineInfo().runs===432);
+   await p.waitForFunction(()=>sessionStorage.getItem("reloadProbe")==="1"&&window.qa?.synced()&&qa.offlineInfo().runs===432);
    assert.deepEqual(await p.evaluate(()=>qa.offlineInfo()),claimed);
    assert.equal(await p.evaluate(()=>qa.resumeOffline()),false);
    assert.equal(claims,1);

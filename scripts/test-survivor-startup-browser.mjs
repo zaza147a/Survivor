@@ -10,8 +10,11 @@ import {tmpdir} from "node:os";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const cloud=statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false});
-const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url))).vars;
-const sessionKey="survivor-cloud.session."+new URL(config.URL).host;
+// The isolated CI build can use a different project from the deployed gate.
+const config=cloud?JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+  .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]):JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url))).vars;
+
+const sessionKey="survivor-cloud.session."+new URL(config.url??config.URL).host;
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 const attempts=new Map(),downloads=new Map(),reused=new Set();
 let broken,permanent=false,admin=false;
@@ -20,7 +23,7 @@ const server=createServer((req,res)=>{
   if(path==="/login"){
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.end(readFileSync(new URL("../gate/login.html",import.meta.url),"utf8")
-      .replace("__PUBLIC_CONFIG__",JSON.stringify({url:config.URL,key:config.KEY})));
+      .replace("__PUBLIC_CONFIG__",JSON.stringify({url:config.url??config.URL,key:config.key??config.KEY})));
     return;
   }
   if(path.startsWith("/gate/")){
