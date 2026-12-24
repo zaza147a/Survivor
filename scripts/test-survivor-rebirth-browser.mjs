@@ -787,10 +787,13 @@ try{
          KU(null,id,true);
          va("shop-special").click();
          if(!va("npc-name").textContent.includes("特殊裝備")||document.querySelectorAll("#shop-items .picked").length!==2)throw Error("special selection");
+         const before=Pt(),price=survivorTradeQuote(id);
+         const expected=price(Kd(ring),"sell")+price(Kd(armor),"sell");
          document.querySelector("#npc-options .primary").click();
          const after=Pt();
-         if(after.inventory.length!==saved.inventory.length+1||!after.inventory.some(i=>i.uid===locked.uid)||after.zeny<=saved.zeny||
-            after.cards[4001]!==((saved.cards[4001]??0)+1))throw Error("protected sale or card return");
+         if(after.inventory.length!==saved.inventory.length+1||!after.inventory.some(i=>i.uid===locked.uid))throw Error("protected special sale");
+         if(zenyAvailable(after)-zenyAvailable(before)!==expected||expected<=0)throw Error("special sale proceeds "+[zenyAvailable(after)-zenyAvailable(before),expected]);
+         if(after.cards[4001]!==((saved.cards[4001]??0)+1))throw Error("special card return");
          saved.offline.start=Date.now()-800000;
          saved.offline.token=hC();
          Yo(saved);
