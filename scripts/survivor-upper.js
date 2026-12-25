@@ -1652,6 +1652,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  // Snapshot cast modifiers before consuming stacks. Race and distance are per target.
  const crowRank=k==="GC_DARKCROW"?r:k==="SHC_FATAL_SHADOW_CROW"?(ctx.upperRanks?.ro_gc_darkcrow??0):0;
  const wounded=crowRank?new Set():null;
+ // World bosses keep full HP. Only settled damage from this cast can mark them.
+ if(wounded&&g.towerRun?.world)hit.survivorCrowTargets=wounded;
  const profiles=new Map(),normal=upperProfile(g,s,r);
  if(k==="ABC_PHANTOM_DAGGER"&&ge()<.15*r)normal.hits=4;
  if(k==="ABC_FRENZY_SHOT"&&ge()<r/20)normal.hits=3;

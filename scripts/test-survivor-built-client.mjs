@@ -4421,6 +4421,39 @@ function verifyRunPaceAndEnemySwings(){
  const ids=new Set(Object.keys(q.pt).flatMap(stage=>q.supportsTimedSoloExpedition(q.pt[stage])?q.survivorReadyMaps(stage).flatMap(m=>[...m.monsters.map(r=>r.id),...m.mvps,...q.sourceMapFinalCandidates(m).map(r=>r.id)]):[]));
  const terrain=make();
  try{verifySmartTerrain(terrain)}finally{terrain.destroy()}
+ const worldTest=make();
+ try{
+   const g=worldTest,pool=q.towerPool(),run=q.towerInit(g,pool,()=>{});
+   run.world=true;
+   q.towerSpawn(g,"orc_hero");
+   const e=run.boss;
+   g.stats.ext.renewalLoadout.upperRanks={ro_gc_darkcrow:5};
+   g.stats.atk=g.stats.atkRanged=10000;
+   g.schedule=(_delay,fn)=>fn();
+   const melee={src:"bash",part:"技能",survivorWeaponRange:"melee",survivorAttackKind:"weapon"};
+   const check=(range,kind="weapon")=>q.upperOutgoing(g,e,{...melee,survivorWeaponRange:range,survivorAttackKind:kind},100);
+   for(const [key,seconds] of [["GC_DARKCROW",20],["SHC_FATAL_SHADOW_CROW",10]]){
+     const skill=q.survivorUpperData[key];
+     const cast=()=>q.upperStrike(g,{mod:()=>({})},skill,skill.max,[e],e,0,e);
+     delete e.upperCrow;
+     const canHit=g.survivorCanHit;
+     g.survivorCanHit=()=>false;cast();assert.equal(e.upperCrow,undefined);
+     g.survivorCanHit=canHit;
+     assert.equal(check("melee"),100);
+     cast();
+     assert.equal(e.hp,e.maxHp);
+     assert.equal(e.upperCrow?.rank,5,key);
+     assert.equal(e.upperCrow.until,g.time+seconds);
+     assert.equal(check("melee"),175);
+     assert.equal(check("ranged"),100);
+     assert.equal(check("melee","magic"),100);
+     g.time+=seconds;
+     assert.equal(check("melee"),100);
+   }
+   const magic=Object.entries(q.survivorRenewal).filter(([,s])=>s.magic);
+   assert.deepEqual(magic.filter(([id])=>q.survivorSkillCanCrit(id)).map(([id])=>id),[]);
+   console.log("WORLD_CROW_OK",magic.length,"magic rows without normal critical");
+ }finally{worldTest.destroy()}
  const trial=make();
  try{
    const items={},pool=q.towerPool(),seen=new Set();

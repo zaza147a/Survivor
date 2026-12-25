@@ -3913,6 +3913,7 @@ if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
 let y=survivorRaidDamage(e,survivorBeforeReduction,this);
+if(!h&&y>0&&this.towerRun?.world&&this.towerRun.boss===e)s.survivorCrowTargets?.add(e);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
 ''')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
