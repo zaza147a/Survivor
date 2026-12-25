@@ -4886,43 +4886,55 @@
     "id": "violen",
     "mob": 22383,
     "name": "菲歐蓮",
-    "card": null,
-    "sprite": "violen"
+    "card": 300555,
+    "sprite": "violen",
+    "slot": "shoes",
+    "cardName": "菲歐蓮卡片"
   },
   {
     "id": "cp_violen",
     "mob": 22384,
     "name": "堅毅菲歐蓮",
-    "card": null,
-    "sprite": "violen"
+    "card": 300555,
+    "sprite": "violen",
+    "slot": "shoes",
+    "cardName": "菲歐蓮卡片"
   },
   {
     "id": "spiding",
     "mob": 22385,
     "name": "蜘蛛波利",
-    "card": null,
-    "sprite": "spiding"
+    "card": 300556,
+    "sprite": "spiding",
+    "slot": "shoes",
+    "cardName": "蜘蛛波利卡片"
   },
   {
     "id": "cp_spiding",
     "mob": 22386,
     "name": "堅毅蜘蛛波利",
-    "card": null,
-    "sprite": "spiding"
+    "card": 300556,
+    "sprite": "spiding",
+    "slot": "shoes",
+    "cardName": "蜘蛛波利卡片"
   },
   {
     "id": "garling",
     "mob": 22387,
     "name": "大蒜怪",
-    "card": null,
-    "sprite": "garling"
+    "card": 300557,
+    "sprite": "garling",
+    "slot": "shoes",
+    "cardName": "大蒜怪卡片"
   },
   {
     "id": "cp_garling",
     "mob": 22388,
     "name": "堅毅大蒜怪",
-    "card": null,
-    "sprite": "garling"
+    "card": 300557,
+    "sprite": "garling",
+    "slot": "shoes",
+    "cardName": "大蒜怪卡片"
   },
   {
     "id": "jackonette",
@@ -4946,22 +4958,28 @@
     "id": "liamette",
     "mob": 22391,
     "name": "莉阿漫特",
-    "card": null,
-    "sprite": "liamette"
+    "card": 300559,
+    "sprite": "liamette",
+    "slot": "shoes",
+    "cardName": "莉阿漫特卡片"
   },
   {
     "id": "cp_liamette",
     "mob": 22392,
     "name": "堅毅莉阿漫特",
-    "card": null,
-    "sprite": "liamette"
+    "card": 300559,
+    "sprite": "liamette",
+    "slot": "shoes",
+    "cardName": "莉阿漫特卡片"
   },
   {
     "id": "nightmare_piamette",
     "mob": 22394,
     "name": "噩夢菲阿漫特",
-    "card": null,
-    "sprite": "nightmare_piamette"
+    "card": 300560,
+    "sprite": "nightmare_piamette",
+    "slot": "headgear",
+    "cardName": "噩夢菲阿漫特卡片"
   },
   {
     "id": "hanom",
@@ -4985,15 +5003,19 @@
     "id": "sirena",
     "mob": 22436,
     "name": "西蕾娜",
-    "card": null,
-    "sprite": "sirena"
+    "card": 300609,
+    "sprite": "sirena",
+    "slot": "shoes",
+    "cardName": "西蕾娜卡片"
   },
   {
     "id": "cp_sirena",
     "mob": 22441,
     "name": "堅毅西蕾娜",
-    "card": null,
-    "sprite": "sirena"
+    "card": 300609,
+    "sprite": "sirena",
+    "slot": "shoes",
+    "cardName": "西蕾娜卡片"
   },
   {
     "id": "tatsi",
@@ -5017,36 +5039,46 @@
     "id": "diosa",
     "mob": 22437,
     "name": "蒂歐莎",
-    "card": null,
-    "sprite": "diosa"
+    "card": 300614,
+    "sprite": "diosa",
+    "slot": "headgear",
+    "cardName": "蒂歐莎卡片"
   },
   {
     "id": "cp_diosa",
     "mob": 22442,
     "name": "堅毅蒂歐莎",
-    "card": null,
-    "sprite": "diosa"
+    "card": 300614,
+    "sprite": "diosa",
+    "slot": "headgear",
+    "cardName": "蒂歐莎卡片"
   },
   {
     "id": "guerrero",
     "mob": 22434,
     "name": "葛列羅",
-    "card": null,
-    "sprite": "guerrero"
+    "card": 300610,
+    "sprite": "guerrero",
+    "slot": "weapon",
+    "cardName": "葛列羅卡片"
   },
   {
     "id": "cp_guerrero",
     "mob": 22439,
     "name": "堅毅葛列羅",
-    "card": null,
-    "sprite": "guerrero"
+    "card": 300610,
+    "sprite": "guerrero",
+    "slot": "weapon",
+    "cardName": "葛列羅卡片"
   },
   {
     "id": "peska",
     "mob": 22438,
     "name": "沛斯卡",
-    "card": null,
-    "sprite": "peska"
+    "card": 300613,
+    "sprite": "peska",
+    "slot": "accessory",
+    "cardName": "沛斯卡卡片"
   },
   {
     "id": "ghost_cube",
@@ -5061,22 +5093,28 @@
     "id": "lude_gal",
     "mob": 20939,
     "name": "伽利略南瓜魂",
-    "card": null,
-    "sprite": "lude_gal"
+    "card": 300243,
+    "sprite": "lude_gal",
+    "slot": "accessory",
+    "cardName": "伽利略南瓜魂卡片"
   },
   {
     "id": "brutal_murderer",
     "mob": 20937,
     "name": "殘忍殺手",
-    "card": null,
-    "sprite": "brutal_murderer"
+    "card": 300241,
+    "sprite": "brutal_murderer",
+    "slot": "weapon",
+    "cardName": "殘忍殺手卡片"
   },
   {
     "id": "gan_ceann",
     "mob": 20935,
     "name": "甘坎",
-    "card": null,
-    "sprite": "gan_ceann"
+    "card": 300240,
+    "sprite": "gan_ceann",
+    "slot": "weapon",
+    "cardName": "甘坎卡片"
   },
   {
     "id": "ch1_vulring",

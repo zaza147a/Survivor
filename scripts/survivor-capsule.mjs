@@ -948,6 +948,21 @@ export function capsuleGearEffects(character,equipped,traits){
         if(level>=200)merge(traits,{POW:10,CON:10});
         if(POW>=90)pct(15,0);break;
       case 300561:pct(8,0);group("damageRace",at(7,12)+at(9,8),"angel");break;
+      case 300240:case 300241:
+        atk(15,0);group("damageSize",15+(level>=200?25:0)+(card(cid===300240?4176:4214)?30:0),cid===300240?"large":"medium");break;
+      case 300243:if(character.job==="super_novice")pct(0,10);break;
+      case 300555:case 300556:case 300609:
+        pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),cid===300555?"demihuman":cid===300556?"plant":"fish");break;
+      case 300557:add(flat,"critical",3*x);add(special,"crate",3);crit(7+x);break;
+      case 300559:pct(8,0);group("damageRace",at(7,12)+at(9,8),"fish");break;
+      case 300560:delay(25);add(extra,"cast",at(10,15));break;
+      case 300610:
+        add(flat,"critical",7+2*y);
+        if(A)group("damageSize",10);
+        if(slot==="weapon"&&twoHanded5){group("damageElement",15);group("resistTargetElement",5)}
+        break;
+      case 300613:hp(-20);group("damageRace",25,"angel formless");group("damageElement",25,"holy neutral");break;
+      case 300614:atk(0,10);add(special,"smatk",1);magic(4+at(9,3),"wind");add(extra,"cast",at(11,5));break;
       case 300242:
         if(character.job==="super_novice"){add(rates,"atkRate",10);add(extra,"hp",1500)}
         break;
@@ -1841,6 +1856,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
+    ghostLude:character.job==="super_novice"&&card(300242)&&card(300243),
     evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
     kronos,stormCast,angelRelocation:grade(460119)===4,sky:extra.sky,radiance:extra.radiance,bio:extra.bio,
@@ -1947,6 +1963,10 @@ export function capsuleOnHit(game,hit,damage,random){
   if(fx.pickaxe&&weapon&&!survivorPhysicalRanged(hit.src)&&random()<.05){
     (game.capsuleUntil??={}).pickaxe=game.time+7;refresh=true;
   }
+  // db/re/item_combos.yml @ 1c330583. Solo magic trigger uses the same 1/1000 chance.
+  if(fx.ghostLude&&(weapon||magic)&&random()<.001){
+    (game.capsuleUntil??={})[weapon?"ghostSize":"ludeMagic"]=game.time+7;refresh=true;
+  }
   if(fx.recordBook&&(weapon||magic)&&random()<.001){
     (game.capsuleUntil??={}).recordBook=game.time+5;refresh=true;
   }
@@ -2047,6 +2067,13 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil?.[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(ctx.capsuleProcs?.ghostLude){
+    if(game.capsuleUntil?.ghostSize>game.time)stats.ext.renewalIgnoreSize=true;
+    if(game.capsuleUntil?.ludeMagic>game.time){
+      affinity.magicAttackElement={...affinity.magicAttackElement};
+      capsuleMerge(affinity.magicAttackElement,{water:40,fire:40});
+    }
+  }
   if(active("recordBook"))affinity.resistClass={...affinity.resistClass,normal:(affinity.resistClass?.normal??0)+15};
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
@@ -2193,7 +2220,7 @@ export function survivorVisibleDeadline(game,enemy){
 function frontierGradeText(a){
  const n=["","D","C","B","A"].indexOf(a.equipmentGrade);
  const lines=frontierById[a.itemId].grades;
- return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).map((line,i)=>(i?'DCBA'[i]+' 階 · ':'')+Tc(line)).join('</li><li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;margin-top:4px">')+'</li>';
+ return '<li class="bon-capsule" style="white-space:normal">D 階 · '+lines.slice(0,n).map((line,i)=>(i?'DCBA'[i]+' 階 · ':'')+Tc(line)).join('</li><li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;margin-top:4px">')+'</li>';
 }
 function survivorCapsuleDescription(id){
   return (capsuleNotes[id]??survivorMineWeapons[id]?.desc??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
@@ -2300,7 +2327,10 @@ function capsuleTown(){
   #mvp-machine progress::-webkit-progress-bar{background:#1f3977}
   #mvp-machine progress::-webkit-progress-value{background:#ffda84;border-radius:8px}
   #mvp-machine .skin-info,#mvp-machine .skin-result:not(:empty){border:1px solid #c4d6fa;border-radius:12px;background:#f1f6ff;padding:12px 15px;line-height:1.65}
-  #mvp-machine .skin-result{max-height:150px;overflow:auto;color:#28528e}
+  #mvp-machine .skin-unlocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+  #mvp-machine .skin-unlocks .skin-tile{background:#fff4d8;border:1px solid #dda642;color:#774110;display:grid;justify-items:center;padding:8px;border-radius:10px}
+  #mvp-machine .skin-unlocks img{height:60px;max-width:100%;object-fit:contain}
+  #mvp-machine .skin-result{max-height:min(32vh,260px);overflow:auto;color:#28528e}
   #mvp-machine .skin-info strong{color:#224f99;font-size:18px}
   #mvp-machine .skin-buttons{display:flex;gap:8px;margin:12px 0}
   #mvp-machine .skin-buttons button{flex:1;padding:8px 3px}

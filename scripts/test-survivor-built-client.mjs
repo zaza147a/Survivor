@@ -2646,7 +2646,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id],row=card?q.survivorOriginalCards[card]:q.survivorOriginalEquipment[id];
       if(!row?.Script)return;
       const regional=!card&&Object.hasOwn(regionalNotes,id);
-      const character=structuredClone(forms.find(c=>(card!==300242||c.job==='super_novice')&&(![4560,4566].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
+      const character=structuredClone(forms.find(c=>(![300242,300243].includes(card)||c.job==='super_novice')&&(![4560,4566].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
       if([300915,300916,300930,300931,300932,300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
@@ -3046,7 +3046,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(settle([id]).mvpPity[info.id],1,id);
         assert.equal(settle([id],[info.card]).mvpPity[info.id],0,id);
       }
-      assert.deepEqual(missing.sort(),["b_novice","b_supernovice","morocc_","nightmare_piamette","peska"]);
+      assert.deepEqual(missing.sort(),["b_novice","b_supernovice","morocc_"]);
       console.log("PITY_OK",bosses.size,missing.length,JSON.stringify(missing));
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
@@ -5849,7 +5849,7 @@ function verifyExpeditionFinales() {
         if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
         else assert.ok([...map.bosses,...map.mvps].some(id=>q.survivorMonsterMapping[id]===Number(mid)),map.id+"/"+mid);
         const mob=Object.values(wiki.mobs).find(m=>m.num===Number(mid));
-        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20600, 20630, 20637, 20935, 20937, 20939, 22383, 22384, 22385, 22386, 22387, 22388, 22391, 22392, 22394, 22434, 22436, 22437, 22438, 22439, 22441, 22442].includes(Number(mid))&&!map.id.startsWith("ch1zero"),mid);
+        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20600, 20630, 20637].includes(Number(mid))&&!map.id.startsWith("ch1zero"),mid);
       }
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));

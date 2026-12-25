@@ -239,6 +239,10 @@ function survivorSkinPool(){
   return !!sheet?.action("idle")?.dirs?.[0]?.length&&!!sheet.action("walk")?.dirs?.[0]?.length;
  });
 }
+function survivorSkinScale(sprite){
+ const source=Xe[sprite]??Object.values(Xe).find(m=>m.sprite===sprite);
+ return source?.scale??1;
+}
 function survivorPetLook(){
  const state=Pt().capsuleState,key=state?.petLook;
  return key&&state.petSkins?.[key]===true&&re.sheetInfo(key)?key:null;
@@ -260,11 +264,23 @@ function survivorSkinPicker(grid,node,button,c){
   show();status.textContent="已選用 "+(key?d(pool.get(key).name):"原始外觀")+"，出戰寵物能力不變。";
  }
  const reset=button("恢復原貌",()=>use(null));
- bar.append(search,reset);grid.append(bar,status,list);
+ let category=grid.dataset.skinCategory??(pool.get(survivorPetLook())?.mvp?"mvp":"normal");
+ const filters=["normal","mvp"].map(key=>{
+  const count=pool[key].filter(t=>skins[t.sprite]).length;
+  const b=button((key==="mvp"?"MVP":"普通怪物")+" "+count,()=>{
+   grid.dataset.skinCategory=category=key;search.value="";show();list.scrollTop=0;
+  });b.dataset.kind=key;return b;
+ });
+ bar.append(...filters,search,reset);grid.append(bar,status,list);
  function show(){
   const selected=survivorPetLook();reset.disabled=!selected;
   list.replaceChildren();
-  for(const item of pool.all){
+  for(const b of filters){
+   b.classList.toggle("pt-active",b.dataset.kind===category);
+   b.setAttribute("aria-pressed",String(b.dataset.kind===category));
+   b.style.background=b.dataset.kind===category?"#dbeaff":"";
+  }
+  for(const item of pool[category]){
    if(!skins[item.sprite]||!(d(item.name)+" "+item.sprite+(item.mvp?" MVP":"")).toLowerCase().includes(search.value.trim().toLowerCase()))continue;
    const b=button("",()=>use(item.sprite),"pt-choice"),img=node("img",""),on=selected===item.sprite;
    img.src=Tt(item.sprite,1);img.alt="";b.classList.toggle("pt-equipped",on);b.setAttribute("aria-pressed",String(on));
@@ -312,7 +328,20 @@ function survivorSkinMachine(panel,refresh,node){
      const {next,results}=petSkinDraw(Pt(),count,pool,capsuleTable);
      capsuleSave(next);
      const groups=new Map();result.replaceChildren(node("b","實抽 "+count+" 次"));
+     const fresh=results.filter(row=>row.skin&&!row.duplicate);
+     if(fresh.length){
+      const box=node("div","","skin-unlocks");
+      result.prepend(box);
+      for(const {skin} of fresh){
+       const tile=node("div","","skin-tile"),img=node("img");
+       img.alt="";img.src=Tt(skin.sprite,1);
+       tile.append(img,node("strong","新解鎖 · "+(skin.mvp?"MVP":"普通怪物")),node("b",d(skin.name)));
+       box.append(tile);
+      }
+      mvp=fresh.some(row=>row.skin.mvp);input.value="";
+     }
      for(const {skin,duplicate,side} of results){
+      if(skin&&!duplicate)continue;
       if(skin)result.append(node("div",(skin.mvp?"MVP":"普通")+" · "+d(skin.name)+(duplicate?"（重複）":"（新解鎖）")));
       else groups.set(side,(groups.get(side)??0)+1);
      }

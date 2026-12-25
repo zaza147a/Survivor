@@ -2105,3 +2105,32 @@ test("element head cards use only their host refine and correct damage channel, 
  assert.equal(from(300242,20,"swordsman").extra.hp??0,0);
  assert.equal(from(300242,20,"swordsman").rates.atkRate??0,0);
 });
+
+test("職業卡每張套用精煉，A 冠只算一次，含節奏射擊與玫瑰箭矢",()=>{
+ const tested=new Set();
+ for(const {id,cardSkills} of depthItems.filter(x=>x.cardSkills)){
+  for(const [card,keys] of Object.entries(cardSkills)){
+   if(!keys.length)continue;
+   const result=capsuleGearEffects({level:285},[
+    {slot:"head_top",inst:{itemId:id,refine:20,equipmentGrade:"A"}},
+    {slot:"weapon",inst:{itemId:1102,refine:13,cards:[+card,+card]}}],{});
+   for(const key of keys)assert.equal(result.extra.skills[key],146,key);
+   tested.add(+card);
+  }
+ }
+ for(const id of [300588,300589,300594,300596,300598,300599,300601])assert.ok(tested.has(id));
+});
+test("幽靈魔方與伽利略南瓜魂各自判定千分之一，僅七秒",()=>{
+ for(const kind of ["magic","weapon"]){
+  const fx=capsuleGearEffects({level:285,job:"super_novice"},[
+   {slot:"weapon",inst:{itemId:1102,cards:[300242,300243],refine:0}}],{});
+  const g={stats:{ext:{renewalLoadout:{capsuleProcs:fx.extra.procs}}},time:1,recomputeStats(){}};
+  const hit={survivorAttackKind:kind};
+  capsuleOnHit(g,hit,1,()=>.001);assert.equal(g.capsuleUntil,undefined);
+  capsuleOnHit(g,hit,1,()=>.00099);
+  assert.equal(g.capsuleUntil[kind==="magic"?"ludeMagic":"ghostSize"],8);
+  capsuleProcStats(g,g.stats,()=>({}));
+  if(kind==="magic")assert.deepEqual(g.stats.ext.renewalLoadout.affinityRates.magicAttackElement,{water:40,fire:40});
+  else assert.equal(g.stats.ext.renewalIgnoreSize,true);
+ }
+});

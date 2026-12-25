@@ -25,7 +25,7 @@ function svSaveSet(w,c,name,index){
  for(const [slot,item] of Object.entries(shadowGear(w,c)))preset.shadow[slot]=structuredClone({uid:item.uid,id:item.id,lines:item.lines??null});
  list[index]=preset;
 }
-function svApplySet(wallet,character,index){
+function svApplySet(wallet,character,index,roster=[]){
  const w=structuredClone(wallet),c=structuredClone(character),state=w.capsuleState,p=state?.gearSets?.[c.id]?.[index];
  if(!p)throw Error("找不到這個套組");
  const same=p.job===progressionJob(c)&&p.advanced===!!c.advanced&&(!p.advanced||c.rebirthJob===p.route);
@@ -50,7 +50,15 @@ function svApplySet(wallet,character,index){
    Xu(next,g.uid,j);if(g.cards[j])changes.push([g.uid,j,g.cards[j]]);
   }
  }
+ // Cards remain real inventory. Never remove a socket already reserved by the target set.
+ const reserved=new Set(Object.values(next.equipped));
+ for(const hero of roster)if(hero.id!==character.id)for(const uid of Object.values(hero.equipped??{}))reserved.add(uid);
+ const donors=w.inventory.filter(item=>!reserved.has(item.uid)&&Lo(next,item)&&item.cards?.length);
  for(const [uid,j,id] of changes){
+  if(!(w.cards[id]>0)){
+   const from=donors.find(item=>item.cards.includes(id));
+   if(from)Xu(next,from.uid,from.cards.indexOf(id));
+  }
   if(!(w.cards[id]>0)){missing.push(jt(id));continue}
   const error=vb(next,uid,j,id);if(error)throw Error(error);
  }
@@ -190,14 +198,14 @@ function svSetPanel(id,refresh){
     capsuleSave(w);draw();say("套組已更新");
    }
    act(actions,"切換",()=>update((w,c)=>{
-    const {w:after,next,missing}=svApplySet(w,c,i);
+    const {w:after,next,missing}=svApplySet(w,c,i,Tn());
     const before=ds.getItem(xa(Ir)),chars=ds.getItem(xa(Cw));
     try{
      capsuleSave(after);const roster=Tn().map(x=>x.id===id?next:x);sd(roster);
      if(ds.getItem(xa(Cw))!==JSON.stringify(roster.map(({inventory,cards,...row})=>row)))throw Error("角色存檔失敗");
     }catch(error){if(before!=null)ds.setItem(xa(Ir),before);if(chars!=null)ds.setItem(xa(Cw),chars);Qm=null;throw error}
     panel.close();refresh(shadowRoute(c)!==shadowRoute(next));
-    if(missing.length)alert("已切換套組。以下項目未套用，原配置已保留。\n"+missing.join("、"));
+    if(missing.length)alert("已切換套組。以下裝備或卡片不足，對應位置留空。\n"+missing.join("、"));
    }),"ro-btn primary small");
    act(actions,"改名",()=>update((w,c,sets)=>{const value=prompt("套組名稱",p.name)?.trim();if(!value)return;if(value.length>24)throw Error("最多 24 個字");sets[i].name=value;return true}));
    act(actions,"覆蓋",()=>update((w,c)=>{if(!confirm("用目前配置覆蓋「"+p.name+"」？"))return;svSaveSet(w,c,p.name,i);return true}));

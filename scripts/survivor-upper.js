@@ -1004,6 +1004,7 @@ function servantTargets(g,w,k,center){
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
+ if(g.survivorManualCrow?.[s.key]&&!w.casting&&!(g.crowOrders?.[s.key]>g.time))return null;
  if(s.key==="NC_SELFDESTRUCTION")return g.manualDestructUntil>g.time?{kind:"self",e:g.player}:null;
  if(s.key==="NW_TACTICAL_REPOSITIONING"){
   const e=g.priorityEnemies(1,288)[0];
@@ -2322,6 +2323,7 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }
+ if(g.survivorManualCrow?.[k])delete g.crowOrders?.[k];
  frontierAfterCast(g,k,aim?.e);
  if(k==="MT_RUSH_QUAKE"&&!upperActive(g,k))survivorSetRenewalBuff(g,s.id,Infinity,stats=>{(stats.ext.upper??={}).rushQuake=r});
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);

@@ -3871,14 +3871,14 @@ function bV(){
     source = replace_once(source, 'return io(a,runPity),survivorCreditRunZeny(a,e)',
                           'if(draft)return survivorCreditOffline(draft,e,runPity);return io(a,runPity),survivorCreditRunZeny(a,e)')
     source = replace_once(source, 'function jc(){Mg()', 'function jc(){if(survivorResumeOffline())return;Mg()')
+    source = replace_once(source,'Nf(ss("st-clothcolors"),g9(s,i)', 'survivorDyeLabel(g9(s,i),i.cloth,T=>{i.cloth=T;u="";g()}),Nf(ss("st-clothcolors"),g9(s,i)')
+    # Ensure only the latest panel owns the avatar canvas, including job swaps.
+    source = replace_once(source,'const P=performance.now(),X=Z=>{if(I)return;const ae=Math.floor((Z-P)/120);if(Xg', 'const owner=Symbol();Se("cp-avatar").survivorOwner=owner;const P=performance.now(),X=Z=>{if(I||Se("cp-avatar").survivorOwner!==owner)return;const ae=Math.floor((Z-P)/120);if(Xg')
     # The demo still uses the arena scenery. Retire the tower route, not its
     # shared map or previously earned cosmetics and character records.
-    source = replace_once(source, 'function g9(a,e){const t=Um(a,e.gender)', 'function g9(a,e){const t=[...new Set([0,...(ZE(a,e.gender)?.jobDyes??[]),...Um(a,e.gender)])]')
-    source = replace_once(source, 'if(t===s||Mt()||Um(a,e.gender).includes(t))return;', 'if(t===s||Mt()||ZE(a,e.gender)?.jobDyes?.includes(t)||Um(a,e.gender).includes(t))return;')
-    source = replace_once(source, 'c.title=u?`${m} — ${u}`:m;', 'c.title=n&&l>=101?"職業染色 "+(l-100):u?`${m} — ${u}`:m;c.setAttribute("aria-label",c.title);')
+    source = replace_section(source, 'function g9(a,e){const t=Um(a,e.gender)', 'let Po=null', 'function g9(a,e){const body=ZE(a,e.gender);return [...new Set([0,...(body?.jobDyes??[]),...Um(a,e.gender),...$h().map(x=>x.row)])]}function Lv(){return undefined}')
+    source = replace_once(source, 'c.title=u?`${m} — ${u}`:m;', 'c.title=n&&l>=101?"職業染色 "+(l-100):u?`${m} — ${u}`:m;c.setAttribute("aria-label",c.title);if(n&&l>=101)c.dataset.jobDye=l-100;')
     source = replace_once(source, 'gt("stylist"),y9(()=>Po&&g())', 'gt("stylist")')
-    source = replace_once(source, '$h().filter(o=>!o.creation&&!t.includes(o.row))',
-                          '$h().filter(o=>!o.creation&&!t.includes(o.row)&&(e.cloth===o.row||e3(o.name)||!["Blood Savage","Bronze Sentry","Black Guard"].includes(o.name)))')
     source = replace_once(source, 'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;return',
                           'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(["endless","sunken_story","prt_castle"].includes(t?.stage))return null;return')
     source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(survivorResumeOffline())return;if(["endless","sunken_story","prt_castle"].includes(a[3]))return;if(!X0)')
@@ -3974,7 +3974,7 @@ try{
     source += "\n"+(capsule_dir/"survivor-vault.js").read_text(encoding="utf8")+"\n"
     source += "\nconst tabletBook="+(capsule_dir/"survivor-tablets.json").read_text(encoding="utf8")+";\n"
     source += (capsule_dir/"survivor-tablets.js").read_text(encoding="utf8")+"\n"
-    source = replace_once(source, 'sk=I=>{document.querySelectorAll("#charpanel .tab-btn")', 'sk=I=>{if(I==="gearsets"){svSetPanel(a,changed=>{t=st(a);if(changed){svCoreUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}document.querySelectorAll("#charpanel .tab-btn")')
+    source = replace_once(source, 'sk=I=>{document.querySelectorAll("#charpanel .tab-btn")', 'sk=I=>{if(I==="gearsets"){svSetPanel(a,changed=>{t=st(a);if(changed){K3();svCoreUseJob(t.job);e.onBack();return}Vh="";Ja()});return}document.querySelectorAll("#charpanel .tab-btn")')
     source = replace_once(source,'const x=Pt(),k=Zm();let M=0;x.inventory=x.inventory.filter','const x=Pt(),k=Zm();if(!svDetach(x,o,msg=>confirm(msg)))return;let M=0;x.inventory=x.inventory.filter')
     source = replace_once(source,'J5(t,P.uid),F4(P.uid)','if(!svReleaseItem(P.uid))return;J5(t,P.uid),F4(P.uid)')
     source = replace_once(source, 'function ZI(a){const e=Pt();','function ZI(a){const e=Pt();if(e.capsuleState?.gearSets)delete e.capsuleState.gearSets[a];')
@@ -3986,7 +3986,7 @@ try{
     source = replace_once(source,'function Yf(a){return{job:a.job,','function Yf(a){return{job:a.job,body:Cn(a),')
     source = replace_once(source,'const i=e.promotion??e.job;s=await Ta(e.peco?`${i}_peco`:i,e,e.equip)', '[s]=await Promise.all([Ta(survivorPeerBody(e),e,e.equip),e.pet&&fg(e.pet)?re.loadSheets([Wo(e.pet)]):null])')
     source = replace_once(source,'return iI(a,s,e)}const my=', 'return {...iI(a,s,e),wardrobe:costumeState(Pt(),a).outfit}}const my=')
-    source = replace_once(source,'const Wh=async I=>{const P=Qs(t,I),X=JSON.stringify(P);','const Wh=async (I,outfit)=>{const P=Qs(t,I);if(outfit)P.wardrobe=outfit;const X=JSON.stringify(P);')
+    source = replace_once(source,'const Wh=async I=>{const P=Qs(t,I),X=JSON.stringify(P);','const Wh=async (I,outfit)=>{const P=Qs(t,I);if(outfit)P.wardrobe=outfit;const X=JSON.stringify([Cn(t),t.look,P]);')
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{const exportButton=Se("gear-export");exportButton.onclick=()=>survivorExportEquipment(t,h,exportButton);if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
@@ -4362,6 +4362,9 @@ for (const [id, node] of Object.entries(Js)) {
     source = replace_once(source, 'function oJ(t,e,a){var o;return a<', 'function oJ(t,e,a){var o;return (_1(t,e)?.jobDyes??[]).includes(a)||a<')
     source = replace_once(source, 'const d=Math.min(Math.max(0,e),l.height-1)*256*4,c=l.data,u=i.data',
         'const dye=r.jobDyes?.[e],d=e>=101?0:Math.min(Math.max(0,e),l.height-1)*256*4,c=dye?Uint8Array.from(atob(dye),b=>b.charCodeAt(0)):l.data,u=i.data')
+    # Advanced bodies only supply a base palette. Map universal swatches to their existing tones.
+    source = replace_once(source,'u=i.data,m=new ImageData(i.width,i.height),h=m.data;for(let v=0;v<u.length;v+=4)', 'u=i.data,m=new ImageData(i.width,i.height),h=m.data,tone=!dye&&e>=l.height&&r.jobDyes&&zP().find(x=>x.row===e)?.rgb;for(let v=0;v<u.length;v+=4)')
+    source = replace_once(source,'h[v+2]=c[g+2],h[v+3]=255','h[v+2]=c[g+2],h[v+3]=255;if(tone){const R=c[g],G=c[g+1],B=c[g+2],lum=(R*3+G*6+B)/10;if(lum>20&&lum<239&&!(R>G&&G>B&&R-B>18&&G-B<48)){for(let q=0;q<3;q++)h[v+q]=lum<140?lum*tone[q]/140:tone[q]+(255-tone[q])*(lum-140)/115}}')
     shared.write_text(source, encoding="utf-8")
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
@@ -4435,7 +4438,13 @@ for (const [id, node] of Object.entries(Js)) {
         .shadow-name small{display:block;color:#607496;font-size:12px}
         #cp-tab-equip .wear-effects,#cp-tab-equip .wear-enchants{font-size:13px;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
         #cp-tab-equip :is(.wear-effects,.wear-enchants) h4{font-size:13px;margin:0 0 5px;padding:3px 8px;border-left:3px solid #4677bc;background:#eaf2ff;color:#254c82;border-radius:3px}
-        #charpanel .cp-tabrow .tabs:has([data-tab="gearsets"]){display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:4px;flex-wrap:wrap}
+        #charpanel .cp-tabrow{display:flex;justify-content:center;min-width:0}
+        #charpanel .cp-tabrow .tabs:has([data-tab="gearsets"]){display:grid;width:min(100%,600px);box-sizing:border-box;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+        #charpanel .cp-tabrow .tabs .tab-btn[data-tab]{white-space:nowrap;padding-inline:1px;font-size:clamp(12px,3.35vw,16px)}
+        #stylist #st-clothcolors{display:flex;flex-wrap:wrap;max-height:155px;overflow:auto;gap:5px;padding:4px}
+        #stylist #st-clothcolors .swatch[data-job-dye]{border:2px solid #5085ce;background:#e2eeff}
+        #stylist #st-clothcolors .swatch.active{outline:2px solid #e39912}
+        #st-dye-label{display:flex;align-items:center;gap:6px;flex-wrap:wrap} #st-dye-label select{max-width:100%;min-width:0;flex:1} #stylist .stylist-window{max-height:94dvh;overflow:auto}
         #charpanel .cp-tabrow .tabs .tab-btn{min-width:0;padding-inline:4px}
         #cp-tab-equip .wear-enchants h4{background:#f1eaff;border-color:#8752be;color:#643397}
         #cp-tab-equip :is(.wear-effects,.wear-enchants) :is(ul,ol){margin:0;padding:0;list-style:none}
@@ -4868,7 +4877,7 @@ for (const [id, node] of Object.entries(Js)) {
           <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
           <button id="solo-relocation" class="ro-btn small" type="button" hidden>弓身彈影</button>
           <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
-          <button id="solo-pet-hide" class="ro-btn small" type="button" hidden>隱匿 Lv.1</button>\n          <button id="solo-backslide" class="ro-btn small" type="button" hidden>後退迴避</button>\n          <button id="solo-nc_f_sideslide" class="ro-btn small" type="button" hidden>大步前進</button>\n          <button id="solo-nc_b_sideslide" class="ro-btn small" type="button" hidden>大步後退</button>\n          <button id="solo-sa_castcancel" class="ro-btn small" type="button" hidden>取消施法</button>\n          <button id="solo-destruct" class="ro-btn small" type="button" hidden>自我摧毀</button>\n          <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-spirit" aria-label="召喚精靈" hidden></select>\n          <select id="solo-attack-element-shape" aria-label="形態轉換" hidden></select>\n          <select id="solo-attack-element-crest" aria-label="自身紋章" hidden></select>\n          <select id="solo-attack-element-enemyCrest" aria-label="對敵紋章" hidden></select>\n          <select id="solo-attack-element-fist" aria-label="魔力拳" hidden></select>\n          <select id="solo-attack-element-fragment" aria-label="榴彈碎片" hidden></select>\n          <select id="solo-attack-element-integration" aria-label="元素整合" hidden></select>\n          <select id="solo-attack-element-mado" aria-label="魔導機甲" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-endow" aria-label="武器賦予" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
+          <button id="solo-pet-hide" class="ro-btn small" type="button" hidden>隱匿 Lv.1</button>\n          <button id="solo-backslide" class="ro-btn small" type="button" hidden>後退迴避</button>\n          <button id="solo-nc_f_sideslide" class="ro-btn small" type="button" hidden>大步前進</button>\n          <button id="solo-nc_b_sideslide" class="ro-btn small" type="button" hidden>大步後退</button>\n          <button id="solo-sa_castcancel" class="ro-btn small" type="button" hidden>取消施法</button>\n          <div id="solo-crow-controls" hidden></div><button id="solo-destruct" class="ro-btn small" type="button" hidden>自我摧毀</button>\n          <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-spirit" aria-label="召喚精靈" hidden></select>\n          <select id="solo-attack-element-shape" aria-label="形態轉換" hidden></select>\n          <select id="solo-attack-element-crest" aria-label="自身紋章" hidden></select>\n          <select id="solo-attack-element-enemyCrest" aria-label="對敵紋章" hidden></select>\n          <select id="solo-attack-element-fist" aria-label="魔力拳" hidden></select>\n          <select id="solo-attack-element-fragment" aria-label="榴彈碎片" hidden></select>\n          <select id="solo-attack-element-integration" aria-label="元素整合" hidden></select>\n          <select id="solo-attack-element-mado" aria-label="魔導機甲" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-endow" aria-label="武器賦予" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧・生存優先</option><option value="hunt">智慧・主動獵怪</option><option value="circle">繞圈</option></select></label>
           <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
           <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
@@ -5809,7 +5818,7 @@ function z_(id,seconds){
     source = replace_section(source, "function Zn(a){", "const z5=new Set", "function Zn(a){return a.pet&&mg(a.pet)?a.pet:null}")
     source = replace_section(source, "function oo(a,e=Ln())", "function Wo(a)", "function oo(a){const skin=a&&survivorPetLook();return skin?'skin:'+skin:a}")
     source = replace_once(source, "function Wo(a){", "function Wo(a){if(a.startsWith('skin:'))return a.slice(5);if(Object.hasOwn(petBook,a))return petBook[a].sprite;")
-    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "this.sprite.scale.set(e.startsWith('skin:')?Math.min(.9,68/Math.max(1,this.sprite.width,this.sprite.height)):(((l=$n[n])==null?void 0:l.scale)??.9))")
+    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "this.sprite.scale.set(e.startsWith('skin:')?survivorSkinScale(e.slice(5)):(((l=$n[n])==null?void 0:l.scale)??.9))")
     source = replace_once(source, "function fg(a){", "function fg(a){if(a.startsWith('skin:'))return re.sheetInfo(a.slice(5))?a:null;if(Object.hasOwn(petBook,a))return a;")
     source = replace_once(source,"new JH(this,this.pet,oo(n.pet))","new JH(this,this.pet,n.pet)")
     source = replace_section(source, "function U5(a,e){", "const sI=xw/2", "function U5(){return 0}")

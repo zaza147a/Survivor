@@ -44429,6 +44429,226 @@
       "source": "twRO iteminfo 440c8d5",
       "npcSell": 0,
       "category": "card"
+    },
+    "aegis_300555": {
+      "Id": 300555,
+      "AegisName": "aegis_300555",
+      "Name": "菲歐蓮卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300556": {
+      "Id": 300556,
+      "AegisName": "aegis_300556",
+      "Name": "蜘蛛波利卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300557": {
+      "Id": 300557,
+      "AegisName": "aegis_300557",
+      "Name": "大蒜怪卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300559": {
+      "Id": 300559,
+      "AegisName": "aegis_300559",
+      "Name": "莉阿漫特卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300560": {
+      "Id": 300560,
+      "AegisName": "aegis_300560",
+      "Name": "噩夢菲阿漫特卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300609": {
+      "Id": 300609,
+      "AegisName": "aegis_300609",
+      "Name": "西蕾娜卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300610": {
+      "Id": 300610,
+      "AegisName": "aegis_300610",
+      "Name": "葛列羅卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300613": {
+      "Id": 300613,
+      "AegisName": "aegis_300613",
+      "Name": "沛斯卡卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300614": {
+      "Id": 300614,
+      "AegisName": "aegis_300614",
+      "Name": "蒂歐莎卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300243": {
+      "Id": 300243,
+      "AegisName": "aegis_300243",
+      "Name": "伽利略南瓜魂卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300241": {
+      "Id": 300241,
+      "AegisName": "aegis_300241",
+      "Name": "殘忍殺手卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300240": {
+      "Id": 300240,
+      "AegisName": "aegis_300240",
+      "Name": "甘坎卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

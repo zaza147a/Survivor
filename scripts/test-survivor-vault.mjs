@@ -73,3 +73,18 @@ test("a set returns to a saved job and never creates a locked promotion",()=>{
  w.capsuleState.gearSets.hero[0].job="knight";
  assert.throws(()=>svApplySet(w,mage,0),/職業/);
 });
+
+test("two sets transfer one physical card, respecting other characters",()=>{
+ let {w,c}=fixture();svSaveSet(w,c,"A",0);
+ w.inventory[0].cards[0]=null;
+ w.inventory.push({...w.inventory[0],uid:"b",cards:[4001,null]});
+ c.equipped.weapon="b";svSaveSet(w,c,"B",1);
+ const alt=svApplySet(w,c,0,[{id:"alt",equipped:{weapon:"b"}}]);
+ assert.equal(alt.missing.length,1);assert.equal(alt.w.inventory[1].cards[0],4001);
+ for(const i of [0,1,0,1]){
+  const result=svApplySet(w,c,i);
+  w=result.w;c=result.next;
+  assert.equal(result.missing.length,0);assert.equal(w.inventory[i].cards[0],4001);
+  assert.equal(w.inventory[1-i].cards[0],null);assert.equal(w.cards[4001],0);
+ }
+});

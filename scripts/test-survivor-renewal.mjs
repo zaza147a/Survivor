@@ -89,7 +89,7 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5492);
+ assert.equal(drops,5511);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
@@ -186,7 +186,7 @@ test("Canyon, sanctuary and pit map weights and shared card drops follow the two
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
  assert.equal(bosses.length,122);
- assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442,22394,22438]);
+ assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442]);
  assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
  const bug=bosses.find(b=>b.id===1086);
  assert.equal(bug.card,4128);

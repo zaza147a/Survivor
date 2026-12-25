@@ -142,6 +142,24 @@ function survivorCostumeBody(a){
   const gender=a.look.gender;
   if(survivorCostumes(gender).some(([,rows])=>rows.some(([key])=>key===id))&&ZE(id,gender))return id;
 }
+function survivorDyeLabel(rows,cloth,change){
+ const grid=ss("st-clothcolors"),parent=grid.parentElement;
+ const label=document.getElementById("st-dye-label")??document.createElement("strong");
+ label.id="st-dye-label";
+ if(!label.parentElement){
+  for(const child of [...parent.childNodes])if(child.nodeType===3)child.remove();
+  grid.before(label);
+ }
+ const pick=document.createElement("select");
+ pick.className="ro-btn small";pick.setAttribute("aria-label","選擇職業染色");
+ rows.forEach((id,n)=>pick.add(new Option((n+1)+" / "+rows.length+" · "+(id===0?"原色":id>=101?"職業染色 "+(id-100):"通用染色 "+id),id)));
+ pick.value=String(cloth);pick.onchange=()=>change(Number(pick.value));pick.onkeydown=e=>e.stopPropagation();
+ function step(delta){
+  const b=document.createElement("button");b.type="button";b.className="ro-btn small";b.textContent=delta<0?"◀":"▶";
+  b.onclick=()=>change(rows[(rows.indexOf(cloth)+rows.length+delta)%rows.length]);return b;
+ }
+ label.replaceChildren("職業染色",step(-1),pick,step(1));
+}
 function survivorStylistSelect(look,onchange){
   const anchor=ss("st-hair-prev").closest(".field");
   document.getElementById("st-costume-field")?.remove();

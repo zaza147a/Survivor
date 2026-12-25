@@ -289,6 +289,34 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
       }else if(game.survivorMado==="on")game.fourSlide={key:key.toUpperCase(),until:game.time+3};
     };
   }
+  const crowBar=document.getElementById("solo-crow-controls");
+  if(crowBar){
+    crowBar.replaceChildren();
+    for(const key of ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"]){
+      const skill=survivorUpperData[key],w=game.weapons?.find(w=>w.id===skill.id);
+      if(!w)continue;
+      const row=document.createElement("div"),mode=document.createElement("button"),cast=document.createElement("button");
+      row.style.cssText="display:flex;gap:4px;margin:3px 0";
+      mode.className=cast.className="ro-btn small";cast.style.flex="1";
+      const modes=game.survivorManualCrow??={};
+      function draw(){
+        mode.textContent=modes[key]?"手動":"自動";cast.textContent=skill.name;cast.disabled=!modes[key];
+        mode.setAttribute("aria-label",skill.name+"切換自動或手動");mode.setAttribute("aria-pressed",String(!!modes[key]));
+      }
+      mode.onclick=()=>{modes[key]=!modes[key];delete game.crowOrders?.[key];draw()};
+      cast.onclick=()=>{
+        if(W!==game||game.state!=="playing"||game.player.dead||!modes[key])return;
+        if(w.timer>0||w.casting){cast.textContent=skill.name+" · 冷卻中"}
+        else{
+          (game.crowOrders??={})[key]=game.time+3;
+          cast.textContent=skill.name+" · 待施放";
+        }
+        setTimeout(draw,1000);
+      };
+      draw();row.append(mode,cast);crowBar.append(row);
+    }
+    crowBar.hidden=!crowBar.children.length;
+  }
   const destruct=document.getElementById("solo-destruct");
   if(destruct){
     destruct.hidden=!game.weapons?.some(w=>w.id==="ro_nc_selfdestruction");

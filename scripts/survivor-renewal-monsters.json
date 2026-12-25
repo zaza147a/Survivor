@@ -57979,7 +57979,13 @@
       "ElementLevel": 1,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300240",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58022,7 +58028,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300241",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58114,7 +58126,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300243",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58157,7 +58175,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300555",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58196,7 +58220,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300555",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58235,7 +58265,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300556",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58274,7 +58310,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300556",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58313,7 +58355,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300557",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58352,7 +58400,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300557",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58481,7 +58535,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300559",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58520,7 +58580,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300559",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58559,7 +58625,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Boss",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300560",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {
         "Mvp": true
@@ -58692,7 +58764,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300610",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58776,7 +58854,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300609",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58815,7 +58899,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300614",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58854,7 +58944,13 @@
       "ElementLevel": 3,
       "DamageTaken": 100,
       "Class": "Boss",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300613",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {
         "Mvp": true
@@ -58897,7 +58993,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300610",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -58981,7 +59083,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300609",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
@@ -59020,7 +59128,13 @@
       "ElementLevel": 2,
       "DamageTaken": 100,
       "Class": "Normal",
-      "Drops": [],
+      "Drops": [
+        {
+          "Item": "aegis_300614",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
       "MvpDrops": [],
       "Modes": {},
       "RaceGroups": {},
