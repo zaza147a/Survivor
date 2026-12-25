@@ -2036,3 +2036,72 @@ test("490810 matches the deployed pet, including when a cosmetic is equipped",()
   assert.equal(fx.affinity.magicDamageRace?.all,rate&&activePet!=="mistress"?10:undefined);
  }
 });
+
+test("all 33 sky items and both dancer weapons apply every declared threshold and grade exactly once",()=>{
+ const items=depthItems.filter(t=>t.series==="sky"||[580061,580062].includes(t.id));
+ assert.equal(items.length,35);
+ for(const t of items)for(const [grade,equipmentGrade] of ["","D","C","B","A"].entries())for(let refine=0;refine<=20;refine++){
+  const fx=capsuleGearEffects({level:285},[{slot:t.crown?"weapon":"head_top",inst:{itemId:t.id,refine,equipmentGrade,cards:[]}}],{});
+  const expect=new Map();
+  for(const [path,num,min,kind,n] of t.effects){
+   assert.ok([undefined,"min","refine"].includes(kind),path);
+   let value=0;
+   if(grade>=min){
+    if(!kind)value=num;
+    else if(kind==="min")value=refine>=n?num:0;
+    else for(let threshold=n;threshold<=refine;threshold+=n)value+=num;
+   }
+   expect.set(path,(expect.get(path)||0)+value);
+  }
+  for(const [path,n] of expect){
+   const actual=path.split(".").reduce((o,k)=>o?.[k],fx)??0;
+   assert.equal(actual,n,t.name+" "+equipmentGrade+" +"+refine+" "+path);
+  }
+ }
+});
+test("each sky and dancer weapon requires its own crown and removes the paired bonus on unequip",()=>{
+ const pairs=[
+  [530076,"IG_CROSS_RAIN",35,55],[510199,"ABC_DEFT_STAB",45],[28145,"MT_POWERFUL_SWING",35],
+  [700125,"WH_HAWKRUSH",40],[500134,"HN_NAPALM_VULCAN_STRIKE",35],[550190,"CD_FRAMEN",35],
+  [560086,"SR_TIGERCANNON",40],[540122,"SKE_SKY_MOON",45],[610093,"SHC_SAVAGE_IMPACT",20],
+  [550194,"AG_MYSTERY_ILLUSION",40],[500136,"BO_MAYHEMIC_THORNS",20],[570093,"TR_ROSEBLOSSOM",20],
+  [580093,"TR_ROSEBLOSSOM",20],[630066,"DK_DRAGONIC_BREATH",20],[540125,"EM_TERRA_DRIVE",45],
+  [650062,"SS_RAIDENPOU",45],[830047,"NW_MIDNIGHT_FALLEN",45],
+  [580061,"WM_REVERBERATION",45,93],[580062,"TR_RHYTHMSHOOTING",45,69]
+ ];
+ for(const [id,key,normal,full=normal] of pairs){
+  const head=depthItems.find(t=>t.id===id).crown;
+  for(const crown of [head,head===401058?401059:401058])for(const h of ["A","B"])for(const w of ["A","B"]){
+   const hat={slot:"head_top",inst:{itemId:crown,refine:13,equipmentGrade:h,cards:[]}};
+   const weapon={slot:"weapon",inst:{itemId:id,refine:11,equipmentGrade:w,cards:[]}};
+   const value=(...gear)=>capsuleGearEffects({level:285},gear,{}).extra.skills?.[key]??0;
+   const bonus=crown!==head?0:h==="A"&&w==="A"?full:normal;
+   const solo=value(weapon);
+   for(const pair of [[weapon,hat],[hat,weapon]])assert.equal(value(...pair)-solo-value(hat),bonus,id+" "+crown+" "+h+w);
+   assert.equal(value(weapon),solo);
+  }
+ }
+});
+
+test("element head cards use only their host refine and correct damage channel, including all 16 elemental cards",()=>{
+ const from=(card,refine,job="super_novice")=>capsuleGearEffects({level:285,job},[
+   {slot:card===300933?"shoes":"head_top",inst:{itemId:card===300933?2401:2220,cards:[card],refine}},
+   {slot:"armor",inst:{itemId:2301,cards:[],refine:20}}],{});
+ const elements=["dark","wind","fire","ghost","holy","neutral","earth","water"];
+ for(const [magic,ids] of [[false,[300612,300636,300642,300648,300656,300664,300562,300564]],[true,[300647,300563,300611,300558,300658,300663,300639,300657]]])
+  for(const [i,id] of ids.entries())for(const r of [0,9,10,20]){
+    const t=from(id,r);
+    assert.equal(t.special[magic?"smatk":"patk"],magic?5:7);
+    assert.deepEqual(t.affinity[magic?"magicDamageElement":"damageElement"],{[elements[i]]:(magic?7:12)+(r>=10?8:0)});
+    assert.equal(t.affinity[magic?"damageElement":"magicDamageElement"]?.[elements[i]]??0,0);
+  }
+ for(const [r,n] of [[0,3],[8,3],[9,6],[13,6],[14,10],[20,10]]){
+  const {affinity}=from(300933,r);
+  assert.equal(affinity.damageRace.all,n);
+  assert.equal(affinity.magicDamageRace.all,n);
+ }
+ assert.equal(from(300242,0).extra.hp,1500);
+ assert.equal(from(300242,0).rates.atkRate,10);
+ assert.equal(from(300242,20,"swordsman").extra.hp??0,0);
+ assert.equal(from(300242,20,"swordsman").rates.atkRate??0,0);
+});
