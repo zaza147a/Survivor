@@ -61,7 +61,9 @@ function normalizeExpeditions(value) {
     const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
     const towerItems=Object.fromEntries(["potion","elixir","blessing","dish","deity"]
       .filter(k=>validId(row.towerItems?.[k])).map(k=>[k,row.towerItems[k]]));
-    return [id,{maps,
+    const worldCrow=Object.fromEntries(["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"]
+      .filter(k=>typeof row.worldCrow?.[k]==="boolean").map(k=>[k,row.worldCrow[k]]));
+    return [id,{maps,...(Object.keys(worldCrow).length?{worldCrow}:{}),
       ...([1,2,3].includes(row.worldSpeed)?{worldSpeed:row.worldSpeed}:{}),
       ...(MODES.includes(row.worldMode)?{worldMode:row.worldMode}:{}),
       ...(Object.keys(towerItems).length?{towerItems}:{}),

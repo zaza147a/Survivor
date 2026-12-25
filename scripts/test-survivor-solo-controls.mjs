@@ -85,7 +85,7 @@ test("card and chest settings follow the promotion after reload",t=>{
 test("remember expeditions, converters and retry after reload and import",()=>{
   const key="survivor-solo.automation.v1";
   const maps={sewer:{sourceId:"prt_sewb4",finalId:"golden_thief_bug"}};
-  const expeditions={hero:{stage:"sewer",maps,meal:10,converter:"fire",endow:"ro_pr_aspersio",arrow:"ghost",wind:"water",integration:"wind",fist:"lightning",fragment:"earth",spirit:"high_poison",mado:"on"},other:{stage:"payon",maps:{},converter:"",endow:"off"},third:{stage:"payon",maps:{},converter:"",endow:"enchant_poison"}};
+  const expeditions={hero:{worldCrow:{GC_DARKCROW:true,SHC_FATAL_SHADOW_CROW:false},stage:"sewer",maps,meal:10,converter:"fire",endow:"ro_pr_aspersio",arrow:"ghost",wind:"water",integration:"wind",fist:"lightning",fragment:"earth",spirit:"high_poison",mado:"on"},other:{stage:"payon",maps:{},converter:"",endow:"off"},third:{stage:"payon",maps:{},converter:"",endow:"enchant_poison"}};
   const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify({expeditions,retry:true})});
   const copy=memoryStorage();
   restoreSoloSave(copy,exportSoloSave(storage));

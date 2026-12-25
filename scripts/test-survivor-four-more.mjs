@@ -197,7 +197,7 @@ test("Cart Termination requires Cart Boost and Quick Draw only accepts an active
 });
 
 test("two independent crow controls queue only manual ready skills",()=>{
- const source=read("survivor-solo-runtime.js"),start=source.indexOf("function survivorBindCrowControls(");
+ const source=read("survivor-solo-runtime.js"),start=source.indexOf("function survivorCrowKeys(");
  const survivorUpperData=JSON.parse(read("survivor-upper.json"));
  const keys=["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"];
  const game={time:10,state:"playing",player:{},weapons:keys.map(k=>({id:survivorUpperData[k].id,timer:0}))};

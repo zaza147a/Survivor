@@ -301,6 +301,17 @@ function worldSetup(game,c,begin,cancel,room){
   }
   const speed=choice("倍速","solo-speed",settings.worldSpeed??room.speed);
   const mode=choice("掛機","solo-movement",settings.worldMode??game.towerRun.mode);
+  const crowChoices=new Map();
+  for(const key of survivorCrowKeys(game)){
+    const name=survivorUpperData[key].name;
+    const wrap=coffeeElement("label",name),select=document.createElement("select");
+    select.id="world-"+key;
+    select.setAttribute("aria-label",name+"施放方式");
+    select.add(new Option("自動施放","auto"));
+    select.add(new Option("手動施放","manual"));
+    select.value=settings.worldCrow?.[key]?"manual":"auto";
+    wrap.append(select);panel.append(wrap);crowChoices.set(key,select);
+  }
   survivorRestoreAttackElements(game,settings);
   for(const kind of ["wind","converter","arrow","spirit","integration","shape","mado","fist","fragment","crest","enemyCrest"]){
     const select=document.createElement("select");
@@ -313,7 +324,10 @@ function worldSetup(game,c,begin,cancel,room){
   panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,
     coffeeButton("開始挑戰 · 01:00",()=>{
       room.speed=Number(speed.value);game.towerRun.mode=mode.value;
-      survivorRememberExpedition(c.id,{worldSpeed:room.speed,worldMode:mode.value});
+      const worldCrow={...settings.worldCrow};
+      for(const [key,select] of crowChoices)worldCrow[key]=select.value==="manual";
+      game.survivorManualCrow={...worldCrow};
+      survivorRememberExpedition(c.id,{worldSpeed:room.speed,worldMode:mode.value,worldCrow});
       started=true;panel.close();begin(null,power.checked,false);
     }),
     coffeeButton("返回主城",()=>panel.close()));
@@ -414,7 +428,8 @@ function towerControls(room,run,finish){
   panel.classList.remove("party-cards");
   panel.classList.add("tower-controls");
   const game=room.game;
-  if(game)survivorBindCrowControls(game,()=>coffeeTraining===room&&!room.paused&&run.intermission==null);
+  if(game)survivorBindCrowControls(game,()=>coffeeTraining===room&&!room.paused&&run.intermission==null,
+    run.world?(key,manual)=>survivorRememberExpedition(room.id,{worldCrow:{...survivorExpeditionSettings(room.id).worldCrow,[key]:manual}}):null);
   panel.hidden=false;
   speed.value=String(room.speed);
   mode.value=run.mode;

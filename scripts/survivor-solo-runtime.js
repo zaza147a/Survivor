@@ -251,11 +251,14 @@ function survivorBackslide(game){
   }
   return false;
 }
-function survivorBindCrowControls(game,active=()=>W===game){
+function survivorCrowKeys(game){
+  return ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"].filter(key=>game.weapons?.some(w=>w.id===survivorUpperData[key].id));
+}
+function survivorBindCrowControls(game,active=()=>W===game,remember=null){
   const crowBar=document.getElementById("solo-crow-controls");
   if(crowBar){
     crowBar.replaceChildren();
-    for(const key of ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"]){
+    for(const key of survivorCrowKeys(game)){
       const skill=survivorUpperData[key],w=game.weapons?.find(w=>w.id===skill.id);
       if(!w)continue;
       const row=document.createElement("div"),mode=document.createElement("button"),cast=document.createElement("button");
@@ -266,7 +269,7 @@ function survivorBindCrowControls(game,active=()=>W===game){
         mode.textContent=modes[key]?"手動":"自動";cast.textContent=skill.name;cast.disabled=!modes[key];
         mode.setAttribute("aria-label",skill.name+"切換自動或手動");mode.setAttribute("aria-pressed",String(!!modes[key]));
       }
-      mode.onclick=()=>{modes[key]=!modes[key];delete game.crowOrders?.[key];draw()};
+      mode.onclick=()=>{modes[key]=!modes[key];delete game.crowOrders?.[key];remember?.(key,modes[key]);draw()};
       cast.onclick=()=>{
         if(!active()||game.state!=="playing"||game.player.dead||!modes[key])return;
         if(w.timer>0||w.casting){cast.textContent=skill.name+" · 冷卻中"}

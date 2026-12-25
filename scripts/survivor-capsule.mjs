@@ -2416,7 +2416,10 @@ function capsuleTown(initial="draw"){
   #mvp-machine .snow-banner strong{font-size:20px}
   #mvp-machine .snow-banner b{color:#963b2c}
   #mvp-machine .snow-options,#mvp-machine .snow-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr));gap:8px;margin:12px 0}
+  #mvp-machine .snow-options button{font-weight:600}
   #mvp-machine .snow-options button[aria-pressed=true]{background:#30599f;color:white}
+  #mvp-machine .snow-options button[aria-pressed=true]:hover{background:#244982}
+  #mvp-machine .snow-options button small{color:inherit;font-size:14px;font-weight:500}
   #mvp-machine [data-page=christmas] small{display:block;margin-top:4px}
   #mvp-machine .snow-results button{display:flex;align-items:center;text-align:left;gap:8px;overflow-wrap:anywhere}
   #mvp-machine .snow-results button:disabled{opacity:1;color:#526589;background:#f9fbff;cursor:default}
