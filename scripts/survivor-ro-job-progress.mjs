@@ -1,8 +1,9 @@
 import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
-export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice"]);
+export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice","summoner"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  soul_linker:["soul_reaper","soul_ascetic"],summoner:["summoner","spirit_handler"],
   bard:["minstrel","troubadour"],sage:["sorcerer","elemental_master"],
   blacksmith:["mechanic","meister"],gunslinger:["rebellion","night_watch"],
   dancer:["wanderer","trouvere"],super_novice:["super_novice_e","hyper_novice"],
@@ -26,16 +27,16 @@ export const upperNames={
   genetic:"基因學者",biolo:"生命締造者",
   rune_knight:"盧恩騎士",dragon_knight:"盧恩龍爵",royal_guard:"皇家禁衛隊",imperial_guard:"帝國聖衛軍",
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
-  shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
+  soul_reaper:"獵靈士",soul_ascetic:"契靈士",summoner:"召喚師",spirit_handler:"魂靈師",shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
 };
-function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja"||c.job==="gunslinger")}
+function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja"||c.job==="gunslinger"||c.job==="soul_linker"||c.job==="summoner")}
 function routeOf(c){return c.job==="ninja"&&c.look?.gender==="f"?"ninja_f":c.job}
 export function upperPromotion(c){
   const route=upperRoutes[routeOf(c)];
   if(!route||!(expansion(c)||c.emperor&&c.job==="star_gladiator"||advancedActive(c)&&c.job===c.rebirthJob))return null;
-  const current=c.upperJob??(c.emperor?"star_emperor":null);
+  const current=c.upperJob??(c.emperor?"star_emperor":c.job==="summoner"?"summoner":null);
   if(current&&current!==route[0])return null;
-  const [base,job,target]=current?[200,70,route[1]]:[99,c.job==="super_novice"?99:70,route[0]];
+  const [base,job,target]=current?[200,c.job==="summoner"?60:70,route[1]]:[99,c.job==="super_novice"?99:c.job==="soul_linker"?50:70,route[0]];
   return {base,job,target,ready:c.level>=base&&c.jobLevel>=job};
 }
 export function promoteUpper(c,target){
@@ -381,5 +382,5 @@ export function tierLevels(row,levels){
   if(!row?.upperJob)return;
   levels[row.upperJob]=row.level;
   const pair=Object.values(upperRoutes).find(pair=>pair[1]===row.upperJob);
-  if(pair&&pair[0]!=="star_emperor")levels[pair[0]]=70;
+  if(pair&&pair[0]!=="star_emperor"&&pair[0]!=="summoner")levels[pair[0]]=70;
 }

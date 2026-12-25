@@ -14,7 +14,27 @@ const upperFuture285={
 const upperWeaponKinds={Musical:"악기",Whip:"채찍","1hAxe":"도끼","2hAxe":"양손도끼",Revolver:"권총",Grenade:"그레네이드건",Rifle:"라이플",Shotgun:"샷건",Gatling:"개틀링건"};
 const elementalBolts=["EM_BURNING_FLAME","EM_FROZEN_HAIL","EM_STORM_RISE","EM_TERRA_BURST","EM_VENOM_BOMBARD"];
 const spiritElements=["fire","water","wind","earth","poison"];
+// kROM skill rows (2026-12-25), with trait coefficients from db/re.
+const spiritCommunion={
+ SH_CHUL_HO_SONIC_CLAW:[1400,3000,50,100],SH_HOWLING_OF_CHUL_HO:[700,1150,50,100],
+ SH_HOGOGONG_STRIKE:[250,350,10,20],SH_HYUN_ROK_CANNON:[1450,2700,50,75],SH_HYUN_ROKS_BREEZE:[750,950,20,40]
+};
+const spiritResonance={SH_CHUL_HO_SONIC_CLAW:50,SH_HOWLING_OF_CHUL_HO:30,SH_HOGOGONG_STRIKE:60,SH_CHUL_HO_BATTERING:50,
+ SH_HYUN_ROKS_BREEZE:50,SH_HYUN_ROK_CANNON:30,SH_HYUN_ROK_SPIRIT_POWER:60};
+const directionTalismans=["SOA_TALISMAN_OF_BLUE_DRAGON","SOA_TALISMAN_OF_WHITE_TIGER","SOA_TALISMAN_OF_RED_PHOENIX","SOA_TALISMAN_OF_BLACK_TORTOISE"];
+const directionEnhanced=[[1250,3500],[1000,1600],[2250,2650],[2300,2100]];
 const upperAttack={
+ SOA_EXORCISM_OF_MALICIOUS_SOUL:[0,150,1],
+ SOA_FIELD_OF_KIRIN:upperFuture285.SOA_FIELD_OF_KIRIN,
+ SU_BITE:[200,0],SU_SCRATCH:[50,50],SU_PICKYPECK:[200,100],SU_SCAROFTAROU:[0,100],SU_LUNATICCARROTBEAT:[200,100],
+ SU_CN_METEOR:[200,100],SU_SV_STEMSPEAR:[700,0],SU_SVG_SPIRIT:[250,150],
+ SP_SHA:[0,5],SP_SPA:[500,250],SP_SWHOO:[1500,200],SP_CURSEEXPLOSION:[400,100],
+ SOA_TALISMAN_OF_SOUL_STEALING:[500,1250,3],SOA_TALISMAN_OF_BLUE_DRAGON:[1250,2650,5],
+ SOA_TALISMAN_OF_WHITE_TIGER:[600,1200,5],SOA_TALISMAN_OF_RED_PHOENIX:[1650,2150,5],
+ SOA_TALISMAN_OF_BLACK_TORTOISE:[2150,1600,5],SOA_TALISMAN_OF_FOUR_BEARING_GOD:[50,250,5],
+ SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS:[500,2000,5],
+ SH_CHUL_HO_BATTERING:[550,250,5],SH_CHUL_HO_SONIC_CLAW:[1450,2650,5],SH_HOGOGONG_STRIKE:[180,200,5],
+ SH_HOWLING_OF_CHUL_HO:[600,1050,5],SH_HYUN_ROK_CANNON:[1450,2250,5],SH_HYUN_ROK_SPIRIT_POWER:[350,200,5],SH_HYUN_ROKS_BREEZE:[650,750,5],
  GS_DISARM:[100, 0],
  WS_CARTTERMINATION:[0, 0],
  RL_AM_BLAST:[3500, 300],
@@ -134,6 +154,12 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ SP_SOULDIVISION:"限 PvP 或攻城戰",SP_SOULEXPLOSION:"限 PvP 或攻城戰",
+ SP_KAUTE:"回復 SP，單人模式無 SP",SP_SOULREVOLVE:"將靈魂轉為 SP，單人模式無 SP",
+ SH_KI_SUL_RAMPAGE:"僅回復其他隊員的 AP，單人模式無有效目標",
+ SU_BASIC_SKILL:"基本操作已直接開放",
+ SU_HIDE:"躲藏與敵方偵測尚未開放",SU_LOPE:"指定落點跳躍尚未開放",
+ SU_POWEROFFLOCK:"恐懼與冰凍的持續時間及成功率待核對，尚未開放",
  SO_EL_CONTROL:"精靈由場內選單切換或解除，沒有實體可切換攻守模式",
  SO_EL_ACTION:"沒有精靈實體可指揮攻擊",
  SO_EL_ANALYSIS:"未開放元素礦石分解與合成",
@@ -227,7 +253,27 @@ function upperRangedBonus(ext){
  const x=ext?.upper;
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
+// kROM 2596–2599. Only the first equipped soul may take effect.
 const upperBuff={
+ SU_HISS:{catHiss:1},SU_GROOMING:{catGroom:1},SU_PURRING:{catGroom:1},
+ SU_FRESHSHRIMP:{freshShrimp:1},SU_SHRIMPARTY:{shrimpParty:1},SU_SPIRITOFSEA:{seaSpirit:1},
+ SP_SOULUNITY:{soulUnity:1},
+ SU_SPIRITOFLAND:{landSpirit:1},SU_SOULATTACK:{soulAttack:1},SU_TUNAPARTY:{},SU_STOOP:{stoop:1},SU_SPIRITOFLIFE:{animalSpirit:1},SU_POWEROFSEA:{seaPower:1},SU_MEOWMEOW:{chattering:1},
+ SOA_TALISMAN_OF_PROTECTION:{protectionCharmRank:1},SOA_TOTEM_OF_TUTELARY:{},
+ SP_SOULGOLEM:{golemSoul:1},SP_SOULSHADOW:{shadowSoul:1},SP_SOULFALCON:{falconSoul:1},SP_SOULFAIRY:{fairySoul:1},
+ SU_ARCLOUSEDASH:{arclouse:1},SU_BUNCHOFSHRIMP:{shrimp:1},SU_CHATTERING:{chattering:1},SU_TUNABELLY:{},
+ SP_SOULENERGY:{soulCapacity:3},SP_SOULCOLLECT:{soulCollect:1},SP_SOULREAPER:{soulHarvest:1},
+ SOA_SOUL_GATHERING:{},SH_COMMUNE_WITH_KI_SUL:{turtleLink:1},SH_KI_SUL_WATER_SPRAYING:{},
+ SH_BLESSING_OF_MYSTICAL_CREATURES:{spiritMagic:10,spiritPhysical:10},SH_COLORS_OF_HYUN_ROK:{deerColor:1},
+ SU_SPRITEMABLE:{doramHealth:1000},SU_POWEROFLAND:{int:20},SU_POWEROFLIFE:{doramLife:20},
+ SOA_TALISMAN_MASTERY:{spiritMagic:1},SOA_SOUL_MASTERY:{spiritSpl:1},
+ SOA_TALISMAN_OF_MAGICIAN:{spiritMagic:2},SOA_TALISMAN_OF_WARRIOR:{spiritPhysical:2},
+ SOA_TALISMAN_OF_FIVE_ELEMENTS:{fiveElements:4},SOA_SOUL_OF_HEAVEN_AND_EARTH:{spiritEarth:1},
+ SH_COMMUNE_WITH_CHUL_HO:{tigerLink:1},SH_COMMUNE_WITH_HYUN_ROK:{deerLink:1},
+ SH_MYSTICAL_CREATURE_MASTERY:{spiritMagic:1,spiritPhysical:1},
+ SH_KI_SUL_AND_CHUL_HO:{tigerResonance:1},SH_KI_SUL_AND_HYUN_ROK:{deerResonance:1},
+ SH_TEMPORARY_COMMUNION:{spiritHeal:3,spiritMagic:3,spiritPhysical:3,tigerLink:1,deerLink:1},
+ SH_MARINE_FESTIVAL_OF_KI_SUL:{turtlePhysical:2},SH_SANDY_FESTIVAL_OF_KI_SUL:{turtleMagic:2},
  PF_MEMORIZE:{},
  PF_FOGWALL:{},
  SO_FIREWALK:{fireWalk:1},
@@ -299,6 +345,8 @@ const upperBuff={
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
 };
 const upperControl={
+ SU_NYANGGRASS:{mark:true},SU_CN_POWDERING:{},SU_SV_ROOTTWIST:{root:true},
+ SP_SOULCURSE:{mark:true},
  MI_HARMONIZE:{},
  PF_MINDBREAKER:{},
  PF_SPIDERWEB:{},
@@ -330,6 +378,57 @@ const upperLabels={defenseDevice:"啟動防禦裝置",doubleBolt:"雙倍投擲",
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
  root:"定身，魔物無 SP，技能等級",venom:"目標毒屬性耐性降低（百分點）",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"進場防護罩耐久比例%"};
 function upperEffectText(k,r){
+ const description={
+  SU_HISS:"完全迴避 +50，移動延遲 −50%",
+  SU_GROOMING:"FLEE +100，與咕嚕咕嚕不疊加。異常解除尚未開放",
+  SU_PURRING:"FLEE +100，與舔毛不疊加。異常解除尚未開放",
+  SU_FRESHSHRIMP:"每 "+(11-r)+" 秒回復 HP，依基礎魔攻、武器魔攻與海洋系技能計算",
+  SU_SHRIMPARTY:"依已學活蝦等級回復自身，與活蝦不疊加。單人無 SP",
+  SU_SPIRITOFSEA:"活蝦治療、鮪魚派對護盾加倍",
+  SP_SOULUNITY:"每 3 秒回復 "+150*r+" HP",
+  SU_STOOP:"受到傷害 −90%。單人模式常駐，擊退解除尚未支援",
+  SU_SPIRITOFLIFE:"小雞啄擊、白鼠創傷、瘋兔胡蘿蔔重擊與野豬之魂依剩餘 HP 比例增傷，滿血 +100%",
+  SU_SPIRITOFLAND:"喵喵草、獼猴桃根莖纏繞施放後 3 秒 MATK +Base 等級。其他植物招式連動尚未開放",
+  SU_SOULATTACK:"普攻改為遠距離物理攻擊，射程增加 14 格",
+  SU_NYANGGRASS:"區域內魔物 DEF、MDEF 減半，離開立即解除",
+  SU_CN_POWDERING:"區域內一般魔物武器攻擊、魔法攻擊減半，移動延遲 +"+25*r+"%。自然回復與材料消耗尚未開放",
+  SU_SV_ROOTTWIST:"束縛單一非首領目標，32 格內每秒 100 點無屬性傷害",
+  SU_POWEROFSEA:"MHP +1000、治療量 +10%，海鮮系四招合計 20 點再加 MHP 3000、治療量 20%",
+  SU_MEOWMEOW:"ATK、MATK +100，與喵喵不休不重複，移動延遲 −50%",
+  SU_TUNAPARTY:"30 秒內最多吸收最大 HP 的 "+10*r+"% 傷害，耗盡後依冷卻補盾",
+  SOA_TALISMAN_OF_PROTECTION:"每 3 秒回復 HP，基礎 "+500*r+" + 符咒研究每級 "+50*r+"，另計等級、INT 和 CRT",
+  SOA_TOTEM_OF_TUTELARY:"每 2 秒回復範圍內的 HP，基礎 "+(500+500*r)+" + 符咒研究每級 "+50*r+"，另計等級和 CRT",
+  SP_SOULGOLEM:"靈魂擇一，依裝配順序。DEF +"+60*r+"、MDEF +"+(15+5*r),
+  SP_SOULSHADOW:"靈魂擇一，依裝配順序。CRI +"+(10+2*r)+"、ASPD +"+Math.ceil(r/2),
+  SP_SOULFALCON:"靈魂擇一，依裝配順序。ATK +"+10*r+"、HIT +"+[0,10,10,13,13,15][r],
+  SP_SOULFAIRY:"靈魂擇一，依裝配順序。MATK +"+10*r+"、變動詠唱 −"+[0,5,5,7,7,10][r]+"%",
+  SU_ARCLOUSEDASH:"AGI +"+(15+5*r)+"、遠距離物理傷害 +10%，移動延遲 −25%",
+  SU_CHATTERING:"ATK、MATK +100，移動延遲 −50%",
+  SU_BUNCHOFSHRIMP:"ATK、MATK +10%。瞬間治療尚未開放",
+  SU_TUNABELLY:"生命低於 70% 時回復最大 HP 的 "+(20*r-10)+"%",
+  SU_SPRITEMABLE:"MHP +1000",SU_POWEROFLAND:"INT +20，分支 20 點效果尚未開放",SU_POWEROFLIFE:"HIT、FLEE、CRI +20，分支 20 點效果尚未開放",
+  SP_SOULENERGY:"靈魂能量上限 "+(5+3*r)+" 顆",
+  SP_SOULCOLLECT:"每 "+(70-10*r)+" 秒獲得 1 顆靈魂能量",
+  SP_SOULREAPER:"攻擊時有 "+(10+5*r)+"% 機率取得 1 顆靈魂能量",
+  SP_SOULCURSE:"消耗 3 顆靈魂能量，"+20*r+"% 機率施加詛咒 20 秒，暗屬性抗性降低 100%（首領 20%）。",
+  SOA_SOUL_GATHERING:"靈魂蓄積時補滿能量。冷卻 "+(6-r)+" 秒。",
+  SH_COMMUNE_WITH_KI_SUL:"強化神龜灑水砲的回復量。",
+  SH_KI_SUL_WATER_SPRAYING:"生命低於 70% 時回復自身 HP。基礎 "+500*r+"，交流時 "+750*r+"，另計靈物理解、INT、CRT 及等級。",
+  SH_BLESSING_OF_MYSTICAL_CREATURES:"P.ATK、S.MATK +"+10*r,
+  SH_COLORS_OF_HYUN_ROK:"貓薄荷隕石、玄鹿葉風、玄鹿砲與玄鹿靈力發揮："+["水","風","地","火","暗","聖","解除"][r-1]+(r===7?"":"屬性"),
+  SOA_TALISMAN_MASTERY:"S.MATK +"+r+"，提升符咒倍率",SOA_SOUL_MASTERY:"SPL +"+r+"，提升引魂技能倍率",
+  SOA_TALISMAN_OF_MAGICIAN:"S.MATK +"+2*r,SOA_TALISMAN_OF_WARRIOR:"P.ATK +"+2*r,
+  SOA_TALISMAN_OF_FIVE_ELEMENTS:"裝備武器時，對水風地火無屬性敵人物魔傷害 +"+4*r+"%。不消耗渡靈符。",
+  SOA_SOUL_OF_HEAVEN_AND_EARTH:"近距、遠距物傷及全屬性魔傷 +"+(5+2*r)+"%",
+  SH_MYSTICAL_CREATURE_MASTERY:"P.ATK、S.MATK +"+r+"，提升靈物技能倍率",
+  SH_COMMUNE_WITH_CHUL_HO:"鐵虎空心爪、鐵虎咆哮及虎高空亂打改用交流倍率",
+  SH_COMMUNE_WITH_HYUN_ROK:"玄鹿葉風與玄鹿砲改用交流倍率",
+  SH_KI_SUL_AND_CHUL_HO:"鐵虎空心爪、鐵虎亂舞 +50%，鐵虎咆哮 +30%，虎高空亂打 +60%",
+  SH_KI_SUL_AND_HYUN_ROK:"玄鹿葉風 +50%，玄鹿砲 +30%，玄鹿靈力發揮 +60%",
+  SH_TEMPORARY_COMMUNION:"開啟鐵虎與玄鹿交流，P.ATK、S.MATK、H.PLUS +"+3*r+"。",
+  SH_MARINE_FESTIVAL_OF_KI_SUL:"POW、CRT、CON +"+2*r,SH_SANDY_FESTIVAL_OF_KI_SUL:"SPL、WIS、STA +"+2*r
+ }[k];
+ if(description)return description;
  if(k==="BO_RESEARCHREPORT")return "強化強酸禁地、爆炸炸藥、混亂的荊棘與星塵炸裂。爆炸炸藥從 3 段增至 5 段，混亂的荊棘從 3 段增至 4 段";
  if(upperSizes[k])return ({DK_TWOHANDDEF:"雙手劍、雙手矛或雙手斧減傷",ABC_DAGGER_AND_BOW_M:"短劍或弓物理增傷",ABC_MAGIC_SWORD_M:"短劍或單手劍魔法增傷"})[k]+"（小／中／大）"+upperSizes[k][r-1].join("%／")+"%";
  const element=upperControl[k]?.element;
@@ -422,7 +521,7 @@ function survivorRegisterUpper(){
   const kind=upperPrerequisites[key]?"highUtility":key==="SHC_DANCING_KNIFE"?"highSupport":attack?"attack":passive?"upperPassive":"highSupport";
   const ranged=row.kro?!!row.ranged:!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
   const icon=key.toLowerCase();
-  const area=windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
+  const area=key==="SU_NYANGGRASS"?[2,2,3,3,4]:key==="SU_CN_POWDERING"?[1,1,2,2,3]:windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
   survivorRenewal[id]={...row,upper:true,rank:max,kind,area,ranged,control,
     ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
   if(attack&&!row.magic)survivorWeaponAttackKeys.add(key);
@@ -493,6 +592,8 @@ function survivorUpperDescription(s,r){
   SKE_SEVENTH_KICK:"需天機合一。衛星持續 10 秒，累積 7 次後下一擊強化為 "+7770*(r+1)+"%。",
   HN_HIGH_MAGNUM_BREAK:"自學策略每級 +15%。突破極限期間傷害 +100%。",HN_WIND_CUTTER_TURBO:"自學策略每級 +15%。突破極限期間傷害 +120%。"
  };
+ if(s.key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")return "消耗全部靈魂能量，每顆 MATK "+150*r+"%，詛咒目標 "+250*r+"%，另計引魂術研究 × 2、SPL 與 Base Lv。";
+ if(s.key==="SOA_FIELD_OF_KIRIN")return "需北方或四方五行的保佑。自身周圍 9×9 格，MATK "+(850+1550*r)+"% × 3，四方五行時 "+(850+1950*r)+"% × 3。每段另加符咒研究等級 × 100%，依 Base Lv 與 SPL 增傷。預設無屬性，跟隨溫暖的風。不消耗渡靈符。";
  if(s.kro||special[s.key]){
   const p=upperAttack[s.key],a=survivorRenewalValue(s.area,r);
   const text=special[s.key]??(s.key==="WH_FRAGMENT_BOLT"?"可暴擊。":"需強化陷阱準備，高階陷阱每級 +50%。");
@@ -813,6 +914,11 @@ function cardinalHeal(g,k,r){
 }
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
+ if(["SP_SOULGOLEM","SP_SOULSHADOW","SP_SOULFALCON","SP_SOULFAIRY"].includes(s.key)){
+  if(x.selectedSoul)return;
+  x.selectedSoul=s.key;
+ }
+ if(s.key==="SU_ARCLOUSEDASH")stats.agi+=15+5*r;
  for(const [key,value] of Object.entries(upperBuff[s.key])){
   const n=key==="aimCount"?10:Array.isArray(value)?value[r]:value*r;
   x[key]=key==="assumptio"?Math.max(x[key]??0,n):(x[key]??0)+n;
@@ -831,6 +937,12 @@ function survivorUpperApply(stats,s,r){
    stats.dex+=100;
    ext.renewalLoadout={...ctx,skillWeapons:{...sw,cooldowns:cd}};
   }
+  if(key==="seaPower"){
+   const ranks=ext.renewalLoadout?.upperRanks??{};
+   const full=["SU_TUNABELLY","SU_TUNAPARTY","SU_BUNCHOFSHRIMP","SU_FRESHSHRIMP"].reduce((sum,k)=>sum+(ranks[upperId(k)]??0),0)>=20;
+   survivorModifyHp(stats,hp=>hp+(full?4000:1000));x.seaHeal=full?.3:.1;
+  }
+  if(key==="doramHealth")survivorModifyHp(stats,hp=>hp+n);
   if(key==="int")stats.int+=n;
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
   if(key==="inspiration"){
@@ -844,12 +956,42 @@ function survivorUpperDerived(stats,ctx){
  if(x?.venomIgnition)d.hit+=50+20*x.venomIgnition;
  if(ext.sight)d.hit+=Math.floor(d.hit*.03*ext.sight);
  if(!x)return;
+ if(x.catGroom)d.flee+=100;
+ if(x.catHiss)d.perfectFleeTenths+=500;
+ if(x.chattering||x.catHiss)stats.speedMult*=2;
+ else if(x.arclouse)stats.speedMult/=.75;
+ if(x.doramLife){d.hit+=x.doramLife;d.flee+=x.doramLife}
+ if(x.golemSoul){d.hardDef+=60*x.golemSoul;d.hardMdef+=15+5*x.golemSoul}
+ if(x.falconSoul)d.hit+=[0,10,10,13,13,15][x.falconSoul];
+ const extraCrit=10*((x.doramLife??0)+(x.shadowSoul?10+2*x.shadowSoul:0));
+ if(extraCrit){d.criticalTenths+=extraCrit;ext.additionalCri=(ext.additionalCri??0)+extraCrit}
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
  const pfi=x.pfi&&["Revolver","Rifle","Shotgun","Gatling","Grenade"].includes(w)?x.pfi+2:0;
  const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
- ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ const values=ext.spiritBaseValues??=ctx.traitValues??{};
+ const traitValues={...values};
+ for(const name of ["POW","CRT","CON"])traitValues[name]=(values[name]??0)+(x.turtlePhysical??0);
+ for(const name of ["SPL","WIS","STA"])traitValues[name]=(values[name]??0)+(x.turtleMagic??0);
+ traitValues.SPL+=x.spiritSpl??0;
+ ext.renewalLoadout={...ctx,traitValues,traits:{...traits,patk:(traits.patk??0)+(x.spiritPhysical??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
+  smatk:(traits.smatk??0)+(x.spiritMagic??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ const spiritLoad=ext.renewalLoadout;
+ if(x.turtlePhysical||x.turtleMagic||x.spiritSpl){
+  const before=traitBonuses(null,values),after=traitBonuses(null,traitValues);
+  for(const key of Object.keys(after))spiritLoad.traits[key]=(spiritLoad.traits[key]??0)+after[key]-before[key];
+ }
+ if(x.arclouse||x.shrimp){
+  const rates=spiritLoad.damageRates={...spiritLoad.damageRates};
+  if(x.arclouse)rates.rangedDamage=(rates.rangedDamage??0)+10;
+  if(x.shrimp)for(const key of ["atkRate","matkRate"])rates[key]=(rates[key]??0)+10;
+ }
+ if(x.seaHeal)spiritLoad.castHeal={...ctx.castHeal,healRate:(ctx.castHeal?.healRate??1)+x.seaHeal};
+ if(x.spiritHeal)spiritLoad.traits.hplus=(traits.hplus??0)+x.spiritHeal;
+ if(x.spiritEarth){
+  const rate=5+2*x.spiritEarth,rates=spiritLoad.damageRates??{};
+  spiritLoad.damageRates={...rates,meleeDamage:(rates.meleeDamage??0)+rate,rangedDamage:(rates.rangedDamage??0)+rate};
+ }
  // Pinned Renewal status.cpp SC_SWINGDANCE, SC_SYMPHONYOFLOVER, SC_MOONLITSERENADE.
  const lesson=x.lesson??0,job=ctx.jobLevel??1;
  if(x.hiddenCard){const load=ext.renewalLoadout;load.damageRates={...load.damageRates,rangedDamage:(load.damageRates?.rangedDamage??0)+10*x.hiddenCard}}
@@ -876,9 +1018,13 @@ function survivorUpperDerived(stats,ctx){
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
  if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
- if(x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
+ if(x.spiritEarth||x.fiveElements||x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
+  if(x.spiritEarth)boost("magicAttackElement","all",5+2*x.spiritEarth);
+  if(x.fiveElements&&ctx.mainWeapon)for(const element of ["water","wind","earth","fire","neutral"]){
+   boost("damageElement",element,x.fiveElements);boost("magicDamageElement",element,x.fiveElements);
+  }
   if(x.mystic)for(const race of ["fish","demihuman"]){boost("damageRace",race,50);boost("magicDamageRace",race,50)}
   if(x.magicBook&&w==="Book")for(const element of spiritElements)boost("magicDamageElement",element,x.magicBook);
   if(x.fidus||x.basilica)boost("magicAttackElement","holy",Math.floor((x.fidus??0)*1.5)+3*(x.basilica??0));
@@ -899,6 +1045,9 @@ function survivorUpperDerived(stats,ctx){
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
  ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ if(x.chattering){ext.upperMatk+=100;ext.renewalConditional.baseAtk+=100}
+ if(x.fairySoul)ext.upperMatk+=10*x.fairySoul;
+ if(x.falconSoul)ext.renewalConditional.baseAtk+=10*x.falconSoul;
  if(x.striking)ext.renewalConditional.baseAtk+=20*x.striking*(survivorOriginalEquipment[ctx.mainWeapon?.itemId]?.WeaponLevel??0);
  if(x.pAlter)ext.renewalConditional.baseAtk+=100;
  if(x.crest==="fire3")ext.upperMatk+=50;
@@ -922,7 +1071,29 @@ const faithChapters=["IQ_FIRST_FAITH_POWER","IQ_JUDGE","IQ_THIRD_EXOR_FLAME"];
 const chapterSkills={IQ_SECOND_FAITH:faithChapters,IQ_THIRD_PUNISH:faithChapters,
  IQ_SECOND_JUDGEMENT:faithChapters.slice(1),IQ_THIRD_CONSECRATION:faithChapters.slice(1),
  IQ_SECOND_FLAME:faithChapters.slice(2),IQ_THIRD_FLAME_BOMB:faithChapters.slice(2)};
+function upperSpiritEnergy(g){
+ const x=g.stats.ext?.upper,cap=5+(x?.soulCapacity??0),period=70-10*(x?.soulCollect??0);
+ const pool=g.spiritEnergy??={count:0,at:0};
+ if(x?.soulCollect){
+  const ticks=Math.floor((g.time-pool.at)/period);
+  if(ticks>0){pool.count=Math.min(cap,pool.count+ticks);pool.at+=period*ticks}
+ }
+ return pool;
+}
+function upperSpiritCost(k,r){
+ if(k==="SP_SHA")return 1;
+ if(k==="SP_SPA")return r===10?0:1;
+ if(k==="SP_SWHOO")return r===10?1:2;
+ return k==="SP_SOULCURSE"?3:0;
+}
 function survivorUpperReady(g,s,r){
+ if(s.key==="SOA_SOUL_GATHERING")return !!g.stats.ext?.upper?.soulCollect&&upperSpiritEnergy(g).count<5+(g.stats.ext.upper.soulCapacity??0);
+ if(s.key==="SU_TUNAPARTY")return !(g.tunaShield?.hp>0&&g.tunaShield.until>g.time);
+ if(s.key==="SOA_TOTEM_OF_TUTELARY")return survivorNeedsHealing(g)&&!(g.spiritTotem?.until>g.time);
+ if(s.key==="SU_TUNABELLY"||s.key==="SH_KI_SUL_WATER_SPRAYING")return survivorNeedsHealing(g);
+ const need=upperSpiritCost(s.key,r);
+ if((need||s.key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")&&upperSpiritEnergy(g).count<(need||1))return false;
+ if(["SOA_FIELD_OF_KIRIN","SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS"].includes(s.key)&&!upperStacks(g,"directionsCircle")&&!upperStacks(g,"northBlessing"))return false;
  const key=s.key;
  if(s.mado&&g.survivorMado!=="on"&&!["NC_ACCELERATION","NC_HOVERING","NC_SHAPESHIFT","NC_NEUTRALBARRIER"].includes(key))return false;
  if((key==="MT_RUSH_STRIKE"||key==="MT_POWERFUL_SWING")&&g.survivorMado==="on")return false;
@@ -1060,6 +1231,7 @@ function survivorUpperAim(g,w,s){
    (!upperDashKeys.has(s.key)||survivorDashLanding(g,e,reach,s.key==="SS_SHIMIRU"))&&
    (!s.key.endsWith("_INSIGNIA")||fourEnemyCrest(g,e)!==g.survivorEnemyCrest)&&
    (s.key!=="RL_B_TRAP"||!fourRank(g,e,s.key))&&
+   (s.key!=="SU_SV_ROOTTWIST"||doramRootAllowed(e))&&
    (s.key!=="PF_MINDBREAKER"||survivorOriginalMonster(e)?.Race!=="Undead"&&survivorOriginalMonster(e)?.Element!=="Undead")&&
    (s.key!=="AB_SILENTIUM"||survivorLexDivinaTarget(g,e))&&
    (s.key!=="RL_C_MARKER"||!(e.upperEffects?.RL_C_MARKER?.until>g.time))&&
@@ -1070,9 +1242,14 @@ function survivorUpperAim(g,w,s){
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&!survivorEnemyStatusImmune(e)));
  return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
 }
+function doramRootAllowed(e){
+ return !e.def?.boss&&!e.def?.t3&&survivorOriginalMonster(e)?.Class!=="Boss"&&!survivorEnemyStatusImmune(e);
+}
 function upperDebuff(g,e,key,r,duration){
+ if(key==="SU_SV_ROOTTWIST"&&!doramRootAllowed(e))return false;
  const data=upperControl[key];
  if(survivorEnemyStatusImmune(e)&&!data.mark)return false;
+ if(key==="SP_SOULCURSE"&&ge()>=.2*r)return true;
  if(key==="NC_ANALYZE"&&ge()>=.3+.12*r||key==="PF_MINDBREAKER"&&ge()>=.55+.05*r)return true;
  if(key==="SO_ARRULLO"){
   const m=survivorOriginalMonster(e);
@@ -1101,9 +1278,52 @@ function upperDebuff(g,e,key,r,duration){
  }
  const until=g.time+duration;
  (e.upperEffects??={})[key]={until,r};
+ if(key==="SU_SV_ROOTTWIST"){
+  const root=e.upperEffects[key];
+  for(let i=1;i<=duration;i++)g.schedule(i,()=>{
+   if(e.dead||e.removed||e.upperEffects?.[key]!==root||Math.max(Math.abs(e.x-g.player.x),Math.abs(e.y-g.player.y))>32*32)return;
+   g.damageEnemy(e,100,{src:upperId(key),part:"技能",element:"neutral",final:true,survivorSecondary:true});
+  });
+ }
  if(data.root||["NC_MAGNETICFIELD","SO_VACUUM_EXTREME"].includes(key))e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,until);
  if(data.element)e.survivorElementChange={element:data.element,until:Infinity};
  return true;
+}
+// db/re 1c330583: status.cpp SC_TALISMAN_OF_PROTECTION and skill.cpp UNT_TOTEM_OF_TUTELARY.
+function upperSpiritHealing(g){
+ const rank=g.stats?.ext?.upper?.protectionCharmRank,t=g.spiritTotem;
+ const x=g.stats?.ext?.upper;
+ if(x?.soulUnity&&g.time>=(g.nextUnityHeal??3)){
+  g.nextUnityHeal=(g.nextUnityHeal??3)+3;g.healPlayer(150*x.soulUnity);
+ }
+ const shrimp=x?.freshShrimp||(x?.shrimpParty&&g.stats.ext.renewalLoadout?.upperRanks?.ro_su_freshshrimp);
+ if(shrimp&&g.time>=(g.nextShrimpHeal??11-shrimp)){
+  const ctx=g.stats.ext.renewalLoadout,w=ctx.mainWeapon;
+  const gear=w&&renewalEquippedWeaponStats(survivorWeaponRecords.get(w.itemId),w);
+  if(g.shrimpHeal==null){
+   const matk=gear?.itemMatk??0,variance=Math.floor(matk*(gear?.weaponLevel??0)/10);
+   const over=gear?.overrefine??0;
+   const min=twStatusMatk(ctx.level,g.stats)+matk-variance+(over>0?1:0);
+   let amount=178+min+Math.floor(ge()*Math.max(0,2*variance+(over>0?over-2:0)));
+   if(x.seaPower)amount+=Math.floor(amount/10);
+   if(x.seaHeal>.1)amount+=Math.floor(amount/5);
+   g.shrimpHeal=amount*(x.seaSpirit?2:1);
+  }
+  g.nextShrimpHeal=(g.nextShrimpHeal??11-shrimp)+11-shrimp;g.healPlayer(g.shrimpHeal);
+ }
+ if(!rank&&!t)return;
+ const ctx=g.stats.ext.renewalLoadout,mastery=ctx.upperRanks?.ro_soa_talisman_mastery??0;
+ const crt=ctx.traitValues?.CRT??0,lv=upperLevel(g);
+ if(rank&&g.time>=(g.nextProtectionHeal??.1)){
+  g.nextProtectionHeal=(g.nextProtectionHeal??.1)+3;
+  g.healPlayer(Math.floor((500+50*mastery)*rank*lv/100)+Math.floor(Math.floor((lv+g.stats.int)/5)*30*crt/100));
+ }
+ if(t&&g.time>=t.next&&t.next<=t.until){
+  t.next+=2;
+  if(Math.max(Math.abs(t.x-g.player.x),Math.abs(t.y-g.player.y))<16*[0,2,2,3,3,4][t.r])
+   g.healPlayer((500+(500+50*mastery+5*crt)*t.r)*Math.floor(lv/100));
+ }
+ if(t&&g.time>=t.until)g.spiritTotem=null;
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  const buffs=game.stats.ext?.upper;
@@ -1171,6 +1391,12 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))raw=Math.max(0,raw-x.ranger);
  if(x.twoHand&&["2hSword","2hSpear","2hAxe"].includes(game.stats.ext.renewalLoadout?.weaponType))raw*=1-upperSizeRate("DK_TWOHANDDEF",x.twoHand,m)/100;
  if(x.holy&&["dark","undead"].includes(element?.toLowerCase?.()))raw*=1-(5+2*x.holy)/100;
+ if(game.foxtailGuardUntil>game.time&&enemy&&!enemy.def?.boss&&m?.Class!=="Boss"&&!m?.Modes?.Mvp)raw*=.85;
+ if(x.stoop)raw=Math.floor(raw/10);
+ if(game.tunaShield?.until>game.time&&game.tunaShield.hp>0&&raw>0){
+  const used=Math.min(raw,game.tunaShield.hp);
+  raw-=used;game.tunaShield.hp-=used;
+ }
  if(game.platinumShield>0&&raw>0){
   const absorb=Math.min(game.platinumShield,raw);
   raw-=absorb;game.platinumShield-=absorb;
@@ -1191,6 +1417,11 @@ function upperShadowScar(g,e,h,damage,random=ge){
  e.shadowScar={layers:Math.min(10,layers+1),until:g.time+15};
 }
 function upperOutgoing(g,e,h,amount){
+ const xSpirit=g.stats?.ext?.upper;
+ if(xSpirit?.soulHarvest&&ge()<.1+.05*xSpirit.soulHarvest){
+  const pool=upperSpiritEnergy(g);pool.count=Math.min(pool.count+1,5+(xSpirit.soulCapacity??0));
+ }
+ if(e.upperEffects?.SP_SOULCURSE?.until>g.time&&h.element?.toLowerCase()==="dark")amount*=e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"?1.2:2;
  if(e.rushQuakeUntil>g.time&&upperScarPhysical(g,h))amount+=Math.floor(amount*.5);
  if(e.shadowScar?.until>g.time&&upperScarPhysical(g,h))amount+=Math.floor(amount*3*e.shadowScar.layers/100);
  if(h.element?.toLowerCase()==="holy"&&e.upperEffects?.AB_ORATIO?.until>g.time)amount*=1+.02*e.upperEffects.AB_ORATIO.r;
@@ -1320,8 +1551,8 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   const rate=.10+.02*x.duple;
   if(ge()<rate)proc("AB_DUPLELIGHT",150+15*x.duple,false,h.element);
   if(ge()<rate)proc("AB_DUPLELIGHT",400+40*x.duple,true,"neutral");
-  const ctx=g.stats.ext.renewalLoadout,r=ctx.upperRanks?.ro_cd_petitio;
-  if(r&&["Mace","2hMace","Book"].includes(ctx.weaponType)&&ge()<.2){
+  const ctx=g.stats.ext.renewalLoadout,book=ctx.capsuleProcs?.judgementBook,r=Math.max(ctx.upperRanks?.ro_cd_petitio??0,book?4:0);
+  if(r&&["Mace","2hMace","Book"].includes(ctx.weaponType)&&ge()<(book?.5:.2)){
    const s=survivorRenewal.ro_cd_petitio,w={id:s.id,mod:shadowBasicMod},radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
    upperStrike(g,w,s,r,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
   }
@@ -1397,6 +1628,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const hidden=active("NW_HIDDEN_CARD");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
+ if(k==="SOA_TALISMAN_OF_FOUR_BEARING_GOD")hits=1+(upperStacks(g,"directionsCircle")?4:upperStacks(g,"directions"));
  if(k==="CD_PUNITIO"||k==="CD_PETITIO")ranged=wp==="Mace"||wp==="2hMace";
  const climax=g.stats.ext?.upper?.climax;
  if(climax){
@@ -1464,7 +1696,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "NW_WILD_SHOT":if(hidden)profile=[850,wp==="Rifle"?380:330,1];break;
   case "NW_MIDNIGHT_FALLEN":if(hidden)profile=wp==="Shotgun"?[2500,1250,10]:wp==="Gatling"?[2500,1050,7]:[2500,1190,8];break;
   case "CD_LEX_EXPIATRIX":if(active("CD_COMPETENTIA"))profile=[1500,1350,5];break;
-  case "SOA_FIELD_OF_KIRIN":if(active("SOA_TALISMAN_OF_FIVE_ELEMENTS"))profile=[850,1950,7];break;
+  case "SOA_FIELD_OF_KIRIN":if(upperStacks(g,"directionsCircle"))profile=[850,1950,7];break;
   case "DK_SERVANT_W_CLEAVE":if(active("DK_VIGOR")){profile=[150,1050,5];hits=4}break;
   case "IG_SHIELD_SLAM":ranged=active("IG_HOLY_SHIELD");break;
   case "BO_RAMPANT_VINE":if(active("BO_CREEPER"))hits=5;break;
@@ -1489,6 +1721,14 @@ function upperRatio(g,s,r,profile,race,marked=false){
  // entries below use its own BLV/100 convention, including at Base 99.
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  // TW calculator uses the learned mastery, including zero when unlearned.
+ if(k.startsWith("SU_")||k.startsWith("SP_")){
+  if(["SU_PICKYPECK","SU_SCAROFTAROU","SU_LUNATICCARROTBEAT","SU_SVG_SPIRIT"].includes(k)&&learned("SU_SPIRITOFLIFE")&&stats.maxHp>0&&g.hp>0)value+=Math.floor(value*g.hp/stats.maxHp);
+  if(level<=99||k==="SP_SHA")return value/100;
+  if(k==="SU_LUNATICCARROTBEAT")value+=stats.str;
+  else if(k==="SU_CN_METEOR")value+=5*stats.int;
+  else if(k.startsWith("SU_"))return value/100;
+  return Math.floor(value*level/100)/100;
+ }
  if(k==="AB_JUDEX"||k==="AB_ADORAMUS")return Math.floor(value*level/100)/100;
  if(k.startsWith("CD_")&&!s.kro){
   const holy=learned("CD_FIDUS_ANIMUS"),book=learned("CD_MACE_BOOK_M");
@@ -1499,6 +1739,27 @@ function upperRatio(g,s,r,profile,race,marked=false){
   if(k==="CD_FRAMEN")value+=5*holy*r+(evil?50*r+2*(ctx.traitValues?.SPL??0):0);
   if(k==="CD_ARBITRIUM")value+=35*holy;
   if(k==="CD_PNEUMATICUS_PROCELLA")value+=evil?50+150*r+5*holy:3*holy;
+  return Math.floor(value*level/100)/100;
+ }
+ if(k.startsWith("SH_")){
+  const mastery=learned("SH_MYSTICAL_CREATURE_MASTERY"),link=spiritCommunion[k],deer=k.startsWith("SH_HYUN");
+  const connected=learned(deer?"SH_COMMUNE_WITH_HYUN_ROK":"SH_COMMUNE_WITH_CHUL_HO")||upperActive(g,"SH_TEMPORARY_COMMUNION");
+  if(link){
+   if(connected)value+=link[0]+link[1]*r-base-step*r;
+   value+=mastery*link[connected?3:2];
+  }else value+=mastery*(deer?30:70);
+  const bonus=upperActive(g,deer?"SH_KI_SUL_AND_HYUN_ROK":"SH_KI_SUL_AND_CHUL_HO")?spiritResonance[k]??0:0;
+  return Math.floor(value*level/100)*(100+bonus)/10000;
+ }
+ if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL"){
+  value+=2*learned("SOA_SOUL_MASTERY");
+  return Math.floor(value*(g.spiritCastCount??0)*level/100)/100;
+ }
+ if(k.startsWith("SOA_")&&k!=="SOA_FIELD_OF_KIRIN"){
+  const i=directionTalismans.indexOf(k),mastery=learned("SOA_TALISMAN_MASTERY"),soul=learned("SOA_SOUL_MASTERY");
+  if(i>=0&&upperStacks(g,"directionsCircle"))value+=directionEnhanced[i][0]+directionEnhanced[i][1]*r-base-step*r;
+  if(k==="SOA_TALISMAN_OF_SOUL_STEALING")value+=7*r*(mastery+soul);
+  else value+=15*r*(mastery+(k==="SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS"?soul:0));
   return Math.floor(value*level/100)/100;
  }
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
@@ -1649,7 +1910,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const climax=stats.ext?.upper?.climax;
  const bow=["Bow","Musical","Whip"].includes(ctx.weaponType);
  const base=Math.max(1,s.magic?stats.matk:bow?stats.atkRanged??stats.atk:stats.atk);
- let element=s.element&&s.element!=="Weapon"?s.element.toLowerCase():survivorEndowedWeaponElement(g,w.element);
+ const elementKey=Array.isArray(s.element)?s.element[r-1]:s.element;
+ let element=elementKey&&elementKey!=="Weapon"&&elementKey!=="Endowed"?elementKey.toLowerCase():survivorEndowedWeaponElement(g,w.element);
+ const color=stats.ext.upper?.deerColor;
+ if(color>0&&color<7&&(k==="SU_CN_METEOR"||k.startsWith("SH_HYUN_ROK")))element=["water","wind","earth","fire","dark","holy"][color-1];
  if(k==="KO_KAIHOU")element=upperCharm(stats.ext.upper);
  if(k==="RK_DRAGONBREATH_WATER")element="water";
  if(stats.ext.upper?.fragment&&["NW_BASIC_GRENADE","NW_HASTY_FIRE_IN_THE_HOLE","NW_GRENADES_DROPPING","NW_MISSION_BOMBARD"].includes(k)&&g.survivorFragment!=="clear")element=g.survivorFragment??"water";
@@ -1682,6 +1946,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
+  if(k==="SU_CN_METEOR"&&color>0&&color<7&&(stats.ext.upper.deerLink||upperActive(g,"SH_TEMPORARY_COMMUNION")))p.ratio*=1.5;
+  if(e.upperEffects?.SP_SOULCURSE?.until>g.time){
+   if(k==="SP_CURSEEXPLOSION")p.ratio*=3;
+   if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL")p.ratio=upperRatio(g,s,r,[0,250,1]);
+  }
+  if(k==="SU_PICKYPECK"&&e.hp<e.maxHp/2)p.ratio*=2;
   if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
   if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
   if(k==="RL_QD_SHOT"&&s.quickDrawFiring)p.hits=1+Math.floor((g.charExp?.jobLevel??1)/20);
@@ -1698,6 +1968,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  }
  // All targets and delayed hits use the same pre-consumption damage snapshot.
  if(nightAimSkills.has(k)&&nightAimCount(g)>0)g.nightAimSpentAt=g.time;
+ const direction=directionTalismans.indexOf(k);
+ if(k==="SOA_TALISMAN_OF_BLACK_TORTOISE")upperPush(g,"northBlessing",1,Infinity);
+ if(direction>=0&&(direction===0||upperStacks(g,"directions")===direction))upperPush(g,"directions",direction+1,Infinity);
+ if(k==="SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS"&&!upperStacks(g,"directionsCircle")){upperPush(g,"directionsCircle",r,Infinity);g.recomputeStats?.()}
  if(k==="MT_AXE_STOMP")upperPush(g,k,1,upperDuration(s,r));
  if(k==="SKE_SEVENTH_KICK"){
   const n=upperStacks(g,k);
@@ -1954,6 +2228,7 @@ function frontierAfterCast(g,k,e){
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
  if(sky){
+  if(sky===550187&&k==="SH_CHUL_HO_BATTERING")strike("SH_HOGOGONG_STRIKE",7);
   if(sky===510199&&k==="ABC_CHASING_BREAK")strike("ABC_DEFT_STAB",10);
   if(sky===28145&&k==="MT_RUSH_STRIKE")strike("MT_POWERFUL_SWING",5);
   if(sky===700125&&k==="WH_CRESCIVE_BOLT")strike("WH_HAWKRUSH",5);
@@ -1970,9 +2245,9 @@ function frontierAfterCast(g,k,e){
    if(rank>0)strike("SS_FUUMAKOUCHIKU",rank,true);
  }
  if(bio){
-  const timed={800055:"NW_MAGAZINE_FOR_ONE",590142:"MT_OVERDRIVE_PROTOCAL",540154:"SKE_SKY_SUN",550243:"CD_PNEUMATICUS_PROCELLA"};
+  const timed={550246:"SH_HYUN_ROKS_BREEZE",800055:"NW_MAGAZINE_FOR_ONE",590142:"MT_OVERDRIVE_PROTOCAL",540154:"SKE_SKY_SUN",550243:"CD_PNEUMATICUS_PROCELLA"};
   if(timed[b]===k){
-   (g.capsuleUntil??={}).bio=g.time+([800055,590142].includes(b)?30:60);
+   (g.capsuleUntil??={}).bio=g.time+([800055,590142,550246].includes(b)?30:60);
    g.recomputeStats();
   }
   if((b===570111||b===580110)&&k==="TR_FUGUE_DES_FLECHES"&&learned("TR_ROSEBLOSSOM")>=5)strike("TR_ROSEBLOSSOM",4);
@@ -1985,8 +2260,10 @@ function frontierAfterCast(g,k,e){
   if(b===500165&&bio.shield>=12&&k==="IG_IMPERIAL_PRESSURE"&&learned("IG_JUDGEMENT_CROSS")>=7&&ge()<.4)strike("IG_JUDGEMENT_CROSS",7);
   if(b===550245&&k==="HN_JUPITEL_THUNDER_STORM")strike("HN_NAPALM_VULCAN_STRIKE",10);
   if(b===650069&&k==="SS_KAGEGEKIRYU"&&learned("SS_KAGEGISSEN")>=10)strike("SS_KAGEGISSEN",7);
+  if(b===550244&&k==="SOA_TALISMAN_OF_FOUR_BEARING_GOD"&&learned("SOA_FIELD_OF_KIRIN")>=5)strike("SOA_FIELD_OF_KIRIN",4);
   if(b===550243&&k==="CD_LEX_EXPIATRIX"&&g.capsuleUntil?.bio>g.time)strike("CD_ARBITRIUM",7,false,true);
  }
+ if(radiant===550235&&k==="SOA_TALISMAN_OF_RED_PHOENIX")strike("SOA_TALISMAN_OF_BLACK_TORTOISE",4);
  if(radiant===540147&&k==="CD_PUNITIO")strike("CD_PETITIO",7);
  if(radiant===500159&&k==="HN_SHIELD_CHAIN_RUSH")strike("IG_SHIELD_SHOOTING",3,false,true);
  if(radiant===540142&&k==="SKE_NOON_BLAST"&&upperActive(g,"SKE_ENCHANTING_SKY"))strike("SKE_SKY_SUN",5);
@@ -2001,6 +2278,9 @@ function frontierAfterCast(g,k,e){
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){
+   case 550131:if(k==="SOA_TALISMAN_OF_BLUE_DRAGON")follow("SOA_TALISMAN_OF_RED_PHOENIX");break;
+   case 550132:if(k==="SOA_TALISMAN_OF_WHITE_TIGER")follow("SOA_TALISMAN_OF_BLACK_TORTOISE");break;
+   case 550159:if(k==="SH_CHUL_HO_SONIC_CLAW")follow("SH_CHUL_HO_BATTERING");break;
    case 620037:if(k==="MT_MIGHTY_SMASH"&&g.survivorMado!=="on")follow("NC_AXETORNADO");break;
    case 540079:case 540080:
     if(k===(depth===540079?"EM_DIAMOND_STORM":"EM_TERRA_DRIVE")&&g.survivorElementalSpirit?.startsWith("high_"))follow("EM_ELEMENTAL_BUSTER");break;
@@ -2041,6 +2321,14 @@ function frontierAfterCast(g,k,e){
    g.recomputeStats();
   };
   switch(weapon.id){
+   case 550195:if(k==="SOA_TALISMAN_OF_WHITE_TIGER"&&learned(k)>=5)strike("SOA_TALISMAN_OF_BLACK_TORTOISE",5,true,true);break;
+   case 540114:if(["EM_DIAMOND_STORM","EM_TERRA_DRIVE"].includes(k)&&g.survivorElementalSpirit?.startsWith("high_"))strike("EM_ELEMENTAL_BUSTER",10);break;
+   case 840039:if(k==="NW_SPIRAL_SHOOTING"&&upperActive(g,"NW_HIDDEN_CARD"))strike("NW_WILD_FIRE",5);break;
+   case 540119:if(k==="CD_EFFLIGO")startWeapon(30);break;
+   case 570090:case 580090:if(k==="TR_SOUNDBLEND")startWeapon(30);break;
+   case 590111:if(k==="MT_ENERGY_CANNONADE")startWeapon(30);break;
+   case 550196:if(k==="SH_HOWLING_OF_CHUL_HO")startWeapon(30);break;
+   case 650061:if(k==="SS_TOKEDASU")startWeapon(30);break;
    case 540115:
     // upperStrike only deals damage. Explicitly follow each link once, without re-entering the cast scheduler.
     if(upperActive(g,"SKE_ENCHANTING_SKY")&&learned("SKE_DAWN_BREAK")>=5&&learned("SKE_MIDNIGHT_KICK")>=5){
@@ -2060,6 +2348,13 @@ function frontierAfterCast(g,k,e){
  }
  if(!set)return;
  switch(set.job){
+  case "soul_ascetic":
+   if(k==="SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS"&&learned("SOA_TALISMAN_OF_WHITE_TIGER")>=5&&learned("SOA_TALISMAN_OF_BLACK_TORTOISE")>=5)start(60);
+   if(g.capsuleUntil?.frontierSet>g.time){
+    if(k==="SOA_TALISMAN_OF_BLUE_DRAGON")strike("SOA_TALISMAN_OF_WHITE_TIGER",5,true);
+    if(k==="SOA_TALISMAN_OF_RED_PHOENIX")strike("SOA_TALISMAN_OF_BLACK_TORTOISE",5);
+   }break;
+  case "spirit_handler":if(k==="SH_HYUN_ROK_SPIRIT_POWER"&&capsuleFrontierActive(g,ctx)&&ge()<0.4)strike("SH_HYUN_ROKS_BREEZE",7);break;
   case "meister":if(k==="MT_RUSH_STRIKE")strike("MT_POWERFUL_SWING",5);break;
   case "night_watch":if(k==="NW_SPIRAL_SHOOTING")strike("NW_WILD_SHOT",4);break;
   case "cardinal":
@@ -2144,7 +2439,20 @@ function survivorUpperCast(g,w,s,aim){
   }
   return false;
  }
- if(["AB_CHEAL","AB_HIGHNESSHEAL","CD_DILECTIO_HEAL","CD_REPARATIO"].includes(k)){
+ if(k==="SOA_SOUL_GATHERING"){
+  upperSpiritEnergy(g).count=5+(g.stats.ext.upper.soulCapacity??0);
+ }else if(k==="SU_TUNAPARTY"){
+  g.tunaShield={hp:Math.floor(g.stats.maxHp*r/10)*(g.stats.ext.upper?.seaSpirit?2:1),until:g.time+30};
+ }else if(k==="SOA_TOTEM_OF_TUTELARY"){
+  g.spiritTotem={x:g.player.x,y:g.player.y,r,next:g.time+2,until:g.time+upperDuration(s,r)};
+ }else if(k==="SU_TUNABELLY"){
+  g.healPlayer(Math.floor(g.stats.maxHp*(20*r-10)/100));
+ }else if(k==="SH_KI_SUL_WATER_SPRAYING"){
+  const ctx=g.stats.ext.renewalLoadout,mastery=ctx.upperRanks?.ro_sh_mystical_creature_mastery??0;
+  const linked=g.stats.ext.upper?.turtleLink||upperActive(g,"SH_TEMPORARY_COMMUNION");
+  const value=(500*r+100*mastery)*(linked?1.5:1)+5*g.stats.int;
+  g.healPlayer(Math.floor(value*(100+(ctx.traitValues?.CRT??0))*upperLevel(g)/10000));
+ }else if(["AB_CHEAL","AB_HIGHNESSHEAL","CD_DILECTIO_HEAL","CD_REPARATIO"].includes(k)){
   cardinalHeal(g,k,r);
  }else if(k==="AB_PRAEFATIO"){
   if(!survivorApplyKyrieShield(g,s.id,r,upperDuration(s,r)))return false;
@@ -2290,7 +2598,12 @@ function survivorUpperCast(g,w,s,aim){
     g.crimsonTargets=[...marks,e];
     frontierAfterCast(g,k,e);return upperDebuff(g,e,k,r,upperDuration(s,r));
    }
-   const affected=live.filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r)));
+   if(k==="SP_SOULCURSE")upperSpiritEnergy(g).count-=3;
+   const field=k==="SU_NYANGGRASS"||k==="SU_CN_POWDERING";
+   const affected=field?live:(k==="SU_SV_ROOTTWIST"?[e]:live).filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r)));
+   if(field)(g.doramFields??={})[k]={x:focus.x,y:focus.y,radius,r,until:g.time+upperDuration(s,r)};
+   if(affected.length&&(k==="SU_SV_ROOTTWIST"||k==="SU_NYANGGRASS")&&g.stats.ext.renewalLoadout?.upperRanks?.ro_su_spiritofland)
+    survivorSetRenewalBuff(g,"ro_su_spiritofland",3,stats=>{stats.matk+=upperLevel(g)});
    if(!affected.length)return false;
    if(k==="SO_VACUUM_EXTREME"){
     const {x,y}=focus;
@@ -2306,6 +2619,12 @@ function survivorUpperCast(g,w,s,aim){
    }
   }else{
    const point={x:focus.x,y:focus.y};
+   const cost=upperSpiritCost(k,r);
+   if(cost)upperSpiritEnergy(g).count-=cost;
+   if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL"){
+    const pool=upperSpiritEnergy(g);
+    g.spiritCastCount=pool.count;pool.count=0;
+   }
    const release=()=>upperStrike(g,w,s,r,live,point,radius,e);
    if(k==="GN_CRAZYWEED"||k==="GN_HELLS_PLANT")geneticField(g,w,s,r,point,radius);
    else if(windhawkFields.has(k))windhawkField(g,s,r,release);

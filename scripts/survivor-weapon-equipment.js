@@ -22,13 +22,14 @@ function survivorWeaponJobs(row){
       continue;
     }
     result.add(({Swordman:"swordsman",StarGladiator:"star_gladiator",SuperNovice:"super_novice",
-      SoulLinker:"soul_linker",Rebellion:"gunslinger",KagerouOboro:"ninja"})[name]??name.toLowerCase());
+      Spirit_Handler:"summoner",SoulLinker:"soul_linker",Rebellion:"gunslinger",KagerouOboro:"ninja"})[name]??name.toLowerCase());
   }
   return [...result];
 }
 function survivorWeaponJobFits(c,def){
   const row=survivorWeaponRecords.get(def.id);
   if(!row||!def.jobs?.includes(c.job))return false;
+  if(row.Jobs.Spirit_Handler&&!row.Jobs.Summoner&&c.upperJob!=="spirit_handler")return false;
   if(row.Jobs.Rebellion&&!row.Jobs.Gunslinger&&!["rebellion","night_watch"].includes(c.upperJob))return false;
   if(row.Jobs.KagerouOboro&&!row.Jobs.Ninja&&!["kagerou","oboro","shinkiro","shiranui"].includes(c.upperJob))return false;
   if(row.SubType==="Musical")return c.job==="bard";

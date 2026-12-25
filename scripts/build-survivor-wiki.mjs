@@ -142,6 +142,12 @@ q.survivorRegisterHigh();
 const upperRows=Object.values(q.survivorUpperData);
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
+ if(route==="summoner"||route==="soul_linker"){
+   if(route==="summoner")jobs[route].skills.push(...upperRows.filter(s=>s.owner===route));
+   else jobs[third]={name:upperNames[third],parent:route,gate:"Base 99／Job 50",curve:third,inherits:[parent,route],skills:upperRows.filter(s=>s.owner===third)};
+   jobs[fourth]={name:upperNames[fourth],parent:third,gate:route==="summoner"?"Base 200／Job 60":"Base 200／Job 70",curve:fourth,inherits:parent?[parent,route,third]:[route],skills:upperRows.filter(s=>s.owner===fourth)};
+   continue;
+ }
  if(!parent){
    const base=route==="ninja_f"?"ninja":route;
    const belongs=id=>upperRows.filter(s=>s.owner===id||s.owners?.includes(id));
@@ -238,7 +244,7 @@ for(const m of Object.values(mobs))for(const drop of m.drops){
 }
 const fourthJobs=new Set(Object.values(upperRoutes).map(([,fourth])=>fourth));
 for(const [id,c] of Object.entries(classes)){
-  c.stage=fourthJobs.has(id)?'四轉':({highSecond:'進階二轉',star_emperor:'三轉'})[c.curve]??(c.parent?'二轉':'一轉');
+  c.stage=fourthJobs.has(id)?'四轉':({highSecond:'進階二轉',star_emperor:'三轉',soul_reaper:'三轉'})[c.curve]??(c.parent?'二轉':'一轉');
 }
 import shadowBook from "./survivor-shadow.json" with {type:"json"};
 import {shadowPool,shadowIconId,shadowOptions} from "./survivor-shadow.mjs";

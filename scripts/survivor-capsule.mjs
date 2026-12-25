@@ -414,6 +414,8 @@ export function capsuleGearEffects(character,equipped,traits){
             if(id===590142)cd("MT_A_MACHINE",-300);
             if(id===700148)cd("WH_FRAGMENT_BOLT",-200);
             if(id===650069)cd("SS_KAGEGEKIRYU",-200);
+            if(id===550244)cd("SOA_TALISMAN_OF_FOUR_BEARING_GOD",-300);
+            if(id===550246)cd("SH_HYUN_ROKS_BREEZE",-2000);
             if(id===550243)cd("CD_PNEUMATICUS_PROCELLA",-2000);
           }
         }
@@ -456,10 +458,19 @@ export function capsuleGearEffects(character,equipped,traits){
         const parts=path.split("."),key=parts.pop();
         add(parts.reduce((o,k)=>o[k]??={},result),key,count*value);
       }
+      if(gear.dimension&&A&&r>=12){
+        extra.dimension={id,refine:r};
+        if(id===550195&&character.capsuleRanks?.ro_soa_talisman_of_white_tiger>=5){
+          skill("SOA_TALISMAN_OF_WHITE_TIGER SOA_TALISMAN_OF_BLACK_TORTOISE SOA_TALISMAN_OF_FOUR_BEARING_GOD",25);
+          magic(20,"water wind earth fire neutral dark ghost holy");
+        }
+      }
       if(gear.series==="sky"&&slot==="weapon"&&paired){
         const ready=(key,level)=>full&&sum>=24&&(character.capsuleRanks?.["ro_"+key.toLowerCase()]??0)>=level;
         const hit=n=>add(rates,"hitDamage",n),far=n=>add(rates,"rangedDamage",n);
         switch(id){
+          case 550187:skill("SH_CHUL_HO_SONIC_CLAW",40);crit(15);if(ready("SH_HOGOGONG_STRIKE",7)){cd("SH_CHUL_HO_BATTERING",-250);extra.sky=id}break;
+          case 550197:skill("SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS",45);magic(15);if(ready("SOA_TALISMAN_OF_FOUR_BEARING_GOD",5))cd("SOA_TALISMAN_OF_FOUR_BEARING_GOD",-250);break;
           case 530076:skill("IG_CROSS_RAIN",35);magic(15,"neutral holy");
             if(full){skill("IG_CROSS_RAIN",20);cd("IG_CROSS_RAIN",-1000)}break;
           case 510199:skill("ABC_DEFT_STAB",45);hit(15);
@@ -510,6 +521,8 @@ export function capsuleGearEffects(character,equipped,traits){
           }
         }
         if(paired)switch(id){
+          case 550228:skill("SH_HYUN_ROK_SPIRIT_POWER",40);magic(15);if(ready&&rank("SH_HYUN_ROK_SPIRIT_POWER")>=7){cd("SH_HYUN_ROK_SPIRIT_POWER",-300);magic(10)}break;
+          case 550235:skill("SOA_TALISMAN_OF_BLACK_TORTOISE",40);magic(15);if(ready&&rank("SOA_TALISMAN_OF_BLACK_TORTOISE")>=5){extra.radiance=id;magic(10)}break;
           case 530087:skill("IG_GRAND_JUDGEMENT",40);hit(15);
             if(ready&&rank("IG_GRAND_JUDGEMENT")>=10){cd("IG_SHIELD_SHOOTING",-200);far(10)}break;
           case 550215:skill("AG_DESTRUCTIVE_HURRICANE AG_TORNADO_STORM",20);magic(20,"fire wind");
@@ -580,6 +593,16 @@ export function capsuleGearEffects(character,equipped,traits){
           if(id===620058)cd("MT_RUSH_STRIKE",-150);
         }
         switch(id){
+          case 550131:case 550132:
+            skill("SOA_TALISMAN_OF_FOUR_BEARING_GOD",45);magic(10);
+            if(full)skill(id===550131?"SOA_TALISMAN_OF_BLUE_DRAGON SOA_TALISMAN_OF_RED_PHOENIX":"SOA_TALISMAN_OF_WHITE_TIGER SOA_TALISMAN_OF_BLACK_TORTOISE",sum);
+            break;
+          case 550134:skill("SH_CHUL_HO_SONIC_CLAW",45+sum);far(15);if(full)cd("SH_HOWLING_OF_CHUL_HO",-300);break;
+          case 550135:skill("SH_HYUN_ROK_CANNON",45+sum);magic(10);if(full)cd("SH_HYUN_ROKS_BREEZE",-2000);break;
+          case 550155:skill("SOA_EXORCISM_OF_MALICIOUS_SOUL",20);magic(10);if(full)cd("SOA_SOUL_GATHERING SOA_EXORCISM_OF_MALICIOUS_SOUL",-300);break;
+          case 550159:skill("SH_CHUL_HO_SONIC_CLAW",45);far(15);if(full){skill("SH_CHUL_HO_BATTERING",sum);cd("SH_CHUL_HO_SONIC_CLAW",150)}break;
+          case 640065:skill("SOA_TALISMAN_OF_WHITE_TIGER SOA_TALISMAN_OF_BLACK_TORTOISE",35);break;
+          case 550178:skill("SH_HYUN_ROKS_BREEZE",25);magic(15,"neutral water wind earth fire dark holy");break;
           case 620043:skill("MT_RUSH_STRIKE",40);group("resistElement",15);if(full){skill("MT_MIGHTY_SMASH",sum);group("damageElement",15)}break;
           case 620037:skill("MT_AXE_STOMP",45);near(10);skill("NC_AXETORNADO",5*sum);break;
           case 590079:skill("MT_SPARK_BLASTER",45);far(15);skill("MT_TRIPLE_LASER MT_SPARK_BLASTER",sum);if(full)cd("MT_SPARK_BLASTER",-150);break;
@@ -1895,7 +1918,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     ghostLude:character.job==="super_novice"&&card(300242)&&card(300243),
-    dawnCluster,blackmist:grade(480894)===4,evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
+    dawnCluster,judgementBook:grade(540119)>=2,blackmist:grade(480894)===4,evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
     kronos,stormCast,angelRelocation:grade(460119)===4,sky:extra.sky,radiance:extra.radiance,bio:extra.bio,
     jeweliant:card(300006),electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
@@ -2115,6 +2138,7 @@ export function capsuleFrontierActive(game,ctx){
   const active=id=>game.survivorRenewalBuffs?.get(id)?.until>game.time;
   const mastered=id=>ctx.upperRanks?.[id]>=5;
   if(set.job==="elemental_master")return active("ro_so_spellfist")&&game.loadout?.survivorAttackRanks?.napalm>=10&&["firebolt","coldbolt","lightning"].some(id=>game.loadout.survivorAttackRanks[id]>0);
+  if(set.job==="spirit_handler")return active("ro_sh_temporary_communion")&&ctx.upperRanks?.ro_sh_hyun_roks_breeze>=7;
   if(set.job==="night_watch")return active("ro_nw_hidden_card");
   if(set.job==="troubadour"||set.job==="trouvere")return active("ro_tr_mystic_symphony");
   if(set.job==="biolo")return active("ro_bo_researchreport")&&mastered("ro_bo_explosive_powder");
@@ -2125,14 +2149,19 @@ export function capsuleProcStats(game,stats,traitFn){
   const ctx=stats.ext?.renewalLoadout;
   if(ctx&&capsuleWindActive(game))stats.ext.cardFlee=(stats.ext.cardFlee??0)+9;
   if(!ctx)return;
-  const moon=ctx.capsuleProcs?.dimension?.id===540115&&game.survivorRenewalBuffs?.get("ro_ske_enchanting_sky")?.until>game.time;
+  const dim=ctx.capsuleProcs?.dimension?.id;
+  const sustained=dim===840039&&ctx.upperRanks?.ro_nw_wild_fire>=5&&game.survivorRenewalBuffs?.get("ro_nw_hidden_card")?.until>game.time||
+    dim===590112&&game.survivorRenewalBuffs?.get("ro_hn_breakinglimit")?.until>game.time;
+  const moon=sustained||dim===540115&&game.survivorRenewalBuffs?.get("ro_ske_enchanting_sky")?.until>game.time;
   const set=capsuleFrontierActive(game,ctx)&&ctx.capsuleProcs.frontierSet;
   const bio=ctx.capsuleProcs?.bio;
   const boosted=bio?.id===600091?game.survivorRenewalBuffs?.get("ro_dk_servantweapon")?.until>game.time:game.capsuleUntil?.bio>game.time;
-  if(!game.capsuleUntil&&!moon&&!set&&!boosted)return;
+  const circle=game.upperStacks?.directionsCircle;
+  if(!game.capsuleUntil&&!moon&&!set&&!boosted&&!circle)return;
   const active=k=>game.capsuleUntil?.[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(circle?.until>game.time)capsuleMerge(traits,{smatk:5*circle.count});
   if(ctx.capsuleProcs?.ghostLude){
     if(game.capsuleUntil?.ghostSize>game.time)stats.ext.renewalIgnoreSize=true;
     if(game.capsuleUntil?.ludeMagic>game.time){
@@ -2144,7 +2173,7 @@ export function capsuleProcStats(game,stats,traitFn){
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
   const evil=active("evilBlades"),odin=active("odinShield");
-  const skillWeapons=evil||odin||boosted||weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=evil||odin||boosted||weapon||["spirit_handler","cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
   if(evil)capsuleMerge(skillWeapons.cooldowns,{SS_FUUMAKOUCHIKU:-200});
   if(odin)capsuleMerge(skillWeapons.skills,{IG_CROSS_RAIN:odin===2?30:20,LG_RAYOFGENESIS:odin===2?50:35});
   if(boosted&&bio){
@@ -2155,6 +2184,10 @@ export function capsuleProcStats(game,stats,traitFn){
       case 590142:frontierCri=2*n;capsuleMerge(rates,{rangedDamage:2*n,criticalDamage:25});break;
       case 600091:capsuleMerge(rates,{criticalDamage:25});capsuleMerge(skillWeapons.skills,{DK_SERVANTWEAPON:4*n});break;
       case 540154:capsuleMerge(skillWeapons.skills,{SKE_NOON_BLAST:20+4*n,SKE_SKY_SUN:20+4*n});break;
+      case 550246:
+        affinity.magicAttackElement={...affinity.magicAttackElement};
+        capsuleMerge(affinity.magicAttackElement,{water:15,wind:15,earth:15,fire:15,neutral:15,dark:15,holy:15});
+        capsuleMerge(skillWeapons.skills,{SH_HYUN_ROK_CANNON:5*n});break;
       case 550243:
         affinity.magicAttackElement={...affinity.magicAttackElement};
         capsuleMerge(affinity.magicAttackElement,{holy:20,neutral:20});
@@ -2164,6 +2197,14 @@ export function capsuleProcStats(game,stats,traitFn){
   if(weapon){
     const n=weapon.refine;
     switch(weapon.id){
+      case 550196:frontierCri=2*n;capsuleMerge(traits,{crate:5});capsuleMerge(rates,{rangedDamage:2*n,criticalDamage:15});break;
+      case 840039:capsuleMerge(rates,{hitDamage:15});capsuleMerge(skillWeapons.skills,{NW_SPIRAL_SHOOTING:5*n,NW_WILD_FIRE:5*n});break;
+      case 540119:frontierCri=15;capsuleMerge(traits,{crate:10});capsuleMerge(rates,{meleeDamage:20});capsuleMerge(skillWeapons.skills,{AB_DUPLELIGHT:85*n,CD_EFFLIGO:7*n});capsuleMerge(skillWeapons.cooldowns,{CD_PETITIO:-250});break;
+      case 570090:case 580090:
+        affinity.magicAttackElement={...affinity.magicAttackElement};capsuleMerge(affinity.magicAttackElement,{all:15});capsuleMerge(skillWeapons.skills,{TR_METALIC_FURY:40});break;
+      case 590111:capsuleMerge(rates,{hitDamage:20});capsuleMerge(skillWeapons.skills,{MT_SPARK_BLASTER:15,MT_ENERGY_CANNONADE:8*n});capsuleMerge(skillWeapons.cooldowns,{MT_SPARK_BLASTER:-150});break;
+      case 590112:capsuleMerge(rates,{hitDamage:15});affinity.damageElement={...affinity.damageElement};capsuleMerge(affinity.damageElement,{all:15});capsuleMerge(skillWeapons.cooldowns,{HN_DOUBLEBOWLINGBASH:-200});break;
+      case 650061:affinity.magicAttackElement={...affinity.magicAttackElement};capsuleMerge(affinity.magicAttackElement,{wind:2*n,earth:2*n});capsuleMerge(skillWeapons.skills,{SS_RAIDENPOU:30+4*n,SS_KINRYUUHOU:30+4*n});break;
       case 540115:
         capsuleMerge(rates,{hitDamage:15});
         capsuleMerge(skillWeapons.skills,{SKE_DAWN_BREAK:4*n,SKE_MIDNIGHT_KICK:4*n});break;
@@ -2182,6 +2223,7 @@ export function capsuleProcStats(game,stats,traitFn){
   if(set){
     const n=set.refine;
     switch(set.job){
+      case "spirit_handler":capsuleMerge(skillWeapons.cooldowns,{SH_HYUN_ROK_SPIRIT_POWER:-200});break;
       case "night_watch":frontierCri=25;capsuleMerge(traits,{crate:15});break;
       case "elemental_master":
         capsuleMerge(skillWeapons.skills,{MG_NAPALMBEAT:75*n,MG_SOULSTRIKE:7*n});
@@ -2263,7 +2305,7 @@ export function capsuleProcStats(game,stats,traitFn){
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
   const boost=active("ifrit")===200?200:active("ifrit")?150:0;
-  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||set?.job==="night_watch"||[530074,700121,700127].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&bio?.id===640080||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
+  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||set?.job==="night_watch"||[530074,700121,700127,550196].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&[640080,550246].includes(bio?.id)||[570090,580090,650061].includes(weapon?.id)||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 

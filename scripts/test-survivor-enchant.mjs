@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,294);
+  assert.equal(Object.keys(book.targets).length,323);
   for(const itemId of [460113,460119]){
     assert.equal(enchantSlots({itemId}),enchantSlots({itemId:460115}));
     assert.equal(enchantSlots({itemId}).length,2);
@@ -191,7 +191,11 @@ test("time boot procs use separate attack and defense triggers",()=>{
 });
 test("radiance and sky crowns share ten three-level paths and a fixed raid material per crown",()=>{
  const crowns=Object.keys(book.targets).filter(id=>book.targets[id]>=90100&&book.targets[id]<90106);
- assert.equal(crowns.length,32);
+ assert.equal(crowns.length,36);
+ for(const id of [401060,401220,401447,401554]){
+  assert.equal(book.targets[id],90103);
+  assert.ok(enchantSlots({itemId:id})[0].every(path=>path[0]===6752));
+ }
  for(const itemId of crowns){
   const item={itemId:Number(itemId)};
   const [paths]=enchantSlots(item);
@@ -374,6 +378,10 @@ test("二次元武器沿用同持武方式及傷害類型的邊界三槽配方",
     [560088,590107,"rates.meleeDamage",40],
     [700127,700119,"rates.rangedDamage",55]
   ];
+  for(const [id,reference] of [[540114,550176],[550195,550176],[540119,540111],[590112,540111],[590111,560081],[570090,560081],[580090,560081],[550196,560081],[650061,640064],[840039,700119]]){
+    const magic=[540114,550195,650061].includes(id);
+    pairs.push([id,reference,magic?"affinity.magicAttackElement.neutral":reference===540111?"rates.meleeDamage":"rates.rangedDamage",magic?(reference===640064?85:65):reference===700119?55:40]);
+  }
   assert.deepEqual(new Set(pairs.map(([id])=>id)),new Set(frontierWeapons.filter(t=>t.dimension).map(t=>t.id)));
   for(const [itemId,reference,path,total] of pairs){
     let w={inventory:[{uid:"weapon",itemId}],raidMaterials:{6752:3}};

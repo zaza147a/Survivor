@@ -106,11 +106,13 @@ const fourthExp=[0,
   15898990559,19158283624,23085731766,27818306778,33521059668,
   0
 ];
+const doramExp=[0, 60, 130, 260, 460, 780, 1060, 1300, 1560, 1910, 2500, 4200, 7000, 10300, 15900, 18900, 20900, 22600, 24900, 28800, 33300, 35100, 40500, 44100, 46300, 48500, 50700, 56000, 59400, 63500, 68100, 75000, 85700, 90500, 106000, 112000, 355000, 615000, 917000, 1253000, 1595000, 2007000, 2430000, 2868000, 3420000, 3863000, 4504000, 4998000, 5769000, 6321000, 7585200, 9860760, 13805064, 20707596, 33132154, 53011447, 72890740, 92770033, 112649326, 132528619, 0];
 const tiers=new Map(Object.values(upperRoutes).flatMap(([third,fourth])=>[[third,3],[fourth,4]]));
 const tier=c=>tiers.get(typeof c==="string"?c:c?.upperJob??(c?.emperor?"star_emperor":c?.job));
 export const baseCap=c=>tier(c)===4?285:tier(c)===3?200:99;
 function jobTable(job){
   if(tier(job)===4)return fourthExp;
+  if((job?.job??job)==="summoner")return doramExp;
   if(tier(job)===3)return emperorExp;
   if(typeof job==="object"&&job){
     if(advancedActive(job))return secondParents[job.job]?highSecond:highFirst;

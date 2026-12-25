@@ -124,7 +124,7 @@ export function shadowApply(c,items,fx){
           if(a.tripleCrit??a.crit){add("flat.critical",3);add("special.crate",1)}
           else{add(magic?"affinity.magicDamageElement.all":"affinity.damageElement.all",3);add(power,2)}
           if(total+m.r>=27){
-            add(magic?"extra.shadowMresPierce":"extra.shadowResPierce",10);
+            if(a.defOnly)pierce(magic,10);else add(magic?"extra.shadowMresPierce":"extra.shadowResPierce",10);
           }
         }
       }else if([24661,24665].includes(a.base)){if(total>=18)pierce(magic,100)}

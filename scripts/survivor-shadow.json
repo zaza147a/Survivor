@@ -1,4 +1,263 @@
 {
+  "24852": {
+    "name": "影子魂靈師鎧甲",
+    "slot": "armor",
+    "group": "job3",
+    "base": 24852,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。僅限魂靈師系列可裝備。搭配影子大師神盾時，全特性素質+2。搭配影子大師神盾、影子魂靈師(鎧甲/戰靴)裝備時，P.ATK+1，S.MATK+1，精煉度總和為27以上時，無視全種族(玩家除外)的物理和魔法防禦力50%。搭配影子大師(手套/神盾)、影子魂靈師(鎧甲/戰靴/耳環/墜子)裝備時，無視全種族(玩家除外)的物理和魔法抵抗力20%。",
+    "job": "spirit_handler",
+    "souls": {
+      "玄鹿葉風": [
+        "SH_HYUN_ROKS_BREEZE"
+      ],
+      "玄鹿砲": [
+        "SH_HYUN_ROK_CANNON"
+      ],
+      "鐵虎空心爪": [
+        "SH_CHUL_HO_SONIC_CLAW"
+      ],
+      "虎高空亂打": [
+        "SH_HOGOGONG_STRIKE"
+      ],
+      "鐵虎亂舞": [
+        "SH_CHUL_HO_BATTERING"
+      ],
+      "玄鹿靈力釋放": [
+        "SH_HYUN_ROK_SPIRIT_POWER"
+      ]
+    }
+  },
+  "1270031": {
+    "name": "影子玄鹿炮耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 1270031,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖耳環，還可激發出裝備者的潛能。玄鹿炮傷害+5%。精煉每+2，MATK+10。精煉每+3，玄鹿炮傷害再+1%。搭配「影子玄鹿炮墜子」時，MATK+2%，S.MATK+2，精煉度總和為15以上時，對全體型對象的魔法傷害+7%，精煉度總和為18以上時，無視全種族對象(玩家除外)的魔法防禦力50%。搭配「影子玄鹿炮墜子」、「影子大師手套」時，對全屬性對象的魔法傷害+3%，S.MATK+2，精煉度總和為27以上時，無視全種族對象(玩家除外)的魔法防禦力10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_HYUN_ROK_CANNON"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": true
+  },
+  "24853": {
+    "name": "影子魂靈師戰靴",
+    "slot": "shoes",
+    "group": "job3",
+    "base": 24852,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。僅限魂靈師系列可裝備。搭配影子大師神盾時，全特性素質+2。",
+    "job": "spirit_handler"
+  },
+  "1270032": {
+    "name": "影子玄鹿炮墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 1270031,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖項鍊，還可激發出裝備者的潛能。玄鹿炮傷害+5%。精煉每+2，MATK+10。精煉每+3，玄鹿炮傷害再+1%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_HYUN_ROK_CANNON"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": true
+  },
+  "24854": {
+    "name": "影子魂靈師耳環",
+    "slot": "acc1",
+    "group": "job3",
+    "base": 24852,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖耳環，還可激發出裝備者的潛能。僅限魂靈師系列可裝備。搭配影子大師手套時，全特性素質+2。搭配影子大師手套、影子魂靈師(耳環/墜子)裝備時，P.ATK+1，S.MATK+1，精煉度總和為27以上時，無視全種族(玩家除外)的物理和魔法防禦力50%。",
+    "job": "spirit_handler"
+  },
+  "1270033": {
+    "name": "影子靈力葉風鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 1270031,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。玄鹿靈力釋放傷害+8%。精煉每+2，MATK+7。精煉每+3，玄鹿靈力釋放傷害再+2%。搭配「影子靈力葉風戰靴」，MATK+2%，S.MATK+2，精煉度總和為15以上時，對全體型對象的魔法傷害+7%，精煉度總和為18以上時，無視全種族對象(玩家除外)的魔法防禦力50%。搭配「影子靈力葉風戰靴」、「影子大師神盾」時，對全屬性對象的魔法傷害+3%，S.MATK+2，精煉度總和為27以上時，無視全種族對象(玩家除外)的魔法防禦力10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_HYUN_ROK_SPIRIT_POWER"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": true
+  },
+  "24855": {
+    "name": "影子魂靈師墜子",
+    "slot": "acc2",
+    "group": "job3",
+    "base": 24852,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖項鍊，還可激發出裝備者的潛能。僅限魂靈師系列可裝備。搭配影子大師手套時，全特性素質+2。",
+    "job": "spirit_handler"
+  },
+  "1270034": {
+    "name": "影子靈力葉風戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 1270031,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。玄鹿葉風傷害+8%。精煉每+2，MATK+7。精煉每+3，玄鹿葉風傷害再+2%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_HYUN_ROKS_BREEZE"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": true
+  },
+  "24864": {
+    "name": "影子契靈士鎧甲",
+    "slot": "armor",
+    "group": "job3",
+    "base": 24864,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。僅契靈士系列可裝備。搭配影子大師神盾時，全特性素質+2。搭配影子大師神盾、影子契靈士(鎧甲/戰靴)裝備時，P.ATK+1，S.MATK+1，精煉度總和為27以上時，無視全種族對象(玩家除外)的物理/魔法防禦力50%。搭配影子大師(手套/神盾)、影子契靈(鎧甲/戰靴/耳環/墜子)裝備時，無視全種族對象(玩家除外)的物理/魔法抵抗力20%。系列:影子裝備位置:鎧甲重量:0要求等級:200裝備:契靈士",
+    "job": "soul_ascetic",
+    "souls": {
+      "青龍符": [
+        "SOA_TALISMAN_OF_BLUE_DRAGON"
+      ],
+      "白虎符": [
+        "SOA_TALISMAN_OF_WHITE_TIGER"
+      ],
+      "朱雀符": [
+        "SOA_TALISMAN_OF_RED_PHOENIX"
+      ],
+      "玄武符": [
+        "SOA_TALISMAN_OF_BLACK_TORTOISE"
+      ],
+      "死靈淨化": [
+        "SOA_EXORCISM_OF_MALICIOUS_SOUL"
+      ],
+      "竊魂平安符": [
+        "SOA_TALISMAN_OF_SOUL_STEALING"
+      ],
+      "四方神符": [
+        "SOA_TALISMAN_OF_FOUR_BEARING_GOD"
+      ]
+    }
+  },
+  "1270043": {
+    "name": "影子朱雀青龍耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 1270043,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖耳環，還可激發出裝備者的潛能。朱雀符傷害+8%。精煉每+2，MATK+7。精煉每+3，朱雀符傷害再+2%。搭配「影子朱雀青龍墜子」時，MATK+2%，S.MATK+2，精煉度總和為15以上時，對全體型對象的魔法傷害+7%，精煉度總和為18以上時，無視全種族的魔法防禦力50%(玩家除外)。搭配「影子朱雀青龍墜子」、「影子大師手套」時，對全屬性對象的魔法傷害+3%，S.MATK+2，精煉度總和為27以上時，無視全種族的魔法抵抗力10%(玩家除外)。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_RED_PHOENIX"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false
+  },
+  "24865": {
+    "name": "影子契靈士戰靴",
+    "slot": "shoes",
+    "group": "job3",
+    "base": 24864,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。僅契靈士系列可裝備。搭配影子大師神盾時，全特性素質+2。系列:影子裝備位置:鞋子重量:0要求等級:200裝備:契靈士",
+    "job": "soul_ascetic"
+  },
+  "1270044": {
+    "name": "影子朱雀青龍墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 1270043,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖項鍊，還可激發出裝備者的潛能。青龍符傷害+8%。精煉每+2，MATK+7。精煉每+3，青龍符傷害再+2%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_BLUE_DRAGON"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false
+  },
+  "24866": {
+    "name": "影子契靈士耳環",
+    "slot": "acc1",
+    "group": "job3",
+    "base": 24864,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖耳環，還可激發出裝備者的潛能。僅契靈士系列可裝備。搭配影子大師手套時，全特性素質+2。搭配影子大師手套、影子契靈士(耳環/墜子)裝備時，P.ATK+1，S.MATK+1，精煉度總和為27以上時，無視全種族對象(玩家除外)的物理/魔法防禦力50%。系列:影子裝備位置:耳環重量:0要求等級:200裝備:契靈士",
+    "job": "soul_ascetic"
+  },
+  "1270045": {
+    "name": "影子死靈淨化鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 1270043,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。死靈淨化傷害+5%。精煉每+2，MATK+10。精煉每+3，死靈淨化傷害再+1%。搭配「影子死靈淨化戰靴」時，MATK+2%，S.MATK+2，精煉度總和為15以上時，對全體型對象的魔法傷害+7%，精煉度總和為18以上時，無視全種族的魔法防禦力50%(玩家除外)。搭配「影子死靈淨化戰靴」、「影子大師神盾」時，對全屬性對象的魔法傷害+3%，S.MATK+2，精煉度總和為27以上時，無視全種族的魔法抵抗力10%(玩家除外)。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_EXORCISM_OF_MALICIOUS_SOUL"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false
+  },
+  "24867": {
+    "name": "影子契靈士墜子",
+    "slot": "acc2",
+    "group": "job3",
+    "base": 24864,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖項鍊，還可激發出裝備者的潛能。僅契靈士系列可裝備。搭配影子大師手套時，全特性素質+2。系列:影子裝備位置:墜子重量:0要求等級:200裝備:契靈士",
+    "job": "soul_ascetic"
+  },
+  "1270046": {
+    "name": "影子死靈淨化戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 1270043,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。死靈淨化傷害+5%。精煉每+2，MATK+10。精煉每+3，死靈淨化傷害再+1%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_EXORCISM_OF_MALICIOUS_SOUL"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false
+  },
   "8100013": {
     "name": "影子終極怪互音投鎧甲",
     "slot": "armor",

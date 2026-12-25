@@ -1347,6 +1347,11 @@ function survivorSignumDefense(enemy,stats){
   if(!enemy.def?.boss&&!enemy.def?.t3&&enemy.survivorSignumDef>0)stats.hardDef-=Math.trunc(stats.hardDef*Math.min(50,enemy.survivorSignumDef)/100);
   return stats;
 }
+function doramFieldRank(game,enemy,key){
+ const f=game?.doramFields?.[key];
+ if(!f||game.time>=f.until||Math.max(Math.abs(enemy.x-f.x),Math.abs(enemy.y-f.y))>f.radius)return 0;
+ return key==="SU_CN_POWDERING"&&survivorEnemyStatusImmune(enemy)?0:f.r;
+}
 function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = (survivorSuitonAt(game, enemy)?.agiPenalty ?? 0) + (enemy.adoramusUntil>game.time?enemy.adoramusAgi:0);
   const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
@@ -1359,6 +1364,10 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
    if(rank("fourArmor"))original.Vit-=Math.floor(original.Vit*.4);
   }
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus, enemy.upperEffects?.WL_MARSHOFABYSS);
+  if(game.doramFields){
+   if(doramFieldRank(game,enemy,"SU_NYANGGRASS"))for(const k of ["hardDef","hardMdef"])stats[k]=Math.floor(stats[k]/2);
+   if(doramFieldRank(game,enemy,"SU_CN_POWDERING"))for(const k of ["weaponAtkMin","weaponAtkMax","matkMin","matkMax"])stats[k]=Math.floor(stats[k]/2);
+  }
   if(rank("NC_ANALYZE"))for(const key of ["hardDef","softDef","hardMdef","softMdef"])stats[key]-=Math.floor(stats[key]*.14*rank("NC_ANALYZE"));
   if(rank("PF_MINDBREAKER")){
    stats.softMdef-=Math.floor(stats.softMdef*.12*rank("PF_MINDBREAKER"));
@@ -4259,7 +4268,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
+    const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0)-[0,.05,.05,.07,.07,.1][stats.ext?.upper?.fairySoul??0]);
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;
@@ -4805,7 +4814,7 @@ function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
  if(!s)return false;
  if(["SA_CASTCANCEL","PF_MEMORIZE","PF_FOGWALL","SO_WARMER","SO_ELEMENTAL_SHIELD","NC_REPAIR","NC_F_SIDESLIDE","NC_B_SIDESLIDE"].includes(s.key))return false;
- if(["AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
+ if(["SU_TUNAPARTY","SOA_TOTEM_OF_TUTELARY","SU_TUNABELLY","SOA_SOUL_GATHERING","SH_KI_SUL_WATER_SPRAYING","AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
  if(s.key==="NW_TACTICAL_REPOSITIONING"||s.key==="RL_RICHS_COIN")return false;
  if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
  if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&(!s.key.endsWith("STANCE")||s.key==="IG_ATTACK_STANCE"||s.key==="IG_GUARD_STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);

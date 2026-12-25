@@ -11,7 +11,7 @@ function effects(ids,r=10,character=c){
  return fx;
 }
 test("shadow pool excludes all four exchange items",()=>{
- assert.equal(shadowPool.length,196);
+ assert.equal(shadowPool.length,212);
  assert.equal(shadowDrop(()=>.001),null);
  shadowPool.forEach((id,i)=>{
    const rolls=[.00099,(i+.5)/shadowPool.length];
@@ -112,7 +112,7 @@ test("3.0 all ten jobs: shield, glove, full set and independent +27 checks",()=>
 });
 test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
- assert.equal(sets.length,116);
+ assert.equal(sets.length,124);
  for(const [key,o] of sets){
    const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
    for(let r=0;r<=10;r++){
@@ -136,8 +136,8 @@ test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
      const fx=capsuleGearEffects(actor,[],{});
      shadowApply(actor,[{id,r:Math.floor(total/2)},{id:partner,r:Math.ceil(total/2)},{id:master,r:8}],fx);
      assert.equal(fx.affinity[damage]?.all??0,total<15?0:o.group==="job4"?7:5,key);
-     assert.equal(fx.extra.pen[pen]?.all??0,total>=18?50:0,key);
-     assert.equal(fx.extra[res]??0,total>=19?10:0,key);
+     assert.equal(fx.extra.pen[pen]?.all??0,total>=19&&[1270031,1270033].includes(id)?60:total>=18?50:0,key);
+     assert.equal(fx.extra[res]??0,total>=19&&![1270031,1270033].includes(id)?10:0,key);
    }
    assert.equal(effects([id,partner,master===24792?24793:24792],10,actor).extra[res],undefined);
  }

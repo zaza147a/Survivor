@@ -1175,6 +1175,22 @@ export function traitResistanceDamage(damage,resistance){
 }
 
 const regionalScripts={
+  "1690": ".@r=getrefine();bonusbMaxSP,10*(.@r/3)+50;bonusbMatk,10*(.@r/3);bonusbUnbreakableWeapon;",
+  "1691": "bonusbMaxSP,100;.@r=getrefine();bonusbMatkRate,2*(.@r/3);bonusbMaxSPrate,.@r/3;if(.@r>=7){.@r=min(.@r,10)-7;bonusbBaseAtk,(20*.@r)+40;bonusbMatk,(48*.@r)+96;}bonusbUnbreakableWeapon;",
+  "1692": "bonusbMaxSP,100;.@r=getrefine();bonusbMatkRate,2*(.@r/2);bonusbMaxSPrate,.@r/2;if(.@r>=7){.@r=min(.@r,10)-7;bonusbBaseAtk,(24*.@r)+48;bonusbMatk,(52*.@r)+104;}bonusbUnbreakableWeapon;",
+  "1695": "bonusbLongAtkRate,8;bonusbMaxHP,200;.@r=getrefine();bonusbDex,(.@r/3)*3;bonusbMaxSP,(.@r/3)*15;if(.@r>=7){.@r=min(.@r,10)-7;bonusbBaseAtk,(39*.@r)+78;}",
+  "1696": "bonusbLongAtkRate,8;bonusbMaxHPrate,5;.@r=getrefine();bonusbDex,(.@r/2)*3;bonusbMaxSP,(.@r/2)*15;if(.@r>=7){.@r=min(.@r,10)-7;bonusbBaseAtk,(48*.@r)+96;}",
+  "15126": "bonusbMaxHP,500;bonusbMaxSP,100;.@r=getrefine()/3;bonusbDex,.@r;bonusbInt,.@r;",
+  "15129": "bonusbMaxHPrate,10;bonusbMaxSPrate,10;.@r=getrefine()/2;bonusbDex,.@r;bonusbInt,.@r;",
+  "15156": "bonusbMaxHPrate,15;bonusbMaxSPrate,15;.@r=getrefine();bonusbDex,.@r;bonusbInt,.@r;if(.@r>9)bonusbUseSPrate,-5;",
+  "20789": "bonusbFlee,7;bonus2bSubEle,Ele_Neutral,3;.@r=getrefine()/3;bonusbFlee2,.@r;bonusbLuk,.@r;",
+  "20790": "bonusbFlee,10;bonus2bSubEle,Ele_Neutral,5;.@r=getrefine()/2;bonusbFlee2,.@r;bonusbInt,.@r;bonusbDex,.@r;bonusbLuk,.@r;",
+  "22076": "bonus2bHPRegenRate,2,10000;",
+  "22083": "bonusbMaxHP,100;bonusbMaxSP,50;.@r=getrefine()/3;bonusbHPrecovRate,.@r*10;bonusbSPrecovRate,.@r*10;",
+  "22084": "bonusbMaxHP,300;bonusbMaxSP,100;.@r=getrefine()/3;bonusbHPrecovRate,20*.@r;bonusbSPrecovRate,20*.@r;",
+  "22085": "bonusbMaxHPrate,10;bonusbMaxSPrate,5;.@r=getrefine()/2;bonusbMaxHP,100*.@r;bonusbMaxSP,20*.@r;if(.@r>=4)bonus2bSkillUseSP,\"SU_LOPE\",5;",
+  "550008": ".@r=getrefine();bonusbUnbreakableWeapon;bonus2bSkillAtk,\"SP_SPA\",10;bonusbMatk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SP_SPA\",15;}if(.@r>=9){bonusbVariableCastrate,-10;}if(.@r>=11){bonus2bSkillAtk,\"SP_SWHOO\",25;}",
+  "550009": ".@r=getrefine();bonusbUnbreakableWeapon;autobonus\"{bonus2bSubClass,Class_Normal,15;bonus2bSPRegenRate,300,1000;}\",1,5000,BF_MAGIC;bonusbVariableCastrate,-3*(.@r/3);bonusbMatk,6*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SU_SV_STEMSPEAR\",15;bonus2bSkillAtk,\"SU_CN_METEOR\",15;}if(.@r>=9){bonus2bSkillCooldown,\"SU_CN_METEOR\",-1500;}if(.@r>=11){bonus2bSkillAtk,\"SU_SV_STEMSPEAR\",20;bonus2bSkillAtk,\"SU_CN_METEOR\",20;}",
  20947:".@r=getrefine();bonusbMaxSPrate,5;bonusbMdef,10;bonusbVariableCastrate,-10;bonus2bMagicAddRace,RC_Angel,(.@r/2);bonus2bMagicAddRace,RC_Demon,(.@r/2);bonus2bSubRace,RC_Angel,(.@r/3);bonus2bSubRace,RC_Demon,(.@r/3);if(.@r>=7){bonusbVariableCastrate,-10;}",
  22209:".@r=getrefine();bonusbMaxHPrate,5;bonusbDef,30;bonusbAspdRate,10;bonus2bAddRace,RC_Angel,(.@r/2);bonus2bAddRace,RC_Demon,(.@r/2);bonus2bSubRace,RC_Angel,(.@r/3);bonus2bSubRace,RC_Demon,(.@r/3);if(.@r>=7){bonusbAspdRate,10;}",
 
@@ -1248,6 +1264,32 @@ export function regionalGear(row,r,c){
  const physical=["thief","rogue","assassin","swordsman","knight","crusader","merchant","blacksmith","alchemist"].includes(job);
  const seven=r>=7,nine=r>=9,eleven=r>=11;
  switch(id){
+ case 1690:return {matk:10*Math.floor(r/3)};
+ case 1691:case 1692:{
+   const high=id===1692,n=seven?Math.min(10,r)-5:0;
+   return {matkRate:2*Math.floor(r/(high?2:3)),baseAtk:n*(high?24:20),matk:n*(high?52:48)};
+ }
+ case 1695:case 1696:{
+   const high=id===1696,n=seven?Math.min(10,r)-5:0;
+   return {rangedDamage:8,dex:3*Math.floor(r/(high?2:3)),baseAtk:n*(high?48:39),...(high?{maxHpRate:5}:{maxHp:200})};
+ }
+ case 15126:case 15129:case 15156:{
+   const n=Math.floor(r/(id===15126?3:id===15129?2:1));
+   return {dex:n,int:n,...(id===15126?{maxHp:500}:{maxHpRate:id===15129?10:15})};
+ }
+ case 20789:case 20790:{
+   const high=id===20790,n=Math.floor(r/(high?2:3));
+   return {flee:high?10:7,neutralResist:high?5:3,perfectFlee:n,luk:n,...(high?{int:n,dex:n}:{})};
+ }
+ case 22076:return {proc:id};
+ case 22083:return {maxHp:100};
+ case 22084:return {maxHp:300};
+ case 22085:return {maxHpRate:10,maxHp:100*Math.floor(r/2)};
+ case 550008:return {matk:12*Math.floor(r/3),cast:nine?10:0,skills:{SP_SPA:seven?25:10,SP_SWHOO:eleven?25:0}};
+ case 550009:{
+   const step=Math.floor(r/3),boost=eleven?35:seven?15:0;
+   return {proc:id,matk:6*step,cast:3*step,skills:{SU_SV_STEMSPEAR:boost,SU_CN_METEOR:boost},cooldowns:nine?{SU_CN_METEOR:-1500}:{}};
+ }
  case 1544:return c.stats?.str>=77?{aspdRate:4,stun:1500}:{};
  case 1830:return {skills:{SR_EARTHSHAKER:20,SR_SKYNETBLOW:20}};
  case 2894:return {str:5,maxHpRate:-6,baseAtk:c.stats?.str>=120?30:0};

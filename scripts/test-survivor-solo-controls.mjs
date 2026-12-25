@@ -464,7 +464,7 @@ test("rebirth retains regular jobs and never shares their ranks, points or equip
 
 import {availableRebirths,routeRecords,progressionJob} from "./survivor-ro-job-progress.mjs";
 test("all independent high routes and Star Emperor coexist, in either order",()=>{
- const routes=Object.keys(upperRoutes).filter(id=>secondParents[id]&&id!=="star_gladiator");
+ const routes=Object.keys(upperRoutes).filter(id=>secondParents[id]&&id!=="star_gladiator"&&id!=="soul_linker");
  for(const order of [[...routes,"star_emperor"],["star_emperor",...routes.reverse()]]){
    const jobs=[...routes.map(id=>secondParents[id]),"taekwon","star_gladiator",...routes];
    const jobProgress=Object.fromEntries(jobs.map(job=>[job,{level:50,skills:{},stats:{str:10},equipment:{}}]));
@@ -513,9 +513,25 @@ test("all independent high routes and Star Emperor coexist, in either order",()=
 
 import {upperRoutes,upperPromotion,promoteUpper} from "./survivor-ro-job-progress.mjs";
 import {baseCost,baseCap,expPercent} from "./survivor-renewal-experience.mjs";
+test("Soul Linker and Summoner progress independently without rebirth",()=>{
+ for(const [job,base,level,target] of [["soul_linker",99,50,"soul_reaper"],["summoner",200,60,"spirit_handler"]]){
+  const c={job,level:base,jobLevel:level,jobProgress:{taekwon:{level:50,skills:{}}},roSkills:{},stats:{},equipped:{}};
+  assert.equal(promoteUpper({...c,level:base-1},target),null);
+  assert.equal(promoteUpper({...c,jobLevel:level-1},target),null);
+  let next=promoteUpper(c,target);
+  assert.equal(next.upperJob,target);
+  if(job==="soul_linker"){
+    assert.equal(promoteUpper({...next,level:200,jobLevel:69},"soul_ascetic"),null);
+    next=promoteUpper({...next,level:200,jobLevel:70},"soul_ascetic");
+  }
+  assert.equal(next.jobLevel,1);
+  assert.equal(switchJob(switchJob(next,"mage"),job).upperJob,next.upperJob);
+  assert.ok(traitAllocation(next).budget>0);
+ }
+});
 test("all six upper routes reject early changes and preserve prior ranks across switches",()=>{
   for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
-    if(!secondParents[job])continue; // Direct routes covered by expanded job tests.
+    if(!secondParents[job]||job==="soul_linker")continue; // Direct promotions tested separately.
     const parent=secondParents[job],star=job==="star_gladiator";
     const ordinary={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:40,skills:{}}},roSkills:{},stats:{},equipped:{}};
     assert.equal(upperPromotion(ordinary),null);
@@ -576,7 +592,7 @@ import {traitKeys,traitAllocation,adjustTrait,traitBonuses} from "./survivor-ro-
 import {traitResistanceDamage} from "./survivor-renewal-stats.mjs";
 test("traits respect the active route, Base budget, saved point caps and refunds",()=>{
   for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
-    if(!secondParents[job])continue; // Direct routes covered by expanded job tests.
+    if(!secondParents[job]||job==="soul_linker")continue; // Direct promotions tested separately.
     const parent=secondParents[job],star=job==="star_gladiator";
     const old={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:50,skills:{}}}};
     let c=rebirth(old,star?third:job);

@@ -35,11 +35,12 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  }
  const progress={[parent]:{level:50,skills:{}},[route]:{level:emperor?50:60,skills:{}}};
  const c={level:275,job:route,jobLevel:60,priorJobLevel:70,emperor,advanced:!emperor,rebirthJob:emperor?undefined:route,rebirths:emperor?0:1,upperJob:fourth,[emperor?"jobProgress":"highProgress"]:progress};
- if(direct)Object.assign(c,{job,advanced:false,rebirthJob:undefined,jobProgress:{},priorJobLevel:job==="super_novice"?99:70,look:{gender:route==="ninja_f"?"f":"m"}});
+ if(route==="soul_linker")Object.assign(c,{advanced:false,rebirthJob:undefined,priorJobLevel:50,jobProgress:progress});
+ if(direct)Object.assign(c,{job,advanced:false,rebirthJob:undefined,jobProgress:{},priorJobLevel:job==="summoner"?60:job==="super_novice"?99:70,look:{gender:route==="ninja_f"?"f":"m"}});
  const full=upperSkillTree(tree,c,rows),all=full.jobs[job].skills;
  const unique=new Set(all.map(r=>r.key));
  assert.equal(unique.size,all.length);
- const early=upperSkillTree(tree,{...c,upperJob:emperor?undefined:third},rows);
+ const early=upperSkillTree(tree,{...c,upperJob:emperor||route==="summoner"?undefined:third},rows);
  assert.ok(!early.jobs[job].skills.some(r=>r.tier===4));
  const set=all.filter(r=>r.tier);
  for(const row of set){
@@ -67,7 +68,7 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
 assert.deepEqual(checked,new Set(Object.keys(rows)));
-assert.equal(count,785);
+assert.equal(count,875);
 console.log('Checked',count,'route-specific skill paths');
 
 import {remainingJobPoints,saveCurrentJob,progressionJob,promoteUpper} from './survivor-ro-job-progress.mjs';

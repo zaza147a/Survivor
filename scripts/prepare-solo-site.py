@@ -131,7 +131,7 @@ def renewal_damage_engine(source):
 MINE_WEAPONS = json.loads((ROOT / "scripts/survivor-mine-weapons.json").read_text())
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
-JOB_LABELS = {"super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
+JOB_LABELS = {"summoner":"召喚師","super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
             "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
             "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
             "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
@@ -185,7 +185,7 @@ def register_ragx_items(directory, client, equipment, registrations):
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
     weapons = {"1hAxe":"도끼","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
-    jobs = {"SuperNovice":"super_novice","Novice":"super_novice","KagerouOboro":"ninja","Swordman": "swordsman", "StarGladiator": "star_gladiator",
+    jobs = {"Summoner":"summoner","Spirit_Handler":"summoner","SuperNovice":"super_novice","Novice":"super_novice","KagerouOboro":"ninja","Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard", "Rebellion":"gunslinger"}
     items = {}
     for row in equipment.values():
@@ -531,6 +531,8 @@ function survivorChooseWaveMonster(game,pool){
         row = equipment["TW_Capsule_"+str(item["id"])]
         if item.get("series") in ("yorscalp","morocc","garnet","asprika","black","curse"):continue  # all jobs
         row["Jobs"] = {{"super_novice":"SuperNovice","swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
+        if item.get("upper")=="spirit_handler":
+            row["Jobs"]={"Spirit_Handler":True}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
                        Range={"Bow":5,"Rifle":9,"Revolver":7,"Gatling":9,"Shotgun":9,"Grenade":9,"1hSpear":3,"2hSpear":3}.get(item["subtype"],1),WeaponLevel=5,Refineable=True)
@@ -707,7 +709,7 @@ function survivorGearJobNames(def){
   if(frontierById[def.id]?.upper)return [upperNames[frontierById[def.id].upper]];
   if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
-  if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
+  if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return [row.Jobs.Summoner?"召喚師系":"魂靈師"];
   if(row?.Jobs?.SuperNovice&&survivorMineWeapons[def.id])return ["超級初學者系"];
   if(row?.Jobs?.KagerouOboro&&!row.Jobs.Ninja&&survivorMineWeapons[def.id])return ["忍者進階系"];
   if([1148,2521,5119,5125,500007].includes(def.id))return ["超級初學者系"];
@@ -732,7 +734,8 @@ function survivorUnavailableGear(def,character){
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
-  if(row?.Jobs?.Summoner||row?.Jobs?.Spirit_Handler)return "需召喚師系（尚未開放）";
+  if(row?.Jobs?.Summoner&&character.job!=="summoner")return "需召喚師系";
+  if(row?.Jobs?.Spirit_Handler&&!row.Jobs.Summoner&&character.upperJob!=="spirit_handler")return "需魂靈師";
   if(survivorMineWeapons[def.id]){
     if(row.Jobs?.SuperNovice&&character.job!=="super_novice")return "需超級初學者系";
     if(row.Jobs?.KagerouOboro&&!row.Jobs?.Ninja&&!(character.job==="ninja"&&character.upperJob))return "需忍者進階系";
@@ -923,7 +926,7 @@ function survivorRenewalLoadout(character,meal){
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
-  const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
+  const upperRanks=character.upperJob||character.job==="summoner"?inheritedSkills(character,survivorHighTree(character)):undefined;
   const allocatedTraits=traitAllocation(character).values;
   const prizeFx=capsuleGearEffects({...character,activePet:Zn(character),traits:allocatedTraits,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
@@ -1588,12 +1591,17 @@ function survivorGreatestGeneralProc(game,hit,damage,rng=ge){
   return true;
 }
 function survivorRegionalTick(game){
+  if(game.stats.ext?.renewalLoadout?.regionalProcs?.includes(22076)&&game.hp>0){
+    const tick=Math.floor(game.time/10);
+    if(tick>(game.clogTick??0)){game.clogTick=tick;game.healPlayer(2)}
+  }
   const r=game.stats.ext?.renewalLoadout?.cardSpecial?.cursedBook;
   if(!r||game.hp<=1)return;
   const tick=Math.floor(game.time/5);
   if(tick>0&&tick!==(game.bookTick??0)){game.bookTick=tick;game.hp=Math.max(1,game.hp-r)}
 }
 function survivorRegionalHit(game,hit,damage,random=ge){
+  if(damage>0&&!hit.final&&!hit.survivorSecondary&&["magic","singleMagic"].includes(hit.survivorAttackKind)&&game.stats.ext?.renewalLoadout?.regionalProcs?.includes(550009)&&random()<.001)game.foxtailGuardUntil=game.time+5;
   if(!(damage>0)||hit.final||hit.survivorSecondary||hit.survivorRightLanded===false)return;
   if(hit.survivorAttackKind!=="weapon"&&!(hit.src===game.basicAttack&&!hit.part&&hit.survivorAttackKind==null))return;
   const ctx=game.stats.ext?.renewalLoadout;
@@ -1878,11 +1886,11 @@ function survivorMvpAttackInterval(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
   return original?.Modes?.Mvp?survivorMonsterInterval(game,enemy):null;
 }
-function survivorMonsterMoveSpeed(enemy,time){
+function survivorMonsterMoveSpeed(enemy,time,game){
   if([6,10].includes(survivorOriginalMonster(enemy)?.Ai))return 0;
   const marsh=enemy.upperEffects?.WL_MARSHOFABYSS;
   const trap=enemy.upperEffects?.RL_B_TRAP;
-  const delay=(trap?.until>time?1+.25*trap.r:1)*(marsh?.until>time?1+marsh.r/10:1)*(enemy.upperFreezingUntil>time?1.3:1);
+  const delay=(1+.25*doramFieldRank(game,enemy,"SU_CN_POWDERING"))*(trap?.until>time?1+.25*trap.r:1)*(marsh?.until>time?1+marsh.r/10:1)*(enemy.upperFreezingUntil>time?1.3:1);
   return (enemy.survivorWalkSpeed??enemy.def.speed)/delay*(enemy.gospelSlow>time?.75:1)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorDetailRows(stats){
@@ -2144,7 +2152,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+(ext.upper?.heatBarrel??0)+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate-defenderPenalty-(ext.renewalSteelBody?25:0));
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+Math.ceil((ext.upper?.shadowSoul??0)/2)+(ext.upper?.heatBarrel??0)+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
@@ -2327,8 +2335,10 @@ function survivorCardLines(id){
     source = replace_once(source, 'p.face(x,k),p.attackCd=1.4;', 'p.face(x,k),p.attackCd=survivorMvpAttackInterval(this,p)??1.4;')
     source = replace_once(source, 'p.attackCd=R.cd*(.85+ge()*.3);', 'p.attackCd=survivorMvpAttackInterval(this,p)??R.cd*(.85+ge()*.3);')
     source = replace_once(source, "let j=x/M,N=k/M;", "let j=x/M,N=k/M;if(p.upperConfusedUntil>this.time){if(!(p.turnAgain>this.time)){p.turnAgain=this.time+.5;p.confusionDir=ge()*Math.PI*2;}j=Math.cos(p.confusionDir);N=Math.sin(p.confusionDir);}")
-    source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
-    source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
+    source = replace_once(source,'this.weaponBasic=bj((U=n.weapon)==null?void 0:U.wtype)','this.weaponBasic=this.stats.ext?.renewalLoadout?.upperRanks?.ro_su_soulattack?"atk_bow":bj((U=n.weapon)==null?void 0:U.wtype)')
+    source = replace_once(source,'this.addWeapon(this.basicAttack,!1);const b=this.weapons.find','this.addWeapon(this.basicAttack,!1);if(this.stats.ext?.renewalLoadout?.upperRanks?.ro_su_soulattack){const basic=this.weapons.find(w=>w.id===this.basicAttack);if(basic)basic.reach=()=>32*(14+(n.weapon?.Range??1))}const b=this.weapons.find')
+    source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time,this)")
+    source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time,this)")
     source = replace_once(source, 'const i=Math.max(1,Math.round(t));this.logDamage(s,n,i,e.hp),e.hp-=i',
                           'const i=survivorRaidDamage(e,Math.max(1,Math.round(t)),this);this.logDamage(s,n,i,e.hp),e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=i),e.hp-=i')
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
@@ -2699,7 +2709,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);capsuleLifeTick(this);capsuleExpire(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);upperSpiritHealing(this);capsuleLifeTick(this);capsuleExpire(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
@@ -2777,7 +2787,7 @@ function survivorOriginalMvpBrain(enemy){
         ('function B_(a){const rule=', 'function B_(a){const starter=survivorStarterBases[a.itemId];if(starter)return{atk:starter.atk,matk:starter.matk,def:0};const rule='),
         # Returning players skip rC. Set the slot counts before XI reconciles cards on load.
         ('function js(){const a=Pt(),', 'function js(){survivorRestoreStarterBases();const survivorWorn=new Set(),a=Pt(),'),
-        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();zu.super_novice??=[1201,2301];const owned='),
+        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();zu.super_novice??=[1201,2301];zu.summoner??=[2301];const owned='),
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
@@ -3225,25 +3235,36 @@ function survivorRenderSkillTree(character,save){
   const records=routeRecords(character);
   const valueFor=(id,route)=>route?(route===character.rebirthJob?"high:":"high:"+route+":")+id:id;
   const selection=()=>{
-    const parts=selector.value.split(":"),advanced=parts[0]==="high",target=parts.at(-1);
+    const parts=selectedJob.split(":"),advanced=parts[0]==="high",target=parts.at(-1);
     const route=advanced?(parts.length===3?parts[1]:character.rebirthJob):null;
     return {advanced,target,route,p:advanced?records[route]:normal};
   };
   const normalName=id=>id==="super_novice"?"超級初學者":id==="star_emperor"?"拳皇":La(_e(id),character.look.gender);
   const jobName=id=>character.advanced?advancedNames[id]:normalName(id);
   const active=(character.advanced?"high:":"")+job;
-  const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
+  let selectedJob=active;
+  const choices=[],picker=document.createElement("div"),caption=document.createElement("button");
+  const dialog=document.createElement("dialog"),bar=document.createElement("div"),close=document.createElement("button");
+  dialog.className="job-dialog";dialog.setAttribute("aria-label","切換職業");
+  bar.className="job-bar";bar.textContent="切換職業";
+  close.type="button";close.textContent="關閉";close.onclick=()=>dialog.close();bar.append(close);
+  caption.type="button";caption.className="job-launch";caption.setAttribute("aria-haspopup","dialog");
+  picker.className="job-picker";
+  const search=document.createElement("input"),filters=document.createElement("div"),grid=document.createElement("div");
+  search.type="search";search.placeholder="搜尋職業或路線";search.setAttribute("aria-label",search.placeholder);
+  filters.className="job-filters";grid.className="job-grid";
+  picker.append(caption,dialog);dialog.append(bar,filters,search,grid);
   const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";
   const detail=document.createElement("div");detail.className="ro-job-path";detail.setAttribute("aria-live","polite");
   const routes=id=>Object.keys(secondParents).filter(target=>secondParents[target]===id&&
     (normal[target]||!(target==="bard"&&character.look.gender==="f"||target==="dancer"&&character.look.gender==="m")));
-  const portrait=document.createElement("img");portrait.alt="";portrait.width=40;portrait.height=40;
+
   const update=()=>{
     const {advanced,target,route,p}=selection();
     if(target==="star_emperor"){
       change.disabled=active===target||!normal.star_emperor;
       change.textContent=active===target?"目前職業":normal.star_emperor?"轉職":"未解鎖";
-      portrait.hidden=true;
+
       detail.textContent="跆拳少年 → 拳聖 → 拳皇 → 天帝　拳聖 Base 99、Job 50 可進階拳皇。拳皇 Base 200、Job 70 可進階天帝。";
       return;
     }
@@ -3252,13 +3273,13 @@ function survivorRenderSkillTree(character,save){
     const children=advanced?[route]:routes(base);
     const firstPromotion=secondParents[target]&&!p[target];
     const need=advanced?50:40,unlocked=!firstPromotion&&canSwitchJob(target,p,advanced,character.look.gender),lv=p[base]?.level??0;
-    change.disabled=selector.value===active||!unlocked;
-    change.textContent=selector.value===active?"目前職業":unlocked?"切換":lv>=need?"找轉職天使":"未解鎖";
-    const icon=re.icons.get("job_"+target);
-    portrait.hidden=!icon;if(icon)portrait.src=icon;
+    change.disabled=selectedJob===active||!unlocked;
+    change.textContent=selectedJob===active?"目前職業":unlocked?"切換":lv>=need?"找轉職天使":"未解鎖";
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
     hint.textContent=(advanced?"轉生職業 · 素質點 +52　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
+    if(target==="summoner")hint.textContent="杜蘭族可直接切換。Base 200、Job 60 可進階魂靈師。";
+    if(target==="soul_linker")hint.textContent+="。悟靈士 Base 99、Job 50 可進階獵靈士，再於 Base 200、Job 70 進階契靈士。";
     if(target==="super_novice")hint.textContent="可直接切換。Base 99、Job 99 轉進階超級初學者，Base 200、Job 70 轉終極初學者。";
     if(target==="ninja")hint.textContent="Base 99、Job 70 轉"+(character.look.gender==="f"?"朧，Base 200、Job 70 轉疾風忍者。":"影狼，Base 200、Job 70 轉流浪忍者。");
     if(advanced)hint.textContent+="　進階二轉 Base 99、Job 70 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
@@ -3271,31 +3292,93 @@ function survivorRenderSkillTree(character,save){
   };
   const groupFor=(base,targets,advanced,route)=>{
     const p=advanced?records[route]:normal,name=advanced?id=>advancedNames[id]:normalName;
-    const group=document.createElement("optgroup");group.label=advanced?advancedNames[route]+"路線 · 素質點 +52":name(base)+"系";
     for(const target of targets){
-      const option=document.createElement("option");option.value=valueFor(target,route);
-      option.textContent=(upperNames[p[target]?.upperJob]??name(target))+(advanced&&target===base?"（"+name(route)+"）":"")+(option.value===active?"（目前）":target==="star_emperor"&&!normal.star_emperor?"　需拳聖 Base 99、Job 50":!canSwitchJob(target,p,advanced,character.look.gender)?"　需 "+name(base)+" Lv."+(advanced?50:40):p[target]?.level?"　Lv."+p[target].level:"");
-      group.append(option);
+      const key=valueFor(target,route),current=key===active,record=p[target];
+      const title=upperNames[current?character.upperJob:record?.upperJob]??name(target);
+      const ready=current||((!secondParents[target]||!!record)&&canSwitchJob(target,p,advanced,character.look.gender));
+      const family=advanced?advancedNames[route]+"路線":name(base)+"系";
+      const status=current?"目前":ready?(record?"Job "+record.level:"可切換"):target==="star_emperor"?"需拳聖 99 / 50":(p[base]?.level??0)>=(advanced?50:40)?"找轉職天使":"需 "+name(base)+" "+(advanced?50:40);
+      const line=route??(target==="star_emperor"?"star_gladiator":target);
+      const level=current?character.jobLevel:record?.level;
+      choices.push({key,current,ready,title,family,status,line,base,target,advanced,level,terms:[title,family,name(target),normalName(base),normalName(target),...(upperRoutes[line]??[]).map(id=>upperNames[id])].join(" ")});
     }
-    selector.append(group);
   };
-  for(const route of Object.keys(records)){
-    const base=secondParents[route];
-    groupFor(base,[base,route],true,route);
+  // Keep the same family order after rebirth and promotion.
+  for(const base of firstJobs){
+    const children=routes(base);
+    groupFor(base,[base,...children,...(base==="taekwon"?["star_emperor"]:[])],false);
+    for(const route of children)if(records[route])groupFor(base,[base,route],true,route);
   }
-  for(const base of firstJobs)groupFor(base,[base,...routes(base),...(base==="taekwon"?["star_emperor"]:[])],false);
-  selector.value=active;selector.onchange=update;update();
+  const highest=new Map();
+  for(const c of choices){
+    if(!c.ready||c.advanced&&c.target===c.base)continue;
+    if(c.target===c.base&&choices.some(other=>other.base===c.base&&other.target!==c.base&&other.ready))continue;
+    highest.set(c.line,c);
+  }
+  for(const c of choices)c.mode=!c.ready?"locked":highest.get(c.line)===c?"ready":"lower";
+  choices.sort((a,b)=>firstJobs.indexOf(a.base)-firstJobs.indexOf(b.base)||
+    routes(a.base).indexOf(a.line)-routes(b.base).indexOf(b.line));
+  let mode="ready";
+  const renderJobs=()=>{
+    const query=search.value.trim().toLowerCase();
+    const matches=choices.filter(c=>c.terms.toLowerCase().includes(query));
+    const shown=matches.filter(c=>c.mode===mode);
+    for(const button of filters.children)button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+    grid.replaceChildren();
+    for(const c of shown){
+      const button=document.createElement("button"),name=document.createElement("strong"),meta=document.createElement("small");
+      button.type="button";button.dataset.job=c.key;button.setAttribute("aria-pressed",String(c.key===selectedJob));
+      name.textContent=c.title+(c.current?"（目前）":"");
+      meta.textContent=c.ready?(mode==="lower"?c.family+" · ":"")+(c.level?"Job Lv."+c.level:"可直接切換"):c.status;
+      const parent=c.mode==="locked"&&!c.advanced&&secondParents[c.target]&&choices.find(o=>o.key===c.base&&o.ready);
+      if(parent){
+        const goal=upperNames[upperRoutes[c.target]?.[1]];
+        if(goal)name.textContent+=" → "+goal;
+        meta.textContent=parent.current?c.status:"切換至"+parent.title+" →";
+      }
+      button.append(name,meta);
+      button.onclick=()=>{
+        const next=parent&&!parent.current?parent:c;
+        selectedJob=next.key;
+        update();
+        detail.style.display="grid";
+        if(parent&&!parent.current)detail.textContent="先切換至"+parent.title+"，再找轉職天使轉為"+c.title+"。";
+        change.style.display="block";
+        if(!change.disabled)change.textContent="切換至"+next.title;
+        for(const node of grid.children)node.setAttribute("aria-pressed",String(node===button));
+      };
+      grid.append(button);
+    }
+    if(!shown.length)grid.textContent=matches.length?"此分類無結果，請切換分頁":query?"查無符合的職業":"目前沒有符合的職業";
+  };
+  for(const [id,label] of [["ready","快速切換"],["lower","其他職階"],["locked","轉職"]]){
+    const button=document.createElement("button");button.type="button";button.dataset.mode=id;button.textContent=label;
+    filters.append(button);
+  }
+
+  const currentTitle=choices.find(c=>c.current)?.title??jobName(job);
+  caption.textContent="切換職業";
+  const currentLabel=document.createElement("strong");
+  currentLabel.className="job-current";
+  currentLabel.textContent=currentTitle+" · Job Lv."+character.jobLevel;
+  const clearChoice=()=>{selectedJob=active;detail.style.display=change.style.display="none";renderJobs()};
+  caption.onclick=()=>{mode="ready";search.value="";clearChoice();dialog.showModal()};
+  search.oninput=clearChoice;
+  for(const button of filters.children)button.onclick=()=>{mode=button.dataset.mode;clearChoice()};
+  dialog.append(detail,change);
   change.onclick=()=>{
-    if(selector.value===active)return;
+    if(selectedJob===active)return;
     const {advanced,target,route,p}=selection();
     if(secondParents[target]&&!p[target])return;
     const next=switchJob(character,target,advanced,route);if(!next)return;
     next.talents={};
     survivorCleanEquipment(next);
     if(!p[target]?.equipment)rC(next);
-    save(next);
+    dialog.close();save(next);
   };
-  jobs.append(portrait,selector,change,detail);root.append(jobs);
+  change.classList.add("job-apply");
+  dialog.addEventListener("close",()=>caption.focus({preventScroll:true}));
+  jobs.append(currentLabel,picker);root.append(jobs);
   const supportSection=document.createElement("details");supportSection.open=supportOpen;
   const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
@@ -3886,6 +3969,9 @@ function bV(){
     source = replace_once(source,'const s=Cn(t),n=Qs(t),o={...t.look},i={...t.look};','let s=Cn(t);const n=Qs(t),o={costume:"",...t.look},i={...o},costume=survivorStylistSelect(i,id=>{i.costume=id;u="";g()});')
     source = replace_once(source,'i.cloth===o.cloth,g=()=>{const E=yu(i.gender);','i.cloth===o.cloth&&i.costume===o.costume,g=()=>{s=Cn({...t,look:i});costume.value=i.costume;const E=yu(i.gender);')
     source = replace_once(source,'E.look={...E.look,hair:i.hair,hairColor:i.hairColor,cloth:i.cloth}', 'E.look={...E.look,hair:i.hair,hairColor:i.hairColor,cloth:i.cloth,costume:i.costume}')
+    assert source.count("yu(i.gender)")==2
+    source = source.replace('yu(i.gender)','(["summoner","spirit_handler"].includes(s)?Array.from({length:10},(_,index)=>index+1):yu(i.gender))')
+    source = replace_once(source,'nb(i.gender,i.hair)','["summoner","spirit_handler"].includes(s)?{json:"advanced/doram_head"+i.hair+"_"+i.gender+".json",palettes:9}:nb(i.gender,i.hair)')
     source = replace_once(source,'ss("st-hair").textContent=`${E.indexOf(i.hair)+1} / ${E.length}`','survivorHairChoice(E,i.hair,id=>{i.hair=id;u="";g()})')
 
 
@@ -4103,8 +4189,9 @@ function survivorPersistRepair(wallet,heroes){
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = replace_once(source,'Vr(1201,"weapon",{jobs:["thief","ninja"]','Vr(1201,"weapon",{jobs:["thief","ninja","super_novice"]')
+    source = replace_once(source,'s=lV(e.gender,e.hair)', 's=["summoner","spirit_handler"].includes(t)?{json:"advanced/doram_head"+(1+(Math.max(1,e.hair||1)-1)%10)+"_"+e.gender+".json",palettes:9}:lV(e.gender,e.hair)')
     # Switch-only class. Keep the native creation roster (tm) unchanged.
-    source = replace_once(source, 'const nO=[...tm,...sc]', 'const nO=[...tm,...sc,{id:"super_novice",name:"超級初學者",desc:"超級初學者",hp:40,speed:150,armor:0,start:"bash",castAction:"attack",tier:"extended",scaling:"melee"}]')
+    source = replace_once(source, 'const nO=[...tm,...sc]', 'const nO=[...tm,...sc,{id:"summoner",name:"召喚師",desc:"杜蘭族",hp:48,speed:150,armor:0,start:"ro_su_bite",castAction:"attack",tier:"extended",scaling:"ranged"},{id:"super_novice",name:"超級初學者",desc:"超級初學者",hp:40,speed:150,armor:0,start:"bash",castAction:"attack",tier:"extended",scaling:"melee"}]')
     source = replace_section(source, "function TP(t,e,a){", "function aJ(t,e,a,o){",
                              (ROOT / "scripts/survivor-weapon-art.js").read_text(encoding="utf8"))
     source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
@@ -4717,7 +4804,30 @@ for (const [id, node] of Object.entries(Js)) {
         .rebirth-progress progress { display:block;width:100%;accent-color:#3974b8 }
         .ro-jobs { display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid #b5c9ec;background:linear-gradient(#fff,#edf4ff);color:#254685 }
         .ro-jobs img { object-fit:contain }
-        .ro-jobs select { grid-column:2;width:100%;min-width:0;text-overflow:ellipsis }
+        .ro-jobs>img[hidden]{display:none}
+        .ro-jobs:has(.job-picker){display:flex;justify-content:space-between;padding:6px 10px;align-items:center}
+        .job-current{font-size:14px;color:#234375}
+        .job-dialog{width:min(730px,94vw);max-height:85dvh;box-sizing:border-box;border:1px solid #a6bbe5;border-radius:15px;padding:16px;background:#f4f7ff;color:#183665;font:15px/1.5 system-ui;box-shadow:0 14px 50px #132e5c40}
+        .job-dialog::backdrop{background:#0c214962}
+        .job-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:18px;font-weight:bold}
+        .job-picker .job-bar button{font-size:14px;padding:5px 12px}
+        .job-picker .job-launch,.job-picker .job-apply:not(:disabled){background:#315ba2;color:#fff;font-weight:700;white-space:nowrap}
+        .job-picker .job-launch:hover,.job-picker .job-apply:not(:disabled):hover{background:#234785}
+        .job-dialog .job-apply{margin:12px auto 0;width:100%}
+        .job-dialog .ro-job-path{margin-top:12px}
+        .job-dialog .job-grid{margin-top:0;max-height:40dvh}
+        .job-picker summary,.job-picker input,.job-picker button{border-radius:9px;border:1px solid #b5c9ec;background:#fff;color:#214377;font:inherit;padding:9px 12px;cursor:pointer;line-height:1.45}
+        .job-picker summary{font-weight:700}
+        .job-picker input{box-sizing:border-box;width:100%;cursor:text;margin:9px 0}
+        .job-filters,.job-grid{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+        .job-filters button{padding:7px 2px}
+        .job-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));margin-top:9px;max-height:min(34vh,300px);overflow:auto;overscroll-behavior:contain;padding:2px 4px 2px 2px}
+        .job-grid button{text-align:left;overflow-wrap:anywhere}
+        .job-grid small{display:block;color:#45608c;margin-top:4px}
+        .job-picker button:hover,.job-picker summary:hover{background:#edf5ff;border-color:#5682cd}
+        .job-picker button[aria-pressed=true]{background:#315ba2;border-color:#315ba2;color:white}
+        .job-grid button[aria-pressed=true] small{color:white}
+        @media(max-width:640px){.job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.job-dialog{padding:12px;font-size:14px}.job-picker .job-grid button{padding:8px}}
         .ro-jobs .ro-btn { min-height:40px }
         .ro-job-path { grid-column:1/-1;display:grid;gap:5px;font-size:12px;line-height:1.5 }
         .ro-job-path strong { color:#173873;font-size:14px }
@@ -5208,8 +5318,10 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"頭"+parts+"（同時占用，換穿任一部位會自動卸下）")
         if row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
             description.insert(0,"限符合職業條件的進階職業。")
-        if row.get("Jobs", {}).get("Summoner"):
-            description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
+        if row.get("Jobs", {}).get("Spirit_Handler") and not row["Jobs"].get("Summoner"):
+            description.insert(0,"限魂靈師。")
+        elif row.get("Jobs", {}).get("Summoner"):
+            description.insert(0,"限召喚師系。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限超級初學者系。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black","curse") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
@@ -5224,7 +5336,7 @@ for (const [id, node] of Object.entries(Js)) {
                 description.append("台服原圖待補，目前使用暫代圖示。")
             gear = next((t for t in frontier if t["id"] == item_id), None)
             note = capsule_info[str(item_id)][0]
-            if item_id in (470127,470199) or gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky", "garnet", "asprika"):
+            if item_id in (470127,470199) or gear and gear.get("dimension") or gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky", "garnet", "asprika"):
                 # Both the in-game tooltip and Wiki render each entry on a separate line.
                 for line in re.split(r"(?<=。)|(?<=；)|、(?=(?:每精煉|精煉)\s*\+)|(?<=，)(?=當裝備的「)", note):
                     if line.strip():
@@ -5235,7 +5347,7 @@ for (const [id, node] of Object.entries(Js)) {
                        if capsule_catalog_ids.isdisjoint(ids) and name not in capsule_info[str(item_id)][0]]
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
-            if gear and gear.get("series"):
+            if gear and (gear.get("series") or gear.get("dimension")):
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
             if gear and gear.get("series")=="black":
                 description.append("深層・黑炎王座 · 每隻 MVP 掉落此裝備的機率為 1%，不受掉寶加成影響。+0，無品質，預設不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))

@@ -17,7 +17,7 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',175],['BOSS',28],['封印王卡',57],['一般',585]]){
+  for(const [rank,n] of [['MVP',177],['BOSS',28],['封印王卡',57],['一般',595]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
@@ -39,11 +39,11 @@ try{
   assert.equal(await rows.locator('i[data-rank="MVP"]').count(),await rows.count());
   for(const tab of ['classes','skills']){
    await p.locator('nav a[href="#'+tab+'"]').click();
-   for(const [stage,n] of [['一轉',10],['二轉',19],['進階二轉',13],['三轉',14],['四轉',18]]){
+   for(const [stage,n] of [['一轉',11],['二轉',19],['進階二轉',13],['三轉',15],['四轉',20]]){
     await facet(stage);
     if(tab==='classes'){
       assert.equal(await rows.count(),n);
-      for(const job of ['shiranui','shinkiro','hyper_novice','troubadour','meister','elemental_master','night_watch']){
+      for(const job of ['shiranui','shinkiro','hyper_novice','troubadour','meister','elemental_master','night_watch','soul_ascetic','spirit_handler']){
        assert.equal(await p.locator('#results a[href="#classes/'+job+'"]').count(),Number(stage==='四轉'));
       }
       assert.deepEqual(await p.locator('#curve option').allTextContents(),['本職','進階一轉','進階二轉','三轉','四轉']);
@@ -86,8 +86,8 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),292);
-  for(const id of [400537,400983,540081,550130,550156,550176])
+  assert.equal(await rows.count(),323);
+  for(const id of [400537,400983,540081,550130,550156,550176,401060,401220,401447,401554])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
@@ -95,7 +95,7 @@ try{
   assert.match(await p.locator('.recipe[open]').innerText(),/20% · 第 5 次必成/);
   await check();
   await p.locator('#query').fill('紅焰爆炸');
-  assert.equal(await rows.count(),21);
+  assert.equal(await rows.count(),22);
   await rows.first().click();
   await p.waitForSelector('.recipe');
   assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);

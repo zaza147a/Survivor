@@ -801,6 +801,19 @@ export function verifyPrizeCombat(q,app,events,map){
             proxy.survivorRenewalBuffs.set(buff,{until:Infinity});
             proxy.time=601;assert.ok(active());
             proxy.survivorRenewalBuffs.clear();assert.ok(!active());
+          }else if(upper==="soul_ascetic"){
+            const circle="SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS";
+            cast(circle);assert.equal(proxy.capsuleUntil.frontierSet,undefined);
+            ranks.ro_soa_talisman_of_white_tiger=ranks.ro_soa_talisman_of_black_tortoise=5;
+            cast(circle);assert.equal(proxy.capsuleUntil.frontierSet,70);
+            cast("SOA_TALISMAN_OF_BLUE_DRAGON");cast("SOA_TALISMAN_OF_RED_PHOENIX");
+            assert.deepEqual(new Set(hits),new Set(["ro_soa_talisman_of_white_tiger","ro_soa_talisman_of_black_tortoise"]));
+          }else if(upper==="spirit_handler"){
+            const active=()=>q.capsuleFrontierActive(proxy,proxy.stats.ext.renewalLoadout);
+            proxy.survivorRenewalBuffs.set("ro_sh_temporary_communion",{until:Infinity});
+            ranks.ro_sh_hyun_roks_breeze=6;assert.ok(!active());
+            ranks.ro_sh_hyun_roks_breeze=7;assert.ok(active());
+            proxy.survivorRenewalBuffs.clear();assert.ok(!active());
           }else if(upper==="cardinal"){
             ranks.ro_ab_adoramus=10;
             cast("CD_DIVINUS_FLOS");assert.equal(hits.length,0);
@@ -836,7 +849,7 @@ export function verifyPrizeCombat(q,app,events,map){
     }
   }finally{q.re.maps.set(mapKey,old)}
   assert.equal(won,q.baseGear.length+ltGear.length+frontierGear.filter(t=>t.upper).length);
-  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","including 10 frontier pairs");
+  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","frontier gear",frontierGear.filter(t=>t.upper).length);
 }
 
 export function verifyPrizeTriggers(q,app,events){

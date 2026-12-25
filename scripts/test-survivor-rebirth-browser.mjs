@@ -608,7 +608,7 @@ try{
  const serve=async route=>{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
-   if(path.endsWith("soul_linker-JI7_ZzFw.js")&&(process.argv.includes("--shadow")||process.argv.includes("--wardrobe"))){
+   if(path.endsWith("soul_linker-JI7_ZzFw.js")&&(process.argv.includes("--shadow")||process.argv.includes("--wardrobe")||process.argv.includes("--skill-ui"))){
      return route.fulfill({contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.testActor=pV;"});
    }
    if(path.endsWith("survivor-room.mjs")&&process.argv.includes("--town-ui")){
@@ -644,7 +644,7 @@ try{
    // Prepare the fake map before mounting. A cloud restore may reload the
    // document immediately and abort outstanding fixture fetches.
    const json=async path=>(await fetch("assets/"+path)).json();
-   re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons));survivorRegisterSourceSkills();
+   re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons).map(([key,file])=>[key,"assets/"+file]));survivorRegisterSourceSkills();
    const m=await json(re.manifest.maps.endless);
    const mask=new Uint8Array(await (await re.readMapFile("assets/maps/endless/"+m.collision.file)).arrayBuffer());
    re.maps.set(pt.prontera.map,{...m,walk:{...m.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
@@ -1217,7 +1217,7 @@ try{
      },
      skillInit(){
        const c={...survivorPreviewCharacter("knight"),id,job:"knight",level:99,jobLevel:50,advanced:false,rebirths:0,upperJob:undefined,jobProgress:{swordsman:{level:50,exp:0,skills:{}}},roSkills:{},starterGiven:true,record:{runs:0,wins:0,totalKills:0},inventory:[],equipped:{}};
-       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:123});LG(id,{});
+       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:123});LG(id,{onBack(){}});
      },
      shadowOpen(){LG(id,{})},
      bossBars(){
@@ -1388,6 +1388,41 @@ try{
          }
        }finally{Yo(original)}
        return costumeStones.size;
+     },
+     async spiritArt(){
+       const signature=sheet=>{
+         const canvas=sheet.canvas,data=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+         let hash=0,visible=0;
+         for(let i=0;i<data.length;i+=4)if(data[i+3]){
+           visible++;hash=Math.imul(hash,31)^(data[i]<<16|data[i+1]<<8|data[i+2]);
+         }
+         if(!visible)throw Error("empty job sprite");
+         return hash;
+       };
+       const result={};
+       for(const body of ["soul_reaper","soul_ascetic","summoner","spirit_handler"])for(const gender of ["m","f"]){
+         const look={gender,hair:1,hairColor:0,cloth:0};
+         const palette=g9(body,look).filter(n=>n>=101&&n<=107);
+         const colors=new Set(),heads=new Set();
+         for(const cloth of [0,...palette]){
+           const model=await Ta(body,{...look,cloth},{});
+           // GRF palette 1 may match the default body, compare all seven dye slots to one another.
+           const sig=signature(model.body);
+           if(cloth)colors.add(sig);
+           if(!cloth){
+             const actor=new window.testActor(model);
+             for(let dir=0;dir<8;dir++){
+               actor.dir=dir;
+               for(const action of ["idle","walk","attack","hurt","dead"]){actor.play(action,true,true);actor.update(100)}
+             }
+             actor.destroy({children:true});
+           }
+         }
+         if(["summoner","spirit_handler"].includes(body))
+          for(let hair=1;hair<=10;hair++)heads.add(signature((await Ta(body,{...look,hair},{})).head));
+         result[body+"_"+gender]=[palette.length,colors.size,heads.size];
+       }
+       return result;
      },
      async fashionArt(){
        const c=st(id),a=Qs(c);
@@ -1671,8 +1706,15 @@ try{
  const click=async label=>p.locator("#npc-options").getByText(label,{exact:true}).last().evaluate(el=>el.click());
  const select=async value=>{
    await p.evaluate(()=>qa.tree());
-   await p.locator(".ro-jobs select").evaluate((el,v)=>{el.value=v;el.onchange()},value);
-   return p.locator(".ro-jobs button").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
+   await p.locator(".job-launch").evaluate(el=>el.click());
+   for(const mode of ["ready","lower","locked"]){
+     await p.locator('.job-filters [data-mode="'+mode+'"]').evaluate(el=>el.click());
+     if(await p.locator('.job-grid [data-job="'+value+'"]').count())break;
+   }
+   const option=p.locator('.job-grid [data-job="'+value+'"]');
+   if(!await option.count()){await p.locator(".job-bar button").evaluate(el=>el.click());return false}
+   await option.evaluate(el=>el.click());
+   return p.locator(".ro-jobs .job-apply").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
  };
  const finish=async (third,fourth,body)=>{
    const promote=async name=>{
@@ -1822,6 +1864,15 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      await p.evaluate(()=>qa.skillInit());
+     if(width===1280){
+       const art=await p.evaluate(()=>qa.spiritArt());
+       console.log("SPIRIT_ART",JSON.stringify(art));
+       for(const [body,[palettes,colors,heads]] of Object.entries(art)){
+         assert.equal(palettes,7,body);
+         assert.equal(colors,7,body);
+         if(!body.startsWith("soul_"))assert.equal(heads,10,body);
+       }
+     }
      await p.locator('#charpanel [data-tab="talents"]').click();
      const action=key=>p.locator('[data-skill-action="'+key+'"]');
      const plus=action("knight:KN_BOWLINGBASH:1");
@@ -1840,6 +1891,23 @@ try{
      await action("reset:swordsman").click();
      assert.ok(await action("reset:swordsman").isDisabled());
      console.log("SKILL_SCROLL_RESET_OK",width);
+     const picker=p.locator(".job-picker");
+     await picker.locator(".job-launch").click();
+     assert.equal(await picker.locator('[data-job="swordsman"]').count(),0);
+     await picker.getByRole("button",{name:"其他職階"}).click();
+     assert.equal(await picker.locator('[data-job="swordsman"]').count(),1);
+     await picker.getByRole("button",{name:"快速切換"}).click();
+     await picker.getByRole("searchbox").fill("召喚師");
+     const cat=picker.locator('[data-job="summoner"]');
+     await cat.waitFor({timeout:5000});
+     await picker.scrollIntoViewIfNeeded();
+     await p.screenshot({path:"../souls-picker-"+width+".png"});
+     assert.ok(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     await cat.click();
+     await p.locator(".ro-jobs .job-apply").click();
+     await p.evaluate(()=>qa.tree());
+     await p.waitForFunction(()=>document.querySelector(".job-current")?.textContent.includes("召喚師"),null,{timeout:5000});
+     console.log("SUMMONER_DIRECT_OK",width);
    }
    assert.deepEqual(errors,[]);
  }else if(process.argv.includes("--town-ui")){

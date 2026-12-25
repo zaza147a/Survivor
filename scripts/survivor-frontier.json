@@ -2348,5 +2348,2290 @@
     "jobs": [
       "ninja"
     ]
+  },
+  {
+    "id": 550174,
+    "name": "被侵蝕的狐尾草",
+    "slot": "單手杖",
+    "sockets": 2,
+    "level": 260,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "summoner"
+    ],
+    "note": "被無秩序且異質魔力侵蝕的狐尾草。無法發揮任何能力。不會損壞。MATK+50。",
+    "subtype": "Staff",
+    "atk": 50,
+    "matk": 50
+  },
+  {
+    "id": 400990,
+    "name": "邊界符文冠冕(契靈士)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "jobs": [
+      "soul_linker"
+    ],
+    "upper": "soul_ascetic",
+    "effects": [
+      [
+        "rates.matkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicDamageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.matk",
+        50,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.fixed",
+        500,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        3
+      ],
+      [
+        "affinity.magicDamageSize.all",
+        15,
+        4
+      ]
+    ],
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，MATK+4%。精煉每+4，青龍符、朱雀符傷害+5%。精煉+7時，無、水、風、地、火、念、暗、聖屬性魔法傷害+10%。精煉+9時，S.MATK+7、對全種族對象(玩家除外)的魔法傷害+15%。精煉+12時，MATK+50、固定詠唱-0.5秒、無、水、風、地、火、念、暗、聖屬性魔法傷害+15%。搭配「邊界靈杖」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上、習得的白虎符與玄武符皆為Lv.5以上時，施放四方五行陣時，60秒內賦予額外效果。[額外效果]施放青龍符時，再觸發白虎符Lv.5(以施展者為中心觸發白虎符)。施放朱雀符時，再觸發玄武符Lv.5。",
+    "grades": [
+      "S.MATK+5。",
+      "MHP+5%、MSP+5%。",
+      "無、水、風、地、火、念、暗、聖屬性魔法傷害+10%。",
+      "對全體型對象的魔法傷害+15%。該道具不可與其他帳號交易。"
+    ]
+  },
+  {
+    "id": 640065,
+    "name": "邊界靈杖",
+    "slot": "雙手杖",
+    "sockets": 3,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2300,
+    "jobs": [
+      "soul_linker"
+    ],
+    "upper": "soul_ascetic",
+    "effects": [
+      [
+        "special.smatk",
+        5,
+        0
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        5,
+        0
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        5,
+        0
+      ],
+      [
+        "extra.matk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_WHITE_TIGER",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLACK_TORTOISE",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        1
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLUE_DRAGON",
+        15,
+        2
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_RED_PHOENIX",
+        15,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        3,
+        4,
+        "refine",
+        2
+      ]
+    ],
+    "note": "施放充分次元魔力完成改造的雙手杖。MATK+380、不會損壞。S.MATK+5、青龍符、朱雀符傷害+5%。精煉每+2，MATK+25、MATK+1%。精煉每+3，青龍符、朱雀符傷害+5%。精煉+9時，S.MATK+7、無、水、風、地、火、念、暗、聖屬性魔法傷害+15%。精煉+11時，青龍符、朱雀符傷害再+15%。精煉+12時，青龍符、朱雀符傷害再+20%，白虎符,玄武符傷害+25%。搭配「邊界符文冠冕(契靈士)」時，白虎符、玄武符傷害+35%。",
+    "grades": [
+      "S.MATK+7、無、水、風、地、火、念、暗、聖屬性魔法傷害+10%。",
+      "青龍符、朱雀符傷害+15%。",
+      "無、水、風、地、火、念、暗、聖屬性魔法傷害+10%。",
+      "精煉每+2，S.MATK+3。該道具不可與其他帳號交易。"
+    ],
+    "crown": 400990,
+    "hat": 400990,
+    "fromId": 640051,
+    "subtype": "2hStaff",
+    "atk": 120,
+    "matk": 380
+  },
+  {
+    "id": 400992,
+    "name": "邊界符文冠冕(魂靈師)",
+    "slot": "頭上",
+    "sockets": 1,
+    "level": 265,
+    "defense": 60,
+    "armorLevel": 2,
+    "weight": 1000,
+    "jobs": [
+      "summoner"
+    ],
+    "upper": "spirit_handler",
+    "effects": [
+      [
+        "rates.matkRate",
+        4,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.SH_HYUN_ROKS_BREEZE",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        5,
+        0,
+        "refine",
+        4
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicDamageRace.all",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.matk",
+        50,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.fixed",
+        500,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        5,
+        1
+      ],
+      [
+        "extra.hpRate",
+        5,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        3
+      ],
+      [
+        "affinity.magicDamageSize.all",
+        15,
+        4
+      ]
+    ],
+    "note": "蘊含流淌於次元邊界盡頭混沌符文魔力的王冠。精煉每+3，MATK+4%。精煉每+4，玄鹿葉風、玄鹿靈力釋放傷害+5%。精煉+7時，無、水、風、地、火、暗、聖屬性魔法傷害+10%。精煉+9時，S.MATK+7、對全種族對象(玩家除外)的魔法傷害+15%。精煉+12時，MATK+50、固定詠唱-0.5秒、無、水、風、地、火、暗、聖屬性魔法傷害+15%。搭配「邊界心靈狐尾杖」時，與邊界符文冠冕的精煉值總和為+24以上、各為A階級以上、習得玄鹿葉風Lv.7以上時，施放急速交流時，150秒內賦予額外效果。[額外效果]玄鹿靈力釋放技能冷卻時間-0.2秒。施放玄鹿靈力釋放時，有40%機率再觸發玄鹿葉風Lv.7。",
+    "grades": [
+      "S.MATK+5。",
+      "MHP+5%、MSP+5%。",
+      "無、水、風、地、火、暗、聖屬性魔法傷害+10%。",
+      "對全體型對象的魔法傷害+15%。該道具不可與其他帳號交易。"
+    ]
+  },
+  {
+    "id": 550178,
+    "name": "邊界心靈狐尾杖",
+    "slot": "單手杖",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "summoner"
+    ],
+    "upper": "spirit_handler",
+    "effects": [
+      [
+        "special.smatk",
+        5,
+        0
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        5,
+        0
+      ],
+      [
+        "extra.matk",
+        25,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        15,
+        0,
+        "min",
+        11
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SH_HYUN_ROKS_BREEZE",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        1
+      ],
+      [
+        "extra.skills.SH_HYUN_ROK_SPIRIT_POWER",
+        10,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        3,
+        4,
+        "refine",
+        2
+      ]
+    ],
+    "note": "施放充分次元魔力完成改造的狐尾草。MATK+450、不會損壞。S.MATK+5、玄鹿靈力釋放傷害+5%。精煉每+2，MATK+25、MATK+1%。精煉每+3，玄鹿靈力釋放傷害+5%。精煉+9時，S.MATK+7，無、水、風、地、火、暗、聖屬性魔法傷害+15%。精煉+11時，玄鹿靈力釋放傷害再+15%。精煉+12時，玄鹿靈力釋放傷害再+20%、玄鹿葉風傷害+25%。搭配「邊界符文冠冕(魂靈師)」時，玄鹿葉風傷害+25%，無、水、風、地、火、暗、聖屬性魔法傷害+15%。",
+    "grades": [
+      "S.MATK+7，無、水、風、地、火、暗、聖屬性魔法傷害+10%。",
+      "玄鹿靈力釋放傷害+10%。",
+      "無、水、風、地、火、暗、聖屬性魔法傷害+10%。",
+      "精煉每+2，S.MATK+3。該道具不可與其他帳號交易。"
+    ],
+    "crown": 400992,
+    "hat": 400992,
+    "fromId": 550174,
+    "subtype": "Staff",
+    "atk": 100,
+    "matk": 450
+  },
+  {
+    "id": 540114,
+    "name": "元素精靈魔法書",
+    "slot": "書",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "sage"
+    ],
+    "upper": "elemental_master",
+    "effects": [
+      [
+        "extra.matk",
+        25,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.EM_DIAMOND_STORM",
+        20,
+        0
+      ],
+      [
+        "extra.skills.EM_TERRA_DRIVE",
+        20,
+        0
+      ],
+      [
+        "extra.skills.EM_DIAMOND_STORM",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.EM_TERRA_DRIVE",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "extra.skills.EM_DIAMOND_STORM",
+        20,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.EM_TERRA_DRIVE",
+        20,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.EM_DIAMOND_STORM",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.EM_TERRA_DRIVE",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        1
+      ],
+      [
+        "extra.skills.EM_DIAMOND_STORM",
+        15,
+        2
+      ],
+      [
+        "extra.skills.EM_TERRA_DRIVE",
+        15,
+        2
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        10,
+        3
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        15,
+        4
+      ],
+      [
+        "extra.skills.EM_ELEMENTAL_BUSTER",
+        25,
+        4
+      ]
+    ],
+    "note": "精煉 +12 且 A 階，已召喚高階精靈並習得元素破壞 Lv.10，施放鑽石風暴或大地驅動追加元素破壞 Lv.10。",
+    "grades": [
+      "S.MATK+7，地、水屬性魔法傷害+10%。",
+      "鑽石風暴、大地驅動傷害+15%。",
+      "地、水屬性魔法傷害再+10%。",
+      "S.MATK+15、元素破壞傷害+25%。精煉+12以上時，習得元素破壞Lv.10以上時，施放鑽石風暴或大地驅動時，再觸發元素破壞Lv.10(適用於召喚高級精靈狀態，以施展者為中心觸發)。該道具不可與其他帳號交易。"
+    ],
+    "dimension": true,
+    "fromId": 540109,
+    "subtype": "Book",
+    "atk": 100,
+    "matk": 260
+  },
+  {
+    "id": 840039,
+    "name": "特務榴彈發射器",
+    "slot": "榴彈發射器",
+    "sockets": 3,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 3200,
+    "jobs": [
+      "gunslinger"
+    ],
+    "upper": "night_watch",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.NW_MIDNIGHT_FALLEN",
+        20,
+        0
+      ],
+      [
+        "extra.skills.NW_MIDNIGHT_FALLEN",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.NW_MIDNIGHT_FALLEN",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.NW_MIDNIGHT_FALLEN",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.cast",
+        10,
+        1
+      ],
+      [
+        "rates.rangedDamage",
+        15,
+        2
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        2
+      ],
+      [
+        "extra.cast",
+        5,
+        3
+      ],
+      [
+        "extra.skills.NW_MIDNIGHT_FALLEN",
+        10,
+        3
+      ],
+      [
+        "special.patk",
+        15,
+        4
+      ],
+      [
+        "extra.cooldowns.NW_MIDNIGHT_FALLEN",
+        -200,
+        4,
+        "min",
+        12
+      ]
+    ],
+    "note": "精煉 +12 且 A 階，習得曠野之火 Lv.5，王牌出手期間命中物傷 +15%、螺旋射擊追加曠野之火 Lv.5，每精煉 +1 兩招增傷 5%。",
+    "grades": [
+      "變動詠唱-10%。",
+      "遠距離物理傷害+15%、命中物理傷害+10%。",
+      "變動詠唱再-5%、午夜殞落傷害+10%。",
+      "P.ATK+15、精煉+12時，午夜殞落技能冷卻時間-0.2秒。該道具不可與其他帳號交易。"
+    ],
+    "dimension": true,
+    "fromId": 810048,
+    "subtype": "Grenade",
+    "atk": 420,
+    "matk": 0
+  },
+  {
+    "id": 540119,
+    "name": "審判日之書",
+    "slot": "書",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "priest"
+    ],
+    "upper": "cardinal",
+    "effects": [
+      [
+        "extra.atk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.CD_PETITIO",
+        15,
+        0
+      ],
+      [
+        "extra.skills.CD_PETITIO",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "flat.critical",
+        5,
+        0
+      ],
+      [
+        "rates.criticalDamage",
+        20,
+        0,
+        "min",
+        7
+      ],
+      [
+        "flat.critical",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.crate",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.CD_PETITIO",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "flat.critical",
+        5,
+        1
+      ],
+      [
+        "rates.criticalDamage",
+        15,
+        1
+      ],
+      [
+        "extra.skills.CD_PETITIO",
+        15,
+        3
+      ],
+      [
+        "special.patk",
+        10,
+        4
+      ],
+      [
+        "special.crate",
+        5,
+        3
+      ]
+    ],
+    "note": "每精煉 +2，ATK +20、ATK +1%、聖光打擊傷害 +4%。聖光打擊傷害 +15%、CRI +5。精煉 +7，暴擊傷害 +20%。精煉 +9，CRI +15、C.RATE +7。精煉 +12，聖光打擊傷害 +20%。精煉 +12 且 A 階，破壞擊後 30 秒 CRI +15、C.RATE +10、近傷 +20%、聖光打擊冷卻 −0.25 秒，每精煉 +1 二道聖光與破壞擊增傷 85%、7%。不幸衝擊尚未開放。",
+    "grades": ["CRI +5、暴擊傷害 +15%。", "C 階二道聖光有 50% 追加聖光打擊，最低 Lv.4", "聖光打擊傷害 +15%、C.RATE +5。", "P.ATK +10。"],
+    "dimension": true,
+    "fromId": 540109,
+    "subtype": "Book",
+    "atk": 260,
+    "matk": 190
+  },
+  {
+    "id": 570090,
+    "name": "蓋格小提琴",
+    "slot": "樂器",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "bard"
+    ],
+    "upper": "troubadour",
+    "effects": [
+      [
+        "extra.matk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        0
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.cast",
+        5,
+        0
+      ],
+      [
+        "affinity.magicAttackElement.all",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.cast",
+        5,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.all",
+        10,
+        1
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        2
+      ],
+      [
+        "affinity.magicDamageElement.all",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        15,
+        4
+      ]
+    ],
+    "note": "每精煉 +2，MATK +20、MATK +1%、節奏戰波傷害 +4%。節奏戰波傷害 +15%、變動詠唱 -5%。精煉 +7，全屬性魔傷 +15%、節奏戰波傷害 +10%。精煉 +9，S.MATK +7、變動詠唱 -5%。精煉 +12，節奏戰波傷害 +15%。精煉 +12 且 A 階，混聲烙印後 30 秒內金屬狂怒增傷 40%、全屬性魔傷 +15%、無視 MRES 15%。",
+    "grades": ["S.MATK +7、全屬性魔傷 +10%。", "節奏戰波傷害 +15%。", "對全屬性魔傷 +10%。", "S.MATK +15。"],
+    "dimension": true,
+    "fromId": 570086,
+    "subtype": "Musical",
+    "atk": 100,
+    "matk": 260
+  },
+  {
+    "id": 580090,
+    "name": "針鞭",
+    "slot": "鞭子",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2000,
+    "jobs": [
+      "dancer"
+    ],
+    "upper": "trouvere",
+    "effects": [
+      [
+        "extra.matk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        0
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.cast",
+        5,
+        0
+      ],
+      [
+        "affinity.magicAttackElement.all",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        10,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.cast",
+        5,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.all",
+        10,
+        1
+      ],
+      [
+        "extra.skills.TR_RHYTHMICAL_WAVE",
+        15,
+        2
+      ],
+      [
+        "affinity.magicDamageElement.all",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        15,
+        4
+      ]
+    ],
+    "note": "每精煉 +2，MATK +20、MATK +1%、節奏戰波傷害 +4%。節奏戰波傷害 +15%、變動詠唱 -5%。精煉 +7，全屬性魔傷 +15%、節奏戰波傷害 +10%。精煉 +9，S.MATK +7、變動詠唱 -5%。精煉 +12，節奏戰波傷害 +15%。精煉 +12 且 A 階，混聲烙印後 30 秒內金屬狂怒增傷 40%、全屬性魔傷 +15%、無視 MRES 15%。",
+    "grades": ["S.MATK +7、全屬性魔傷 +10%。", "節奏戰波傷害 +15%。", "對全屬性魔傷 +10%。", "S.MATK +15。"],
+    "dimension": true,
+    "fromId": 580086,
+    "subtype": "Whip",
+    "atk": 100,
+    "matk": 260
+  },
+  {
+    "id": 590111,
+    "name": "潛水艇錨",
+    "slot": "鈍器",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 3000,
+    "jobs": [
+      "blacksmith"
+    ],
+    "upper": "meister",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MT_SPARK_BLASTER",
+        15,
+        0
+      ],
+      [
+        "extra.skills.MT_SPARK_BLASTER",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.MT_SPARK_BLASTER",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.MT_ENERGY_CANNONADE",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.cast",
+        10,
+        1
+      ],
+      [
+        "rates.rangedDamage",
+        15,
+        2
+      ],
+      [
+        "rates.hitDamage",
+        10,
+        2
+      ],
+      [
+        "extra.cast",
+        5,
+        3
+      ],
+      [
+        "extra.skills.MT_SPARK_BLASTER",
+        15,
+        3
+      ],
+      [
+        "special.patk",
+        15,
+        4
+      ],
+      [
+        "extra.cast",
+        5,
+        0
+      ]
+    ],
+    "note": "每精煉 +3，ATK +25、ATK +1%、閃光衝擊波傷害 +5%。閃光衝擊波傷害 +15%、變動詠唱 -5%。精煉 +7，閃光衝擊波傷害 +15%。精煉 +9，P.ATK +7、命中物理傷害 +15%。精煉 +12，能量轟炸傷害 +20%。精煉 +12 且 A 階，能量轟炸後 30 秒內命中物傷 +20%、閃光衝擊波增傷 15%、冷卻 −0.15 秒，每精煉 +1 能量轟炸增傷 8%。",
+    "grades": ["變動詠唱 -10%。", "遠距離物傷 +15%、命中物理傷害 +10%。", "變動詠唱 -5%、閃光衝擊波傷害 +15%。", "P.ATK +15。"],
+    "dimension": true,
+    "fromId": 590081,
+    "subtype": "Mace",
+    "atk": 350,
+    "matk": 0
+  },
+  {
+    "id": 590112,
+    "name": "南瓜衝擊之鎚",
+    "slot": "鈍器",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2200,
+    "jobs": [
+      "super_novice"
+    ],
+    "upper": "hyper_novice",
+    "effects": [
+      [
+        "extra.atk",
+        25,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.HN_DOUBLEBOWLINGBASH",
+        20,
+        0
+      ],
+      [
+        "extra.skills.HN_DOUBLEBOWLINGBASH",
+        5,
+        0,
+        "refine",
+        3
+      ],
+      [
+        "extra.skills.HN_DOUBLEBOWLINGBASH",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.patk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.HN_DOUBLEBOWLINGBASH",
+        20,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.patk",
+        7,
+        1
+      ],
+      [
+        "rates.meleeDamage",
+        10,
+        1
+      ],
+      [
+        "rates.hitDamage",
+        15,
+        2
+      ],
+      [
+        "extra.skills.HN_DOUBLEBOWLINGBASH",
+        15,
+        3
+      ],
+      [
+        "extra.delay",
+        10,
+        4
+      ]
+    ],
+    "note": "每精煉 +3，ATK +25、ATK +1%、雙重怪物互擊傷害 +5%。雙重怪物互擊傷害 +20%。精煉 +7，雙重怪物互擊傷害 +15%。精煉 +9，P.ATK +7、命中物理傷害 +15%。精煉 +12，雙重怪物互擊傷害 +20%。精煉 +12 且 A 階，突破極限期間命中物傷 +15%、對全屬性物傷 +15%、雙重怪物互擊冷卻 −0.2 秒。追擊突斷尚未開放。",
+    "grades": ["P.ATK +7、近距離物傷 +10%。", "命中物理傷害 +15%。", "雙重怪物互擊傷害 +15%。", "技能後延遲 -10%。"],
+    "dimension": true,
+    "fromId": 590081,
+    "subtype": "Mace",
+    "atk": 280,
+    "matk": 0
+  },
+  {
+    "id": 550195,
+    "name": "沃斯權杖",
+    "slot": "單手杖",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2200,
+    "jobs": [
+      "soul_linker"
+    ],
+    "upper": "soul_ascetic",
+    "effects": [
+      [
+        "extra.matk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_WHITE_TIGER",
+        15,
+        0
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLACK_TORTOISE",
+        15,
+        0
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_WHITE_TIGER",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLACK_TORTOISE",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        25,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.wind",
+        25,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.earth",
+        25,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        25,
+        0,
+        "min",
+        7
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_FOUR_BEARING_GOD",
+        25,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.cast",
+        10,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_WHITE_TIGER",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLACK_TORTOISE",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.neutral",
+        25,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        25,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.ghost",
+        25,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.holy",
+        25,
+        1
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_WHITE_TIGER",
+        15,
+        2
+      ],
+      [
+        "extra.skills.SOA_TALISMAN_OF_BLACK_TORTOISE",
+        15,
+        2
+      ],
+      [
+        "rates.matkRate",
+        7,
+        3
+      ],
+      [
+        "special.smatk",
+        5,
+        3
+      ],
+      [
+        "special.smatk",
+        15,
+        4
+      ]
+    ],
+    "note": "每精煉 +2，MATK +20、MATK +1%、白虎符傷害 +4%、玄武符傷害 +4%。白虎符傷害 +15%、玄武符傷害 +15%。精煉 +7，水屬性魔傷 +25%、風屬性魔傷 +25%、地屬性魔傷 +25%、火屬性魔傷 +25%、四方神符傷害 +25%。精煉 +9，S.MATK +7、變動詠唱 -10%。精煉 +12，白虎符傷害 +15%、玄武符傷害 +15%。精煉 +12 且 A 階，已學白虎符 Lv.5 時白虎符、玄武符、四方神符增傷 25%，水風地火無暗念聖魔傷 +20%，白虎符追加玄武符 Lv.5。",
+    "grades": ["S.MATK +7、無屬性魔傷 +25%、暗屬性魔傷 +25%、念屬性魔傷 +25%、聖屬性魔傷 +25%。", "白虎符傷害 +15%、玄武符傷害 +15%。", "MATK +7%、S.MATK +5。", "S.MATK +15。"],
+    "dimension": true,
+    "fromId": 550137,
+    "subtype": "Staff",
+    "atk": 100,
+    "matk": 270
+  },
+  {
+    "id": 550196,
+    "name": "大蒜狐尾草",
+    "slot": "單手杖",
+    "sockets": 2,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 2200,
+    "jobs": [
+      "summoner"
+    ],
+    "upper": "spirit_handler",
+    "effects": [
+      [
+        "extra.atk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.atkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SH_CHUL_HO_BATTERING",
+        15,
+        0
+      ],
+      [
+        "extra.skills.SH_CHUL_HO_BATTERING",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "flat.critical",
+        5,
+        0
+      ],
+      [
+        "rates.criticalDamage",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "flat.critical",
+        10,
+        0,
+        "min",
+        9
+      ],
+      [
+        "special.crate",
+        5,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SH_CHUL_HO_BATTERING",
+        15,
+        0,
+        "min",
+        12
+      ],
+      [
+        "flat.critical",
+        5,
+        1
+      ],
+      [
+        "rates.criticalDamage",
+        15,
+        1
+      ],
+      [
+        "extra.skills.SH_CHUL_HO_BATTERING",
+        15,
+        2
+      ],
+      [
+        "special.patk",
+        15,
+        4
+      ],
+      [
+        "extra.skills.SH_CHUL_HO_BATTERING",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "rates.rangedDamage",
+        10,
+        3
+      ],
+      [
+        "extra.delay",
+        15,
+        4,
+        "min",
+        12
+      ],
+      [
+        "extra.cooldowns.SH_CHUL_HO_BATTERING",
+        -300,
+        4,
+        "min",
+        12
+      ]
+    ],
+    "note": "每精煉 +2，ATK +20、ATK +1%、鐵虎亂舞傷害 +4%。鐵虎亂舞傷害 +15%、CRI +5。精煉 +7，暴擊傷害 +15%、鐵虎亂舞傷害 +15%。精煉 +9，CRI +10、C.RATE +5。精煉 +12，鐵虎亂舞傷害 +15%。精煉 +12 且 A 階，鐵虎咆哮後 30 秒內 C.RATE +5、暴傷 +15%、無視 RES 15%，每精煉 +1 增加 CRI 2、遠傷 2%。",
+    "grades": ["CRI +5、暴擊傷害 +15%。", "鐵虎亂舞傷害 +15%。", "遠距離物傷 +10%。", "P.ATK +15。精煉 +12，技能後延遲 -15%、鐵虎亂舞冷卻 -0.3 秒。"],
+    "dimension": true,
+    "fromId": 550174,
+    "subtype": "Staff",
+    "atk": 450,
+    "matk": 0
+  },
+  {
+    "id": 650061,
+    "name": "風魔飛鏢之旋律",
+    "slot": "風魔飛鏢",
+    "sockets": 3,
+    "level": 265,
+    "defense": 0,
+    "armorLevel": 0,
+    "weight": 3000,
+    "jobs": [
+      "ninja"
+    ],
+    "upper": "shinkiro",
+    "effects": [
+      [
+        "extra.matk",
+        20,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "rates.matkRate",
+        1,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SS_SEKIENHOU",
+        20,
+        0
+      ],
+      [
+        "extra.skills.SS_REIKETSUHOU",
+        20,
+        0
+      ],
+      [
+        "extra.skills.SS_SEKIENHOU",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SS_REIKETSUHOU",
+        4,
+        0,
+        "refine",
+        2
+      ],
+      [
+        "extra.skills.SS_ANTENPOU",
+        20,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        15,
+        0,
+        "min",
+        7
+      ],
+      [
+        "special.smatk",
+        7,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SS_SEKIENHOU",
+        25,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SS_REIKETSUHOU",
+        25,
+        0,
+        "min",
+        9
+      ],
+      [
+        "extra.skills.SS_SEKIENHOU",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SS_REIKETSUHOU",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "extra.skills.SS_ANTENPOU",
+        25,
+        0,
+        "min",
+        12
+      ],
+      [
+        "special.smatk",
+        7,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.fire",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.water",
+        10,
+        1
+      ],
+      [
+        "affinity.magicAttackElement.dark",
+        10,
+        1
+      ],
+      [
+        "extra.skills.SS_SEKIENHOU",
+        15,
+        2
+      ],
+      [
+        "extra.skills.SS_REIKETSUHOU",
+        15,
+        2
+      ],
+      [
+        "extra.skills.SS_ANTENPOU",
+        10,
+        3
+      ],
+      [
+        "special.smatk",
+        10,
+        4
+      ],
+      [
+        "extra.cooldowns.SS_TOKEDASU",
+        -1000,
+        4
+      ]
+    ],
+    "note": "每精煉 +2，MATK +20、MATK +1%、火焰砲傷害 +4%、冷焰砲傷害 +4%。火焰砲傷害 +20%、冷焰砲傷害 +20%。精煉 +7，暗戰砲傷害 +20%、火屬性魔傷 +15%、水屬性魔傷 +15%、暗屬性魔傷 +15%。精煉 +9，S.MATK +7、火焰砲傷害 +25%、冷焰砲傷害 +25%。精煉 +12，火焰砲傷害 +25%、冷焰砲傷害 +25%、暗戰砲傷害 +25%。精煉 +12 且 A 階，致命融化後 30 秒內無視 MRES 15%，雷電砲、金龍砲增傷 30%，每精煉 +1 兩招增傷 4%、風地魔傷 +2%。",
+    "grades": ["S.MATK +7、火屬性魔傷 +10%、水屬性魔傷 +10%、暗屬性魔傷 +10%。", "火焰砲傷害 +15%、冷焰砲傷害 +15%。", "暗戰砲傷害 +10%。", "S.MATK +10、致命融化冷卻 -1 秒。"],
+    "dimension": true,
+    "fromId": 650048,
+    "subtype": "Huuma",
+    "atk": 200,
+    "matk": 380
   }
 ]

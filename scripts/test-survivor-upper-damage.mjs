@@ -19,11 +19,65 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 // Korean live server. Per-rank base percentages before mastery, traits and Base Lv.
 // kROM skill IDs in kro-285-audit.csv, official notices 8211 and 8366.
-const koreanBase={
+const spiritBase={SOA_EXORCISM_OF_MALICIOUS_SOUL:[150,300,450,600,750],SOA_FIELD_OF_KIRIN:[2400,3950,5500,7050,8600],
+ "SH_CHUL_HO_BATTERING": [ 800, 1050, 1300, 1550, 1800, 2050, 2300
+ ],
+ "SH_CHUL_HO_SONIC_CLAW": [ 4100, 6750, 9400, 12050, 14700, 17350, 20000
+ ],
+ "SH_HOGOGONG_STRIKE": [ 380, 580, 780, 980, 1180, 1380, 1580
+ ],
+ "SH_HOWLING_OF_CHUL_HO": [ 1650, 2700, 3750, 4800, 5850, 6900, 7950
+ ],
+ "SH_HYUN_ROK_CANNON": [ 3700, 5950, 8200, 10450, 12700, 14950, 17200
+ ],
+ "SH_HYUN_ROK_SPIRIT_POWER": [ 550, 750, 950, 1150, 1350, 1550, 1750
+ ],
+ "SH_HYUN_ROKS_BREEZE": [ 1400, 2150, 2900, 3650, 4400, 5150, 5900
+ ],
+ "SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS": [ 2500, 4500, 6500, 8500, 10500
+ ],
+ "SOA_TALISMAN_OF_BLACK_TORTOISE": [ 3750, 5350, 6950, 8550, 10150
+ ],
+ "SOA_TALISMAN_OF_BLUE_DRAGON": [ 3900, 6550, 9200, 11850, 14500
+ ],
+ "SOA_TALISMAN_OF_FOUR_BEARING_GOD": [ 300, 550, 800, 1050, 1300
+ ],
+ "SOA_TALISMAN_OF_RED_PHOENIX": [ 3800, 5950, 8100, 10250, 12400
+ ],
+ "SOA_TALISMAN_OF_SOUL_STEALING": [ 1750, 3000, 4250, 5500, 6750
+ ],
+ "SOA_TALISMAN_OF_WHITE_TIGER": [ 1800, 3000, 4200, 5400, 6600
+ ],
+ "SP_CURSEEXPLOSION": [ 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400
+ ],
+ "SP_SHA": [ 5, 10, 15, 20, 25
+ ],
+ "SP_SPA": [ 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000
+ ],
+ "SP_SWHOO": [ 1700, 1900, 2100, 2300, 2500, 2700, 2900, 3100, 3300, 3500
+ ],
+ "SU_BITE": [ 200
+ ],
+ "SU_CN_METEOR": [ 300, 400, 500, 600, 700
+ ],
+ "SU_LUNATICCARROTBEAT": [ 300, 400, 500, 600, 700
+ ],
+ "SU_PICKYPECK": [ 300, 400, 500, 600, 700
+ ],
+ "SU_SCAROFTAROU": [ 100, 200, 300, 400, 500
+ ],
+ "SU_SCRATCH": [ 100, 150, 200
+ ],
+ "SU_SV_STEMSPEAR": [ 700, 700, 700, 700, 700
+ ],
+ "SU_SVG_SPIRIT": [ 400, 550, 700, 850, 1000
+ ]
+};
+const koreanBase={...spiritBase,
  DK_HACKANDSLASHER:[1500,2500,3500,4500,5500,6500,7500,8500,9500,10500],
  DK_DRAGONIC_BREATH:[650,1050,1450,1850,2250,2650,3050,3450,3850,4250],
  DK_MADNESS_CRUSHER:[6100,10450,14800,19150,23500],
@@ -325,7 +379,7 @@ for(const [key,formula] of Object.entries(formulas)){
    other++;
  }
 }
-assert.deepEqual(Object.keys(upperAttack).filter(k=>!references.has(k)&&!formulas[k]).sort(),
+assert.deepEqual(Object.keys(upperAttack).filter(k=>!references.has(k)&&!formulas[k]&&!spiritBase[k]).sort(),
  ["RA_DETONATOR","RK_DRAGONBREATH_WATER"]);
 console.log("Renewal",Object.keys(formulas).length,"skills",other,"ranks");
 // Use the actual strike dispatcher to catch visual splits becoming extra damage,
@@ -521,6 +575,8 @@ for(const key of Object.keys(upperAttack)){
  if(!variants.length)variants.push(key);
  for(const id of variants)for(let rank=1;rank<=s.max;rank++){
   const ex=/\((ex|max)\)$/.test(id),g=setup(key,ex);
+  if(spiritBase[key])g.loadout.survivorPassiveRanks={};
+  if(key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")g.spiritCastCount=1;
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
   const e={Level:103,Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
@@ -530,8 +586,12 @@ for(const key of Object.keys(upperAttack)){
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
   const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
+   key==="SU_LUNATICCARROTBEAT"?lv(spiritBase[key][rank-1]+109):
+   key==="SU_CN_METEOR"?lv(spiritBase[key][rank-1]+380):
+   key.startsWith("SU_")||key==="SP_SHA"?spiritBase[key][rank-1]:
+   spiritBase[key]?lv(spiritBase[key][rank-1]+(key==="SOA_TALISMAN_OF_SOUL_STEALING"?123:key==="SOA_EXORCISM_OF_MALICIOUS_SOUL"?41:key==="SOA_FIELD_OF_KIRIN"?287:key.startsWith("SOA_")?205:key.startsWith("SH_")?(s.magic?205:275):0)):
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=({SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
+  const pulses=({SH_HYUN_ROKS_BREEZE:15,SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="NW_MISSION_BOMBARD")for(let j=1;j<=40;j++)wanted.push([Math.round((800+rank*200+10*30+37*5)*2.37),3]);
@@ -1024,7 +1084,7 @@ for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHA
 // Vary only Base Lv. Test the unregistered Nature Rage formula separately.
 {
  const attacks=Object.values(rows).filter(s=>s.kro&&upperAttack[s.key]);
- assert.equal(attacks.length,19);
+ assert.equal(attacks.length,20);
  for(const s of [...attacks,{key:"AT_NATURE_RAGE",kro:6643,max:5,magic:true,hits:5}]){
   const g=setup(s.key,false);
   const ratio=level=>{g.charExp.level=level;return upperProfile(g,s,s.max).ratio};
@@ -1205,4 +1265,20 @@ for(let rank=1;rank<=5;rank++){
  survivorUpperDerived(stats,stats.ext.renewalLoadout);
  assert.equal(stats.ext.renewalLoadout.traits.res,17+20*rank);
  assert.equal(stats.ext.renewalDerived.hardDef,300+50*rank);
+}
+
+{
+ const heals=[];
+ const g={stats:{int:100,ext:{upper:{protectionCharmRank:5},renewalLoadout:{level:200,upperRanks:{ro_soa_talisman_mastery:5},traitValues:{CRT:10}}}},healPlayer:n=>heals.push(n)};
+ for(const time of [0,.1,1,3,3.1,6.1]){g.time=time;upperSpiritHealing(g)}
+ assert.deepEqual(heals,[7680,7680,7680]);
+ const t={time:2,hp:1,player:{x:0,y:0},stats:g.stats,healPlayer:n=>heals.push(n),spiritTotem:{x:0,y:0,r:5,next:2,until:30}};
+ t.stats.ext.upper={soulUnity:5};
+ upperSpiritHealing(t);assert.equal(heals.at(-1),9000);
+ t.time=3;upperSpiritHealing(t);assert.equal(heals.at(-1),750);
+ t.time=4;t.player.x=100;upperSpiritHealing(t);assert.equal(heals.at(-1),750);
+ g.tunaShield={hp:150,until:30};
+ const hit=()=>upperIncoming(g,null,100,false,true,false,true,"neutral");
+ assert.equal(hit(),0);assert.equal(hit(),50);assert.equal(hit(),100);
+ g.stats.ext.upper.stoop=1;assert.equal(hit(),10);
 }

@@ -606,6 +606,30 @@
       "Shotgun": -30,
       "Grenade": -35,
       "Shield": -10
+    },
+    "summoner": {
+      "Fist": 154,
+      "Staff": -20,
+      "Shield": -7
+    },
+    "soul_reaper": {
+      "Fist": 149,
+      "Dagger": 5,
+      "Staff": -5,
+      "2hStaff": -7,
+      "Shield": -5
+    },
+    "soul_ascetic": {
+      "Fist": 149,
+      "Dagger": 5,
+      "Staff": -5,
+      "2hStaff": -7,
+      "Shield": -5
+    },
+    "spirit_handler": {
+      "Fist": 154,
+      "Staff": -20,
+      "Shield": -7
     }
   }
 }

@@ -7,8 +7,8 @@ import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepa
 import {rollRenewalDrops,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";
 const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
 const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
-test("all ten switchable base jobs have ten unspent skill points",()=>{
- assert.equal(firstJobs.length,10);
+test("all eleven switchable base jobs have ten unspent skill points",()=>{
+ assert.equal(firstJobs.length,11);
  for(const job of firstJobs){assert.ok(canSwitchJob(job));assert.equal(initialJobProgress(job).level,11);assert.equal(skillPoints(initialJobProgress(job)),10);}
 });
 test("all second jobs require their own first job at level 50",()=>{
@@ -1204,7 +1204,7 @@ import {regionalGear} from "./survivor-renewal-stats.mjs";
 test("regional effects respect refine thresholds and reject changed source scripts",()=>{
  const byId=new Map(Object.values(items.items).map(row=>[row.Id,row]));
  const notes=load("./survivor-regional-gear.json");
- assert.equal(Object.keys(notes).length,61);
+ assert.equal(Object.keys(notes).length,77);
  const c={job:"knight",level:99,stats:{agi:100}};
  for(const id of Object.keys(notes).map(Number)){
    const row=byId.get(id);
@@ -1213,6 +1213,9 @@ test("regional effects respect refine thresholds and reject changed source scrip
    for(let r=0;r<=20;r++){
      const bonus=regionalGear(row,r,c);
      const atStr=str=>regionalGear(row,r,{...c,stats:{str}});
+     if(id===550009)assert.equal(bonus.skills.SU_CN_METEOR,r>=11?35:r>=7?15:0);
+     if(id===550008)assert.equal(bonus.matk,12*Math.floor(r/3));
+     if(id===1692)assert.equal(bonus.matk,r<7?0:52*(Math.min(r,10)-5));
      if(id===1544){assert.deepEqual(atStr(76),{});assert.deepEqual(atStr(77),{aspdRate:4,stun:1500})}
      if(id===1830)assert.deepEqual(bonus.skills,{SR_EARTHSHAKER:20,SR_SKYNETBLOW:20});
      if(id===2894){assert.equal(atStr(119).baseAtk,0);assert.deepEqual(atStr(120),{str:5,maxHpRate:-6,baseAtk:30})}
