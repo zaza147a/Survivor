@@ -11,7 +11,6 @@
 | [製作毒藥](https://www.divine-pride.net/database/skill/407) | `ASC_CDP` | 製作毒藥瓶，目前免耗材料 |
 | [反射盾](https://www.divine-pride.net/database/skill/252) | `CR_REFLECTSHIELD` | 未開放反射 |
 | [蓄力刺擊](https://www.divine-pride.net/database/skill/5206) | `DK_CHARGINGPIERCE` | 未開放刺擊累積 |
-| [死侍武器-標記](https://www.divine-pride.net/database/skill/5203) | `DK_SERVANT_W_SIGN` | 未開放劍氣標記連動 |
 | [偽裝強化](https://www.divine-pride.net/database/skill/2033) | `GC_CLOAKINGEXCEED` | 未開放隱形 |
 | [卸除武裝](https://www.divine-pride.net/database/skill/2030) | `GC_WEAPONCRUSH` | 不開放卸除裝備 |
 | [震波陷阱](https://www.divine-pride.net/database/skill/118) | `HT_SHOCKWAVE` | 魔物沒有 SP |

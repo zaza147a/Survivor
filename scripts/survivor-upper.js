@@ -112,7 +112,7 @@ const upperAttack={
  GC_CROSSIMPACT:[1400,150],GC_DARKILLUSION:[100,0],GC_COUNTERSLASH:[300,150],GC_VENOMPRESSURE:[1000,0],
  GC_PHANTOMMENACE:[300,0],GC_ROLLINGCUTTER:[50,80],GC_CROSSRIPPERSLASHER:[0,80],GC_DARKCROW:[0,100],
  SC_FATALMENACE:[0,120],SC_TRIANGLESHOT:[0,230],SC_FEINTBOMB:[0,0],
- DK_SERVANT_W_PHANTOM:[200,300,5],DK_SERVANT_W_DEMOL:[0,500,5],DK_HACKANDSLASHER:[500,1000,7],
+ DK_SERVANT_W_SIGN:[1300,2200,5],DK_SERVANT_W_PHANTOM:[200,300,5],DK_SERVANT_W_DEMOL:[0,500,5],DK_HACKANDSLASHER:[500,1000,7],
  DK_DRAGONIC_BREATH:[250,400,7],DK_DRAGONIC_AURA:[0,3650,10],DK_MADNESS_CRUSHER:[1750,4350,10],
  DK_STORMSLASH:[300,750,5],DK_DRAGONIC_PIERCE:[900,730,7],
  IG_GRAND_JUDGEMENT:[250,1500,10],IG_JUDGEMENT_CROSS:[0,1950,10],IG_SHIELD_SHOOTING:[1000,3500,10],
@@ -204,7 +204,7 @@ const upperPrerequisites={
  DK_CHARGINGPIERCE:"未開放刺擊累積",IG_REBOUND_SHIELD:"需保護隊友",IG_ULTIMATE_SACRIFICE:"需保護隊友",
  WH_HAWK_M:"未開放獨立獵鷹",
  RG_GANGSTER:"需要隊友",RG_CLEANER:"未開放塗鴉",RG_FLAGGRAFFITI:"未開放塗鴉",
- HT_SHOCKWAVE:"魔物沒有 SP",RK_DRAGONHOWLING:"未開放恐懼狀態",DK_SERVANT_W_SIGN:"未開放劍氣標記連動",
+ HT_SHOCKWAVE:"魔物沒有 SP",RK_DRAGONHOWLING:"未開放恐懼狀態",
  ALL_FULL_THROTTLE:"尚未支援反作用與 SP 消耗",
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
@@ -466,6 +466,9 @@ function survivorUpperDescription(s,r){
   IQ_FIRST_FAITH_POWER:"破天擊 3 擊，可暴擊。攜帶多章時採最高章。",
   IQ_JUDGE:"破天擊 4 擊，不暴擊。攜帶多章時採最高章。",
   IQ_THIRD_EXOR_FLAME:"破天擊 2 擊，不暴擊並吸血。攜帶多章時採最高章。",
+  DK_SERVANT_W_SIGN:"近距離物理，可暴擊。每擊另計 POW × 5。命中後標記 "+upperDuration(s,r)+" 秒，供瞬幻與破滅使用。",
+  DK_SERVANT_W_PHANTOM:"突進至目標，對目標周圍 7 × 7 格內的標記及各標記周圍 5 × 5 格造成傷害。重疊不重複計算。",
+  DK_SERVANT_W_DEMOL:"僅攻擊自身周圍 13 × 13 格內已標記的敵人。",
   DK_SERVANT_W_CLEAVE:"需僕從武器。每擊另計 POW × 5（沿用現行係數，韓服未公布數值）。活力狀態改為基礎每擊 "+(150+1050*r)+"% × 4。",
   IG_SHIELD_SLAM:"防盾精熟每級 +300%。向目標突進，神聖防護下改為遠距。",
   BO_RAMPANT_VINE:"仿生精熟每級 +40%。攜帶召喚爬行者時改為 5 擊。",
@@ -987,6 +990,17 @@ function upperPreferSetup(g,w,key,e){
 const upperDashKeys=new Set(["LG_PINPOINTATTACK","GC_CROSSIMPACT","GC_DARKILLUSION","DK_SERVANT_W_PHANTOM",
  "SHC_SAVAGE_IMPACT","SHC_FATAL_SHADOW_CROW","ABC_UNLUCKY_RUSH","SKE_STAR_LIGHT_KICK","SKE_ALL_IN_THE_SKY",
  "MT_RUSH_QUAKE","MT_RUSH_STRIKE","IG_SHIELD_SLAM","SS_SHIMIRU","SR_KNUCKLEARROW"]);
+// kRO 5203–5205. Resolve the marks again on release, then snapshot the union for all hits.
+function servantSquare(g,center,range){
+ return g.enemiesInRadius(center.x,center.y,range*Math.SQRT2+1).filter(t=>
+  !t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&Math.max(Math.abs(t.x-center.x),Math.abs(t.y-center.y))<=range);
+}
+function servantMarked(g,e){return fourRank(g,e,"DK_SERVANT_W_SIGN")>0}
+function servantTargets(g,w,k,center){
+ const scale=32*survivorAreaScale(g,w),phantom=k==="DK_SERVANT_W_PHANTOM";
+ const marks=servantSquare(g,center,(phantom?3:6)*scale).filter(t=>servantMarked(g,t));
+ return phantom?marks.flatMap(t=>servantSquare(g,t,2*scale)):marks;
+}
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
@@ -1003,6 +1017,24 @@ function survivorUpperAim(g,w,s){
  if(s.key==="NC_INFRAREDSCAN")return g.enemiesInRadius(g.player.x,g.player.y,224).some(t=>!t.dead&&!t.removed&&(t.hiddenUntil>g.time||!fourRank(g,t,s.key)&&!survivorEnemyStatusImmune(t)))?{kind:"self",e:g.player}:null;
  if(s.key==="SHC_DANCING_KNIFE"||upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
+ if(s.key==="DK_SERVANT_W_DEMOL"){
+  const e=servantTargets(g,w,s.key,g.player)[0];
+  return e?{kind:"enemy",e}:null;
+ }
+ if(s.key==="DK_SERVANT_W_PHANTOM"){
+  const marks=servantSquare(g,g.player,reach+3*32*survivorAreaScale(g,w)).filter(t=>servantMarked(g,t));
+  if(!marks.length)return null;
+  const radius=3*32*survivorAreaScale(g,w);
+  const e=g.priorityEnemies(32,reach).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+   marks.some(m=>Math.max(Math.abs(t.x-m.x),Math.abs(t.y-m.y))<=radius)&&survivorDashLanding(g,t,reach,false));
+  return e?{kind:"enemy",e}:null;
+ }
+ if(s.key==="DK_SERVANT_W_SIGN"){
+  const candidates=g.priorityEnemies(32,reach).filter(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time));
+  const linked=g.weapons?.some(w=>w.id==="ro_dk_servant_w_phantom"||w.id==="ro_dk_servant_w_demol");
+  const e=candidates.find(t=>!servantMarked(g,t))??(!linked&&candidates[0]);
+  return e?{kind:"enemy",e}:null;
+ }
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
    (!upperDashKeys.has(s.key)||survivorDashLanding(g,e,reach,s.key==="SS_SHIMIRU"))&&
    (!s.key.endsWith("_INSIGNIA")||fourEnemyCrest(g,e)!==g.survivorEnemyCrest)&&
@@ -1014,7 +1046,7 @@ function survivorUpperAim(g,w,s){
    (s.key!=="AB_VITUPERATUM"||!(e.survivorLexUntil>g.time))&&
    (s.key!=="AB_CLEARANCE"||e.survivorMvpAgiUntil>g.time||e.survivorMvpQuickenUntil>g.time)&&
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
-   (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
+   (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&!survivorEnemyStatusImmune(e)));
  return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
 }
 function upperDebuff(g,e,key,r,duration){
@@ -1543,7 +1575,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SC_FATALMENACE":value+=(step===150?3:2)*stats.agi;break;
   case "SC_TRIANGLESHOT":value+=3*stats.agi;break;
   case "SC_FEINTBOMB":return renewal(Math.floor((r+1)*stats.dex/2)*Math.floor(job/10),120);
-  case "DK_SERVANT_W_PHANTOM":case "DK_SERVANT_W_DEMOL":case "SHC_DANCING_KNIFE":return renewal(value);
+  case "DK_SERVANT_W_SIGN":case "DK_SERVANT_W_PHANTOM":case "DK_SERVANT_W_DEMOL":case "SHC_DANCING_KNIFE":return renewal(value);
   case "WH_HAWKRUSH":case "WH_HAWKBOOMERANG":
    value+=Math.floor(value*learned("WH_NATUREFRIENDLY")/10);
    if(k==="WH_HAWKBOOMERANG"&&(race==="Brute"||race==="Fish"))value+=Math.floor(value/2);
@@ -1746,6 +1778,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
+    (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
    if(e.hp<hpBefore&&!e.dead&&!e.removed){
     if(k==="RL_H_MINE"&&!s.detonate&&e===primary)(e.upperEffects??={}).RL_H_MINE={until:g.time+50,r};
     if(k==="RL_AM_BLAST"&&ge()<.2+.1*r)(e.upperEffects??={}).RL_AM_BLAST={until:g.time+5+r,r};
@@ -2177,7 +2211,8 @@ function survivorUpperCast(g,w,s,aim){
   const climax=g.stats.ext?.upper?.climax;
   const size=climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
-  const targets=radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
+  const targets=k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
+   k==="DK_SERVANT_W_SIGN"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
   if(k==="ABC_HIT_AND_SLIDING"&&!w.survivorExtraTarget){

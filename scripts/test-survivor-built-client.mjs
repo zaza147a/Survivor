@@ -590,6 +590,14 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
   g.walk={lineClear:()=>true,walkable:()=>true};
   g.priorityEnemies=g.enemiesInRadius=()=>[e];
   g.player.x=0;
+  if(key==="DK_SERVANT_W_PHANTOM"){
+   const sign=byKey("DK_SERVANT_W_SIGN");
+   assert.equal(sign.kind,"attack");assert.equal(q.survivorUsesSupportChannel(sign.id),false);
+   assert.equal(sign.critical,true);assert.equal(sign.ratio[4],12300);
+   assert.equal(q.survivorUpperAim(g,w,s),null,"no automatic dash without a mark");
+   assert.equal(q.survivorUpperCast(g,w,s,{e}),false,"no damage if mark expired");
+   e.upperEffects.DK_SERVANT_W_SIGN={r:5,until:g.time+10};
+  }
   assert.equal(q.survivorUpperAim(g,w,s)?.e,e,key);
   g.walk.lineClear=()=>false;
   assert.equal(q.survivorUpperAim(g,w,s),null,key);
@@ -600,6 +608,7 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
   assert.equal(q.survivorDashLanding(g,e,224,key==="SS_SHIMIRU").x,key==="SS_SHIMIRU"?192:128);
   const x=key==="SS_SHIMIRU"?192:128;
   const safe={...e,x:0,y:64};
+  if(key==="DK_SERVANT_W_PHANTOM")g.enemiesInRadius=()=>[e,safe];
   const warning={enemy:e,x,y:0,r:12};
   g.survivorBossWarnings=new Set([warning]);
   for(const mode of ["hunt","smart"]){
@@ -624,6 +633,7 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
   delete g.survivorBossWarnings;
   g.walk.walkable=()=>false;
   assert.equal(q.survivorUpperCast(g,w,s,{e}),false,key);
+  if(key==="DK_SERVANT_W_PHANTOM")delete e.upperEffects.DK_SERVANT_W_SIGN;
  }
  ext.renewalLoadout.weaponType="Dagger";
  const queue=[],damage=[];

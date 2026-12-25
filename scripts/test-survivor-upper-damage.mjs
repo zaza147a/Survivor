@@ -291,7 +291,7 @@ const formulas={
  RA_FIRINGTRAP:()=>100,RA_ICEBOUNDTRAP:()=>100,GC_DARKILLUSION:()=>100,
  GC_COUNTERSLASH:r=>lv(300+150*r,120)+162+188,GC_VENOMPRESSURE:()=>1000,
  GC_PHANTOMMENACE:()=>300,GC_DARKCROW:r=>100*r,SC_FEINTBOMB:r=>lv((r+1)*46*4,120),
- DK_SERVANT_W_PHANTOM:r=>lv(200+300*r+275),DK_SERVANT_W_DEMOL:r=>lv(500*r+275),
+ DK_SERVANT_W_SIGN:r=>lv(1300+2200*r+275),DK_SERVANT_W_PHANTOM:r=>lv(200+300*r+275),DK_SERVANT_W_DEMOL:r=>lv(500*r+275),
  WH_HAWKRUSH:r=>lv(floor((500*r+185)*1.5)),WH_HAWKBOOMERANG:r=>lv((600*r+370)*1.5),
  SHC_DANCING_KNIFE:r=>lv(200*r+275),
  SKE_RISING_SUN:r=>lv(775+650*r),SKE_RISING_MOON:r=>lv(975+500*r),
@@ -903,6 +903,47 @@ for(const k of ["WL_TETRAVORTEX","AG_ROCK_DOWN"]){
  console.log("WIZARD_THREE_OK");
 }
 
+// kRO 5203, solo POW x5. Exercise aim, release and the actual damage callback.
+{
+ const sign=rows.DK_SERVANT_W_SIGN,phantom=rows.DK_SERVANT_W_PHANTOM,demol=rows.DK_SERVANT_W_DEMOL;
+ const g=setup(sign.key,false),w={rank:5,mod:()=>({}),reach:()=>288};
+ const enemy=x=>({x,y:0,hp:1e9}),a=enemy(96),b=enemy(192),c=enemy(150),d=enemy(257);
+ const mobs=[a,b,c,d],hits=[];
+ Object.assign(g.stats,{atk:100,atkRanged:100});
+ Object.assign(g,{player:{x:0,y:0},priorityEnemies:()=>mobs,
+  enemiesInRadius:(x,y,r)=>mobs.filter(t=>Math.hypot(t.x-x,t.y-y)<=r),
+  damageEnemy:(e,n)=>{hits.push(e);e.hp-=n}});
+ const oldStrs=helpers.re.strs;
+ helpers.survivorDashLanding=()=>({x:32,y:0});
+ helpers.re.strs=new Map();
+ const aim=s=>survivorUpperAim(g,{...w,id:s.id},s);
+ const cast=(s,e)=>survivorUpperCast(g,{...w,id:s.id},s,{e});
+ for(const s of [phantom,demol]){assert.equal(aim(s),null);assert.equal(cast(s,a),false)}
+ const hit=g.damageEnemy;g.damageEnemy=()=>{};
+ assert.ok(cast(sign,a));assert.equal(a.upperEffects,undefined);g.damageEnemy=hit;
+ for(const level of [200,285])for(const pow of [0,100,175])for(const [i,base] of [3500,5700,7900,10100,12300].entries()){
+  g.charExp.level=level;g.stats.ext.renewalLoadout.traitValues.POW=pow;w.rank=i+1;
+  assert.equal(aim(sign).e,a);
+  const hp=a.hp;
+  assert.ok(cast(sign,a));assert.equal(hp-a.hp,Math.floor((base+5*pow)*level/100));
+  assert.equal(a.upperEffects[sign.key].until,g.time+2*w.rank);
+  assert.equal(aim(sign).e,b);
+  g.time+=2*w.rank;
+  assert.equal(aim(phantom),null);assert.equal(aim(demol),null);
+ }
+ assert.ok(cast(sign,a));assert.ok(cast(sign,b));hits.length=0;
+ assert.ok(cast(demol,aim(demol).e));assert.equal(hits.length,10);
+ for(const m of [a,b])assert.equal(hits.filter(t=>t===m).length,5);
+ hits.length=0;
+ assert.ok(cast(phantom,aim(phantom).e));assert.equal(hits.length,15);
+ for(const m of [a,b,c])assert.equal(hits.filter(t=>t===m).length,5);
+ g.priorityEnemies=()=>[a];g.weapons=[{id:sign.id},{id:phantom.id}];
+ assert.equal(aim(sign),null);
+ g.weapons.pop();assert.equal(aim(sign).e,a);
+ const old=aim(phantom);g.time+=10;
+ assert.equal(cast(phantom,old.e),false);assert.equal(cast(demol,a),false);
+ delete helpers.survivorDashLanding;helpers.re.strs=oldStrs;
+}
 // Verify real pulse clocks rather than just the aggregated damage.
 for(const [key,total,step] of [["WM_SEVERE_RAINSTORM",12,.3],["SS_FUUMASHOUAKU",20,.25],["SS_KUNAIKAITEN",4,.5],["SS_KUNAIKUSSETSU",8,.25]]){
  const s=rows[key],g=setup(key,false),e={x:10,y:0},queue=[],hits=[];
