@@ -3956,6 +3956,35 @@ for(const upperJob of [undefined,...paceRoutes.super_novice]){
  assert.ok(agi.interval<slow.interval&&slow.interval<base.interval);
  console.log("NOVICE_BUFF_OK",upperJob??"super_novice",JSON.stringify({base,bless,slow,agi}));
 }
+{
+ const passive=(job,upperJob,roSkills,itemId)=>{
+  const c={...paceCharacter(q,job,upperJob),level:285,jobLevel:70,roSkills,inventory:[],equipped:{}};
+  if(itemId){c.inventory.push({uid:"passive",itemId,quality:2,refine:0,cards:[]});q.X5(c,"passive","weapon");assert.equal(c.equipped.weapon,"passive")}
+  return q.K5(c).ext.renewalLoadout;
+ };
+ for(const [id,s] of Object.entries(q.survivorRenewal)){
+  if(s.upper)assert.doesNotMatch(q.survivorRenewalDescription(id,1),/技能公式等級|技能公式精熟等級/,id);
+ }
+ for(const r of [1,5,10]){
+  const gun=n=>passive("gunslinger","night_watch",{ro_nw_grenade_mastery:n});
+  const a=gun(0),z=gun(r);
+  assert.equal(z.traitValues.CON-a.traitValues.CON,r);
+  assert.equal(z.traits.accuracy-a.traits.accuracy,2*r);
+  assert.equal(z.allocatedTraits.CON,a.allocatedTraits.CON);
+  assert.ok(q.survivorRenewalDescription("ro_nw_grenade_mastery",r).includes("CON +"+r));
+  const novice=(x,y)=>passive("super_novice","hyper_novice",{ro_hn_selfstudy_tatics:x,ro_hn_selfstudy_socery:y}).traits;
+  const base=novice(0,0);
+  assert.equal(novice(r,0).patk-base.patk,r);
+  assert.equal(novice(0,r).smatk-base.smatk,r);
+  if(r>5)continue;
+  for(const [job,upper,w] of [["dancer","trouvere",580005],["bard","troubadour",570005],["dancer","trouvere",undefined]]){
+   const stage=n=>passive(job,upper,{ro_tr_stage_manner:n},w).traits;
+   for(const key of ["patk","smatk"])assert.equal(stage(r)[key]-stage(0)[key],w?3*r:0,job+" "+key);
+  }
+  assert.ok(q.survivorRenewalDescription("ro_tr_stage_manner",r).includes("各 +"+3*r));
+ }
+ console.log("PASSIVE_EFFECTS_OK");
+}
 // Exercise real casts, timers and basic attacks together, including inherited buffs.
 for(const [id,skill] of Object.entries(q.survivorRenewal)){
  if(skill.kind==="highSupport")assert.equal(q.survivorUsesSupportChannel(id),!skill.control&&skill.key!=="ST_FULLSTRIP",id);

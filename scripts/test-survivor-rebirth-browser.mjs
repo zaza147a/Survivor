@@ -1463,10 +1463,11 @@ try{
      },
      ringResult(){const w=Pt(),x=w.inventory[0];return [x.itemId,x.cards[0],x.safe,w.capsuleState.bag[1001256],w.zeny]},
      oreResult(){const w=Pt();return [w.inventory[0].refine,w.zeny,w.materials[Ut.elunium]??0,w.zenyTokens??0]},
+     affixSnapshot(){return Pt().inventory.find(x=>x.itemId===450358)?.smithAffixes},
      armorPreview(ore=false){
        const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:ore?0:12}));
        const c={...survivorPreviewCharacter("rogue"),id,level:265,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:items};
-       sd([c]);Yo({inventory:items,cards:{},materials:{},raidMaterials:{},zeny:123});
+       sd([c]);Yo({inventory:items,cards:{},materials:{},raidMaterials:{6671:1},zeny:123});
        WU(id,()=>{});
        if(ore){
          Yo({...Pt(),zeny:0,zenyTokens:1});
@@ -1955,7 +1956,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1366);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1433);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1981,6 +1982,16 @@ try{
      for(const [id,uid] of armors){
        await p.locator('#smith-list [data-uid="'+uid+'"]').click({timeout:3000});
        assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll("select option").length)),[12,6,6],String(id));
+       if(id===450358){
+         const tabs=p.locator("#smith-detail .tabs");
+         await tabs.getByText("詞綴",{exact:true}).click({timeout:3000});
+         assert.deepEqual(await rows.evaluateAll(ns=>ns.map(x=>x.querySelectorAll("option").length)),[19,17,13]);
+         await rows.first().getByText("設定詞綴",{exact:true}).click({timeout:3000});
+         await p.locator("#npc-options").getByText("確認設定詞綴",{exact:true}).click({timeout:3000});
+         assert.deepEqual(await p.evaluate(()=>qa.affixSnapshot()),["extra.hp",null,null]);
+         await tabs.getByText("附魔",{exact:true}).click({timeout:3000});
+         assert.equal(await rows.first().locator("option").count(),12);
+       }
      }
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});

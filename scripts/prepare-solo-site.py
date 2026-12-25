@@ -932,7 +932,13 @@ function survivorRenewalLoadout(character,meal){
   if(petId&&Object.hasOwn(petBook,petId))petApply(petId,mg(petId).intimacy,prizeFx,statusRates);
   tabletApply(Pt().capsuleState?.tablets,prizeFx);
   if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
+  // Renewal 5402, 5449/5450, 5349. Learned passives do not change allocated points.
+  if(character.upperJob==="night_watch")growth.traits.CON+=Math.min(10,upperRanks?.ro_nw_grenade_mastery??0);
   const traits=traitBonuses(character,growth.traits);
+  if(character.upperJob==="hyper_novice"){
+    traits.patk+=Math.min(10,upperRanks?.ro_hn_selfstudy_tatics??0);
+    traits.smatk+=Math.min(10,upperRanks?.ro_hn_selfstudy_socery??0);
+  }
   capsuleMerge(traits,prizeFx.special);
   traits.crate+=cards.filter(c=>c.Id===300366||c.Id===300368).length;
   survivorApplyMeal(meal,growth.bonus,prizeFx);
@@ -1031,9 +1037,14 @@ function survivorRenewalLoadout(character,meal){
   bonuses.mdef+=hardMdef;
   const weapon=equipped.find(entry=>entry.slot==="weapon");
   const type=weapon?survivorWeaponRecords.get(Number(weapon.inst.itemId))?.SubType:"Fist";
+  if(["trouvere","troubadour"].includes(character.upperJob)&&["Bow","Musical","Whip"].includes(type)){
+    const bonus=3*Math.min(5,upperRanks?.ro_tr_stage_manner??0);
+    traits.patk+=bonus;
+    traits.smatk+=bonus;
+  }
   if(!type)complete=false;
   const attackElement=renewalEquipmentElement(weapon?[survivorOriginalEquipment[weapon.inst.itemId],...(weapon.inst.cards??[]).map(id=>survivorOriginalCards[id])]:[],"attack");
-  const defenseElement=renewalEquipmentElement(originalItems,"defense");
+  const defenseElement=renewalCanonicalElement(prize.armorChoice)??renewalEquipmentElement(originalItems,"defense");
   const defenseElementLevel=1; // bDefEle (Angeling, Ghostring, etc.) grants level 1.
   const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0,equipmentGrade:weapon.inst.equipmentGrade}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));

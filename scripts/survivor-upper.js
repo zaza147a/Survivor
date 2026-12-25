@@ -432,6 +432,15 @@ function survivorRegisterUpper(){
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
+ switch(s.key){
+  case "NW_GRENADE_MASTERY":return "被動。CON +"+r+"。以下為基礎倍率增加的百分點，另計 CON 與 Base 等級。初階手榴彈 +"+50*r+"、洞中急火 +"+20*r+"、落空手榴彈 +"+30*r+"。任務轟炸機主炸彈 +"+100*r+"、小型炸彈 +"+30*r+"。";
+  case "TR_STAGE_MANNER":return "被動。裝備樂器、鞭子或弓時，P.ATK、S.MATK 各 +"+3*r+"。基礎倍率另加下列百分點。玫瑰箭矢兩段各加 CON × "+3*r+"。節奏射擊加 CON × "+5*r+"，混聲烙印時改為 × "+7*r+"。節奏戰波加 SPL × "+4*r+"，神秘交響曲時改為 × "+7*r+"。箭矢賦格曲學會後固定加 CON × 5。";
+  case "MT_ABR_M":return "被動。超載協定基礎倍率增加 "+50*r+" 個百分點。單人模式的 ABR 只提供狀態，未開放召喚物獨立攻擊與防禦。";
+  case "HN_SELFSTUDY_TATICS":return "被動。P.ATK +"+r+"。基礎倍率增加的百分點依施放技能等級計算。雙重怪物互擊、連續盾擊衝撞、螺旋擊刺Max 每級 +"+3*r+"，巨型音速投擲每級 +"+5*r+"。渦輪風刃、高階怒爆固定 +"+15*r+"。";
+  case "HN_SELFSTUDY_SOCERY":return "被動。S.MATK +"+r+"。以下為施放技能每級增加的倍率百分點。隕石術猛擊 +"+5*r+"，雷鳴術風暴、新霜凍術 +"+3*r+"，地獄毀滅、念力連擊攻擊、地面重力首擊 +"+4*r+"，地面重力追擊 +"+2*r+"。";
+  case "SKE_SKY_MASTERY":return "被動。以下為施放技能每級增加的倍率百分點。天地一陽、天晨一陽、天陽、天地一月、天晨一月、晨月、天命落星、天星、天星地行 +"+5*r+"。天地萬星 +"+3*r+"，天氣神陽 +"+7*r+"，天氣神月 +"+9*r+"。";
+  case "WM_LESSON":return "被動。重金屬音樂基礎倍率增加 "+60*r+" 個百分點，巨大共鳴每擊增加 "+50*r+" 個百分點（推估）。月光小夜曲 MATK、回音之歌 DEF 與朝風車突擊 ATK 各再 +"+r+"，戀人交響樂的 MDEF 加成再 +"+r+"%。塞壬之音、沉睡搖籃曲成功率各增加 "+2*r+" 個百分點。SP 回復未開放。";
+ }
  const special={
   MI_RUSH_WINDMILL:"ATK +"+(4+3*r)+"，另加課程等級及 Job Lv ÷ 5。",
   MI_ECHOSONG:"DEF +"+6*r+"，另加課程等級及 Job Lv ÷ 4。",
@@ -569,8 +578,12 @@ function survivorUpperDescription(s,r){
   else if(k==="KO_BAKURETSU")parts.push("依 DEX、投擲修練、Base 與 Job 等級計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(k==="TR_RHYTHMSHOOTING")parts.push("混聲烙印時基礎倍率改為 "+(850+1050*r)+"%。舞台禮儀每級另加 CON × 5 個百分點，烙印時改為 CON × 7");
+  if(k==="TR_RHYTHMICAL_WAVE")parts.push("神秘交響曲時基礎倍率改為 "+(450+4650*r)+"%。舞台禮儀每級另加 SPL × 4 個百分點，神秘交響曲時改為 SPL × 7");
   if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+survivorRenewalValue(s.pulses,r)+" 次");
   if(k==="HN_SHIELD_CHAIN_RUSH")parts.push("自學策略每級另加 "+3*r+" 個百分點，再依 Base 等級調整");
+  const grenadeBonus={NW_BASIC_GRENADE:50,NW_HASTY_FIRE_IN_THE_HOLE:20,NW_GRENADES_DROPPING:30,NW_MISSION_BOMBARD:100}[k];
+  if(grenadeBonus)parts.push("榴彈精通每級另加 "+grenadeBonus+" 個百分點"+(k==="NW_MISSION_BOMBARD"?"（主炸彈）":""));
   if(k==="NW_MISSION_BOMBARD")parts.push("主炸彈 9 × 9 格，之後 10 秒每 0.25 秒轟炸 5 × 5 格。小型炸彈每次 "+(800+200*r)+"% + 榴彈精通 × 30 + CON × 5，再依 Base 等級調整");
   if(k==="HN_GROUND_GRAVITATION")parts.push("首擊後每 0.5 秒追擊一次，共 10 次，依自學魔法等級加成");
   if(k==="HN_METEOR_STORM_BUSTER")parts.push("共 "+(r===10?7:1+Math.floor(upperDuration(s,r)*2))+" 顆，分別計算落下與爆炸，依自學魔法等級加成");

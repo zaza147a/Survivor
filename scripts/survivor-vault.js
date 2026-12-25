@@ -20,7 +20,7 @@ function svSaveSet(w,c,name,index){
   if(!uid)continue;
   const item=w.inventory.find(i=>i.uid===uid);
   if(!item)throw Error("裝備已變動");
-  preset.gear[slot]=structuredClone({uid,id:item.itemId,cards:item.cards??[],enchants:item.enchantments??null});
+  preset.gear[slot]=structuredClone({uid,id:item.itemId,cards:item.cards??[],smithAffixes:item.smithAffixes??null,enchants:item.enchantments??null});
  }
  for(const [slot,item] of Object.entries(shadowGear(w,c)))preset.shadow[slot]=structuredClone({uid:item.uid,id:item.id,lines:item.lines??null});
  list[index]=preset;
@@ -42,6 +42,10 @@ function svApplySet(wallet,character,index,roster=[]){
  for(const [slot,g] of Object.entries(p.gear)){
   if(next.equipped[slot]!==g.uid){missing.push(kt(g.id));continue}
   const item=w.inventory.find(x=>x.uid===g.uid);
+  if(Object.hasOwn(g,"smithAffixes")){
+   if(g.smithAffixes)item.smithAffixes=structuredClone(g.smithAffixes);
+   else delete item.smithAffixes;
+  }
   if(JSON.stringify(item.enchantments??null)!==JSON.stringify(g.enchants)){
    if(g.enchants){item.enchantments=structuredClone(g.enchants);if(!enchantCompatible(item,item.itemId))throw Error("附魔與裝備不符");}else delete item.enchantments;
    delete item.enchantFailures;
@@ -266,6 +270,7 @@ function svPreviewSet(p){
     const col=el(row,"span");col.dataset.label=name;
     for(const value of list.filter(Boolean))el(col,"div",value);
    }
+   if(!back&&g.smithAffixes)lines("詞綴",g.smithAffixes.map((_,j)=>smithAffixEntry({itemId:g.id,smithAffixes:g.smithAffixes},j)?.name));
    lines("附魔",back?g.lines??[]:(g.enchants??[]).map((v,j)=>v&&enchantEntry({itemId:g.id,enchantments:g.enchants},j)?.name));
    if(!back)lines("卡片",g.cards.map(id=>id?jt(id):"空槽"));
   }

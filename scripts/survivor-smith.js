@@ -60,7 +60,7 @@ function smithCandidates(){
    if(worn.has(item.uid))return false;
    if(smithMode==="lt"&&mineRecipes(item).length)return true;
    if(!Lo(t,item))return false;
-   if(smithMode==="enchant")return enchantSlots(item).length>0;
+   if(smithMode==="enchant")return enchantSlots(item).length>0||smithAffixSlots(item).length>0;
    const plan=capsulePlan(item,null,smithMode==="grade");
    return plan&&(smithMode==="grade"?plan.grade:plan.target);
  });
@@ -100,6 +100,7 @@ function smithChance({chance,attempt,limit,level,maxLevel}){
  const progress=maxLevel>1?"第 "+level+"／"+maxLevel+" 級 · ":"";
  return progress+(limit===1?"成功率 100%":(attempt===limit?"本次必成":"成功率 "+chance+"%")+" · 第 "+attempt+"／"+limit+" 次");
 }
+let smithAffixUid;
 function smithEnchantDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s),wallet=Pt();
  go.disabled=true;go.onclick=null;go.textContent="附魔";
@@ -107,27 +108,45 @@ function smithEnchantDetail(){
   '<div class="smith-plan"><small>依序開槽，自選附魔。每次消耗 1 個指定材料，失敗保留原等級。免費清除單槽，不退材料，重選從最低級開始。</small></div>';
  if(!item)return;
  const uid=item.uid,snapshot=JSON.stringify(item);
- for(const [index] of enchantSlots(item).entries()){
-  const current=enchantEntry(item,index),options=enchantOptions(item,index);
-  const locked=!current&&enchantSlots(item).slice(0,index).some((_,j)=>!enchantEntry(item,j));
+ const available=smithAffixSlots(item),regular=enchantSlots(item);
+ const affix=available.length>0&&(!regular.length||smithAffixUid===uid);
+ if(available.length){
+  const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("aria-label","裝備強化方式");
+  for(const [mode,title] of [[false,"附魔"],[true,"詞綴"]]){
+   const tab=document.createElement("button");tab.className="tab-btn"+(mode===affix?" active":"");
+   tab.type="button";tab.textContent=title;tab.disabled=!mode&&!regular.length;
+   tab.setAttribute("aria-pressed",String(mode===affix));
+   tab.onclick=()=>{smithAffixUid=mode?uid:null;n="";smithEnchantDetail()};
+   tabs.append(tab);
+  }
+  const plan=box.querySelector(".smith-plan");plan.before(tabs);
+  if(affix){
+   plan.querySelector("small").textContent="依序自選，每欄消耗 1 個材料，直接取得最大值。免費清除單欄，不退材料。與一般附魔分開保存、同時生效。"+(!regular.length?" 一般附魔需改造為 LT。":"");
+   go.textContent="詞綴";
+  }
+ }
+ const slots=affix?available:regular,entry=affix?smithAffixEntry:enchantEntry;
+ for(const [index] of slots.entries()){
+  const current=entry(item,index),options=affix?(current?[]:slots[index]):enchantOptions(item,index);
+  const locked=!current&&slots.slice(0,index).some((_,j)=>!entry(item,j));
   const row=document.createElement("section");
   row.className="enchant-slot";
-  row.innerHTML="<b>第 "+(index+1)+" 槽 · "+(current?Ns(current.name):"未附魔")+"</b>"+
-    (current?"<small>"+Ns(enchantText(current))+"</small>":"");
+  row.innerHTML="<b>第 "+(index+1)+" 槽 · "+(current?Ns(current.name):affix?"未設定詞綴":"未附魔")+"</b>"+
+    (current&&!affix?"<small>"+Ns(enchantText(current))+"</small>":"");
   box.append(row);
   function requestChange(option){
-   const id=option?.id??null,label=!option?"清除附魔":current?"升級":"附魔";
-   const summary=option?option.name+" · "+enchantText(option)+" · "+smithChance(option)+" · 失敗保留原等級 · 消耗 "+survivorRaidMaterials[option.material]+" × 1":"清除 "+current.name+"，不退材料。其他槽保留。";
+   const id=option?.id??null,label=affix?(option?"設定詞綴":"清除詞綴"):!option?"清除附魔":current?"升級":"附魔";
+   const summary=option?option.name+" · "+(affix?"自選滿值":enchantText(option)+" · "+smithChance(option))+" · 失敗保留原等級 · 消耗 "+survivorRaidMaterials[option.material]+" × 1":"清除 "+current.name+"，不退材料。其他槽保留。";
    ga(label,Ns(ea(item))+" · 第 "+(index+1)+" 槽<br>"+Ns(summary),"確認"+label,()=>{
     if(!i||smithMode!=="enchant"||s!==uid)return;
     try{
      const fresh=Pt(),source=fresh.inventory.find(x=>x.uid===uid);
      if(!source||!Lo(st(a),source)||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
-     const next=enchantChange(fresh,uid,Zm(),index,id);
+     const next=(affix?smithAffixChange:enchantChange)(fresh,uid,Zm(),index,id);
      capsuleSave(next);
      const saved=Pt().inventory.find(x=>x.uid===uid);
-     if(!saved||JSON.stringify(saved.enchantFailures)!==JSON.stringify(next.inventory.find(x=>x.uid===uid).enchantFailures)||JSON.stringify(saved.enchantments)!==JSON.stringify(next.inventory.find(x=>x.uid===uid).enchantments))throw Error("請確認裝備儲存狀態");
-     if(option&&saved.enchantments?.[index]!==id)throw Error("升級失敗，消耗 "+survivorRaidMaterials[option.material]+" × 1，保留原等級。");
+     if(!saved||JSON.stringify(saved.smithAffixes)!==JSON.stringify(next.inventory.find(x=>x.uid===uid).smithAffixes)||JSON.stringify(saved.enchantFailures)!==JSON.stringify(next.inventory.find(x=>x.uid===uid).enchantFailures)||JSON.stringify(saved.enchantments)!==JSON.stringify(next.inventory.find(x=>x.uid===uid).enchantments))throw Error("請確認裝備儲存狀態");
+     if(!affix&&option&&saved.enchantments?.[index]!==id)throw Error("升級失敗，消耗 "+survivorRaidMaterials[option.material]+" × 1，保留原等級。");
      n='<div role="status" class="ref-result ok">'+label+"成功 · "+Ns(option?.name??current.name)+"</div>";
      H.ui("bs_refinesuccess",.6);
     }catch(err){n='<div role="status" class="ref-result fail">'+Ns(err.message)+'</div>'}
@@ -136,18 +155,18 @@ function smithEnchantDetail(){
   }
   if(options.length){
    const select=document.createElement("select"),desc=document.createElement("small"),btn=document.createElement("button");
-   select.setAttribute("aria-label","第 "+(index+1)+" 槽附魔");
+   select.setAttribute("aria-label","第 "+(index+1)+(affix?" 槽詞綴":" 槽附魔"));
    for(const opt of options){
     const el=document.createElement("option");el.disabled=!opt.effects.length;
     el.textContent=opt.name+(el.disabled?"（"+opt.note+"）":"");el.value=opt.id;select.append(el);
    }
-   btn.className="ro-btn";btn.textContent=current?"升級":"附魔";
+   btn.className="ro-btn";btn.textContent=affix?"設定詞綴":current?"升級":"附魔";
    row.append(select,desc,btn);
    select.onchange=()=>{
-    const chosen=options.find(o=>o.id===Number(select.value));
+    const chosen=options.find(o=>String(o.id)===select.value);
     if(!chosen){btn.disabled=true;return}
     const stock=wallet.raidMaterials?.[chosen.material]??0;
-    desc.textContent=(current?"下一級 · ":"")+enchantText(chosen);
+    desc.textContent=affix?"自選滿值":(current?"下一級 · ":"")+enchantText(chosen);
     desc.append(" · "+smithChance(chosen),materialCost(chosen.material,1,stock));
     if(locked)desc.append("請先完成前一槽");
     btn.disabled=locked||stock<1||!chosen.effects.length;

@@ -1,5 +1,68 @@
 import enchantDB from "./survivor-enchants.json" with {type:"json"};
 
+// User-provided TW tables. Store only the selected key, never a client-provided value.
+const smithAffixBook=(()=>{
+ const elements={neutral:"無",water:"水",earth:"地",fire:"火",wind:"風",poison:"毒",holy:"聖",dark:"暗",ghost:"念",undead:"不死"};
+ const races={formless:"無形",undead:"不死",brute:"動物",plant:"植物",insect:"昆蟲",fish:"魚貝",demon:"惡魔",demihuman:"人形",angel:"天使",dragon:"龍"};
+ const sizes={small:"小型",medium:"中型",large:"大型"},classes={normal:"一般",boss:"首領"};
+ const val=(key,n,label)=>({id:key,name:label,effects:[[key,n]],detail:label});
+ const group=(magic,kind,dict,n)=>Object.entries(dict).map(([key,label])=>
+  val("affinity."+(magic?"magicDamage":"damage")+kind+"."+key,n,"對"+label+({Race:"族",Element:"屬性",Class:"階級",Size:""}[kind])+(magic?"魔法":"物理")+"傷害 +"+n+"%"));
+ const stats=n=>["STR","AGI","VIT","INT","DEX","LUK"].map(k=>val("stats."+k.toLowerCase(),n,k+" +"+n));
+ const trait=(k,n)=>val("traits."+k,n,k+" +"+n);
+ const special=(k,n)=>val("special."+k.toLowerCase().replace(".",""),n,k+" +"+n);
+ const hp=n=>val("extra.hp",n,"MHP +"+n),hpPct=n=>val("extra.hpRate",n,"MHP +"+n+"%");
+ const attack=(m,n=120,p=15)=>[val(m?"extra.matk":"extra.atk",n,(m?"MATK":"ATK")+" +"+n),val(m?"rates.matkRate":"rates.atkRate",p,(m?"MATK":"ATK")+" +"+p+"%")];
+ const aspd=n=>val("flat.aspdFlat",n,"ASPD +"+n),speed=val("flat.aspdRate",15,"攻擊後延遲 −15%");
+ const cri=n=>val("flat.critical",n,"CRI +"+n),crit=n=>val("rates.criticalDamage",n,"暴擊傷害 +"+n+"%");
+ const heal=n=>val("extra.heal",n,"治癒量 +"+n+"%"),cast=n=>val("extra.cast",n,"變動詠唱 −"+n+"%"),delay=n=>val("extra.delay",n,"技能後延遲 −"+n+"%");
+ const range=n=>val("rates.rangedDamage",n,"遠距離物理傷害 +"+n+"%"),near=n=>val("rates.meleeDamage",n,"近距離物理傷害 +"+n+"%");
+ const magic=n=>val("affinity.magicAttackElement.all",n,"全屬性魔法傷害 +"+n+"%");
+ const dragon=m=>[
+  [hp(5000),...stats(15),...attack(m),...group(m,"Race",races,10)],
+  [hp(5000),trait(m?"SPL":"POW",8),trait("CON",8),...(m?[heal(15),speed]:[val("flat.hit",15,"HIT +15"),cri(15)]),...attack(m),...group(m,"Element",elements,10)],
+  [aspd(1),...group(m,"Class",classes,15),...(m?[magic(15),cast(15),delay(7)]:[range(15),near(15),crit(7)]),special(m?"S.MATK":"P.ATK",15),special("RES",20),special("MRES",20),special(m?"H.PLUS":"C.RATE",10),...group(m,"Size",sizes,15)]
+ ];
+ const time=[hpPct(20),...attack(false),...attack(true),aspd(2),speed,val("flat.flee",40,"FLEE +40"),cri(15),crit(20),range(20),heal(20),delay(8),near(20)];
+ const cloak=[hp(2000),hpPct(10),...attack(false,100,8),...attack(true,100,8),speed,val("flat.hit",50,"HIT +50"),val("flat.flee",50,"FLEE +50"),cri(10),crit(10),range(10),near(10),val("rates.hitDamage",10,"命中物理傷害 +10%"),magic(10),heal(10)];
+ const book={};
+ function register(base,lt,slots){
+  const recipe=enchantDB.recipes[enchantDB.targets[lt]];
+  book[base]=book[lt]=slots.map((slot,i)=>slot.map(entry=>({...entry,material:recipe[i][0][0],level:1,maxLevel:1,chance:100,limit:1,attempt:1})));
+ }
+ register(450356,450358,dragon(false));
+ register(450355,450357,dragon(true));
+ register(450175,450299,[time,time,[
+  ...[false,true].flatMap(m=>group(m,"Class",classes,20)),
+  ...["def","mdef"].flatMap(k=>Object.entries(classes).map(([c,label])=>val("extra.pen."+k+"Class."+c,25,"無視"+label+"階級 "+k.toUpperCase()+" 25%"))),
+  ...Object.entries(elements).map(([k,label])=>val("armor."+k,1,"鎧甲賦予"+label+"屬性"))
+ ]]);
+ register(490088,490452,[stats(10),[...attack(false),...attack(true),speed,cast(15),delay(8),heal(30)],
+  [range(18),near(18),magic(18),...[false,true].flatMap(m=>group(m,"Class",classes,18)),...[false,true].flatMap(m=>group(m,"Size",sizes,18))]]);
+ register(480076,480312,[[...cloak,cast(10),delay(15)],[...cloak,...["POW","SPL","STA","WIS","CON","CRT"].map(k=>trait(k,10)),special("P.ATK",10),special("S.MATK",10),...[true,false].flatMap(m=>group(m,"Class",{boss:"首領"},10))]]);
+ return book;
+})();
+export function smithAffixSlots(item){return smithAffixBook[item?.itemId]??[]}
+export function smithAffixEntry(item,j){return smithAffixSlots(item)[j]?.find(o=>o.id===item.smithAffixes?.[j])}
+export function smithAffixChange(wallet,uid,worn,j,id){
+ const matches=wallet.inventory.filter(x=>x.uid===uid),item=matches[0];
+ if(!uid||matches.length!==1||worn.has(uid)||!Number.isInteger(j)||!smithAffixSlots(item)[j])throw Error("請選擇已卸下的詞綴裝備");
+ const slots=smithAffixSlots(item),next={...wallet};
+ if(id===null){
+  if(!smithAffixEntry(item,j))throw Error("此欄沒有詞綴");
+ }else{
+  const option=slots[j].find(x=>x.id===id);
+  if(!option||smithAffixEntry(item,j)||slots.slice(0,j).some((_,i)=>!smithAffixEntry(item,i)))throw Error("請依序設定空白詞綴欄");
+  const stock=wallet.raidMaterials?.[option.material];
+  if(!Number.isSafeInteger(stock)||stock<1)throw Error("副本材料不足");
+  next.raidMaterials={...wallet.raidMaterials,[option.material]:stock-1};
+ }
+ const updated={...item,smithAffixes:slots.map((_,i)=>i===j?id:item.smithAffixes?.[i]??null)};
+ if(!updated.smithAffixes.some(Boolean))delete updated.smithAffixes;
+ next.inventory=wallet.inventory.map(x=>x===item?updated:x);
+ return next;
+}
+
 // Each slot contains independent [material, first ID, ...upgrades] paths in TW order.
 export function enchantSlots(item){
   return enchantDB.recipes[enchantDB.targets[item?.itemId]]??[];
@@ -65,6 +128,16 @@ export function enchantChange(wallet,uid,worn,index,id,rng=Math.random){
 // Effects are generated from the TW descriptions. Thresholds use allocated traits only.
 export function enchantApply(character,equipped,result){
   for(const {inst} of equipped){
+    if(inst.smithAffixes)for(const [j] of smithAffixSlots(inst).entries()){
+      const choice=smithAffixEntry(inst,j);
+      if(!choice)continue;
+      for(const [key,value] of choice.effects){
+        if(key.startsWith("armor.")){(result.extra??={}).armorChoice=key.slice(6);continue}
+        const parts=key.split("."),last=parts.pop();
+        const obj=parts.reduce((o,k)=>o[k]??={},result);
+        obj[last]=(obj[last]??0)+value;
+      }
+    }
     if(!inst.enchantments)continue;
     const grade=Math.max(0,["","D","C","B","A"].indexOf(inst.equipmentGrade));
     const refine=inst.refine??0;

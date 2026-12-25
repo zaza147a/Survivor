@@ -2089,6 +2089,10 @@ function Am(item,view="detail"){
   const en=enchantEntry(item,i);
   return '<li aria-label="附魔 '+(i+1)+'"><span>'+(i+1)+'</span><div>'+(en?'<b>'+Tc(en.name)+'</b><small>'+Tc(enchantText(en))+'</small>':'未附魔')+'</div></li>';
  });
+ for(const [j] of smithAffixSlots(item).entries()){
+  const option=smithAffixEntry(item,j);
+  if(option)lines.push('<li><span>'+(j+1)+'</span><div><b>詞綴 · '+Tc(option.name)+'</b></div></li>');
+ }
  const affixes=Ri(item).map(bonus=>'<li class="bon-affix">'+Tc(bonus.text(1))+'</li>');
  const jewels=[];
  for(let i=0;i<ub(item.tier,item.quality);i++){

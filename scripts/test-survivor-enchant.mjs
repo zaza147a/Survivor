@@ -430,3 +430,42 @@ test("二次元鞋與左耳環 61 種附魔逐槽結算，檢查精煉與評級�
   }
   assert.deepEqual([...seen].sort(),Array.from({length:61},(_,i)=>315858+i));
 });
+
+import {smithAffixSlots,smithAffixChange,smithAffixEntry} from "./survivor-enchant.mjs";
+test("自選詞綴與附魔欄獨立，原版與 LT 並用同一套材料",()=>{
+ for(const [base,lt,counts] of [[450356,450358,[19,17,13]],[450355,450357,[19,17,13]],[450175,450299,[14,14,18]],[490088,490452,[6,8,13]],[480076,480312,[18,26]]]){
+  const slots=smithAffixSlots({itemId:lt});
+  assert.deepEqual(slots,smithAffixSlots({itemId:base}));
+  assert.deepEqual(slots.map(s=>s.length),counts);
+  for(const itemId of [base,lt])for(const [j,slot] of slots.entries()){
+   const material=enchantSlots({itemId:lt})[j][0][0];
+   const item={itemId,uid:"a",refine:12,safe:true,cards:[4005],equipmentGrade:"A",enchantments:[4700],enchantFailures:{0:{failed:2}}};
+   const wallet={inventory:[item],raidMaterials:{[material]:1}};
+   const change=(w,id,worn=new Set())=>smithAffixChange(w,"a",worn,j,id);
+   if(j)assert.throws(()=>change(wallet,slot[0].id),/依序/);
+   item.smithAffixes=slots.slice(0,j).map(s=>s[0].id);
+   assert.throws(()=>change(wallet,"bad"));
+   assert.throws(()=>change(wallet,slot[0].id,new Set(["a"])));
+   for(const opt of slot){
+    const w=change(wallet,opt.id),inst=w.inventory[0];
+    assert.equal(w.raidMaterials[material],0);
+    assert.deepEqual(smithAffixEntry(inst,j),opt);
+    assert.deepEqual({...inst,smithAffixes:item.smithAffixes},item);
+    const bare=change(w,null);
+    assert.equal(smithAffixEntry(bare.inventory[0],j),undefined);
+    assert.throws(()=>change(bare,opt.id),/不足/);
+    const calc=x=>enchantApply({},[{inst:x}],{});
+    const read=x=>opt.id.split(".").reduce((obj,k)=>obj?.[k],calc(x))??0;
+    if(opt.id.startsWith("armor."))assert.equal(calc(inst).extra.armorChoice,opt.id.slice(6));
+    else assert.equal(read(inst)-read(bare.inventory[0]),opt.effects[0][1]);
+   }
+  }
+ }
+ const ring={itemId:490088,uid:"r",smithAffixes:["stats.str"],cards:[27322]};
+ const changed=capsuleUpgrade({inventory:[ring],capsuleState:{bag:{1001256:1}}},"r",new Set()).inventory[0];
+ assert.equal(smithAffixEntry(changed,0).name,"STR +10");
+ const inst={itemId:450358,smithAffixes:["extra.hp","extra.hp","special.patk"],enchantments:[enchantSlots({itemId:450358})[0][0][1]]};
+ const w=enchantChange({inventory:[{...inst,uid:"e"}]},"e",new Set(),0,null);
+ assert.deepEqual(w.inventory[0].smithAffixes,inst.smithAffixes);
+ assert.equal(enchantApply({},[{inst:w.inventory[0]}],{}).extra.hp,10000);
+});
