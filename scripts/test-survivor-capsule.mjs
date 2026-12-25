@@ -673,7 +673,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     const next=capsuleUpgrade(w,uid,worn);
     assert.deepEqual(w,snapshot);assert.equal(next.capsuleState.bag[1001256],0);
     assert.equal(next.capsuleState.misses,92);assert.equal(next.zeny,w.zeny);
-    assert.deepEqual(next.inventory[0],{...w.inventory[0],itemId:row.id,cards:[...w.inventory[0].cards,...Array(row.sockets-base.sockets).fill(null)]});
+    assert.deepEqual(next.inventory[0],{...conversionFields(w.inventory[0]),itemId:row.id,cards:[...w.inventory[0].cards,...Array(row.sockets-base.sockets).fill(null)]});
     assert.ok(isCapsuleEquipment(row.id));
     if(row.gradable)grade(next);else assert.throws(()=>capsuleUpgrade(next,uid,worn));
     for(const equipmentGrade of row.gradable?["","D","C","B","A"]:[""])for(let refine=0;refine<=20;refine++){
@@ -907,7 +907,7 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
       assert.throws(()=>run({...w,inventory:[{...item,refine:9}]},p.plan),/須精煉至/);
       assert.equal(run({...w,inventory:[{...item,refine:10}]},p.plan).inventory[0].itemId,p.id);
       const next=run(w,p.plan);
-      assert.deepEqual(next.inventory[0],{...item,itemId:p.id,cards:p.id===510106?[]:item.cards});
+      assert.deepEqual(next.inventory[0],{...conversionFields(item),itemId:p.id,cards:p.id===510106?[]:item.cards});
       if(p.id===510106)assert.deepEqual(next.cards,{4001:1});
       assert.equal(next.raidMaterials[p.plan],0);
       assert.equal(w.raidMaterials[p.plan],1);
@@ -983,10 +983,10 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   }
   assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set([...frontierItems,...depthItems].filter(w=>w.fromId).map(w=>w.fromId)));
   for(const m of rows){
-    for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
+    for(const [rate,dropBonus,ok] of [[.000999,0,true],[.001,0,false],[.000999,2,true],[.001,3,false]]){
       for(const [j,weapon] of m.FrontierWeapons.entries()){
         let draw=0;
-        const got=rollRenewalDrops(m,{},{rng:()=>draw++?(j+.5)/m.FrontierWeapons.length:rate,dropBonus});
+        const got=rollRenewalDrops(m,{},{rng:()=>draw++?(j+.5)/m.FrontierWeapons.length:rate,dropBonus,capsuleFactor:3,difficultyFactor:2,artifactDrop:1});
         assert.deepEqual(got.equipment,ok?[weapon]:[]);
       }
     }
@@ -1004,7 +1004,7 @@ test("Fourteen selectable crowns, +10 free conversions, grade and dual-A thresho
     const convert=source=>capsuleUpgrade({inventory:[source],zeny:0},"source",new Set(),id);
     assert.throws(()=>convert({...item,refine:9}),/精煉/);
     assert.throws(()=>capsuleUpgrade(w,"source",new Set(["source"])),/卸下/);
-    assert.deepEqual(convert(item),{...w,inventory:[{...item,itemId:id}]});
+    assert.deepEqual(convert(item),{...w,inventory:[{...conversionFields(item),itemId:id}]});
     const effect=(r,g)=>capsuleGearEffects({capsuleRanks:{ro_abc_abyss_flame:5,ro_ab_adoramus:10}},[
       {inst:{itemId:hat,refine:r,equipmentGrade:g}},
       {slot:"weapon",inst:{itemId:id,refine:12,equipmentGrade:"A"}}],{}).extra.procs;
@@ -1184,7 +1184,7 @@ test("Dimension conversions preserve gear and reject other weapon categories",()
   const item={uid:"w",itemId:w.fromId,refine:10,equipmentGrade:"A",cards:[4001],affixes:[{stat:"agi",value:5}]};
   const convert=id=>capsuleUpgrade({inventory:[item],zeny:0},"w",new Set(),id);
   assert.equal(frontierItems.find(x=>x.id===item.itemId).subtype,w.subtype);
-  assert.deepEqual(convert(w.id),{inventory:[{...item,itemId:w.id,cards:[4001,...Array(w.sockets-1).fill(null)]}],zeny:0});
+  assert.deepEqual(convert(w.id),{inventory:[{...conversionFields(item),itemId:w.id,cards:[4001,...Array(w.sockets-1).fill(null)]}],zeny:0});
   assert.throws(()=>convert(choices.find(x=>x.subtype!==w.subtype).id));
  }
 });
@@ -1995,5 +1995,44 @@ test("天空套裝獨立判定精煉、品級及前置技能",()=>{
   const ranks={["ro_"+k.toLowerCase()]:n};
   assert.equal(fx(id,12,"A",ranks).cooldowns[target||k],ms??-200);
   assert.equal(fx(id,11,"A",ranks).cooldowns?.[target||k],undefined);
+ }
+});
+
+function conversionFields({quality,affixes,unid,...preserved}){return preserved}
+
+test("new cloaks and shields gate skill bonuses by the equipped item, learned ranks, refine and grade",()=>{
+ const fx=(itemId,capsuleRanks={},refine=14,equipmentGrade="A")=>capsuleGearEffects(
+  {level:285,capsuleRanks},[{slot:itemId<480000?"shield":"garment",inst:{itemId,refine,equipmentGrade,cards:[]}}],{}).extra;
+ for(const rank of [9,10]){
+  const moon=fx(480944,{ro_ske_sky_mastery:rank});
+  assert.equal(moon.cooldowns?.SKE_STAR_LIGHT_KICK,rank===10?-300:undefined);
+  assert.equal(moon.skills.SKE_RISING_MOON,20);
+  assert.equal(moon.skills.SKE_MIDNIGHT_KICK,20);
+  for(const pair of [[rank,10],[10,rank]]){
+   const blade=fx(480830,{ro_ss_kagegari:pair[0],ro_ss_kagenomai:pair[1]});
+   assert.equal(blade.cooldowns?.SS_SHINKIROU,rank===10?-2000:undefined);
+   assert.equal(blade.cooldowns?.SS_KAGEGISSEN,rank===10?-200:undefined);
+   assert.equal(blade.noSizeFix,true);
+  }
+ }
+ assert.ok(!fx(480830,{},13).noSizeFix&&!fx(480830,{},14,"B").noSizeFix);
+ assert.equal(fx(480944,{ro_ske_sky_mastery:10},14,"B").cooldowns?.SKE_STAR_LIGHT_KICK,undefined);
+ for(const [id,delta] of [[460112,-300],[460113,-600]]){
+  const shield=fx(id,{holy_cross:10,grand_cross:10,ro_cr_providence:5});
+  assert.equal(shield.skills.IG_CROSS_RAIN,25);
+  assert.equal(shield.skills.LG_RAYOFGENESIS,25);
+  assert.equal(shield.cooldowns.IG_CROSS_RAIN,delta);
+ }
+ for(const [id,delta] of [[460118,-1000],[460119,-1500]]){
+  assert.equal(fx(id,{ro_bs_weaponresearch:10}).hp,5000);
+  assert.equal(fx(id).cooldowns.SR_TIGERCANNON,delta);
+ }
+});
+test("490810 matches the deployed pet, including when a cosmetic is equipped",()=>{
+ for(const [activePet,key,rate] of [["dark_lord","SKE_MIDNIGHT_KICK",25],["bacsojin","SS_KAGEGISSEN",25],["mistress","NW_SPIRAL_SHOOTING",25],["eddga","SH_CHUL_HO_SONIC_CLAW",20],["angeling","HN_SHIELD_CHAIN_RUSH",30],["poring","HN_SHIELD_CHAIN_RUSH",undefined]]){
+  const fx=capsuleGearEffects({activePet,petSkin:"angeling"},[{slot:"accessory_right",inst:{itemId:490810,cards:[]}}],{});
+  assert.equal(fx.extra.skills?.[key],rate,activePet);
+  assert.equal(fx.affinity.damageRace?.all,rate?10:undefined);
+  assert.equal(fx.affinity.magicDamageRace?.all,rate&&activePet!=="mistress"?10:undefined);
  }
 });

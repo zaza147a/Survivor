@@ -57,3 +57,45 @@ test("bag ordering groups identical weapons without mutating wallet",()=>{
  assert.deepEqual(bag.slice().sort((a,b)=>order(gear,a,b)).filter(x=>x.itemId!==3).map(x=>x.uid),[3,0,2]);
  assert.deepEqual(bag.map(x=>x.uid),[0,1,2,3]);
 });
+
+test("all converted and LT targets stay out of ordinary automatic sales, including legacy rolls",async()=>{
+ const {autoSellRunLoot,isCapsuleEquipment}=await import("./survivor-solo-controls.mjs");
+ const {ltGear}=await import("./survivor-tw-gacha.mjs");
+ const targets=["mine-weapons","frontier","depth-gear"].flatMap(key=>
+   Object.values(JSON.parse(fs.readFileSync(new URL("survivor-"+key+".json",import.meta.url)))).filter(o=>o.fromId));
+ assert.ok(targets.length>=60);
+ const loot=[...targets,...ltGear].map(({id})=>({itemId:id,quality:0}));
+ for(const item of loot)assert.ok(isCapsuleEquipment(item.itemId),String(item.itemId));
+ for(const limit of [0,1,2,3,4,5])assert.deepEqual(autoSellRunLoot(loot,limit,()=>1).kept,loot);
+});
+test("complete +15 tablets apply their own numerical bonuses without leaking across sets",()=>{
+ const expected={
+  "秘密設施組":{"affinity.damageElement.poison":10,"affinity.magicDamageElement.poison":10,"flat.aspdRate":4},
+  "秘密組":{"rates.criticalDamage":17},
+  "魔力中毒組":{"extra.matk":30,"affinity.magicAttackElement.all":5},
+  "庭園管理組":{"affinity.damageRace.plant":5,"affinity.magicDamageRace.insect":6,"affinity.resistTargetElement.all":3},
+  "溫室管理組":{"affinity.damageRace.formless":5,"affinity.magicDamageRace.demihuman":6,"rates.atkRate":7,"rates.matkRate":7},
+  "故障原因組":{"affinity.damageSize.large":5,"rates.rangedDamage":7},
+  "翅膀組":{"extra.atk":75,"extra.matk":75,"extra.hpRate":7},
+  "最強組":{"affinity.damageRace.demihuman":7,"affinity.magicDamageRace.demihuman":7},
+  "火焰狼牙組":{},
+  "半神組":{"affinity.damageClass.boss":40,"affinity.magicDamageClass.boss":40},
+  "終極青翅巨鳥組":{"special.res":80,"special.mres":80,"traits.WIS":10,"traits.STA":10},
+  "融合體組":{"special.smatk":15,"affinity.resistElement.all":0,"affinity.magicAttackElement.dark":4},
+  "聖地清掃":{"extra.hpRate":15,"traits.POW":13,"traits.CON":13},
+  "掠食者":{"special.patk":20,"affinity.resistElement.all":-5,"rates.meleeDamage":20,"rates.rangedDamage":20},
+  "天使冰蛞蝓":{"extra.hpRate":15,"traits.SPL":13,"traits.CON":13},
+  "集團":{"rates.meleeDamage":15,"rates.rangedDamage":15,"special.patk":20,"flat.critical":15,"rates.criticalDamage":60},
+  "冰凍的角":{"special.smatk":40,"affinity.magicAttackElement.water":40},
+  "侵蝕":{"affinity.damageClass.boss":35,"affinity.damageClass.normal":20},
+  "火":{"affinity.magicDamageClass.boss":25,"affinity.magicDamageClass.normal":10},
+  "捕食者":{"tabletKillHeal":525,"affinity.magicAttackElement.neutral":5}
+ };
+ const t={lit:Object.fromEntries(Object.keys(book.frag).map(k=>[k,true])),sets:Object.fromEntries(book.sets.map(s=>[s.id,{level:15,active:true}]))};
+ for(const {id,name} of book.sets){
+  const fx={affinity:{}};
+  apply({...t,current:id},fx);
+  for(const [path,n] of Object.entries(expected[name]))assert.equal(path.split(".").reduce((o,k)=>o?.[k],fx),n,name+" "+path);
+  if(name==="火焰狼牙組")assert.deepEqual(fx,{affinity:{}});
+ }
+});

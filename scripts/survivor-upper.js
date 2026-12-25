@@ -2161,6 +2161,13 @@ function survivorUpperCast(g,w,s,aim){
     if(poison===12720)stats.regen+=stats.maxHp*.01;
    });
   }else survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>survivorUpperApply(stats,s,r));
+  if(k==="NV_HELPANGEL"&&g.stats.ext.renewalLoadout?.angelMagic){
+   const bonus=g.stats.ext.renewalLoadout.angelMagic;
+   survivorSetRenewalBuff(g,"costume_angel_magic",300,stats=>{
+    const ctx=stats.ext.renewalLoadout,aff=ctx.affinityRates??{},elements=aff.magicAttackElement??{};
+    stats.ext.renewalLoadout={...ctx,affinityRates:{...aff,magicAttackElement:{...elements,all:(elements.all??0)+bonus}}};
+   });
+  }
   if(k==="RL_P_ALTER")g.platinumShield=Math.floor(g.stats.maxHp*r/20);
   if(k==="SO_FIREWALK"||k==="SO_ELECTRICWALK")fourTrail(g,s,r);
  }else{

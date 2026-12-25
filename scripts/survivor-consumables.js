@@ -24,7 +24,8 @@ const survivorPoisons=[
 // db/re/item_db_usable.yml (645,656,657), Landgris official potion rates.
 function survivorSpeedPotions(c){
  const rows=[[645,"集中藥水",10,1,true],
- [656,"覺醒藥水",15,40,"alchemist archer assassin blacksmith crusader gunslinger hunter knight mage merchant monk ninja rogue sage soul_linker star_gladiator swordsman taekwon thief wizard".split(" ").includes(c.job)],
+ // Survivor allows both fourth-job performers despite the base bard/dancer restriction.
+ [656,"覺醒藥水",15,40,c.upperJob==="trouvere"||c.upperJob==="troubadour"||"alchemist archer assassin blacksmith crusader gunslinger hunter knight mage merchant monk ninja rogue sage soul_linker star_gladiator super_novice swordsman taekwon thief wizard".split(" ").includes(c.job)],
  [657,"波瑟克藥水",20,85,"alchemist blacksmith crusader gunslinger knight mage merchant rogue soul_linker star_gladiator swordsman taekwon wizard".split(" ").includes(c.job)]];
  return rows.map(([id,name,rate,min,job])=>({id,name,rate,min,job,allowed:job&&c.level>=min}));
 }

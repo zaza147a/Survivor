@@ -17,6 +17,7 @@ export const cardDropRate = (monster,drop) => (monster.Id===22370&&drop?.Yorscal
 export const mvpCardLimit=500;
 export function mvpCardId(monster,items){
   if(monster?.Modes?.Mvp!==true)return;
+  if(Object.hasOwn(monster,"RaidCard"))return monster.RaidCard??undefined;
   for(const drop of [...(monster.Drops??[]),...(monster.MvpDrops??[])]){
     const item=items[drop.Item];
     if(item?.category==="card")return item.Id;
@@ -55,7 +56,9 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
   // One pool roll per defeat. Its rate is already the in-game rate.
   const ice=monster.GlacierGear;
   if(ice?.length&&rng()<.001)out.equipment.push(ice[Math.floor(rng()*ice.length)]);
-  const weapons=monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons;
+  const frontier=monster.FrontierWeapons;
+  if(frontier?.length&&rng()<.001)out.equipment.push(frontier[Math.floor(rng()*frontier.length)]);
+  const weapons=monster.MineWeapons??monster.DepthWeapons;
   const pool=weapons??monster.MinePlans;
   if(pool?.length){
     const bonus=Math.min(2,Math.max(0,dropBonus)+Math.max(0,artifactDrop));

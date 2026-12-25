@@ -119,7 +119,7 @@ def main():
                 regression = 1
         runtime = None
         if build == 0:
-            if run(["env", "SURVIVOR_MVP_AUDIT="+str(evidence.with_name("mvp-audit.json")), "node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)]):
+            if subprocess.run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)], cwd=ROOT, env={**os.environ,"SURVIVOR_MVP_AUDIT":str(evidence.with_name("mvp-audit.json"))}).returncode:
                 regression = 1
             runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
         report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {

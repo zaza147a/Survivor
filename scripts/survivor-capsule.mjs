@@ -2265,7 +2265,8 @@ export function capsuleUpgrade(wallet,uid,worn,design){
     }
     if(item.enchantments?.some(Boolean)&&!enchantCompatible(item,plan.target.id))throw Error("改造後附魔槽不相容，請先清除附魔");
     updated.itemId=plan.target.id;
-    updated.cards=Array.from({length:plan.target.sockets},(_,n)=>item.cards[n]??null);
+    delete updated.quality;delete updated.affixes;delete updated.unid;
+    updated.cards=Array.from({length:plan.target.sockets},(_,n)=>plan.target.id===510106?null:item.cards[n]??null);
   }else{
     if(!spendZeny(next,plan.cost))throw Error("Zeny 不足");
     updated.equipmentGrade=plan.grade;

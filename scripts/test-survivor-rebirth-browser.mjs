@@ -722,10 +722,19 @@ try{
          for(const k of ["str","agi","luk"])form.elements[k].value=5;
          form.onchange();form.requestSubmit();
          if(survivorUi.preferences.autoSellQuality!==4)throw Error("rule did not persist");
+         if(document.getElementById("solo-sell-glacier"))throw Error("duplicate loot filter");
+         const singer={...c,job:"dancer",upperJob:"trouvere",level:200};
+         const potion=survivorPotionSelector(singer);
+         potion.value="656";potion.onchange();
+         if(potion.selectedOptions[0].disabled||survivorSpeedPotion(singer)?.rate!==15)throw Error("trouvere potion");
        }else if(limit===5){
          survivorUi.update({speed,autoSellQuality:-1});
+         const settings=va("solo-auto-sell");
+         settings.value="5";settings.dispatchEvent(new Event("change"));
          document.querySelector("[data-sale-rule]").click();
-         document.querySelector("#sale-rule-dialog [name=sellAll]").click();
+         if(document.querySelector("#sale-rule-dialog [name=sellAll]"))throw Error("duplicate sell all button");
+         document.querySelector("#sale-rule-dialog [name=back]").click();
+         if(survivorUi.preferences.autoSellQuality!==5)throw Error("cancel changed sell all");
          if(va("solo-auto-sell").value!=="5"||va("solo-battle-sell").value!=="5")throw Error("sell all controls");
          const picker=va("solo-battle-sell");
          for(const value of ["-1","5"]){picker.value=value;picker.dispatchEvent(new Event("change"))}
@@ -773,6 +782,32 @@ try{
          va("shop-token").click();
          if(Pt().zeny!==wallet.zeny+1e8||(Pt().zenyTokens??0)!==wallet.zenyTokens-1)throw Error("redeem mismatch");
          const saved=Pt();
+         const ring={...Lh(980106,1),cards:[4001]},locked={...Lh(980107,1),safe:true},armor=Lh(980100,1);
+         const robe={...Lh(15048,1),quality:0,affixes:[{stat:"int",value:1}]};
+         Yo({...saved,inventory:[...saved.inventory,ring,locked,armor,robe]});
+         KU(null,id,true);
+         const special=()=>[...document.querySelectorAll("#shop-quality [data-q]")].find(btn=>btn.textContent.includes("特殊"));
+         const pickedCount=()=>document.querySelectorAll("#shop-items .picked").length;
+         if(!special()||document.querySelectorAll("#shop-items [data-uid]").length!==4||Kd(robe)!==1)throw Error("mixed sale list");
+         const white=()=>document.querySelector('#shop-quality [data-q="0"]');
+         white().click();
+         if(pickedCount()!==1||document.querySelector("#shop-items .picked").dataset.uid!==String(robe.uid))throw Error("robe selection");
+         white().click();
+         special().click();
+         if(pickedCount()!==2)throw Error("special selection");
+         special().click();
+         if(pickedCount())throw Error("special deselection");
+         special().click();
+         white().click();
+         va("shop-sell-btn").click();
+         if(!va("npc-name").textContent.includes("確認販售"))throw Error("sale confirmation");
+         const before=Pt(),price=survivorTradeQuote(id);
+         const expected=price(Kd(ring),"sell")+price(Kd(armor),"sell")+price(Kd(robe),"sell");
+         document.querySelector("#npc-options .primary").click();
+         const after=Pt();
+         if(after.inventory.length!==saved.inventory.length+1||!after.inventory.some(i=>i.uid===locked.uid))throw Error("protected special sale");
+         if(zenyAvailable(after)-zenyAvailable(before)!==expected||expected<=0)throw Error("special sale proceeds "+[zenyAvailable(after)-zenyAvailable(before),expected]);
+         if(after.cards[4001]!==((saved.cards[4001]??0)+1))throw Error("special card return");
          saved.offline.start=Date.now()-800000;
          saved.offline.token=hC();
          Yo(saved);
@@ -1999,13 +2034,14 @@ try{
    };
    async function login(page){
      await page.route("https://*.supabase.co/**",api);
+     await page.route("http://localhost/gate/status",route=>route.fulfill({json:{user:"qa",admin:false,expires:Date.now()+30*86400000}}));
+     const config=JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+       .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]);
+     await page.addInitScript(key=>{
+       if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({id:"qa",login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
+     },"survivor-cloud.session."+new URL(config.url).host);
      await page.goto("http://localhost/index.html");
      await page.waitForFunction(()=>!!window.qa);
-     await page.evaluate(()=>{
-       window.submittedLogin=true;
-       const f=document.getElementById("cloud-auth");
-       f.elements.username.value="tester";f.elements.password.value="mock-account";f.requestSubmit();
-     });
    }
    await login(p);
    await p.waitForFunction(()=>document.getElementById("cloud-open").textContent.includes("已同步"));
@@ -2014,7 +2050,7 @@ try{
    const start=JSON.parse(row.payload.data["survivor-solo.account.v1"]).offline;
    assert.equal(start.start,a.start);assert.equal(start.token,a.token);
    await login(second);
-   await second.waitForFunction(()=>!window.submittedLogin&&window.qa?.synced()&&qa.offlineInfo().start);
+   await second.waitForFunction(()=>window.qa?.synced()&&qa.offlineInfo().start);
    const b=await second.evaluate(()=>qa.offlineInfo());
    assert.equal(b.start,a.start);assert.equal(b.token,a.token);
    assert.ok(await second.evaluate(()=>qa.resumeOffline()));
@@ -2035,10 +2071,10 @@ try{
    assert.equal(claimed.runs,432);assert.equal(claimed.capsules,432);
    await assert.rejects(p.evaluate(()=>qa.claimDay()),/無法確認雲端/);
    assert.equal((await p.evaluate(()=>qa.offlineInfo())).runs,0);
-   // Wait for the automatic restore and its second navigation, not the old document.
+   // Automatic restore must apply in place after a single navigation.
    await p.addInitScript(()=>sessionStorage.setItem("reloadProbe",String(Number(sessionStorage.getItem("reloadProbe"))+1)));
    await p.reload();
-   await p.waitForFunction(()=>sessionStorage.getItem("reloadProbe")==="2"&&window.qa?.synced()&&qa.offlineInfo().runs===432);
+   await p.waitForFunction(()=>sessionStorage.getItem("reloadProbe")==="1"&&window.qa?.synced()&&qa.offlineInfo().runs===432);
    assert.deepEqual(await p.evaluate(()=>qa.offlineInfo()),claimed);
    assert.equal(await p.evaluate(()=>qa.resumeOffline()),false);
    assert.equal(claims,1);

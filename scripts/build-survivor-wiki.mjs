@@ -65,7 +65,7 @@ function monster(id){
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   const pool=m.MineWeapons??m.FrontierWeapons??m.DepthWeapons??[];
   for(const key of m.GlacierGear??[])row.drops.push({type:"gear",key,rate:10/m.GlacierGear.length});
-  for(const key of pool)row.drops.push({type:"gear",key,rate:50/pool.length});
+  for(const key of pool)row.drops.push({type:"gear",key,rate:(m.FrontierWeapons?10:50)/pool.length});
   if(m.MinePlans)row.plans=m.MinePlans.map(id=>q.survivorRaidMaterials[id]);
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
@@ -116,6 +116,10 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     assert(existsSync(resolve(root,atlas)),atlas);
     maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     const area=q.survivorAreas[m.id];
+    if(area?.hard){
+      maps[key].hardBand="高難地圖 · "+(area.reduction??90)+"% 減傷";
+      if(m.mvps.length&&(area.mvpExtraReduction||!area.reduction))maps[key].bossRate=area.reduction===99?"99.9%":"99%";
+    }
     if(area?.bioCard){
       const pool=[area.bioCard,301061,301062];
       maps[key].bioCards=pool;
@@ -223,7 +227,9 @@ for(const card of Object.values(cards))card.sources=card.vtShop||card.bio?["一�
 for(const m of Object.values(mobs))for(const drop of m.drops){
   if(drop.type!=='cards')continue;
   const sources=cards[drop.key].sources;
-  const rank=m.capsule?'MVP':m.boss?'BOSS':'一般';
+  const mob=q.survivorMonsterCatalog[m.num];
+  const extra=mob&&Object.hasOwn(mob,"RaidCard")&&mob.RaidCard!==drop.key;
+  const rank=extra?(drop.key===27262?"BOSS":"一般"):m.capsule?"MVP":m.boss?"BOSS":"一般";
   if(!sources.includes(rank))sources.push(rank);
 }
 const fourthJobs=new Set(Object.values(upperRoutes).map(([,fourth])=>fourth));

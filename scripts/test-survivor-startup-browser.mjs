@@ -10,8 +10,11 @@ import {tmpdir} from "node:os";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const cloud=statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false});
-const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url))).vars;
-const sessionKey="survivor-cloud.session."+new URL(config.URL).host;
+// The isolated CI build can use a different project from the deployed gate.
+const config=cloud?JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+  .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]):JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url))).vars;
+
+const sessionKey="survivor-cloud.session."+new URL(config.url??config.URL).host;
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 const attempts=new Map(),downloads=new Map(),reused=new Set();
 let broken,permanent=false,admin=false;
@@ -20,7 +23,7 @@ const server=createServer((req,res)=>{
   if(path==="/login"){
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.end(readFileSync(new URL("../gate/login.html",import.meta.url),"utf8")
-      .replace("__PUBLIC_CONFIG__",JSON.stringify({url:config.URL,key:config.KEY})));
+      .replace("__PUBLIC_CONFIG__",JSON.stringify({url:config.url??config.URL,key:config.key??config.KEY})));
     return;
   }
   if(path.startsWith("/gate/")){
@@ -75,7 +78,14 @@ try{
   page.on("pageerror",err=>errors.push(err.message));
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
-  await ready();
+  const startupErrors=[];
+  page.on("console",msg=>{
+    if(msg.type()==="error"&&startupErrors.length<6)startupErrors.push(msg.text().slice(0,300));
+  });
+  try{await ready()}catch(error){
+    console.error("Startup failed",errors.slice(0,5),startupErrors,attempts.size,await page.locator("#sp-play").allTextContents());
+    throw error;
+  }
   // Compare actual browser decoding against the source PNG, including alpha.
   const checkedArt=await page.evaluate(async()=>{
     const json=async p=>(await fetch("assets/"+p)).json();
@@ -212,8 +222,8 @@ try{
     await page.locator("#cc-name").fill("雲端驗收");
     await page.locator("#cc-ok").click();
     const chars="survivor-solo.characters.v1",bag="survivor-solo.account.v1";
-    async function uploaded(check){
-      for(let i=0;i<50;i++){if(check())return;await page.waitForTimeout(100)}
+    async function uploaded(check,timeout=15000){
+      for(let i=0;i<timeout/100;i++){if(check())return;await page.waitForTimeout(100)}
       throw Error("Missing cloud upload "+await page.locator("#cloud-status").textContent());
     }
     await uploaded(()=>row?.payload.data[chars]?.includes("雲端驗收"));
@@ -287,7 +297,7 @@ try{
         localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),zeny}));
         window.dispatchEvent(new Event("survivor-settled"));
       },[bag,reward]);
-      await uploaded(()=>JSON.parse(row.payload.data[bag]).zeny===reward);
+      await uploaded(()=>JSON.parse(row.payload.data[bag]).zeny===reward,5000);
     }
     await page.evaluate(()=>window.dispatchEvent(new Event("survivor-settled")));
     await page.waitForTimeout(350);

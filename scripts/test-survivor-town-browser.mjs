@@ -87,6 +87,9 @@ window.qaMobLoad=async()=>{
  ve("loading");
  return manager.sheetInfo("ill_poporing").loaded;
 };
+window.qaMenu=key=>ce.npcs.find(n=>n.id===key).onTalk();
+window.qaMapRate=sourceId=>survivorRaidDamage({},1000000,{script:{survivorExpedition:{sourceId}}});
+window.qaStages=()=>[...document.querySelectorAll("#stg-list [data-i]")].map(b=>We[+b.dataset.i].id);
 window.qaLabels=()=>Object.fromEntries(ce.npcs.map(n=>{
  const r=n.label.getBoundingClientRect();
  return [n.id,{x:r.x+r.width/2,y:r.y+r.height/2,top:r.top,interaction:typeof n.onTalk}];
@@ -132,7 +135,8 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--enable-unsafe-swiftshader"]});
   const page=await browser.newPage({locale:"zh-TW",serviceWorkers:"block"});
   if(statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false})){
-    const {vars}=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
+    const config=JSON.parse(readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")
+      .match(/const survivorCloudConfig=(\{[^;]+\});/)[1]);
     await page.routeWebSocket("wss://*.supabase.co/**",()=>{});
     await page.addInitScript(host=>{
       const id="12345678-1234-4567-89ab-123456789abc";
@@ -140,7 +144,7 @@ try{
       window.fetch=(url,opts)=>String(url).includes(".supabase.co/")?Promise.resolve(Response.json([])):
         String(url)==="/gate/status"?Promise.resolve(Response.json({user:id,admin:false,expires:Date.now()+30*86400000})):original(url,opts);
       localStorage.setItem("survivor-cloud.session."+host,JSON.stringify({id,login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
-    },new URL(vars.URL).host);
+    },new URL(config.url).host);
   }
   const errors=[];
   page.on("pageerror",err=>errors.push(err.message));
@@ -185,7 +189,7 @@ try{
   console.log("TOWN_NPCS",JSON.stringify(spots));
   assert.ok(!spots.some(([id])=>id==="petkeeper"));
   const groups=[
-    ["sealed","smith","vendor"],
+    ["tablet","sealed","kafra","smith","vendor"],
     ["worldGuide","infiniteGuide","captain","hardGuide","raidGuide"],
     [...(hasCloud?["postman"]:[]),"stylist","rebirth","capsule"]
   ];
@@ -239,6 +243,32 @@ try{
   const reachable=await page.evaluate(()=>window.qaDepartures());
   assert.deepEqual(reachable,["captain","hardGuide","infiniteGuide","raidGuide"]);
   console.log("TOWN_DEPARTURES_OK",reachable);
+  const additions="nif_fild03 cmd_bhole nif_dun01 mu_fild01 hem_fild uknw_ruin2 hem_dun02 ch1_gfn01 ch1_gfn03".split(" ");
+  await page.evaluate(()=>window.qaMenu("hardGuide"));
+  const hardIds=new Set();
+  for(const [slot,n,damage] of [[0,4,100000],[1,21,10000],[2,10,100]]){
+    await page.locator("#stg-hard-tabs button").nth(slot).click();
+    const entries=page.locator("#stg-list [data-map]");
+    assert.equal(await entries.count(),n);
+    for(const button of await entries.all()){
+      const code=await button.getAttribute("data-map");
+      assert.ok(!hardIds.has(code),code);
+      hardIds.add(code);
+      assert.equal(await page.evaluate(k=>window.qaMapRate(k),code),damage,code);
+      if(!additions.includes(code))continue;
+      assert.equal(slot,1);
+      assert.doesNotMatch(await button.innerText(),/侵蝕武器/);
+      await button.click();
+      assert.match(await page.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
+    }
+  }
+  for(const code of additions)assert.ok(hardIds.has(code),code);
+  await page.locator("#stg-close").click();
+  await page.evaluate(()=>window.qaMenu("captain"));
+  await page.waitForSelector("#stg-list [data-i]");
+  assert.deepEqual((await page.evaluate(()=>window.qaStages())).filter(k=>hardIds.has(k)),[]);
+  await page.locator("#stg-close").click();
+  console.log("HARD_ONLY_OK",hardIds.size,additions.length);
   const labels=await page.evaluate(()=>window.qaLabels());
   const wiki=await page.locator("#town-wiki").boundingBox();
   assert.ok(labels.vendor.top> wiki.y+wiki.height,"Wiki overlaps merchant");
@@ -250,7 +280,7 @@ try{
         assert.ok(label.x>55&&row[1].x-label.x>130,"world boss NPC spacing");
         continue;
       }
-      const col=i===0&&j>0?j+1:i===1?j-1:i===2&&!hasCloud?j+1:j;
+      const col=i<=1?j-1:i===2&&!hasCloud?j+1:j;
       assert.ok(Math.abs(label.x-grid[1][col+1].x)<6,"column alignment");
       assert.ok(Math.abs(label.y-grid[0][0].y-157*i)<7,"row alignment");
     }

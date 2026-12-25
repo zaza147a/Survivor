@@ -17,7 +17,7 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',197],['BOSS',27],['封印王卡',57],['一般',549]]){
+  for(const [rank,n] of [['MVP',175],['BOSS',28],['封印王卡',57],['一般',585]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
@@ -29,8 +29,9 @@ try{
   await p.getByText(/天津卡片回收員.*200,000,000 Zeny/).waitFor();
   assert.match(await p.locator("article").innerText(),/≥ 99.*≥ \+12/s);
   await check();
-  await facet('MVP');
+  await facet('BOSS');
   assert.equal(await rows.filter({hasText:'狄瓦伊'}).count(),1);
+  await facet('MVP');
   const name=await rows.first().locator('b').innerText();
   await p.locator('#filter').selectOption(await p.evaluate(()=>db.cards[id].slot));
   await p.locator('#query').fill(name);
@@ -85,7 +86,7 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),274);
+  assert.equal(await rows.count(),292);
   for(const id of [400537,400983,540081,550130,550156,550176])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
@@ -125,9 +126,9 @@ try{
   await check();
   await p.locator('nav a[href="#pets"]').click();
   await p.locator('article .pet-tiers').waitFor();
-  assert.equal(await rows.count(),132);
-  assert.equal(await rows.locator("svg.thumb").count(),132);
-  for(const [label,n] of [['一階蛋',82],['進化型',39],['MVP',11],['暫時絕版',12],['無額外能力',15],['全部',132]]){
+  assert.equal(await rows.count(),134);
+  assert.equal(await rows.locator("svg.thumb").count(),134);
+  for(const [label,n] of [['一階蛋',82],['進化型',41],['MVP',11],['暫時絕版',12],['無額外能力',15],['全部',134]]){
    await facet(label);
    assert.equal(await rows.count(),n);
    await check();
@@ -156,6 +157,23 @@ try{
   assert.match(await p.locator("article").innerText(),/直接兌換/);
   assert.match(await p.locator("article").innerText(),/HIT\+18(?!%)/);
   await check();
+  for(const [tab,total] of [['tablets',20],['runItems',53]]){
+   await p.locator('nav a[href="#'+tab+'"]').click();
+   await p.waitForFunction(tab=>document.querySelector('#results a')?.getAttribute('href')?.startsWith('#'+tab+'/'),tab);
+   assert.equal(await rows.count(),total);await check();
+   await p.locator('#query').fill(tab==='tablets'?'侵蝕':'攻擊');
+   assert.ok(await rows.count()>0&&await rows.count()<total);
+   await rows.first().click();await check();
+  }
+  await p.goto(url+'#maps');
+  await p.waitForSelector('a[href^="#maps/"]');
+  for(const [band,n] of [[90,4],[99,21],[99.99,10]]){
+   await p.locator('#filter').selectOption({label:'高難地圖 · '+band+'% 減傷'});
+   assert.equal(await rows.count(),n);
+   await rows.first().click();await check();
+  }
+  await p.goto(url+'#guide');
+  assert.equal(await rows.filter({hasText:'初學者時裝附魔'}).count(),0);
   assert.deepEqual(errors,[]);
   console.log('WIKI_OK',width);await p.close();
  }

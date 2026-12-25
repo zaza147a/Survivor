@@ -113,29 +113,61 @@ function tabletOpen(id){
  const {panel,nav,body,el,act,say}=svWindow("符文石碑 · 帳號共用");
  panel.classList.add("tb-panel");
  el(panel,"style",`
- .sv-vault.tb-panel{width:min(1000px,96vw);height:min(790px,92dvh)}
- .tb-panel nav{background:#edf4ff}.tb-panel nav input[type=search]{flex:1 1 200px;width:auto}
- .tb-panel select{font:inherit;color:#214886;border:1px solid #b6ceed;border-radius:8px;padding:7px}
- .tb-panel nav label{white-space:nowrap}.tb-panel nav input[type=checkbox]{width:auto}
- .tb-panel main{display:grid;grid-template-columns:minmax(220px,30%) 1fr;min-height:0;flex:1;overflow:hidden;padding:0;gap:0}
- .tb-panel aside,.tb-panel section{overflow:auto;padding:12px;min-width:0;overscroll-behavior:contain}
- .tb-panel aside{border-right:1px solid #cedbf0;background:white}
- .tb-panel aside button{display:block;text-align:left;width:100%;border:1px solid transparent;border-bottom-color:#dde7f6;background:white;color:#173c7a;font:inherit;padding:10px;border-radius:8px;cursor:pointer}
+ .sv-vault.tb-panel{width:min(1040px,96vw);height:min(800px,93dvh);font-size:15px;line-height:1.55}
+ .tb-panel *{box-sizing:border-box}
+ .tb-panel nav{display:grid;grid-template-columns:auto 1fr auto auto;background:#eef4ff;border-bottom:1px solid #cadbf6;gap:12px}
+ .tb-panel nav input[type=search]{width:100%;background:white}
+ .tb-panel select{font:inherit;color:#214886;border:1px solid #b6ceed;border-radius:8px;padding:8px;background:white;min-width:0}
+ .tb-panel nav label{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+ .sv-vault.tb-panel nav input[type=checkbox]{width:17px;min-width:17px;flex:none;accent-color:#235caa;margin:0}
+ .tb-panel main{display:grid;grid-template-columns:minmax(215px,27%) minmax(0,1fr);min-height:0;flex:1;overflow:hidden;padding:0;scrollbar-gutter:auto}
+ .tb-panel aside,.tb-panel section{overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a9bde1 transparent}
+ .tb-panel aside{border-right:1px solid #cedbf0;background:white;padding:6px}
+ .tb-panel aside button{display:block;text-align:left;width:100%;border:1px solid transparent;border-bottom-color:#e1eafa;background:white;color:#173c7a;font:inherit;padding:10px 14px;border-radius:8px;cursor:pointer}
+ .tb-panel aside button:hover{background:#f0f6ff}
  .tb-panel aside button[aria-pressed=true]{background:#e4efff;border-color:#90b4ea;box-shadow:inset 4px 0 #366bc4}
- .tb-panel small{display:block;color:#526e97;font-size:13px}
- .tb-panel .tb-line{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
- .tb-panel .tb-good{color:#097350}.tb-panel .tb-short{color:#aa4117}
- .tb-panel .tb-effect{border-left:3px solid #95b0da;padding:5px 10px;margin:7px 0;background:#f0f5ff}
- .tb-panel .tb-effect.tb-good{border-color:#2ba079;background:#edfaf5}
- .tb-panel .tb-title{font-weight:bold;font-size:19px}.tb-panel summary{padding:7px 0;font-weight:bold}
- @media(max-width:650px){.tb-panel main{grid-template-columns:100%;grid-template-rows:auto 1fr}.tb-panel aside{display:flex;gap:6px;padding:6px;overflow-x:auto}.tb-panel aside button{flex:0 0 auto;width:auto;padding:6px 10px}.tb-panel section{padding:8px}.sv-vault.tb-panel nav{padding:6px 10px}.tb-panel nav input[type=search]{flex-basis:140px}}
+ .tb-panel section{padding:16px;background:#f1f6fe}
+ .tb-panel section article{padding:16px;margin-bottom:12px}
+ .tb-panel small{display:block;color:#52698d;font-size:13px;margin-top:3px}
+ .tb-panel .tb-line{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+ .tb-panel .tb-good{color:#096b50}.tb-panel .tb-short{color:#a63d15}
+ .tb-panel .tb-effect{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;padding:10px 0;border-top:1px solid #e0e9f9}
+ .tb-panel .tb-effect span,.tb-panel .tb-count,.tb-panel nav b{border-radius:7px;background:#e9f1ff;color:#37568a;white-space:nowrap;padding:3px 9px;font-size:13px;font-weight:bold}
+ .tb-panel .tb-effect.tb-good span,.tb-panel .tb-count.tb-good{background:#daf6eb;color:#07634a}
+ .tb-panel .tb-count.tb-short{background:#fff0e0;color:#a63d15}
+ .tb-panel .tb-title{font-size:21px}
+ .tb-panel .tb-progress{display:flex;gap:5px;margin:10px 0 14px}
+ .tb-panel .tb-progress i{height:6px;flex:1;background:#dae6f8;border-radius:6px}
+ .tb-panel .tb-progress .lit{background:#269979}
+ .tb-panel details{border:1px solid #d9e5fa;border-radius:9px;overflow:hidden}
+ .tb-panel summary{padding:10px 12px;font-weight:bold;background:#f4f8ff}
+ .tb-panel summary span{float:right;font-size:13px}
+ .tb-panel .tb-cost{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 10px;border-top:1px solid #e1e8f6}
+ .tb-panel .tb-cost small{line-height:1.45}
+ .tb-panel .tb-action{display:flex;justify-content:center;padding:10px;background:#f6f9ff}
+ .tb-panel .tb-action button{width:100%;max-width:360px}
+ .tb-panel .tb-switch{display:none}
+ .tb-panel .tb-up{background:#fff8e6;border-color:#f4d28d}.tb-panel .tb-up strong{color:#834412}
+ .tb-panel .tb-up small{color:#7e562a}
+ @media(max-width:700px){
+ .sv-vault.tb-panel nav{grid-template-columns:auto minmax(0,1fr);padding:8px 10px;gap:7px;font-size:14px}
+ .tb-panel nav b{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .tb-panel main{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}.tb-panel aside{display:none}
+ .tb-panel .tb-switch{display:block;margin:8px 10px 0;font-weight:bold;border-color:#88a6db}
+ .tb-panel section{padding:9px}.tb-panel section article{padding:11px}.tb-panel .tb-cost{padding:9px 7px}
+ .tb-panel .tb-title{font-size:18px}.tb-panel .tb-effect{font-size:14px;gap:7px}
+ .tb-panel footer{font-size:13px;padding:8px 12px}
+ }
+ @media(max-height:500px){.sv-vault.tb-panel{overflow:auto}.tb-panel main{min-height:60dvh}}
  `);
  const chapter=el(nav,"select"),q=el(nav,"input"),label=el(nav,"label"),ready=el(label,"input");
  for(const ch of ["全部章節",...new Set(tabletBook.sets.map(s=>s.chapter))])el(chapter,"option",ch);
  chapter.setAttribute("aria-label","章節");q.type="search";q.placeholder="搜尋套組、效果、碎片、材料或魔物";q.setAttribute("aria-label",q.placeholder);
  ready.type="checkbox";label.append(" 只看可操作");
- const current=el(nav,"b"),list=el(body,"aside"),detail=el(body,"section");
+ const current=el(nav,"b"),list=el(body,"aside"),switcher=el(body,"select","","tb-switch"),detail=el(body,"section");
  let selected=Pt().capsuleState?.tablets?.current;
+ switcher.setAttribute("aria-label","選擇石碑套組");
+ switcher.onchange=()=>{selected=switcher.value;draw(true)};
  const pct=v=>Number(v.toFixed(3))+"%";
  function draw(reset=false){
   const wallet=Pt(),t=wallet.capsuleState?.tablets??{},tickets=wallet.mvpCapsules??0;
@@ -150,7 +182,7 @@ function tabletOpen(id){
    return !term||[s.name,s.chapter,s.desc,...s.keys,...[...s.cost,...s.keys.flatMap(k=>tabletBook.frag[k])].flatMap(([k])=>[k,tabletItem(k).source])].join(" ").toLowerCase().includes(term);
   });
   const scroll=reset?0:detail.scrollTop,open=[...detail.querySelectorAll("details[open]")].map(x=>x.dataset.key);
-  list.replaceChildren();detail.replaceChildren();
+  list.replaceChildren();switcher.replaceChildren();switcher.disabled=!rows.length;detail.replaceChildren();
   if(!rows.length){el(detail,"p","沒有符合的套組，請調整篩選條件。");return}
   const set=rows.find(s=>s.id===selected)??rows[0];selected=set.id;
   for(const s of rows){
@@ -158,32 +190,40 @@ function tabletOpen(id){
    btn.setAttribute("aria-pressed",String(s===set));
    el(btn,"b",(t.current===s.id?"◆ ":"")+s.name+" +"+(st?.level??0));
    el(btn,"small",s.chapter+" · "+tabletCount(s,t)+"/"+s.keys.length+" 碎片"+(st?.active?" · 已啟用":""));
-   if(s===set&&reset)btn.scrollIntoView({block:"nearest",inline:"nearest"});
+   const option=el(switcher,"option",s.chapter+" · "+s.name+" +"+(st?.level??0)+"　"+tabletCount(s,t)+"/"+s.keys.length+" 片");
+   option.value=s.id;option.selected=s===set;
   }
+  const chosen=list.querySelector('[aria-pressed=true]');
+  if(chosen)chosen.scrollIntoView({block:"nearest",inline:"nearest"});
   function run(op,key){
    const {w,msg}=tabletChange(Pt(),set,op,key);
    capsuleSave(w);draw();say(msg);tc(id);
   }
   function cost(parent,rows){
    for(const [name,n] of rows){
-    const line=el(parent,"div","","tb-line"),have=count(name);
+    const line=el(parent,"div","","tb-cost"),have=count(name);
     const info=el(line,"div");el(info,"b",name);el(info,"small",tabletItem(name).source);
-    el(line,"strong",have+" / "+n,have>=n?"tb-good":"tb-short");
+    el(line,"strong",have.toLocaleString("en-US")+" / "+n.toLocaleString("en-US"),"tb-count "+(have>=n?"tb-good":"tb-short"));
    }
   }
   const st=t.sets?.[set.id],n=tabletCount(set,t),head=el(detail,"article"),line=el(head,"div","","tb-line");
   el(line,"b",set.name+" +"+(st?.level??0),"tb-title");
   if(st?.active)act(line,t.current===set.id?"卸下":"裝備",()=>run("equip"),"ro-btn primary");
   el(head,"small","已點亮 "+n+" / "+set.keys.length+" · 至少兩片可啟用 · 全帳號限裝一組");
-  for(const m of set.desc.matchAll(/\[(\d+)\]([^\[]+)/g))el(head,"div",m[1]+" 片 · "+m[2].trim(),"tb-effect"+(n>=+m[1]?" tb-good":""));
+  const progress=el(head,"div","","tb-progress");
+  set.keys.forEach((k,i)=>el(progress,"i","",i<n?"lit":""));
+  for(const m of set.desc.matchAll(/\[(\d+)\]([^\[]+)/g)){
+   const effect=el(head,"div","","tb-effect"+(n>=+m[1]?" tb-good":""));
+   el(effect,"span",m[1]+" 片");el(effect,"div",m[2].trim());
+  }
   if(set.desc.includes("SP"))el(head,"small","單人版未開放 SP，相關效果不生效。","tb-short");
   if(st?.active){
    const chance=tabletChance(set,st);
    if(chance){
-    const row=el(head,"div","","tb-line");
+    const up=el(detail,"article","","tb-up"),row=el(up,"div","","tb-line");
     el(row,"strong","升至 +"+(st.level+1)+" · "+pct(chance.rate));
     act(row,"強化 · MVP 轉蛋 × 1",()=>run("upgrade"),"ro-btn primary").disabled=tickets<1;
-    el(head,"small","持有 "+tickets+" 顆 · 已失敗 "+st.miss+" 次 · 每次失敗 +"+pct(chance.step)+"，不降級");
+    el(up,"small","持有 "+tickets+" 顆 · 已失敗 "+st.miss+" 次 · 每次失敗 +"+pct(chance.step)+"，不降級");
    }else el(head,"b","已達最高強化 +15");
   }
   const pieces=el(detail,"article");el(pieces,"b","點亮碎片 · 共用進度");
@@ -191,13 +231,14 @@ function tabletOpen(id){
    const rows=tabletBook.frag[k],lit=t.lit?.[k],d=el(pieces,"details");d.dataset.key=k;
    const match=term&&[k,...rows.flatMap(([x])=>[x,tabletItem(x).source])].join(" ").toLowerCase().includes(term);
    d.open=!!(match||(!reset&&open.includes(k)));
-   el(d,"summary",k+" · "+(lit?"已點亮":enough(rows)?"可點亮":rows.filter(([x,num])=>count(x)>=num).length+"/"+rows.length+" 項備齊"),lit?"tb-good":"");
+   const title=el(d,"summary",k,lit?"tb-good":"");
+   el(title,"span",lit?"已點亮":enough(rows)?"可點亮":rows.filter(([x,num])=>count(x)>=num).length+"/"+rows.length+" 項備齊");
    cost(d,rows);
-   if(!lit)act(d,"消耗上列材料並點亮",()=>run("light",k)).disabled=!enough(rows);
+   if(!lit)act(el(d,"div","","tb-action"),"消耗上列材料並點亮",()=>run("light",k)).disabled=!enough(rows);
   }
   if(!st?.active){
    const card=el(detail,"article");el(card,"b","啟用套組 · 持有 / 需求");cost(card,set.cost);
-   act(card,n<2?"請先點亮兩片":"消耗上列材料並啟用",()=>run("unlock"),"ro-btn primary").disabled=n<2||!enough(set.cost);
+   act(el(card,"div","","tb-action"),n<2?"請先點亮兩片":"消耗上列材料並啟用",()=>run("unlock"),"ro-btn primary").disabled=n<2||!enough(set.cost);
   }
   detail.scrollTop=scroll;
  }

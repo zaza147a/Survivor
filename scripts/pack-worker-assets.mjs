@@ -19,3 +19,17 @@ for(const [id,pack] of packs){
 }
 writeFileSync(join(root,".assetsignore"),"/assets/advanced/effects/*.webp\n");
 console.log("Worker effect packs",packs.size);
+
+// Only content-addressed assets can be immutable. All other files keep
+// Cloudflare's default ETag revalidation, including wiki pages and sw.js.
+writeFileSync(join(root,"_headers"),`/*
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+
+/build-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/start-*.pack
+  Cache-Control: public, max-age=31536000, immutable
+`);

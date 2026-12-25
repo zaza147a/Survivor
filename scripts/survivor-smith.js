@@ -173,7 +173,7 @@ function smithUpgradeDetail(){
  const blocked=!grading&&item&&conversionBlocked(item);
  const requirement=grading?"":!item?"可精煉裝備須達 +10 才可改造，不可精煉裝備免此限制。":!conversionRequiresRefine(item)?"此裝備不可精煉，免 +10 限制。":blocked?"需精煉至 +10 才可改造（目前 +"+(item.refine??0)+"）":"已達精煉 +10 改造門檻。";
  const hint=requirement?'<div class="'+(blocked?'ref-warn':'base-stats')+'"><b>'+requirement+'</b></div>':"";
- const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"僅列出精煉 +10 以上且可評級的五級武器與二級防具。每次提升一階，保留精煉。":"礦山改造消耗對應設計圖 1 張。邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條、相容附魔與保護狀態。";
+ const note=plan?.frontier?"改造為特殊裝備，不保留品質及隨機詞條。精煉 +10 起免材料，保留精煉、階級、卡片與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片與保護。":grading?"僅列出精煉 +10 以上且可評級的五級武器與二級防具。每次提升一階，保留精煉。":"礦山改造消耗對應設計圖 1 張。邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、相容附魔與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{

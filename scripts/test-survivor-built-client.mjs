@@ -1927,6 +1927,13 @@ function verifyStartingCombatAndMonsterStats() {
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.000999);
     assert.equal(m.GlacierGear.length,count);
     assert.equal(picked.filter(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])&&d[5]===0).length,1);
+    for(const id of m.GlacierGear){
+      const item={id,refine:0};
+      const actor={id:"hero",job:"dancer",upperJob:"trouvere",roSkills:{}};
+      const quote=(limit,sellSpecial)=>q.survivorSalePlan(actor,{loot:[item,{...item,safe:true}]},{limit,sellSpecial,wallet:{}});
+      for(const limit of [-1,0,1,2,3,4,5])assert.equal(quote(limit,false).count,0);
+      assert.equal(quote(-1,true).count,1);assert.ok(quote(-1,true).zeny>0);
+    }
     picked.length=0;
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.001);
     assert.ok(!picked.some(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])));
@@ -2739,13 +2746,13 @@ function verifyStartingCombatAndMonsterStats() {
     const catalogCards=Object.keys(manifest.cards).map(Number);
     const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
-    const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
-    for(const {id} of cheapWeapons){
+    const cheapGear=[600008,700008,15048].map(id=>({id,quality:0}));
+    for(const {id} of cheapGear){
       assert.equal(q.survivorOriginalEquipment[id].npcSell,1);
       assert.equal(q.Kd(gear(id)),1);
     }
     const withCard={id:700008,quality:0,cards:[4153]};
-    assert.deepEqual(autoSellRunLoot([...cheapWeapons,withCard],0,item=>q.Kd(gear(item.id))),{kept:[withCard],zeny:2,count:2});
+    assert.deepEqual(autoSellRunLoot([...cheapGear,withCard],0,item=>q.Kd(gear(item.id))),{kept:[withCard],zeny:3,count:3});
     assert.ok(!source.includes('addNpc("chronicle"'));
     assert.ok(!source.includes('setNpcAlert("chronicle"'));
     assert.equal(q.survivorOriginalEquipment[1455].npcSell,10000);
@@ -2756,7 +2763,7 @@ function verifyStartingCombatAndMonsterStats() {
       if(monster.Modes?.Mvp!==true)continue;
       for(const drop of [...monster.Drops,...monster.MvpDrops]){
         const item=q.survivorOriginalDropItems[drop.Item];
-        if(item?.category==="card")mvpOnly.add(item.Id);
+        if(item?.category==="card"&&(!Object.hasOwn(monster,"RaidCard")||item.Id===monster.RaidCard||item.Id===27262))mvpOnly.add(item.Id);
       }
     }
     const recyclable=q.ordinaryCardIds(q.survivorMonsterCatalog,q.survivorOriginalDropItems);
@@ -2910,6 +2917,21 @@ function verifyStartingCombatAndMonsterStats() {
     const original={...q.ds};
     try{
       Object.assign(q.ds,storage);
+      {
+        const novice={...structuredClone(forms.find(x=>x.upperJob==="hyper_novice")),id:"costume-test",level:240,jobLevel:60,
+          equipped:{},inventory:[],roSkills:{ro_nv_breakthrough:5,ro_nv_transcendence:5,ro_nv_helpangel:1}};
+        const stones={garment:"超級初學者石(披肩)",head_low:"超級初學者石(頭下)"};
+        const equip=()=>data.set(q.Ir,JSON.stringify({inventory:[],capsuleState:{wardrobe:{[novice.id]:{super_novice:{stones}}}}}));
+        const grants=()=>q.survivorEquipmentGrantedRanks(novice,"검",false,q.survivorAttackCard);
+        equip();
+        assert.equal(grants().ro_rk_windcutter,5);
+        assert.equal(grants().ro_ab_judex,10);
+        assert.equal(q.survivorRenewalLoadout(novice).angelMagic,15);
+        novice.roSkills.ro_nv_breakthrough=4;
+        assert.equal(grants().ro_rk_windcutter,undefined);
+        delete stones.garment;equip();
+        assert.equal(grants().ro_ab_judex,undefined);
+      }
       for(const [balances,total] of [[{kafra:300,zeny:500},800],[{kafra:800},800],[{zeny:800},800]]){
         const oldWallet={inventory:c.inventory,cards:c.cards,...balances};
         data.set(q.Ir,JSON.stringify(oldWallet));
@@ -5935,8 +5957,16 @@ function verifyExpeditionFinales() {
             verifiedRaids.add(route.name);continue;
           }
           const captainCards=Array.from({length:18},(_,i)=>300585+i);
-          for(const id of [300532,300533,...captainCards])assert.equal(pool.includes(id),route.name==="海洋迷宮");
-          assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.bosses.includes("raid_3097")?2:0)+(route.name==="海洋迷宮"?captainCards.length:0)+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
+          for(const id of [300532,300533])assert.equal(pool.includes(id),route.name==="海洋迷宮");
+          for(const id of [4556,27321])assert.equal(pool.includes(id),route.bosses.includes("raid_2564"));
+          assert.equal(pool.length,route.bosses.length-Number(route.bosses.includes("raid_20994")));
+          for(const id of [...captainCards,4557,27262,27322,27323]){
+            assert.ok(!pool.includes(id));
+            const wallet={cards:{[id]:5,[pool[0]]:5}};
+            const swap=(a,b)=>q.survivorExchangeRaidCards(wallet,route,new Map([[a,5]]),b);
+            assert.throws(()=>swap(id,pool[0]),/王卡/);
+            assert.throws(()=>swap(pool[0],id),/王卡/);
+          }
           const [x,y,z]=pool,foreign=q.survivorRaidCardPool(q.survivorRaids.find(r=>r!==route))[0];
           const wallet={cards:{[x]:5,[y]:3,[foreign]:8},inventory:[{cards:[x]}]};
           const swap=(rows,target)=>q.survivorExchangeRaidCards(wallet,route,new Map(rows),target);

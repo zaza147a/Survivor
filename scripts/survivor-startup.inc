@@ -71,4 +71,14 @@ async load(progress){
   });
   let done=0;
   await queue(tasks,12,async task=>{await task();if(++done===tasks.length||done%32===0)progress?.(.65+.35*(done/tasks.length))});
+  // Reuse PNG strings from the authenticated pack. No extra requests,
+  // persistent cache, or per-image object URLs at startup.
+  for(const [id,path] of this.icons){
+    if(files.has(path))this.icons.set(id,get(path));
+  }
+  this.itemThumbs=new Map();
+  for(const item of Object.values(catalog.items??{})){
+    const path=Ys+item.icon;
+    this.itemThumbs.set(path,get(path));
+  }
 }

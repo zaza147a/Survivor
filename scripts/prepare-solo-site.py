@@ -411,6 +411,12 @@ function survivorChooseWaveMonster(game,pool){
     raid = json.loads((ROOT / "scripts/survivor-raids.json").read_text())
     # Keep original mob_db values separate from the agreed instance rule.
     for mid, mob in raid["monsters"].items():
+        # Only the boss's own verified card can be exchanged. Drop order is irrelevant.
+        mob["RaidCard"] = raid["exchangeCards"].get(mid)
+        if mob["RaidCard"] is not None:
+            pool = [raid["items"].get(drop["Item"], {}) for drop in mob["Drops"] + mob.get("MvpDrops", [])]
+            if not mob["Modes"].get("Mvp") or not any(row.get("category") == "card" and row["Id"] == mob["RaidCard"] for row in pool):
+                raise ValueError(f"Invalid raid exchange card for {mid}")
         confirmed = raid["twDamageTaken"].get(mid)
         original = mob["DamageTaken"]
         rate = confirmed if confirmed is not None else original if original != 100 else raid["defaultRaidDamageTaken"]
@@ -541,7 +547,7 @@ function survivorChooseWaveMonster(game,pool){
     }.items():
         equipment["TW_Capsule_" + key]["Script"] = script
     for item in equipment.values():
-        if item.get("Type") == "Weapon" and not item.get("npcSell") and item.get("Sell") is None:
+        if item.get("Type") in ("Weapon", "Armor", "Card") and item.get("npcSell") == 0:
             item["npcSell"] = 1
     source = replace_once(source, 'ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),', '')
     source = "const survivorRecoveryGroup=" + json.dumps(drop_data["recoveryGroup"]) + ";\n" + source
@@ -1055,7 +1061,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,tabletKillHeal:prizeFx.tabletKillHeal,petEffects:prizeFx.pet,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,strategySlide:prize.strategySlide,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),allocatedStats:{...character.stats},allocatedTraits,traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,angelMagic:prize.angelMagic,tabletKillHeal:prizeFx.tabletKillHeal,petEffects:prizeFx.pet,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,strategySlide:prize.strategySlide,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),allocatedStats:{...character.stats},allocatedTraits,traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -2737,7 +2743,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'a.inventory.push({...Lh(c.id,ig(c.id,c.quality)),quality:c.quality,', 'a.inventory.push(isSpecialDrop(c.id)?{...Lh(c.id,ig(c.id,0)),refine:0,isNew:true,src:c.src}:{...Lh(c.id,ig(c.id,c.quality)),quality:c.quality,')
     # Older draws may have acquired a default quality through generic gear completion.
     source = replace_once(source, 'const n=Ae[s.itemId];if(!n||n.starter||s.tier&&BL(s.affixes)',
-        'const n=Ae[s.itemId];if(isCapsuleEquipment(s.itemId)){if(ltGear.some(g=>g.id===s.itemId))continue;if("quality" in s||"affixes" in s||s.unid){delete s.quality;delete s.affixes;delete s.unid;t=!0}continue}if(!n||n.starter||s.tier&&BL(s.affixes)')
+        'const n=Ae[s.itemId];if(isCapsuleEquipment(s.itemId)){if("quality" in s||"affixes" in s||s.unid){delete s.quality;delete s.affixes;delete s.unid;t=!0}continue}if(!n||n.starter||s.tier&&BL(s.affixes)')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
@@ -2993,7 +2999,10 @@ function survivorTradePrice(characterId,price,direction){
       root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
       const ruleButton=Xt("shop-rule");
       ruleButton.onclick=()=>survivorEditSaleRule(()=>{o.clear();i.clear();c()});
-      const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
+      const saleQualities=[...Ue,{name:"特殊"}];
+      const saleQuality=item=>isCapsuleEquipment(item.itemId)?Ue.length:(item.quality??0);
+      const qualityName=index=>index===1?"優良（罕見）":saleQualities[index].name;
+      const qualityColor=index=>index===Ue.length?"#8256c8":ia(index);
     ''')
     shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
                         'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)&&!survivorKeepGear(A)),M=bag?[]:Object.entries(v.cards)')
@@ -3009,6 +3018,15 @@ function survivorTradePrice(characterId,price,direction){
     shop = replace_once(shop, 'const _=((O=Zt[A])==null?void 0:O.tier)??1;', 'const _=20;')
     shop = replace_once(shop, 'data-t="${A}">${A} <small>', 'data-t="${A}">${survivorGearLabel(A)} <small>')
     shop = replace_once(shop, '${d("Marcar por calidad:")}', '按品質勾選')
+    # Special is a sale selection only. Never change saved rarity or combat stats.
+    shop = replace_once(shop, 'const j=Ue.map(()=>0),N=Ue.map(()=>0);', 'const j=saleQualities.map(()=>0),N=saleQualities.map(()=>0);')
+    shop = replace_once(shop, 'const _=A.quality??0;j[_]++', 'const _=saleQuality(A);j[_]++')
+    shop = replace_once(shop, '${Ue.map((A,_)=>', '${saleQualities.map((A,_)=>')
+    shop = replace_once(shop, '(ne.quality??0)!==_', 'saleQuality(ne)!==_')
+    shop = replace_once(shop, '${Ue[_].name}', '${qualityName(_)}')
+    shop = replace_once(shop, 'const J=F.quality??0;', 'const J=saleQuality(F);')
+    shop = replace_once(shop, '${Ue[J].name}', '${qualityName(J)}')
+    shop = shop.replace('ia(_)', 'qualityColor(_)').replace('ia(J)', 'qualityColor(J)')
     shop = replace_once(shop, '${A.name} <small>${j[_]}', '${qualityName(_)} <small>${j[_]}')
     shop = replace_once(shop, '${d("Marcar todo")}', '${D&&R===D?"取消本頁":"全選符合裝備"}')
     shop = replace_once(shop, '${d("Desmarcar todo")}', '全部清除')
@@ -3026,12 +3044,12 @@ function survivorTradePrice(characterId,price,direction){
         }
       };
       ruleButton.textContent=survivorUi?.preferences.autoSellQuality===5?"新掉落裝備全賣 · 修改篩選":survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
-      if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
+      if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。全選包含特殊裝備。穿戴中及受保護的裝備不會賣出。";
       Xt("shop-total")''')
     shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
       const counts=new Map;
       for(const item of selected){
-        const key=qualityName(item.quality??0)+" · "+d(T$.find(group=>group.slots?.includes(Ae[item.itemId].slot)).name);
+        const key=isCapsuleEquipment(item.itemId)?"特殊 · "+ea(item):qualityName(item.quality??0)+" · "+d(T$.find(group=>group.slots?.includes(Ae[item.itemId].slot)).name);
         counts.set(key,(counts.get(key)??0)+1);
       }
       const refined=selected.filter(item=>item.refine>0).length,slotted=selected.filter(item=>item.cards?.some(Boolean)).length;
@@ -3039,7 +3057,8 @@ function survivorTradePrice(characterId,price,direction){
       const quote=r();
       ga("確認販售",d(v===1?''')
     shop = replace_once(shop, '+M+E,d("Vender"),()=>m(v)', '''+M+E+
-      (breakdown?"<p>"+breakdown+"</p>":"")+
+      (selected.some(item=>isCapsuleEquipment(item.itemId))?"<p>包含特殊裝備，請確認要賣出的品項。</p>":"")+
+      (breakdown?"<p style='max-height:26dvh;overflow:auto'>"+breakdown+"</p>":"")+
       (refined?"<p>含 "+refined+" 件精煉裝備。</p>":"")+
       (slotted?"<p>"+slotted+" 件裝備上的卡片會退回卡冊。</p>":""),
       "確認賣出",()=>{
@@ -3439,6 +3458,7 @@ function survivorSalePlan(character,result,draft){
   if(!survivorSolo||!character||character.dev||character.id==="dev"||result.skipped)return {kept:result.loot,zeny:0,count:0};
   const limit=draft?.limit??survivorUi?.preferences?.autoSellQuality??-1;
   const wallet=draft?.wallet??Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
+
   return autoSellRunLoot(result.loot,limit,item=>{
     const base=survivorNpcPrices[item.id]?.sell??(isSpecialDrop(item.id)?1:null);
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
@@ -3485,9 +3505,6 @@ function pb(def){
     source = replace_once(source, '((P=Ae[I.itemId])!=null&&P.starter?"":`Tier ${En(I)} · `)', '`${survivorGearLabel(survivorGearCode(Ae[I.itemId]))} · `')
     source = replace_once(source, '{id:"tier",name:"Tier"}', '{id:"gearLevel",name:"裝備等級"}')
     source = replace_once(source, 'zd==="tier"', 'zd==="gearLevel"')
-    source = replace_once(source, 'const TG=[{id:"quality"', 'const TG=[{id:"group",name:"自動分類"},{id:"quality"')
-    source = replace_once(source, 'let zd="quality"', 'let zd="group"')
-    source = replace_once(source, 'if(zd==="new")$t.reverse();else', 'if(zd==="group")$t.sort((x,y)=>svBagOrder(Ae,x,y));else if(zd==="new")$t.reverse();else')
     source = replace_once(source, 'const At=En(xe);pe.set', 'const At=survivorGearCode(Ae[xe.itemId]);pe.set')
     source = replace_once(source, 'ri=Ba=>pe.get(Ba.uid)??0', 'ri=Ba=>(pe.get(Ba.uid)??0)%10')
     source = replace_once(source, '${d("Tier")}</span>', '裝備等級</span>')
@@ -5573,9 +5590,9 @@ def pack_startup(client: Path):
     """Keep all startup data together with the exact manifest that references it."""
     root = client / "assets"
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    # UI icons use their original URLs. Only direct combat texture consumers need eager decoding.
+    # Pack menu icons too. Only combat textures require eager decoding.
     combat_icons = ("gem_blue", "gem_yellow", "gem_red", "meat", "card", "jewel_g", "crit_burst")
-    paths = {"manifest.json", *(manifest["icons"][key] for key in combat_icons), *manifest["str"].values(),
+    paths = {"manifest.json", *manifest["icons"].values(), *manifest["str"].values(),
              *manifest["fxTextures"].values(), *manifest["sprites"].values()}
     paths.update(item["icon"] for item in manifest["items"].values())
     for key, path in manifest["sprites"].items():
@@ -5616,6 +5633,9 @@ def pack_startup(client: Path):
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
     loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs)).replace("__COMBAT_ICONS__", json.dumps(combat_icons))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    # Reuse authenticated startup bytes for inventory thumbnails as well.
+    source = replace_once(source, "function KY(t){",
+        "function KY(t){const url=survivorItemUrl(t);return Ma.itemThumbs?.get(url)??url}function survivorItemUrl(t){")
     # Bound real requests so a stalled download releases its texture queue slot.
     source = replace_once(source, "const response = await fetch(url);",
                           "const response = await fetch(url,typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(30000)}:{});")
@@ -5856,6 +5876,9 @@ def main():
         source = replace_once(source, fragment, '')
     source = source.replace('${y(m(P))}', '')
     source = replace_once(source,'let zd="gs"', 'let zd="quality"')
+    source = replace_once(source, 'const TG=[{id:"quality"', 'const TG=[{id:"group",name:"自動分類"},{id:"quality"')
+    source = replace_once(source, 'let zd="quality"', 'let zd="group"')
+    source = replace_once(source, 'if(zd==="new")$t.reverse();else', 'if(zd==="group")$t.sort((x,y)=>svBagOrder(Ae,x,y));else if(zd==="new")$t.reverse();else')
     source = replace_once(source,'m=I=>Xo(I,t.job)', 'm=I=>(I.quality??0)*100+(I.refine??0)')
     source = replace_once(source,'.map(Ce=>({...Ce,s:Wl(Ce.id,t.job)})).sort((Ce,wt)=>wt.s-Ce.s)', '.sort((a,b)=>a.id-b.id)')
     source = replace_once(source,'.sort((Pe,Je)=>Wl(Je.id,t.job)-Wl(Pe.id,t.job))', '.sort((a,b)=>a.id-b.id)')

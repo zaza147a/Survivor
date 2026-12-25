@@ -1625,6 +1625,7 @@ function survivorThrowFx(game,target,profile) {
 // Each cast owns its own WeakMap. Only the renderer sees the total, after
 // defense and rounding. Never mix targets, echoes, or simultaneous casts.
 function survivorHitNumber(game,enemy,hit,amount,lift,color,size,crit){
+  if(typeof document!=="undefined"&&document.hidden&&typeof W!=="undefined"&&game===W)return;
   const group=hit.survivorNumbers;
   if(!group||(hit.survivorSecondary&&!hit.survivorFollowNumbers)||!game.schedule)
     return game.addNumber(amount,enemy.x,enemy.y,lift,color,size,crit);
@@ -4702,6 +4703,11 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  if(character.job==="super_novice"&&character.upperJob&&costumeState(Pt(),character).stones?.garment==="超級初學者石(披肩)"){
+    const learned=inheritedSkills(character,survivorHighTree(character));
+    if(learned.ro_nv_breakthrough>=5)grants.RK_WINDCUTTER=Math.max(5,grants.RK_WINDCUTTER??0);
+    if(learned.ro_nv_transcendence>=5)grants.AB_JUDEX=Math.max(10,grants.AB_JUDEX??0);
+  }
   for(const {inst} of equipped)for(const id of inst.cards??[]){
     const high=inst.refine>=15;
     if(id===4490)grants.AL_INCAGI=Math.max(grants.AL_INCAGI??0,high?5:1);

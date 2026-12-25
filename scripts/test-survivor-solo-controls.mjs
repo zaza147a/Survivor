@@ -1,4 +1,5 @@
 import "./test-survivor-job-skills.mjs";
+import "./test-survivor-background-novice.mjs";
 import {test} from "node:test";
 import {bindSoloControls,retryLootSnapshot,autoSellRunLoot} from "./survivor-solo-controls.mjs";
 import assert from "node:assert/strict";

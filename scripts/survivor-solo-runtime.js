@@ -136,7 +136,7 @@ function survivorBindLootPanel(){
     lastGame=null;
     if(panel.matches(":popover-open")){
       render();
-      timer=setInterval(render,500);
+      timer=setInterval(()=>{if(!document.hidden)render()},500);
     }
   });
 }
@@ -980,12 +980,28 @@ let survivorClock=null;
 // slow for the bounded simulation loop. Keep battle state on the main thread.
 // Request one wake-up at a time so a frozen page cannot queue stale ticks.
 function survivorEndWake(clock){
+  if(clock?.channel){
+    clock.channel.port1.close();
+    clock.channel.port2.close();
+    clock.channel=null;
+  }
   if(!clock?.worker)return;
   clock.worker.terminate();
   clock.worker=null;
 }
 function survivorShouldAutoPause(){
   return Be.autoPause&&!survivorUi?.preferences.retry;
+}
+// Yield between CPU slices without waiting for a throttled page timer.
+function survivorContinue(clock){
+  if(typeof MessageChannel!=="function")return survivorWake(clock,0);
+  if(!clock.channel){
+    const channel=clock.channel=new MessageChannel();
+    channel.port1.onmessage=()=>{
+      if(clock===survivorClock&&clock.channel===channel)survivorPump(clock);
+    };
+  }
+  clock.channel.port2.postMessage(1);
 }
 function survivorWake(clock,delay){
   if(document.hidden&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
@@ -1064,17 +1080,22 @@ function survivorPump(clock){
   if(!active()&&!automatic())clock.seconds=0;
   const step=Is.STEP/qc;
   if(!survivorShouldAutoPause()){
-    for(let i=0;clock.seconds+1e-10>=step&&active()&&i<120;i++){
+    // Allow a whole watchdog interval at the selected speed (270 steps at 3x).
+    const limit=document.hidden?Math.max(120,Math.ceil(1.5/step)):120;
+    const budget=document.hidden?20:10;
+    for(let i=0;clock.seconds+1e-10>=step&&active()&&i<limit;i++){
       clock.seconds=Math.max(0,clock.seconds-step);
       survivorAdvance(game,Is.STEP);
       if(clock!==survivorClock||game!==W||game.state==="over")return;
       if(!active()&&!automatic())clock.seconds=0;
-      if(performance.now()-now>=10)break;
+      if(performance.now()-now>=budget)break;
     }
     if(W===game)NV(game);
   }
   const behind=clock.seconds>=step&&active()&&!survivorShouldAutoPause();
-  if(behind||document.hidden||automatic()&&clock.seconds>=step){
+  if(document.hidden&&behind){
+    survivorContinue(clock);
+  }else if(behind||document.hidden||automatic()&&clock.seconds>=step){
     survivorWake(clock,behind?0:50);
   }else{
     clock.timer=0;
@@ -1215,8 +1236,11 @@ function survivorMapIndex(all){
 }
 let survivorDeparturePool;
 function survivorRaidCardPool(route){
-  // Dwigh is a bonus drop, not a raid exchange currency or prize.
-  return [...new Set(route.bosses.flatMap(id=>survivorDropPreview(id).cards))].filter(id=>id!==27262);
+  if(route.bossOnly)return [];
+  return [...new Set(route.bosses.map(id=>{
+    const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
+    return monster?.Modes?.Mvp===true?monster.RaidCard:null;
+  }).filter(id=>id&&Zt[id]))];
 }
 
 // Only loose cards in the shared wallet are spendable. Check against the live
@@ -1246,7 +1270,7 @@ function survivorRaidExchangeDialog(route){
   dialog.id="raid-exchange";
   dialog.className="ro-window";
   dialog.style.cssText="box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;padding:16px;border:2px solid #94afe5;border-radius:15px;color:#233e79;background:#f5f8ff;font:15px/1.5 system-ui";
-  dialog.innerHTML='<button type="button" class="ro-btn small" style="float:right">關閉</button><strong style="font-size:19px"></strong><p>選 5 張本副本王卡，可重複。只會扣除卡冊中的卡片。</p><section style="max-height:32dvh;overflow:auto"></section><p data-total></p><label>自選獎勵<select style="width:100%;padding:8px;font:inherit"></select></label><p data-effect></p><div role="status"></div><button type="button" class="ro-btn primary" style="margin-top:10px;width:100%" data-commit>預覽兌換</button>';
+  dialog.innerHTML='<button type="button" class="ro-btn small" style="float:right">關閉</button><strong style="font-size:19px"></strong><p>限本副本 MVP 本體卡，額外掉落卡不能投入或兌換。選 5 張，可重複，只扣卡冊中的卡片。</p><section style="max-height:32dvh;overflow:auto"></section><p data-total></p><label>自選獎勵<select style="width:100%;padding:8px;font:inherit"></select></label><p data-effect></p><div role="status"></div><button type="button" class="ro-btn primary" style="margin-top:10px;width:100%" data-commit>預覽兌換</button>';
   const el=s=>dialog.querySelector(s),target=el("select"),status=el("[role=status]"),submit=el("[data-commit]");
   const pool=survivorRaidCardPool(route),cost=new Map(),wallet=Pt();
   const name=id=>re.manifest.cards[id].name;
@@ -1472,7 +1496,11 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?survivorAreas[map.id]?.bioCard?"全怪物減傷 99.99% · 區域卡、龜裂、特定各自判定":survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):map.id==="shadow_only"?"影子裝備、影子附魔能源石":"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        const area=survivorAreas[map.id];
+        const cards=hard&&!query&&area?.previewRegularDrops&&!map.mvps.length
+          ?[...new Set(map.monsters.flatMap(({id})=>survivorDropPreview(id,map.id).cards))].map(key=>survivorDropInfo(key,true).name):[];
+        const rewards=cards.length?cards.slice(0,2).join("、")+(cards.length>2?" 等 "+cards.length+" 張卡片":""):"區域掉落";
+        line.textContent=hard&&!query?survivorAreas[map.id]?.bioCard?"全怪物減傷 99.99% · 區域卡、龜裂、特定各自判定":survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):map.id==="shadow_only"?"影子裝備、影子附魔能源石":area.previewRegularDrops?rewards:"侵蝕武器"):map.mvps.length?"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):"全怪物減傷 90% · "+rewards:We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1595,7 +1623,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
-    ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
+    ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物固定 0.1% 隨機一把，不受掉寶加成影響":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
 // Preview and actual entry use the same monster set, including the chosen final.
 function survivorFixedRewards(mapId,monsters,raid,finalId){
