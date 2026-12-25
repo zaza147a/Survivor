@@ -8,9 +8,9 @@ import {petStrike,petHurt,petResists,petApply,petCost,petDraw,petFirst,petIds,pe
 const wallet=(essence=0)=>({mvpCapsules:200,capsuleState:{target:42,misses:149,pet:{essence}}});
 const loyal={intimacy:910};
 test("Pet book has real sheets with idle and walk, no orphan recipes",()=>{
-  assert.equal(petIds.length,132);
+  assert.equal(petIds.length,134);
   assert.equal(petFirst.length,82);
-  assert.equal(petRecipes.length,50);
+  assert.equal(petRecipes.length,52);
   for(const id of petIds){
     const {sprite,stages}=book[id];
     const base=new URL("../client/assets/sprites/",import.meta.url);
@@ -130,7 +130,7 @@ test("Pet tiers retain flat HIT and permanent monster experience",()=>{
   assert.deepEqual(book.tw_pet_76.stages.map(x=>x.fx["pet.exp"]),[5,5,5,5]);
   assert.deepEqual(book.tw_pet_107.stages.map(x=>x.fx["pet.exp"]??0),[0,0,0,1]);
   assert.equal(book.dark_lord.stages[3].fx["pet.speed"],25);
-  assert.equal(Object.values(book).filter(p=>p.stages.some(s=>Object.keys(s.fx).length)).length,117);
+  assert.equal(Object.values(book).filter(p=>p.stages.some(s=>Object.keys(s.fx).length)).length,119);
 });
 test("Physical recovery excludes misses, magic, reflected and secondary hits, refreshes five ticks",()=>{
   const g=petBattle("moonlight"),h={survivorAttackKind:"weapon"};
@@ -183,4 +183,25 @@ test("Old wallet without pet pity preserves eggs, receipts, legacy bond and othe
   assert.equal(fresh.capsuleState.pet.misses,1);
   assert.equal(fresh.capsuleState.misses,70);
   assert.deepEqual(petRoster(old,fresh),old);
+});
+
+test("Marionette evolution gates and Taiwan intimacy bonuses",()=>{
+  let w=wallet(15);
+  assert.throws(()=>petUnlock(w,{marionette:{intimacy:909}},"xm_marionette"));
+  w=petUnlock(w,{marionette:loyal},"xm_marionette");
+  assert.equal(w.capsuleState.pet.essence,10);
+  assert.throws(()=>petUnlock(w,{marionette:loyal},"xm_celine_kimi"));
+  w=petUnlock(w,{xm_marionette:loyal},"xm_celine_kimi");
+  assert.equal(w.capsuleState.pet.essence,0);
+  for(const [bond,tier] of [[0,0],[100,0],[250,1],[750,2],[910,3]]){
+    const doll={affinity:{}},kimi={affinity:{}};
+    petApply("xm_marionette",bond,doll,{});
+    petApply("xm_celine_kimi",bond,kimi,{});
+    assert.equal(doll.extra.cast,Math.min(3,tier+1));
+    assert.equal(doll.affinity.resistElement?.neutral??0,Math.max(0,tier-1));
+    assert.equal(kimi.affinity.damageElement.all,2+tier);
+    assert.equal(kimi.affinity.magicDamageElement.all,2+tier);
+    assert.equal(kimi.extra?.cast??0,tier);
+    assert.equal(kimi.extra?.delay??0,Math.max(0,tier-1));
+  }
 });

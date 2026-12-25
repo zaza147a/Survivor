@@ -102,3 +102,31 @@ test("六件專裝各槽皆有選項，調節器與主教之魂逐階套用",()=
   }
  }
 });
+
+test("天空雙 A 套裝只在指定招式追加一次正確等級的技能",()=>{
+ const hits=[],target={x:32,y:0};
+ const cast=afterCast(k=>"ro_"+k.toLowerCase(),Object.fromEntries(Object.values(data).map(s=>[s.id,s])),()=>0,()=>1,()=>1,
+   (g,w,s,r)=>hits.push([s.key,r]));
+ for(const [weapon,hat,trigger,key,level] of [
+  [510199,401059,"ABC_CHASING_BREAK","ABC_DEFT_STAB",10],
+  [28145,401115,"MT_RUSH_STRIKE","MT_POWERFUL_SWING",5],
+  [700125,401116,"WH_CRESCIVE_BOLT","WH_HAWKRUSH",5],
+  [500134,401117,"HN_NAPALM_VULCAN_STRIKE","WL_CHAINLIGHTNING",5],
+  [550190,401118,"CD_ARBITRIUM","CD_FRAMEN",5],
+  [560086,401119,"IQ_THIRD_FLAME_BOMB","SR_TIGERCANNON",10],
+  [540122,401120,"SKE_STAR_LIGHT_KICK","SKE_SKY_MOON",5],
+  [540125,401217,"EM_PSYCHIC_STREAM","EM_TERRA_DRIVE",5],
+  [650062,401218,"SS_RAIDENPOU","SS_REIKETSUHOU",10],
+  [830047,401219,"NW_THE_VIGILANTE_AT_NIGHT","NW_MIDNIGHT_FALLEN",5]
+ ]){
+  const skills=weapon===500134?{}:{[data[key].id]:level};
+  const load={upperRanks:skills,capsuleProcs:gear(weapon,hat,skills).procs};
+  const g={player:{x:0,y:0},stats:{ext:{renewalLoadout:load}},enemiesInRadius:()=>[target]};
+  cast(g,key,target);
+  cast(g,trigger,target);
+  assert.deepEqual(hits.splice(0),[[key,level]],trigger);
+  load.capsuleProcs=gear(weapon,hat,skills,11).procs;
+  cast(g,trigger,target);
+  assert.equal(hits.length,0);
+ }
+});

@@ -197,7 +197,7 @@ try{
   assert.equal(after.book.tw_pet_102.intimacy,250);
   assert.equal(after.book.tw_pet_23.intimacy,910);
   await page.click('[data-view="all"]');
-  assert.equal(await page.locator(".pt-choice").count(),132);
+  assert.equal(await page.locator(".pt-choice").count(),134);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator("#sp-play.ready").waitFor({timeout:45000});
   const restored=await page.evaluate(()=>qaRestorePet());

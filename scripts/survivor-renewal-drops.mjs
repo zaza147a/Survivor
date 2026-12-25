@@ -53,7 +53,8 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
   const out={zeny:0,equipment:[],cards:[],materials:[],unresolved:[]};
   const mvp=monster.Modes?.Mvp===true;
   // One pool roll per defeat. Its rate is already the in-game rate.
-  for(const id of monster.GlacierGear??[])if(rng()<.20)out.equipment.push(id);
+  const ice=monster.GlacierGear;
+  if(ice?.length&&rng()<.001)out.equipment.push(ice[Math.floor(rng()*ice.length)]);
   const weapons=monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons;
   const pool=weapons??monster.MinePlans;
   if(pool?.length){

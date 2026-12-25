@@ -1,7 +1,7 @@
 import {renewalEquippedWeaponStats,dummySkillResistance,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
 import {twEdpModifiers,twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
-// Landgris live trace fixtures. Only skills see RES, after DEF.
+// Renewal RES applies to normal hits (including criticals) and non-exempt skills.
 for(const formula of [twPhysical,twBasicHand]){
  const input={statusAtk:0,weaponAtk:1000};
  assert.equal(formula(input).damage,1000);
@@ -9,7 +9,9 @@ for(const formula of [twPhysical,twBasicHand]){
 }
 assert.equal(dummySkillResistance(1000,400,"SM_BASH"),600);
 assert.equal(dummySkillResistance(1000,400,"RK_DRAGONBREATH"),1000);
-assert.equal(dummySkillResistance(1000,400,null,true),1000);
+for(const key of [null,"RK_DRAGONBREATH"])assert.equal(dummySkillResistance(1000,400,key,true),600);
+for(const key of ["RK_DRAGONBREATH_WATER","NC_ARMSCANNON","GN_CARTCANNON","MO_EXTREMITYFIST","MO_EXTREMITYFIST(over5)"])assert.equal(dummySkillResistance(1000,400,key),1000,key);
+for(const key of ["MT_ENERGY_CANNONADE","DK_DRAGONIC_BREATH","KO_BAKURETSU","MT_SPARK_BLASTER"])assert.equal(dummySkillResistance(1000,400,key),600,key);
 assert.equal(dummySkillResistance(551,400,"SM_BASH"),330);
 const resist=value=>dummySkillResistance(value,400,"MG_FIREBOLT");
 assert.equal(twMagic({statusMatk:1000,weaponMatk:0,resist}).damage,600);

@@ -94,6 +94,7 @@ export function soloSettings(value = {}) {
     chestRules: normalizeSkillRules(value?.chestRules),
     ...(value?.panelCollapsed===true?{panelCollapsed:true}:{}),
     ...(validSellRule(value?.sellRule)?{sellRule:value.sellRule}:{}),
+    ...(value?.sellSpecial===true?{sellSpecial:true}:{}),
     autoSellQuality: value?.autoSellQuality===5?5:value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
     ...(record(value?.climaxLevels)?{climaxLevels:Object.fromEntries(Object.entries(value.climaxLevels)
@@ -625,6 +626,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const quick = select("solo-card-toggle"), quickRetry = select("solo-retry-toggle");
   const sell = select("solo-auto-sell"), quickSell = select("solo-battle-sell");
   quickSell.replaceChildren(...Array.from(sell.options, option => option.cloneNode(true)));
+  const special=[select("solo-sell-special"),select("solo-battle-special")].filter(Boolean);
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
   const stop = select("solo-stop-retry");
   const pace=select("solo-pace");
@@ -656,6 +658,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     quickRetry.setAttribute("aria-checked",String(preferences.retry));
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
+    for(const box of special)box.checked=!!preferences.sellSpecial;
     quickSell.value = sell.value = String(preferences.autoSellQuality);
     if(!Object.keys(record).length)return;
     try {
@@ -665,6 +668,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
       if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
     } catch {}
   }
+  for(const box of special)box.onchange=()=>update({sellSpecial:box.checked});
   for (const input of [quickSell,sell]) input.onchange=()=>{
     const value=Number(input.value);
     if(value===4){input.value=String(preferences.autoSellQuality);input.dispatchEvent(new Event("sale-rule",{bubbles:true}));}
@@ -696,17 +700,22 @@ export function keepByAffix(item,rule){
 }
 import {baseGear as capsuleCatalog,ltGear} from "./survivor-tw-gacha.mjs";
 export const throneDrops=[...Array.from({length:12},(_,i)=>980100+i),470484,470485,470486,470487,470488,491124,491125,491126,491127,491128];
-const capsuleGearIds=new Set([...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.id),400975,400976,400978,400979,400980,400981,400983,400984,400985,400989,
+const specialWeaponIds=new Set([570111,580110,800055,560105,590142,700148,500166,640080,610105,600091,510242,540154,540153,500165,550245,650069,550243,530060,560072,640054,630049,700108,540094,28785,510165,510166,500107,600054,610064,610065,630041,640049,640050,700092,700093,700094,500092,500093,510139,530054,540082,540083,560060,560061,590080,600030,610041,630019,640034,700059,500054,510075,520021,530034,540056,550089,560037,590047,450270,450271,470197,470198,480283,480284,550156,550130,540081,620043,620037,590079,620019,590048,540096,540079,540080,570075,570062,570063,570032,800042,810040,840032,800015,810015,820011,830015,840010,580061,580062,600056,500119,630059,590081,510140,700117,810048,650048,550137,530071,620038,540109,610084,570086,560080,640051,580086,600071,530072,590107,610085,510192,640064,560081,700119,540111,500120,530074,540115,630060,640067,700121,610089,560088,700127,550176,620058,540110,570087,810049,580087]);
+export function isSpecialDrop(id){return specialWeaponIds.has(+id)||throneDrops.includes(+id)}
+const capsuleGearIds=new Set([...specialWeaponIds,...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.id),400975,400976,400978,400979,400980,400981,400983,400984,400985,400989,
   ...throneDrops,480968,491142,490088,490452,400723,400724,400529,400530,400532,400533,400534,400535,400537,400538,400539,400543,490905,490958,490959,490960,490963,490964,490965,490974,491015,491055,
+  401058,530076,401059,510199,401115,28145,401116,700125,401117,500134,401118,550190,401119,560086,401120,540122,401171,610093,401172,550194,401173,500136,401174,570093,580093,401216,630066,401217,540125,401218,650062,401219,830047,
   401339,530087,401391,550215,401393,500159,401401,700142,401448,540142,401524,540147,401523,510234,510235,401525,650067,401551,600088,401552,700145,401553,560102,986616,986716,986617,986817,401338,590124,401446,550227,986717,986618,986718,400977,400982,400986,400988,400531,400536,400540,400542,490973,490906,491016,490939]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
-export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){
-  if(!Number.isInteger(limit)||limit<0||limit>5||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
+export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule,sellSpecial=false){
+  const ordinary=Number.isInteger(limit)&&limit>=0&&limit<=5&&(limit!==4||validSellRule(rule));
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
-    const price=!isCapsuleEquipment(item?.itemId??item?.id)&&Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    const id=item?.itemId??item?.id;
+    const eligible=isCapsuleEquipment(id)?sellSpecial===true&&isSpecialDrop(id):ordinary&&Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule));
+    const price=eligible&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
     zeny+=price;count++;
   }
@@ -731,7 +740,7 @@ export function retryLootSnapshot(previous,game,sale,shadowBook={}) {
   // Shadow stock settles through raidMaterials, independently of kept/sold gear.
   for(const id of game.raidDrops??[]){
     if(shadowBook[id])add("影子裝備",id);
-    else if(id===1001253)add("材料",id);
+    else if(id===1001253||id>=982001&&id<=982172)add("材料",id);
   }
   for(const id of game.runCards??[])add("卡片",id);
   for(const id of game.runEggs??[])add("寵物蛋",id);

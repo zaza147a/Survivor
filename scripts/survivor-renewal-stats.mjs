@@ -1165,9 +1165,9 @@ export function renewalGearMovementRate(items){
  // rAthena battle.cpp, resistance precedes hard DEF/MDEF.
 // Landgris compute-atk/compute-matk traces: skills only, after hard
 // and soft defense. Floor the remainder, not the amount removed.
-const survivorResExempt=new Set(["RK_DRAGONBREATH","NC_ARMSCANNON","MT_ENERGY_CANNONADE","MO_EXTREMITYFIST","MO_EXTREMITYFIST(over5)","GN_CARTCANNON","KO_BAKURETSU"]);
+const survivorResExempt=new Set(["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","NC_ARMSCANNON","MO_EXTREMITYFIST","MO_EXTREMITYFIST(over5)","GN_CARTCANNON"]);
 export function dummySkillResistance(damage,res,key,basic=false){
-  if(basic||!(res>0)||survivorResExempt.has(key))return damage;
+  if(!(res>0)||(!basic&&survivorResExempt.has(key)))return damage;
   return Math.floor(damage*((2000+res)/(2000+5*res)));
 }
 export function traitResistanceDamage(damage,resistance){

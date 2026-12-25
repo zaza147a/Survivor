@@ -13490,6 +13490,333 @@
           }
         ]
       }
+    },
+    "nif_fild03": {
+      "maps": {
+        "nif_fild03": [
+          {
+            "id": 22383,
+            "name": "菲歐蓮",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22384,
+            "name": "堅毅菲歐蓮",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22385,
+            "name": "蜘蛛波利",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22386,
+            "name": "堅毅蜘蛛波利",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22387,
+            "name": "大蒜怪",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22388,
+            "name": "堅毅大蒜怪",
+            "spawnType": "monster",
+            "count": 14,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22389,
+            "name": "南瓜傀儡娃娃",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22390,
+            "name": "堅毅南瓜傀儡娃娃",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22391,
+            "name": "莉阿漫特",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22392,
+            "name": "堅毅莉阿漫特",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22394,
+            "name": "噩夢菲阿漫特",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "cmd_bhole": {
+      "maps": {
+        "cmd_bhole": [
+          {
+            "id": 22435,
+            "name": "荷儂",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22440,
+            "name": "堅毅荷儂",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22436,
+            "name": "西蕾娜",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22441,
+            "name": "堅毅西蕾娜",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22431,
+            "name": "塔西",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22433,
+            "name": "堅毅塔西",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22437,
+            "name": "蒂歐莎",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22442,
+            "name": "堅毅蒂歐莎",
+            "spawnType": "monster",
+            "count": 16,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22434,
+            "name": "葛列羅",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22439,
+            "name": "堅毅葛列羅",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22438,
+            "name": "沛斯卡",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "nif_dun01": {
+      "maps": {
+        "nif_dun01": [
+          {
+            "id": 20938,
+            "name": "幽靈魔方",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20939,
+            "name": "伽利略南瓜魂",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20937,
+            "name": "殘忍殺手",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20935,
+            "name": "甘坎",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "mu_fild01": {
+      "maps": {
+        "mu_fild01": [
+          {
+            "id": 22446,
+            "name": "焰火波利",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22449,
+            "name": "熔岩蛤蜊",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "hem_fild": {
+      "maps": {
+        "hem_fild": [
+          {
+            "id": 22452,
+            "name": "被汙染的絲綢蛙",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "uknw_ruin2": {
+      "maps": {
+        "uknw_ruin2": [
+          {
+            "id": 22463,
+            "name": "喵吱",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22464,
+            "name": "暗影看守人",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "hem_dun02": {
+      "maps": {
+        "hem_dun02": [
+          {
+            "id": 22472,
+            "name": "怪奇彩色皮影魔",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22473,
+            "name": "耳靈仔",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22474,
+            "name": "不死軍團將軍",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22475,
+            "name": "不死軍團將軍",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "ch1_gfn01": {
+      "maps": {
+        "ch1_gfn01": [
+          {
+            "id": 22484,
+            "name": "高階魅魔",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22486,
+            "name": "高階夢魘",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "ch1_gfn03": {
+      "maps": {
+        "ch1_gfn03": [
+          {
+            "id": 22484,
+            "name": "高階魅魔",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22486,
+            "name": "高階夢魘",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14837,6 +15164,42 @@
     "rgs_dun1": {
       "name": "扭曲的拉格斯魯特",
       "source": "https://ragnaplace.com/en/ro/kr/map/rgs_dun1"
+    },
+    "nif_fild03": {
+      "name": "尼芙菲姆南瓜農場",
+      "source": "https://www.divine-pride.net/database/map/nif_fild03"
+    },
+    "cmd_bhole": {
+      "name": "未知藍洞",
+      "source": "https://www.divine-pride.net/database/map/cmd_bhole"
+    },
+    "nif_dun01": {
+      "name": "亡者宴會廳",
+      "source": "https://www.divine-pride.net/database/map/nif_dun01"
+    },
+    "mu_fild01": {
+      "name": "沃倫德峽谷外圍",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/mu_fild01"
+    },
+    "hem_fild": {
+      "name": "破壞的吉芬原野",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/hem_fild"
+    },
+    "uknw_ruin2": {
+      "name": "扭曲的布里米爾2樓",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/uknw_ruin2"
+    },
+    "hem_dun02": {
+      "name": "破壞的巴基力雷恩",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/hem_dun02"
+    },
+    "ch1_gfn01": {
+      "name": "被侵蝕的葛帔尼亞東部",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/ch1_gfn01"
+    },
+    "ch1_gfn03": {
+      "name": "被侵蝕的葛帔尼亞西部",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/ch1_gfn03"
     }
   }
 }

@@ -4881,5 +4881,300 @@
     "card": 300783,
     "slot": "armor",
     "cardName": "金魚草幻象卡片"
+  },
+  {
+    "id": "violen",
+    "mob": 22383,
+    "name": "菲歐蓮",
+    "card": null,
+    "sprite": "violen"
+  },
+  {
+    "id": "cp_violen",
+    "mob": 22384,
+    "name": "堅毅菲歐蓮",
+    "card": null,
+    "sprite": "violen"
+  },
+  {
+    "id": "spiding",
+    "mob": 22385,
+    "name": "蜘蛛波利",
+    "card": null,
+    "sprite": "spiding"
+  },
+  {
+    "id": "cp_spiding",
+    "mob": 22386,
+    "name": "堅毅蜘蛛波利",
+    "card": null,
+    "sprite": "spiding"
+  },
+  {
+    "id": "garling",
+    "mob": 22387,
+    "name": "大蒜怪",
+    "card": null,
+    "sprite": "garling"
+  },
+  {
+    "id": "cp_garling",
+    "mob": 22388,
+    "name": "堅毅大蒜怪",
+    "card": null,
+    "sprite": "garling"
+  },
+  {
+    "id": "jackonette",
+    "mob": 22389,
+    "name": "南瓜傀儡娃娃",
+    "card": 300558,
+    "sprite": "jackonette",
+    "slot": "headgear",
+    "cardName": "南瓜傀儡娃娃卡片"
+  },
+  {
+    "id": "cp_jackonette",
+    "mob": 22390,
+    "name": "堅毅南瓜傀儡娃娃",
+    "card": 300558,
+    "sprite": "jackonette",
+    "slot": "headgear",
+    "cardName": "南瓜傀儡娃娃卡片"
+  },
+  {
+    "id": "liamette",
+    "mob": 22391,
+    "name": "莉阿漫特",
+    "card": null,
+    "sprite": "liamette"
+  },
+  {
+    "id": "cp_liamette",
+    "mob": 22392,
+    "name": "堅毅莉阿漫特",
+    "card": null,
+    "sprite": "liamette"
+  },
+  {
+    "id": "nightmare_piamette",
+    "mob": 22394,
+    "name": "噩夢菲阿漫特",
+    "card": null,
+    "sprite": "nightmare_piamette"
+  },
+  {
+    "id": "hanom",
+    "mob": 22435,
+    "name": "荷儂",
+    "card": 300612,
+    "sprite": "hanom",
+    "slot": "headgear",
+    "cardName": "荷儂卡片"
+  },
+  {
+    "id": "cp_hanom",
+    "mob": 22440,
+    "name": "堅毅荷儂",
+    "card": 300612,
+    "sprite": "hanom",
+    "slot": "headgear",
+    "cardName": "荷儂卡片"
+  },
+  {
+    "id": "sirena",
+    "mob": 22436,
+    "name": "西蕾娜",
+    "card": null,
+    "sprite": "sirena"
+  },
+  {
+    "id": "cp_sirena",
+    "mob": 22441,
+    "name": "堅毅西蕾娜",
+    "card": null,
+    "sprite": "sirena"
+  },
+  {
+    "id": "tatsi",
+    "mob": 22431,
+    "name": "塔西",
+    "card": 300611,
+    "sprite": "tatsi",
+    "slot": "headgear",
+    "cardName": "塔西卡片"
+  },
+  {
+    "id": "cp_tatsi",
+    "mob": 22433,
+    "name": "堅毅塔西",
+    "card": 300611,
+    "sprite": "tatsi",
+    "slot": "headgear",
+    "cardName": "塔西卡片"
+  },
+  {
+    "id": "diosa",
+    "mob": 22437,
+    "name": "蒂歐莎",
+    "card": null,
+    "sprite": "diosa"
+  },
+  {
+    "id": "cp_diosa",
+    "mob": 22442,
+    "name": "堅毅蒂歐莎",
+    "card": null,
+    "sprite": "diosa"
+  },
+  {
+    "id": "guerrero",
+    "mob": 22434,
+    "name": "葛列羅",
+    "card": null,
+    "sprite": "guerrero"
+  },
+  {
+    "id": "cp_guerrero",
+    "mob": 22439,
+    "name": "堅毅葛列羅",
+    "card": null,
+    "sprite": "guerrero"
+  },
+  {
+    "id": "peska",
+    "mob": 22438,
+    "name": "沛斯卡",
+    "card": null,
+    "sprite": "peska"
+  },
+  {
+    "id": "ghost_cube",
+    "mob": 20938,
+    "name": "幽靈魔方",
+    "card": 300242,
+    "sprite": "ghost_cube",
+    "slot": "accessory",
+    "cardName": "幽靈魔方卡片"
+  },
+  {
+    "id": "lude_gal",
+    "mob": 20939,
+    "name": "伽利略南瓜魂",
+    "card": null,
+    "sprite": "lude_gal"
+  },
+  {
+    "id": "brutal_murderer",
+    "mob": 20937,
+    "name": "殘忍殺手",
+    "card": null,
+    "sprite": "brutal_murderer"
+  },
+  {
+    "id": "gan_ceann",
+    "mob": 20935,
+    "name": "甘坎",
+    "card": null,
+    "sprite": "gan_ceann"
+  },
+  {
+    "id": "ch1_vulring",
+    "mob": 22446,
+    "name": "焰火波利",
+    "card": 300636,
+    "sprite": "ch1_vulring",
+    "slot": "headgear",
+    "cardName": "焰火波利卡片"
+  },
+  {
+    "id": "ch1_volimpet",
+    "mob": 22449,
+    "name": "熔岩蛤蜊",
+    "card": 300639,
+    "sprite": "ch1_volimpet",
+    "slot": "headgear",
+    "cardName": "熔岩蛤蜊卡片"
+  },
+  {
+    "id": "ch1_silk_frog",
+    "mob": 22452,
+    "name": "被汙染的絲綢蛙",
+    "card": 300642,
+    "sprite": "ch1_silk_frog",
+    "slot": "headgear",
+    "cardName": "被汙染的絲綢蛙卡片"
+  },
+  {
+    "id": "ch1_nyaise",
+    "mob": 22463,
+    "name": "喵吱",
+    "card": 300647,
+    "sprite": "ch1_nyaise",
+    "slot": "headgear",
+    "cardName": "喵吱卡片"
+  },
+  {
+    "id": "ch1_shadow_jailer",
+    "mob": 22464,
+    "name": "暗影看守人",
+    "card": 300648,
+    "sprite": "ch1_shadow_jailer",
+    "slot": "headgear",
+    "cardName": "暗影看守人卡片"
+  },
+  {
+    "id": "ch1_frus",
+    "mob": 22472,
+    "name": "怪奇彩色皮影魔",
+    "card": 300656,
+    "sprite": "ch1_frus",
+    "slot": "headgear",
+    "cardName": "怪奇彩色皮影魔卡片"
+  },
+  {
+    "id": "ch1_listener",
+    "mob": 22473,
+    "name": "耳靈仔",
+    "card": 300657,
+    "sprite": "ch1_listener",
+    "slot": "headgear",
+    "cardName": "耳靈仔卡片"
+  },
+  {
+    "id": "ch1_immortal_officer1",
+    "mob": 22474,
+    "name": "不死軍團將軍",
+    "card": 300658,
+    "sprite": "ch1_immortal_officer1",
+    "slot": "headgear",
+    "cardName": "不死軍團將軍卡片"
+  },
+  {
+    "id": "ch1_immortal_officer2",
+    "mob": 22475,
+    "name": "不死軍團將軍",
+    "card": 300658,
+    "sprite": "ch1_immortal_officer2",
+    "slot": "headgear",
+    "cardName": "不死軍團將軍卡片"
+  },
+  {
+    "id": "ch1_succubus",
+    "mob": 22484,
+    "name": "高階魅魔",
+    "card": 300663,
+    "sprite": "ch1_succubus",
+    "slot": "headgear",
+    "cardName": "高階魅魔卡片"
+  },
+  {
+    "id": "ch1_inccubus",
+    "mob": 22486,
+    "name": "高階夢魘",
+    "card": 300664,
+    "sprite": "ch1_inccubus",
+    "slot": "headgear",
+    "cardName": "高階夢魘卡片"
   }
 ]

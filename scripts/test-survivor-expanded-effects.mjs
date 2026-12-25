@@ -7,7 +7,9 @@ import {runInNewContext} from "node:vm";
 import {capsuleGearEffects} from "./survivor-capsule.mjs";
 const read=name=>readFileSync(new URL("./survivor-"+name,import.meta.url),"utf8");
 const rows=JSON.parse(read("upper.json")),skills={};
-const api=runInNewContext(read("upper.js")+`
+const renewal=read("renewal-skills.js");
+const dash=renewal.slice(renewal.indexOf("function survivorDashLanding("),renewal.indexOf("function survivorInvestigate("));
+const api=runInNewContext(read("skill-hp.js")+"\n"+dash+read("upper.js")+`
 survivorRegisterUpper();
 ({upperPerformance,upperResistance,upperDebuff,upperCoinCast,upperCharm,upperTarot,upperIncoming,upperOutgoing,
  upperSetups,survivorUpperDescription,survivorUpperCast,survivorUpperAim,survivorUpperReady,upperRatio,upperAttack})`,{
@@ -17,7 +19,7 @@ survivorRegisterUpper();
  survivorEndowedWeaponElement:()=> "neutral",survivorRenewalValue:(a,r,d=0)=>(Array.isArray(a)?a[r-1]:a)??d,
  survivorBuffBlocksRefresh:()=>false,survivorDisplaySplitHit:(g,n,f)=>f(),survivorWeaponSkillComponents:()=>({}),
  survivorMagicComponents:()=>({}),survivorSetRenewalBuff:(g,id,d,apply)=>{g.survivorRenewalBuffs.set(id,{until:g.time+d});apply(g.stats)},
- ge:()=>.2
+ survivorSkillLandingSafe:()=>true,ge:()=>.2
 });
 const batch="PR_MAGNIFICAT WZ_ESTIMATION BS_REPAIRWEAPON MO_ABSORBSPIRITS CH_SOULCOLLECT NV_HELPANGEL CG_MOONLIT CG_MARIONETTE CG_SPECIALSINGER CG_HERMODE CG_TAROTCARD WM_POEMOFNETHERWORLD WM_VOICEOFSIREN WM_DEADHILLHERE WM_LULLABY_DEEPSLEEP WM_SIRCLEOFNATURE WM_RANDOMIZESPELL WM_GLOOMYDAY WM_GREAT_ECHO WM_SONG_OF_MANA WM_SOUND_OF_DESTRUCTION WM_SATURDAY_NIGHT_FEVER WM_MELODYOFSINK WM_BEYOND_OF_WARCRY WM_UNLIMITED_HUMMING_VOICE TR_RETROSPECTION TR_KVASIR_SONATA TR_GEF_NOCTURN TR_ROKI_CAPRICCIO TR_AIN_RHAPSODY TR_NIPELHEIM_REQUIEM KO_YAMIKUMO KO_SETSUDAN KO_HAPPOKUNAI KO_MUCHANAGE KO_MAKIBISHI KO_MEIKYOUSISUI KO_ZANZOU KO_KYOUGAKU KO_JYUSATSU KO_KAHU_ENTEN KO_HYOUHU_HUBUKI KO_KAZEHU_SEIRAN KO_DOHU_KOUKAI KO_KAIHOU KO_ZENKAI KO_GENWAKU KO_IZAYOI KG_KAGEHUMI KG_KYOMU KG_KAGEMUSYA OB_ZANGETSU OB_OBOROGENSOU OB_AKAITSUKI SS_SHINKIROU SS_SHIMIRU SS_TOKEDASU SS_AKUMUKESU SS_FOUR_CHARM DC_UGLYDANCE BD_ADAPTATION NJ_NINPOU MG_SRECOVERY".split(" ");
 function setup(){
@@ -123,6 +125,10 @@ for(const [key,rule] of api.upperSetups)test("AI setup "+key,()=>{
  const a={id:rule.ids[0],timer:0,aim:()=>({e})};
  assert.ok(skills[a.id]);assert.ok(!api.upperSetups.has(skills[a.id].key));
  g.weapons=[w];g.survivorCanAttack=()=>true;
+ if(key==="IG_RADIANT_SPEAR"||key==="IG_IMPERIAL_CROSS"){
+  assert.equal(aim(),undefined);
+  g.survivorRenewalBuffs.set(rows.IG_ATTACK_STANCE.id,{until:Infinity});
+ }
  assert.equal(aim(),e);
  g.weapons.push(a);
  a.timer=.2;assert.equal(aim(),e);

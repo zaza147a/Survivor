@@ -145,3 +145,45 @@ export function petHide(game){
   game.petHideUntil=game.hiddenUntil;
   game.survivorHideSkill="hiding";
 }
+
+export function petSkinCatalog(mobs,records,mapping,available){
+ const unique=new Map();
+ function add(sprite,name,mvp){
+  if(!available(sprite)||unique.has(sprite)&&(!mvp||unique.get(sprite).mvp))return;
+  unique.set(sprite,{sprite,name,mvp});
+ }
+ for(const [id,mob] of Object.entries(mobs)){
+  const row=records[mapping[id]];
+  if(!row)continue;
+  const mvp=!!row.Modes?.Mvp;
+  if(!mvp&&(row.Class==="Boss"||mob.boss==="mini"))continue;
+  add(mob.sprite??id,mob.name,mvp);
+ }
+ add("mer_pope_normal","教皇（標準服）",true);
+ add("mer_pope_casual","教皇（便服）",true);
+ const all=[...unique.values()];
+ return {all,normal:all.filter(x=>!x.mvp),mvp:all.filter(x=>x.mvp),get:key=>unique.get(key)};
+}
+export function petSkinDraw(wallet,count,catalog,table,random=Math.random){
+ if(![1,10,50,100].includes(count)||!Number.isSafeInteger(wallet.mvpCapsules)||wallet.mvpCapsules<count)throw Error("請確認 MVP 轉蛋數量");
+ if(!catalog.normal.length||!catalog.mvp.length)throw Error("外觀資料尚未就緒");
+ const state={...wallet.capsuleState},bag=state.bag={...state.bag},skins=state.petSkins={...state.petSkins};
+ const side=table.filter(([k])=>k!=="頭獎"),sum=side.reduce((n,[,v])=>n+v,0);
+ if(!(sum>0))throw Error("副獎資料異常");
+ const roll=()=>{const v=random();if(!(v>=0&&v<1))throw Error("無效亂數");return v};
+ const results=[];
+ for(let i=0;i<count;i++){
+  if(roll()<.05){
+   const pool=roll()<.10?catalog.mvp:catalog.normal;
+   const skin=pool[Math.floor(roll()*pool.length)];
+   results.push({skin,duplicate:skins[skin.sprite]===true});
+   skins[skin.sprite]=true;
+  }else{
+   let v=roll()*sum;
+   const key=(side.find(([,n])=>(v-=n)<0)??side.at(-1))[0],n=bag[key]??0;
+   if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(n+1))throw Error("副獎數量異常");
+   bag[key]=n+1;results.push({side:key});
+  }
+ }
+ return {next:{...wallet,mvpCapsules:wallet.mvpCapsules-count,capsuleState:state},results};
+}

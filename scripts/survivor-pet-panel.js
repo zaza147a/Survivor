@@ -4,7 +4,7 @@ function petPanel(c,save,redraw){
  const info=id=>petBook[id]??{name:Aa(id),sprite:Wo(id),legacy:true};
  const current=petIds.filter(id=>owned[id]),have=[...current,...legacy],eggs=petFirst.filter(id=>bag.eggs?.[id]&&!owned[id]);
  const view=grid.dataset,filter=view.filter??(have.length?"mine":eggs.length?"egg":"all");
- const ids=({mine:have,egg:eggs,all:petIds})[filter];
+ const ids=({mine:have,egg:eggs,all:petIds,skins:[]})[filter];
  const selected=ids.includes(view.pick)?view.pick:c.pet;
  const jump=(tab,id)=>{view.filter=tab;view.pick=id??"";petPanel(c,save,redraw)};
  const node=(tag,cls,text)=>{
@@ -89,9 +89,10 @@ function petPanel(c,save,redraw){
  Se("cp-pet-count").textContent=current.length+" / "+petIds.length+(legacy.length?" · 舊版 "+legacy.length:"");
  const tabs=node("div","pt-tabs"),list=node("div","pt-list");
  grid.append(tabs,list);
- for(const [k,v] of Object.entries({mine:"持有 "+have.length,egg:"待孵化 "+eggs.length,all:"圖鑑"})){
+ for(const [k,v] of Object.entries({mine:"持有 "+have.length,egg:"待孵化 "+eggs.length,all:"圖鑑",skins:"外觀"})){
   const b=button(v,()=>jump(k));b.dataset.view=k;b.setAttribute("aria-pressed",String(filter===k));tabs.append(b);
  }
+ if(filter==="skins"){list.remove();survivorSkinPicker(grid,node,button,c);return}
  const material=node("span","pt-material","精髓 × "+qty);material.title="強烈靈魂精髓";tabs.append(material);
  const tip="到 MVP 轉蛋機的「寵物」頁選擇寵物蛋。寵物全帳號共用，每位角色可帶一隻。";
  for(const id of ids){
@@ -230,4 +231,95 @@ function petMachine(panel,refresh,node,row,message=""){
  }
  panel.classList.toggle("mc-view",!!selected||full||!!message);
  status.textContent=message;searchPets();show();refresh();
+}
+
+function survivorSkinPool(){
+ return petSkinCatalog(Xe,survivorMonsterCatalog,survivorMonsterMapping,key=>{
+  const sheet=re.sheetInfo(key);
+  return !!sheet?.action("idle")?.dirs?.[0]?.length&&!!sheet.action("walk")?.dirs?.[0]?.length;
+ });
+}
+function survivorPetLook(){
+ const state=Pt().capsuleState,key=state?.petLook;
+ return key&&state.petSkins?.[key]===true&&re.sheetInfo(key)?key:null;
+}
+function survivorSkinPicker(grid,node,button,c){
+ const pool=survivorSkinPool(),w=Pt(),skins=w.capsuleState?.petSkins??{};
+ const bar=node("div","pt-tabs"),search=node("input",""),list=node("div","pt-list"),status=node("small","pt-hint","僅變更出戰寵物外觀，能力與親密度維持不變。");
+ search.type="search";search.placeholder="搜尋已解鎖外觀";search.setAttribute("aria-label",search.placeholder);
+ search.style.cssText="min-width:0;flex:1;padding:7px;border:1px solid #b5c7ec;border-radius:8px";
+ function use(key){
+  const wallet=Pt(),state={...wallet.capsuleState};
+  if(key&&state.petSkins?.[key]!==true)return;
+  if(key)state.petLook=key;else delete state.petLook;
+  try{capsuleSave({...wallet,capsuleState:state})}catch(e){status.textContent=e.message;return}
+  const city=ce,id=Zn(c),display=oo(id);
+  if(city&&display)re.loadSheets([Wo(display)]).then(()=>{
+   if(city===ce&&display===oo(Zn(c)))city.setPet(display);
+  }).catch(()=>{status.textContent="已儲存外觀，圖片載入失敗，請重新選用。"});
+  show();status.textContent="已選用 "+(key?d(pool.get(key).name):"原始外觀")+"，出戰寵物能力不變。";
+ }
+ const reset=button("恢復原貌",()=>use(null));
+ bar.append(search,reset);grid.append(bar,status,list);
+ function show(){
+  const selected=survivorPetLook();reset.disabled=!selected;
+  list.replaceChildren();
+  for(const item of pool.all){
+   if(!skins[item.sprite]||!(d(item.name)+" "+item.sprite+(item.mvp?" MVP":"")).toLowerCase().includes(search.value.trim().toLowerCase()))continue;
+   const b=button("",()=>use(item.sprite),"pt-choice"),img=node("img",""),on=selected===item.sprite;
+   img.src=Tt(item.sprite,1);img.alt="";b.classList.toggle("pt-equipped",on);b.setAttribute("aria-pressed",String(on));
+   b.append(img,node("b","",d(item.name)),node("small",on?"pt-active":"",(item.mvp?"MVP":"普通")+(on?" · 使用中":"")));list.append(b);
+  }
+  if(!list.children.length){const hint=node("small","pt-hint",search.value?"沒有符合的外觀":"到 MVP 轉蛋機的「寵物外觀」分頁抽取外觀。");hint.style.gridColumn="1/-1";list.append(hint)}
+ }
+ search.oninput=show;show();
+}
+function survivorSkinMachine(panel,refresh,node){
+ const page=panel.querySelector('[data-page="skins"]'),pool=survivorSkinPool();
+ page.replaceChildren();
+ const top=node("div","","skin-info"),buttons=node("div","","skin-buttons"),result=node("div","","skin-result");
+ result.setAttribute("role","status");
+ top.append(node("strong","寵物外觀轉蛋"),node("div","每抽 1 顆 · 隨機抽取 · 無保底"),node("div","普通外觀 4.5%　MVP 外觀 0.5%　副獎 95%"),node("small","外觀永久解鎖，可在寵物分頁切換。重複不補償，不影響其他轉蛋保底。"));
+ const odds=node("details"),sides=capsuleTable.filter(([k])=>k!=="頭獎"),total=sides.reduce((n,[,v])=>n+v,0);
+ odds.append(node("summary","一般轉蛋副獎機率"),node("div",sides.map(([k,v])=>petSideName(k)+" "+Number((95*v/total).toFixed(4))+"%").join("　")));
+ const title=node("b"),tools=node("div","","skin-buttons"),list=node("div","","skin-list"),input=node("input");
+ input.type="search";input.placeholder="搜尋外觀";input.setAttribute("aria-label","搜尋轉蛋外觀");
+ page.append(top,buttons,result,odds,title,tools,list);
+ let mvp=false,limit=24;
+ function catalog(){
+  const owned=Pt().capsuleState?.petSkins??{},rows=mvp?pool.mvp:pool.normal;
+  title.textContent="外觀圖鑑 · 已取得 "+rows.filter(x=>owned[x.sprite]).length+" / "+rows.length;
+  list.replaceChildren();
+  for(const b of tools.querySelectorAll("button"))b.setAttribute("aria-pressed",String((b.textContent==="MVP")===mvp));
+  const matches=rows.filter(x=>(d(x.name)+" "+x.sprite).toLowerCase().includes(input.value.trim().toLowerCase()));
+  for(const x of matches.slice(0,limit)){
+   const card=node("div","","skin-tile"),img=node("img");img.alt="";img.src=Tt(x.sprite);
+   card.append(img,node("span",d(x.name)),node("small",owned[x.sprite]?"已取得":"未取得"));list.append(card);
+  }
+  if(!matches.length)list.append(node("span","查無外觀"));
+  if(matches.length>limit){const more=node("button","顯示更多");more.onclick=()=>{limit+=24;catalog()};list.append(more)}
+ }
+ for(const label of ["普通","MVP"]){
+  const b=node("button",label);b.onclick=()=>{mvp=label==="MVP";limit=24;catalog()};tools.append(b);
+ }
+ tools.append(input);input.oninput=()=>{limit=24;catalog()};
+ function update(){
+  refresh();catalog();buttons.replaceChildren();
+  for(const count of [1,10,50,100]){
+   const b=node("button",count+" 抽");buttons.append(b);b.disabled=(Pt().mvpCapsules??0)<count;
+   b.onclick=()=>{
+    try{
+     const {next,results}=petSkinDraw(Pt(),count,pool,capsuleTable);
+     capsuleSave(next);
+     const groups=new Map();result.replaceChildren(node("b","實抽 "+count+" 次"));
+     for(const {skin,duplicate,side} of results){
+      if(skin)result.append(node("div",(skin.mvp?"MVP":"普通")+" · "+d(skin.name)+(duplicate?"（重複）":"（新解鎖）")));
+      else groups.set(side,(groups.get(side)??0)+1);
+     }
+     result.append(node("small",[...groups].map(([k,n])=>petSideName(k)+" × "+n).join("　")));result.scrollTop=0;update();
+    }catch(e){result.textContent=e.message}
+   };
+  }
+ }
+ update();
 }

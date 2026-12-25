@@ -47,7 +47,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,201);
+assert.equal(machineRows.length,241);
 assert.equal(wiki.gear[480968].capsule,true);
 assert.equal(Object.keys(wiki.shadow).length,200);
 assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,196);
@@ -56,7 +56,7 @@ for(const id of [8100013,8100014,8100015,8100016]){
   assert.equal(wiki.shadow[id].job,"終極初學者");
   assert.equal(wiki.shadow[id].options.length,2);
 }
-for(const [id,row] of Object.entries(wiki.gear))if(row.name.startsWith("光輝符文頭冠")){
+for(const [id,row] of Object.entries(wiki.gear))if(/^(光輝符文頭冠|天空符文冠冕)/.test(row.name)){
   const slots=wiki.recipes[wiki.enchants[id].recipe];
   assert.equal(slots.length,1);
   assert.equal(slots[0].length,10);
@@ -67,7 +67,12 @@ assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.len
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
 for(const map of Object.values(wiki.maps)){
-  assert.ok(new Set(map.normal).size>=2,"Single-species map "+map.code);
+  if(map.code==="hem_fild")assert.deepEqual([...new Set(map.normal.map(id=>wiki.mobs[id].num))],[22452]);
+  else assert.ok(new Set(map.normal).size>=2,"Single-species map "+map.code);
+  if(map.code==="uknw_ruin2"){
+    const cards=map.normal.flatMap(id=>wiki.mobs[id].drops.filter(d=>d.type==="cards"&&d.rate>0).map(d=>Number(d.key)));
+    for(const card of [300647,300648])assert.ok(cards.includes(card),"Missing 2F drop "+card);
+  }
   assert.equal(map.atlas,"assets/"+(previewPaths?.[map.code]??"atlas/"+map.code+".png"));
   for(const id of [...map.normal,...map.finals.map(row=>row.id)]){
     reachable.add(id);
@@ -429,21 +434,21 @@ const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 import {unpackTerrain} from "./survivor-mesh.mjs";
 const manifest=json('manifest.json');
 {
- const items=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='radiance');
+ const items=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>['radiance','sky'].includes(t.series));
  const catalog=json('capsule/catalog.json');
  const {createHash}=await import('node:crypto');
- assert.equal(items.length,34);
+ assert.equal(items.length,67);
  const rings=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='ring');
  assert.equal(rings.length,14);
  for(const t of [...items,...rings]){
   const entry=manifest.items[t.id],source=catalog[t.id];
   assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
   assert.equal(wiki.gear[t.id].image,'assets/'+entry.art);
-  for(const [path,kind,w,h] of [[entry.icon,'item',24,24],[entry.art,'collection',75,100]]){
+  for(const [path,kind,w,h] of [[entry.icon,'item',t.series==='sky'?75:24,t.series==='sky'?100:24],[entry.art,'collection',75,100]]){
    const png=readFileSync(new URL(path,prefix));
    assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
    assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
-   if(t.slot==='頭上')assert.equal(source[kind],catalog[401339][kind]);
+   if(t.slot==='頭上')assert.equal(source[kind],catalog[t.series==='sky'?401058:401339][kind]);
   }
  }
 }
@@ -1531,7 +1536,7 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
     const high=Object.entries(q.survivorMonsterCatalog).filter(([,m])=>m.Level>=200);
     assert.ok(high.some(([,m])=>m.Modes?.Mvp)&&high.some(([,m])=>!m.Modes?.Mvp));
     const originalMvp={21555:[500,500],21579:[500,500],21571:[500,500],21563:[500,500],21935:[670,524],21927:[724,568],21943:[900,712],21301:[205,368],20934:[278,367],20928:[271,470],20943:[273,539],20893:[430,400],20892:[445,288]};
-    assert.equal(high.filter(([,m])=>m.ResistanceLinear).length,29);
+    assert.equal(high.filter(([,m])=>m.ResistanceLinear).length,31);
     for(const [num,m] of high){
       if(m.Modes?.Mvp){
         const expected=originalMvp[num]??[900+(m.Level-260)*10,712+(m.Level-260)*8];
@@ -1919,10 +1924,11 @@ function verifyStartingCombatAndMonsterStats() {
   }
   for(const [num,count] of [[21531,21],[21981,6]]){
     const m=q.survivorMonsterCatalog[num],picked=[];
-    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.19999);
-    assert.equal(picked.filter(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])&&d[5]===4).length,count);
+    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.000999);
+    assert.equal(m.GlacierGear.length,count);
+    assert.equal(picked.filter(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])&&d[5]===0).length,1);
     picked.length=0;
-    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.20);
+    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.001);
     assert.ok(!picked.some(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])));
   }
   const grades=[0,0,0,0,0];
@@ -2378,7 +2384,7 @@ function verifyStartingCombatAndMonsterStats() {
       }
     }
     console.log("BIO_EQUIPMENT_OK");
-    const radiant=JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url))).filter(t=>t.series==="radiance");
+    const radiant=JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url))).filter(t=>["radiance","sky"].includes(t.series));
     for(const weapon of radiant.filter(t=>t.subtype&&t.id!==510235)){
       for(const job of weapon.upper==="shinkiro"?["shinkiro","shiranui"]:[weapon.upper]){
         const c=structuredClone(forms.find(x=>x.upperJob===job));
@@ -2399,7 +2405,7 @@ function verifyStartingCombatAndMonsterStats() {
         for(const item of c.inventory)assert.ok(ctx.equipmentIds.includes(item.itemId),job+" "+item.itemId);
         for(const [path] of weapon.effects.filter(([path])=>path.startsWith("extra.skills."))){
           const key=path.split(".").at(-1);
-          assert.ok(ctx.skillWeapons.skills[key]>=50,job+" "+key+" "+ctx.skillWeapons.skills[key]);
+          assert.ok(ctx.skillWeapons.skills[key]>=(weapon.series==="sky"?21:50),job+" "+key+" "+ctx.skillWeapons.skills[key]);
         }
         const type=weapon.matk?"magicDamageSize":"damageSize";
         assert.ok(ctx.affinityRates[type].all>=10,job);
@@ -2623,7 +2629,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id],row=card?q.survivorOriginalCards[card]:q.survivorOriginalEquipment[id];
       if(!row?.Script)return;
       const regional=!card&&Object.hasOwn(regionalNotes,id);
-      const character=structuredClone(forms.find(c=>(![4560,4566].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
+      const character=structuredClone(forms.find(c=>(card!==300242||c.job==='super_novice')&&(![4560,4566].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
       if([300915,300916,300930,300931,300932,300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
@@ -2654,6 +2660,16 @@ function verifyStartingCombatAndMonsterStats() {
       }else{
         const script=row.Script;
         try{row.Script="";before=probe()}finally{row.Script=script}
+      }
+      if(card===300006){
+        const ctx=probe().loadout;
+        assert.ok(ctx.capsuleProcs.jeweliant);
+        let casts=0;
+        const g={player:{},stats:{ext:{renewalLoadout:ctx}},schedule(){casts++}};
+        for(const [range,roll,proc] of [["ranged",0],["melee",.10],["melee",0,true],["melee",.099]])
+          q.survivorEquipmentAutocast(g,{hp:10},{src:"bash",survivorAttackKind:"weapon",survivorWeaponRange:range,survivorEquipmentProc:proc},10,()=>roll);
+        assert.equal(casts,1);
+        return;
       }
       if(regional){
         const key=({1396:"NC_POWERSWING",13146:"RL_FIREDANCE",28241:"RL_R_TRIP",28242:"RL_BANISHING_BUSTER",28243:"RL_D_TAIL",810000:"RL_HAMMER_OF_GOD",820000:"RL_SLUGSHOT",830001:"RL_FIRE_RAIN"})[id];
@@ -2721,7 +2737,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([300006,4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
+    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
     for(const {id} of cheapWeapons){
@@ -2793,12 +2809,12 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(legacy.cards[card],3);
       const id=q.capsuleCardSide(card)==="acc2"?491101:q.capsuleCardSide(card)==="acc1"?490097:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
-      if(card===27322)assert.match(entry.description[0],/^MSP 效果尚未開放/);
+      if(card===300933)assert.match(entry.description[0],/鞋子.*單人模式未啟用 SP 消耗量/);
+      else if(card===27322)assert.match(entry.description[0],/^MSP 效果尚未開放/);
       else assert.doesNotMatch(entry.description.filter(line=>!(q.sealedPool.some(p=>p.id===card&&p.active)&&line.startsWith("未開放：SP"))).join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       if(collection.has(card)){
-        if(card===300006)assert.match(entry.description.join(" "),/超自然波.*尚未開放/);
-        else assert.equal(entry.description[0],"目前無可用效果");
+        assert.equal(entry.description[0],"目前無可用效果");
         assert.ok(q.vb(wearer,item.uid,0,card));
         assert.equal(wearer.cards[card],1);
         assert.equal(item.cards[0],null);
@@ -2998,7 +3014,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(settle([id]).mvpPity[info.id],1,id);
         assert.equal(settle([id],[info.card]).mvpPity[info.id],0,id);
       }
-      assert.deepEqual(missing.sort(),["b_novice","b_supernovice","morocc_"]);
+      assert.deepEqual(missing.sort(),["b_novice","b_supernovice","morocc_","nightmare_piamette","peska"]);
       console.log("PITY_OK",bosses.size,missing.length,JSON.stringify(missing));
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
@@ -4395,7 +4411,7 @@ function verifyRunPaceAndEnemySwings(){
    assert.equal(pool[4],"orc_hero");
    const depthIds=new Set(q.survivorRaids.filter(r=>r.bossOnly).flatMap(r=>r.bosses));
    assert.equal(depthIds.size,7);
-   assert.equal(pool.length,187);
+   assert.equal(pool.length,189);
    const weeklySql=readFileSync(new URL("./survivor-weekly.sql",import.meta.url),"utf8");
    const bosses=JSON.parse(weeklySql.split("jsonb_array_elements_text('")[1].split("'::jsonb")[0]);
    assert.deepEqual(bosses,pool);
@@ -4404,7 +4420,7 @@ function verifyRunPaceAndEnemySwings(){
    for(const n of [0,1,10000,10000000])assert.equal(q.survivorRaidDamage({},n,{towerRun:{world:true}}),n/10000);
 
    assert.equal(pool.filter(id=>!depthIds.has(id))[147],"ch2_antirrhinum2");
-   for(const [start,n] of [[100,88],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[1000,2]]){
+   for(const [start,n] of [[100,90],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[1000,2]]){
      const floors=Array.from({length:100},(_,i)=>q.towerDraw({pool,cleared:start+i-1}));
      assert.deepEqual([...new Set(floors)],pool.slice(-n));
    }
@@ -4943,7 +4959,7 @@ function verifyOrdinaryActions(){
         }finally{q.survivorMobRules[id]=rows}
       }
     }
-    const expectedTemplates=[21531,21533,21537,21555,21563,21571,21579,21927,21935,21943,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404,22686,22697,22698,22705,22711];
+    const expectedTemplates=[21531,21533,21537,21555,21563,21571,21579,21927,21935,21943,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22394,22404,22438,22686,22697,22698,22705,22711];
     const model=q.survivorMvpRows[20891].filter(r=>!r.policy.startsWith("disabled"));
     assert.ok(model.length);
     assert.deepEqual(Object.keys(q.survivorMvpRows).filter(k=>q.survivorMvpRows[k].some(r=>r.templateMob)).map(Number),expectedTemplates);
@@ -5155,7 +5171,7 @@ verifyDirectExpeditionRewards();
   assert.deepEqual(drop(false,.003).cards,[1]);
   assert.deepEqual(drop(true,.002).cards,[]);
   assert.deepEqual(drop(true,.00149).cards,[1]);
-  assert.deepEqual(drop(true,.015).equipment,[3,2]);
+  assert.deepEqual(drop(true,.015).equipment,[2]);
   assert.deepEqual(drop(false,.20).equipment,[]);
   const source={sourceId:"bio_adv_51"};
   const character=q.survivorPreviewCharacter("swordsman");
@@ -5519,15 +5535,15 @@ function verifyIncomingHp(){
   const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:{sourceId:"moc_pryd06",finalId:"amon_ra"}},events,"pyramid");
   const boss=game.spawnBoss("amon_ra",game.player.x+40,game.player.y);
   game.god=false;game.time=600;game.script.survivorSourcePlan={};game.mobDmg=1;
-  game.stats.maxHp=100000;game.stats.damageReduction=0;
+  game.stats.maxHp=1000000;game.stats.damageReduction=0;
   boss.survivorMvpMaximize=true;
   const ext=game.stats.ext;
   ext.renewalDerived={...ext.renewalDerived,complete:true,perfectFleeTenths:0,flee:0,hardDef:0,softDef:0,hardMdef:0,softMdef:0};
   ext.renewalLoadout={defenseElement:"Neutral",defenseElementLevel:1};
   const take=(kind="normal",ranged=false,element="neutral")=>{
-    game.hp=100000;
+    game.hp=1000000;
     game.hurtPlayer(1000,boss,false,element,kind==="normal",ranged,kind==="magic",kind);
-    return 100000-game.hp;
+    return 1000000-game.hp;
   };
   let melee=0,ranged=0,passive=0;
   // Exercise catalog-only records without changing the playable monster list.
@@ -5558,16 +5574,16 @@ function verifyIncomingHp(){
         const expected=Math.max(1,Math.round(raw*scale));
         for(const coat of [false,true]){
           game.survivorEnergyCoatUntil=coat?620:0;
-          game.hp=100000;
+          game.hp=1000000;
           game.hurtPlayer(enemy.damage,enemy,false,undefined,true,far);
-          assert.equal(100000-game.hp,Math.max(1,Math.trunc(expected*(coat?.82:1))),id+" at "+seconds+" coat "+coat);
+          assert.equal(1000000-game.hp,Math.max(1,Math.trunc(expected*(coat?.82:1))),id+" at "+seconds+" coat "+coat);
         }
       }
     }
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,697);
+  assert.equal(melee+ranged+passive,732);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -5790,7 +5806,8 @@ function verifyExpeditionFinales() {
     for(const map of sources){
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
-      assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
+      if(map.id==="hem_fild")assert.equal(pool.size,1,"Only the card-bearing frog is available");
+      else assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
       if(["mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1","moc_akhet","jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
@@ -5800,7 +5817,7 @@ function verifyExpeditionFinales() {
         if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
         else assert.ok([...map.bosses,...map.mvps].some(id=>q.survivorMonsterMapping[id]===Number(mid)),map.id+"/"+mid);
         const mob=Object.values(wiki.mobs).find(m=>m.num===Number(mid));
-        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20600, 20630, 20637].includes(Number(mid))&&!map.id.startsWith("ch1zero"),mid);
+        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20600, 20630, 20637, 20935, 20937, 20939, 22383, 22384, 22385, 22386, 22387, 22388, 22391, 22392, 22394, 22434, 22436, 22437, 22438, 22439, 22441, 22442].includes(Number(mid))&&!map.id.startsWith("ch1zero"),mid);
       }
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));

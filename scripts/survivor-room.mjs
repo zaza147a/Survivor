@@ -104,7 +104,15 @@ export function transferStock(payload,game){
   const w=JSON.parse(payload.data[accountKey]),state=w.capsuleState??{},entries=[];
   const worn=new Set(Object.values(state.shadowWorn??{}).flatMap(routes=>Object.values(routes).flatMap(Object.values)));
   const put=(item,available=1)=>{
-    if(Number.isSafeInteger(available)&&available>0)entries.push({item,available,label:game.label(item)});
+    if(Number.isSafeInteger(available)&&available>0){
+      const uid=item.uid??item.instance?.uid;
+      const row={item,available,label:game.label(item)};
+      if(uid&&game.protectedSet?.(w,uid)){
+        row.label+=" · 套組保護";
+        row.release=()=>game.releaseSet(uid);
+      }
+      entries.push(row);
+    }
   };
   for(const item of tradable(payload))put(item);
   for(const id of Object.keys(game.shadows)){
@@ -153,6 +161,7 @@ export function pickTransfer(entries,choose){
   cancel.onclick=()=>d.close();clear.onclick=()=>{d.close();choose(null)};
   ok.onclick=()=>{
     if(!selected)return;
+    if(selected.release){if(selected.release()){d.close();alert("套組已解除，請重新開啟交易或寄件以同步庫存。")}return}
     const {item}=selected;
     if(item.tradeKind==="material"&&(!qty.value||!qty.reportValidity()))return;
     d.close();choose(item.tradeKind==="material"?{...item,count:qty.valueAsNumber}:item);

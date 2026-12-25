@@ -85,7 +85,7 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
+    const key=[!!settled,!!survivorUi.preferences.sellSpecial,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});
@@ -262,7 +262,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){
-    relocation.hidden=!game.loadout?.survivorRelocation;
+    relocation.hidden=!survivorHasRelocation(game);
     relocation.onclick=()=>{if(W===game)survivorManualRelocation(game);};
   }
   const hide=document.getElementById("solo-pet-hide");
@@ -2063,4 +2063,23 @@ function survivorPeerBody(look){
 
 function survivorBossFraction(enemy){
   return enemy.dead||!(enemy.maxHp>0)?0:Math.min(1,Math.max(0,enemy.hp/enemy.maxHp));
+}
+
+function survivorBindSocketSearch(root,keep){
+  const field=root.querySelector("#cp-sock-search"),empty=root.querySelector("#cp-sock-empty");
+  const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+  const cards=Array.from(root.querySelectorAll(".sock-card[data-id]"),node=>[node,normalize(node.dataset.id+" "+node.textContent)]);
+  field.value=keep?root.dataset.cardQuery||"":"";
+  field.oninput=()=>{
+    root.dataset.cardQuery=field.value;
+    const query=normalize(field.value);
+    let count=0;
+    for(const [node,text] of cards){
+      const match=text.includes(query);
+      node.style.display=match?"":"none";
+      if(match)count++;
+    }
+    empty.hidden=!cards.length||count>0;
+  };
+  field.oninput();
 }

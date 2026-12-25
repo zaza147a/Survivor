@@ -659,5 +659,68 @@
     "reduction": 99,
     "mvpExtraReduction": 90,
     "previewRegularDrops": true
+  },
+  "nif_fild03": {
+    "parent": "payon_cave",
+    "name": "尼芙菲姆南瓜農場",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "cmd_bhole": {
+    "parent": "payon_cave",
+    "name": "未知藍洞",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "nif_dun01": {
+    "parent": "payon_cave",
+    "name": "亡者宴會廳",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "mu_fild01": {
+    "parent": "payon_cave",
+    "name": "沃倫德峽谷外圍",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "hem_fild": {
+    "parent": "payon_cave",
+    "name": "破壞的吉芬原野",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "uknw_ruin2": {
+    "parent": "payon_cave",
+    "name": "扭曲的布里米爾2樓",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "hem_dun02": {
+    "parent": "payon_cave",
+    "name": "破壞的巴基力雷恩",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "ch1_gfn01": {
+    "parent": "payon_cave",
+    "name": "被侵蝕的葛帔尼亞東部",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
+  },
+  "ch1_gfn03": {
+    "parent": "payon_cave",
+    "name": "被侵蝕的葛帔尼亞西部",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
   }
 }

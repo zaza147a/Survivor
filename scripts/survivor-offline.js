@@ -23,7 +23,8 @@ function survivorRewardFactor(game){
     ?survivorDifficultyFactor(game.difficulty):1;
 }
 // Only maps with no saleable ordinary drops. The built-client test audits this list.
-const survivorZenyMaps=new Set([...Array.from({length:10},(_,i)=>"bio_adv_"+(51+i)),"bl_depth2","shadow_only","jor_back3","jor_dun01","jor_dun02",
+const survivorZenyMaps=new Set(["nif_fild03","cmd_bhole","nif_dun01","mu_fild01","hem_fild","uknw_ruin2","hem_dun02","ch1_gfn01","ch1_gfn03",
+  ...Array.from({length:10},(_,i)=>"bio_adv_"+(51+i)),"bl_depth2","shadow_only","jor_back3","jor_dun01","jor_dun02",
   "jor_back4","jor_raise1","jor_back5","jor_back6","jor_twice","jor_root1","jor_root2","jor_maze","jor_ab01","jor_root3","jor_tmple1","jor_tmple2","ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet","mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1"]);
 // Keep one integral, not a kill history. A stat change closes the previous
 // interval without paying it out. Never multiply income that was already paid.
@@ -66,7 +67,7 @@ function survivorOfflineTemplate(g,id){
   if(!map)return;
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
   return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
-    speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
+    speed:survivorUi.preferences.speed,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
     meal:g.loadout?.survivorMealChoice??g.loadout?.survivorMeal,
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,spirit:g.survivorElementalSpirit,integration:g.survivorIntegration,mado:g.survivorMado,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
@@ -124,7 +125,7 @@ async function survivorStartOffline(template){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
         const active=old?.remaining?old.template:template;
-        wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
+        wallet.offline={template:{...active,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -259,7 +260,7 @@ function survivorOfflineDraft(token){
     const key=localStorage.key(i);
     free-=key.length+(localStorage.getItem(key)?.length??0);
   }
-  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule};
+  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule,sellSpecial:t.sellSpecial===true};
 }
 function survivorOfflineUnchanged(draft){
   return ds.getItem(xa(Ir))===draft.originalWallet&&ds.getItem(xa(Cw))===draft.originalRoster;
@@ -351,7 +352,7 @@ function survivorResumeOffline(){
   if(t.aspdPotion)options.push(t.aspdPotion);
   const meal=survivorMealByValue(t.meal);
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
-  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
+  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.sellSpecial?"特殊裝備自動販售":"特殊裝備保留",t.limit===5?"一般裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留一般裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場獨立抽取，預覽不入庫，停止領取時才存檔。";
   if(meal?.cost)note.textContent+=" 以通關擊殺紀錄計算，逐場先扣料理費再領獎，餘額不足的場次不吃。";
   const cloud=survivorOfflineCloud();

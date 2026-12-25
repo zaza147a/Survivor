@@ -15,7 +15,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","sky","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -53,19 +53,13 @@ export function capsulePrize(roll){
 export function capsuleOdds(key){
   return capsuleTable.find(([name])=>key===name)[1]/10+"%";
 }
-const gapStats=["str","agi","vit","int","dex","luk"];
 const prizeParts=item=>item.id===510165?[item,frontierById[510166]]:[item];
-function validGapStats(keys){
-  return Array.isArray(keys)&&keys.length===3&&new Set(keys).size===3&&Array.from(keys).every(k=>gapStats.includes(k));
-}
-export function capsuleDraw(wallet, target, count, create, random=Math.random, selections={}) {
+export function capsuleDraw(wallet, target, count, create, random=Math.random) {
   const item = target===1001256?{id:target}:capsuleTargets.find(row=>row.id===target);
   if (!item || ![1,10,50,150].includes(count) ||
       !Number.isSafeInteger(wallet.mvpCapsules) || wallet.mvpCapsules<count)
     throw Error("請選擇頭獎並確認轉蛋數量");
   const parts=prizeParts(item);
-  if(item.series==="gap"&&parts.some(part=>!validGapStats(selections[part.id])))
-    throw Error("每把時間裂縫武器請選 3 種不同的素質");
   const state = {...wallet.capsuleState, target};
   const bag = state.bag = {...state.bag};
   const inventory = [...wallet.inventory];
@@ -85,9 +79,7 @@ export function capsuleDraw(wallet, target, count, create, random=Math.random, s
       const prize=create(part);
       if(!prize || prize.itemId!==part.id || prize.cards.length!==part.sockets)
         throw Error("裝備資料不完整");
-      inventory.push({...prize,safe:true,...(item.series==="gap"?{
-        quality:4,affixes:selections[part.id].map(stat=>({stat,value:5}))
-      }:{})});
+      inventory.push({...prize,safe:true});
       }
       }
       results.push(pity?"保底":"頭獎");
@@ -285,6 +277,10 @@ export function capsuleGearEffects(character,equipped,traits){
     const refined=Number(inst.refine>=12);
     for(const id of inst.cards??[]){
       switch(id){
+        case 300933:{
+          const bonus=3+(inst.refine>=9?3:0)+(inst.refine>=14?4:0);
+          group("damageRace",bonus);group("magicDamageRace",bonus);break;
+        }
         case 300916:{
           const count=Number(l>=99)+refined;
           add(flat,"critical",3*count);add(rates,"criticalDamage",5*count);break;
@@ -459,6 +455,44 @@ export function capsuleGearEffects(character,equipped,traits){
         const parts=path.split("."),key=parts.pop();
         add(parts.reduce((o,k)=>o[k]??={},result),key,count*value);
       }
+      if(gear.series==="sky"&&slot==="weapon"&&paired){
+        const ready=(key,level)=>full&&sum>=24&&(character.capsuleRanks?.["ro_"+key.toLowerCase()]??0)>=level;
+        const hit=n=>add(rates,"hitDamage",n),far=n=>add(rates,"rangedDamage",n);
+        switch(id){
+          case 530076:skill("IG_CROSS_RAIN",35);magic(15,"neutral holy");
+            if(full){skill("IG_CROSS_RAIN",20);cd("IG_CROSS_RAIN",-1000)}break;
+          case 510199:skill("ABC_DEFT_STAB",45);hit(15);
+            if(ready("ABC_DEFT_STAB",10)){cd("ABC_CHASING_BREAK",-300);extra.sky=id}break;
+          case 28145:skill("MT_POWERFUL_SWING",35);hit(15);
+            if(ready("MT_POWERFUL_SWING",5))extra.sky=id;break;
+          case 700125:skill("WH_HAWKRUSH",40);crit(15);
+            if(ready("WH_HAWKRUSH",5))extra.sky=id;break;
+          case 500134:skill("HN_NAPALM_VULCAN_STRIKE",35);
+            if(full&&sum>=24){skill("WL_CHAINLIGHTNING",2*sum);extra.sky=id}break;
+          case 550190:skill("CD_FRAMEN",35);magic(15,"holy");
+            if(ready("CD_FRAMEN",5))extra.sky=id;break;
+          case 560086:skill("SR_TIGERCANNON",40);add(rates,"meleeDamage",15);
+            if(ready("SR_TIGERCANNON",10))extra.sky=id;break;
+          case 540122:skill("SKE_SKY_MOON",45);hit(15);
+            if(ready("SKE_SKY_MOON",5)){cd("SKE_STAR_LIGHT_KICK",-250);extra.sky=id}break;
+          case 610093:skill("SHC_SAVAGE_IMPACT",20);crit(20);
+            if(ready("SHC_SAVAGE_IMPACT",10)){cd("SHC_SAVAGE_IMPACT",-200);add(rates,"meleeDamage",10)}break;
+          case 550194:skill("AG_MYSTERY_ILLUSION AG_ASTRAL_STRIKE",40);
+            if(ready("AG_ASTRAL_STRIKE",10)){cd("AG_SOUL_VC_STRIKE",-200);skill("AG_ASTRAL_STRIKE",20);magic(15,"neutral")}break;
+          case 500136:skill("BO_MAYHEMIC_THORNS",20);crit(20);
+            if(ready("BO_MAYHEMIC_THORNS",5)){cd("BO_MAYHEMIC_THORNS",-200);skill("BO_MAYHEMIC_THORNS",10)}break;
+          case 570093:case 580093:skill("TR_ROSEBLOSSOM",20);hit(20);
+            if(ready("TR_ROSEBLOSSOM",5)){cd("TR_ROSEBLOSSOM",-150);far(10)}break;
+          case 630066:skill("DK_DRAGONIC_BREATH",20);hp(20);
+            if(ready("DK_DRAGONIC_AURA",10)){cd("DK_DRAGONIC_BREATH",-150);far(10)}break;
+          case 540125:skill("EM_TERRA_DRIVE",45);magic(15,"earth");
+            if(ready("EM_TERRA_DRIVE",5)){cd("EM_DIAMOND_STORM",-300);cd("EM_PSYCHIC_STREAM",-1000);extra.sky=id}break;
+          case 650062:skill("SS_RAIDENPOU",45);magic(15,"wind");
+            if(ready("SS_REIKETSUHOU",10)){cd("SS_RAIDENPOU",-200);extra.sky=id}break;
+          case 830047:skill("NW_MIDNIGHT_FALLEN",45);hit(15);
+            if(ready("NW_MIDNIGHT_FALLEN",5)){far(10);extra.sky=id}break;
+        }
+      }
       if(gear.series==="radiance"&&slot==="weapon"){
         const rank=k=>character.capsuleRanks?.["ro_"+k.toLowerCase()]??0;
         const ready=full&&sum>=24;
@@ -553,8 +587,8 @@ export function capsuleGearEffects(character,equipped,traits){
             skill(id===540096?"EM_PSYCHIC_STREAM":"EM_ELEMENTAL_BUSTER",2*sum);
             if(full&&id===540096)cd("EM_PSYCHIC_STREAM",-700);break;
           case 570075:skill("TR_METALIC_FURY",15+sum);group("magicDamageElement",10);if(full)delay(10);break;
-          case 570062:skill("WM_REVERBERATION",45+2*sum);magic(10);break;
-          case 570063:skill("TR_RHYTHMSHOOTING",45+sum);far(10);break;
+          case 580061:case 570062:skill("WM_REVERBERATION",45+2*sum);magic(10);break;
+          case 580062:case 570063:skill("TR_RHYTHMSHOOTING",45+sum);far(10);break;
           case 800042:skill("NW_MAGAZINE_FOR_ONE",25+sum);far(15);if(full)cd("NW_WILD_SHOT",-200);break;
           case 810040:skill("NW_ONLY_ONE_BULLET",45);far(15);skill("NW_SPIRAL_SHOOTING",sum);break;
           case 840032:skill("NW_SPIRAL_SHOOTING",45);far(10);skill("NW_WILD_FIRE",sum);break;
@@ -914,6 +948,13 @@ export function capsuleGearEffects(character,equipped,traits){
         if(level>=200)merge(traits,{POW:10,CON:10});
         if(POW>=90)pct(15,0);break;
       case 300561:pct(8,0);group("damageRace",at(7,12)+at(9,8),"angel");break;
+      case 300242:
+        if(character.job==="super_novice"){add(rates,"atkRate",10);add(extra,"hp",1500)}
+        break;
+      case 300612:case 300636:case 300642:case 300648:case 300656:case 300664:
+        add(special,"patk",7);group("damageElement",12+at(10,8),({300612:"dark",300636:"wind",300642:"fire",300648:"ghost",300656:"holy",300664:"neutral"})[cid]);break;
+      case 300558:case 300611:case 300639:case 300647:case 300657:case 300658:case 300663:
+        add(special,"smatk",5);group("magicDamageElement",7+at(10,8),({300558:"ghost",300611:"fire",300639:"earth",300647:"dark",300657:"water",300658:"holy",300663:"neutral"})[cid]);break;
       case 300562:case 300564:
         add(special,"patk",7);group("damageElement",12+at(10,8),cid===300562?"earth":"water");break;
       case 300563:add(special,"smatk",5);group("magicDamageElement",7+at(10,8),"wind");break;
@@ -1067,6 +1108,60 @@ export function capsuleGearEffects(character,equipped,traits){
         if(card(4403)){group("damageClass",20,"boss");if(!lt)delay(-15)}
         if(card(4480)){group("damageClass",12,"boss");if(!lt)delay(-8)}
         if(card(4403)&&card(4480)){delay(30);add(special,"patk",15)}
+        break;
+      }
+      case 480944:
+        atk(15*x+at(9,70),0);add(traits,"POW",2*x);add(rates,"meleeDamage",8*y);
+        speed(5*z);fixed(at(7,200));skill("SKE_RISING_MOON SKE_MIDNIGHT_KICK",at(9,20));
+        add(rates,"hitDamage",at(11,12));crit(at(11,20));group("damageRace",at(13,12));
+        if(D)group("damageElement",12);
+        if(C)add(extra,"shadowResPierce",10);
+        if(B)group("damageSize",12);
+        if(A&&character.capsuleRanks?.ro_ske_sky_mastery>=10)cd("SKE_STAR_LIGHT_KICK",-300);
+        break;
+      case 480830:
+        atk(15*x,0);add(traits,"POW",2*x);add(flat,"critical",2*x);phys(8*y);
+        skill("KO_HAPPOKUNAI KO_HUUMARANKA",35*z);speed(at(7,15));
+        skill("SS_FUUMASHOUAKU SS_FUUMAKOUCHIKU SS_KAGENOMAI SS_KAGEGISSEN",at(9,20));
+        add(rates,"hitDamage",at(11,12));crit(at(11,25));group("damageRace",at(13,12));
+        if(D)pair("Element",12);
+        if(C&&character.capsuleRanks?.ro_ss_kagegari>=10&&character.capsuleRanks?.ro_ss_kagenomai>=10){
+          cd("SS_SHINKIROU",-2000);cd("SS_KAGEGISSEN",-200);
+        }
+        if(B)group("damageSize",12);
+        if(A&&r>=14)extra.noSizeFix=true;
+        break;
+      case 460112:case 460113:{
+        const lt=id===460113, ranks=character.capsuleRanks??{};
+        skill("IG_CROSS_RAIN LG_RAYOFGENESIS",(ranks.holy_cross??0)+(ranks.grand_cross??0)+(ranks.ro_cr_providence??0));
+        atk(0,(lt?15:10)*x+at(9,lt?50:30));pct(0,at(9,lt?7:5));
+        add(extra,"cast",at(7,15));magic(at(11,lt?10:8),"neutral holy");
+        if(r>=13){cd("IG_CROSS_RAIN",lt?A?-600:-400:-300);cd("LG_RAYOFGENESIS",lt?-1500:-1000)}
+        if(lt&&D){add(extra,"hp",5000);resist(15)}
+        if(lt&&C)add(special,"smatk",7);
+        if(lt&&B)add(pen.mdefRace??={},"all",30);
+        break;
+      }
+      case 460118:case 460119:{
+        const lt=id===460119,rank=character.capsuleRanks?.ro_bs_weaponresearch??0;
+        add(extra,"hp",500*rank+(level<=200?15000:0));
+        pct(rank+at(9,lt?7:5),0);atk(x*(lt?15:10)+at(9,lt?50:30),0);speed(at(7,10));phys(at(11,8));
+        cd("SR_TIGERCANNON",at(12,lt?-1500:-1000));
+        skill("HN_DOUBLEBOWLINGBASH HN_SHIELD_CHAIN_RUSH HN_MEGA_SONIC_BLOW HN_SPIRAL_PIERCE_MAX",at(13,lt?20:15));
+        if(lt&&D)add(pen.defRace??={},"all",50);
+        if(lt&&C)group("damageSize",8);
+        if(lt&&B){cd("HN_SHIELD_CHAIN_RUSH",-100);cd("HN_DOUBLEBOWLINGBASH",-200)}
+        break;
+      }
+      case 490810:{
+        delay(5);both(15);merge(traits,{POW:floor(s/15),SPL:floor(i/15),CON:floor(d/15)});
+        const pet=character.activePet;
+        const combos={dark_lord:["SKE_MIDNIGHT_KICK SOA_EXORCISM_OF_MALICIOUS_SOUL",25],bacsojin:["SS_KAGEGISSEN SS_REIKETSUHOU",25],mistress:["NW_ONLY_ONE_BULLET NW_SPIRAL_SHOOTING",25],eddga:["SH_CHUL_HO_SONIC_CLAW SH_HYUN_ROKS_BREEZE",20],angeling:["HN_SHIELD_CHAIN_RUSH HN_NAPALM_VULCAN_STRIKE",30]};
+        if(Object.hasOwn(combos,pet)){
+          group("damageRace",10);add(pen.defClass??={},"all",30);
+          if(pet!=="mistress"){group("magicDamageRace",10);add(pen.mdefClass??={},"all",30)}
+          skill(...combos[pet]);
+        }
         break;
       }
       case 480737:
@@ -1746,9 +1841,10 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
+    evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
-    kronos,stormCast,radiance:extra.radiance,bio:extra.bio,
-    electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
+    kronos,stormCast,angelRelocation:grade(460119)===4,sky:extra.sky,radiance:extra.radiance,bio:extra.bio,
+    jeweliant:card(300006),electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
     frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
     mineProcs:mineProcs.length?mineProcs:undefined,
@@ -1954,7 +2050,10 @@ export function capsuleProcStats(game,stats,traitFn){
   if(active("recordBook"))affinity.resistClass={...affinity.resistClass,normal:(affinity.resistClass?.normal??0)+15};
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
-  const skillWeapons=boosted||weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const evil=active("evilBlades"),odin=active("odinShield");
+  const skillWeapons=evil||odin||boosted||weapon||["cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  if(evil)capsuleMerge(skillWeapons.cooldowns,{SS_FUUMAKOUCHIKU:-200});
+  if(odin)capsuleMerge(skillWeapons.skills,{IG_CROSS_RAIN:odin===2?30:20,LG_RAYOFGENESIS:odin===2?50:35});
   if(boosted&&bio){
     const n=bio.refine;
     switch(bio.id){
@@ -2094,11 +2193,11 @@ export function survivorVisibleDeadline(game,enemy){
 function frontierGradeText(a){
  const n=["","D","C","B","A"].indexOf(a.equipmentGrade);
  const lines=frontierById[a.itemId].grades;
- return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("")+'</li>';
+ return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).map((line,i)=>(i?'DCBA'[i]+' 階 · ':'')+Tc(line)).join('</li><li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;margin-top:4px">')+'</li>';
 }
 function survivorCapsuleDescription(id){
   return (capsuleNotes[id]??survivorMineWeapons[id]?.desc??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
-    '<li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;color:'+(line.startsWith("〔")?"#86613f":"#244785")+'">'+Tc(line)+'</li>').join("");
+    '<li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;line-height:1.55;margin-block:4px;color:'+(line.startsWith("〔")?"#86613f":"#244785")+'">'+Tc(line)+'</li>').join("");
 }
 const capsuleGrades=["","D","C","B","A"];
 const capsuleCosts=[10000000,30000000,50000000,100000000];
@@ -2199,9 +2298,21 @@ function capsuleTown(){
   #mvp-machine progress{display:block;margin-top:5px;width:100%;height:7px;border:none;appearance:none;background:#1f3977;border-radius:9px;overflow:hidden;accent-color:#ffda84}
   #mvp-machine progress::-webkit-progress-bar{background:#1f3977}
   #mvp-machine progress::-webkit-progress-value{background:#ffda84;border-radius:8px}
-  #mvp-machine nav{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid #ccd8ef;background:#e7eefb}
+  #mvp-machine .skin-info,#mvp-machine .skin-result:not(:empty){border:1px solid #c4d6fa;border-radius:12px;background:#f1f6ff;padding:12px 15px;line-height:1.65}
+  #mvp-machine .skin-result{max-height:150px;overflow:auto;color:#28528e}
+  #mvp-machine .skin-info strong{color:#224f99;font-size:18px}
+  #mvp-machine .skin-buttons{display:flex;gap:8px;margin:12px 0}
+  #mvp-machine .skin-buttons button{flex:1;padding:8px 3px}
+  #mvp-machine .skin-buttons input{flex:3}
+  #mvp-machine .skin-buttons button[aria-pressed=true]{background:#365cb0;color:white}
+  #mvp-machine [data-page=skins] details{margin:12px 0;color:#385782;line-height:1.7}
+  #mvp-machine .skin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+  #mvp-machine .skin-tile{background:white;padding:10px 5px;border:1px solid #c9d9ee;border-radius:10px;text-align:center;overflow-wrap:anywhere;display:grid;justify-items:center;gap:5px}
+  #mvp-machine .skin-tile img{object-fit:contain;width:75px;height:60px;image-rendering:pixelated}
+  #mvp-machine .skin-tile small{color:#516e93}
+  #mvp-machine nav{display:flex;overflow-x:auto;gap:6px;padding:8px 14px;border-bottom:1px solid #ccd8ef;background:#e7eefb}
   #mvp-machine nav button{font-weight:700;border-color:transparent;background:transparent}
-  #mvp-machine nav button[aria-pressed=true],#mvp-machine [data-filters] button[aria-pressed=true]{background:#365cb0;color:white;border-color:#365cb0}
+  #mvp-machine nav button[aria-pressed=true]:enabled,#mvp-machine [data-filters] button[aria-pressed=true]{background:#365cb0;color:white;border-color:#365cb0}
   #mvp-machine [data-page]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px}
   #mvp-machine :is([data-page=draw],[data-page=pets]){display:grid;grid-template-columns:40% 1fr;gap:14px;overflow:hidden}
   #mvp-machine .mc-catalog,#mvp-machine .mc-prize{display:flex;flex-direction:column;min-height:0}
@@ -2227,7 +2338,10 @@ function capsuleTown(){
   #mvp-machine [data-detail] img{width:45px;height:60px;object-fit:contain;image-rendering:auto!important}
   #mvp-machine [data-effects]{padding:12px 16px;line-height:1.65;user-select:text}
   #mvp-machine [data-effects] ul{padding-left:1.35em;margin:5px 0}
-  #mvp-machine [data-effects] li{margin-bottom:8px}
+  #mvp-machine [data-effects] li{margin-bottom:8px;overflow-wrap:anywhere;white-space:normal}
+  #mvp-machine [data-effects] .mc-condition{font-weight:700;color:#245997;margin-right:.6em;display:inline-block}
+  #mvp-machine [data-effects] .mc-grade{color:#784915;background:#fff2da;padding:1px 7px;border-radius:5px}
+  #mvp-machine [data-effects] .mc-set{border-top:1px solid #d7e2f5;padding-top:9px}
   #mvp-machine li::marker{color:#5d86d7}
   #mvp-machine .mc-empty{display:grid;place-content:center;text-align:center;gap:8px;padding:24px;color:#536993}
   #mvp-machine [data-effects] .mc-empty{min-height:100%}
@@ -2272,7 +2386,7 @@ function capsuleTown(){
     <div class="mc-meter"><div data-count></div><progress aria-label="保底進度" max="150"></progress></div>
     <button data-close>關閉</button>
   </div>
-  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="pets">寵物</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
+  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="pets">寵物</button><button data-tab="skins">寵物外觀</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
   <div data-page="draw">
     <div class="mc-catalog">
       <input type="search" aria-label="搜尋頭獎" placeholder="搜尋裝備名稱或效果" autocomplete="off">
@@ -2288,6 +2402,7 @@ function capsuleTown(){
     </div>
   </div>
   <div data-page="pets" hidden></div>
+  <div data-page="skins" hidden></div>
   <div data-page="bag" hidden><div class="mc-info"><strong>遠征補給袋</strong>
     <small>點選備用，再點一下取消。單人遠征每場各消耗 1 件，直到取消或用完。掉寶道具二選一，離線每場另扣經驗書和掉寶糖。</small><div data-error role="alert"></div><div data-bag></div></div></div>
   <div data-page="other" hidden><div class="mc-info"><strong>改造與精煉材料</strong>
@@ -2318,7 +2433,9 @@ function capsuleTown(){
   }
   function tab(key){
     panel.classList.toggle("pet-mode",key==="pets");
-    if(key==="pets")petMachine(panel,refresh,node,row);
+    panel.classList.toggle("skin-mode",key==="skins");
+    if(key==="skins")survivorSkinMachine(panel,refresh,node);
+    else if(key==="pets")petMachine(panel,refresh,node,row);
     else{
       panel.classList.toggle("mc-view",!!picked);
       updateCounts(Pt());
@@ -2344,7 +2461,7 @@ function capsuleTown(){
       if(el("[data-back]").offsetWidth)el("[data-back]").focus({preventScroll:true});
     };
     list.append(b);
-    return {item,b,keywords:[item.name,item.slot,item.upper==="shinkiro"?"流浪忍者、疾風忍者":item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
+    return {item,b,keywords:[item.name,item.slot,item.id===401174?"天籟頌者、樂之舞靈":item.upper==="shinkiro"?"流浪忍者、疾風忍者":item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
   });
   const empty=node("div","","mc-empty"),reset=node("button","清除篩選");
   reset.onclick=()=>{filter="全部";search.value="";showList();search.focus()};
@@ -2368,31 +2485,6 @@ function capsuleTown(){
     selected?.focus({preventScroll:true});
     selected?.scrollIntoView({block:"nearest"});
   };
-  const selections={};
-  function statPicker(part,label){
-    const box=node("section","","mc-stats"),title=node("b"),grid=node("div");
-    box.dataset.gap=part.id;
-    const keys=selections[part.id]??=[];
-    const refreshStats=()=>{
-      title.textContent=label+" · 已選 "+keys.length+"／3";
-      for(const b of grid.children){
-        const active=keys.includes(b.dataset.stat);
-        b.setAttribute("aria-pressed",String(active));
-        b.disabled=!active&&keys.length===3;
-      }
-    };
-    for(const stat of gapStats){
-      const b=node("button",stat.toUpperCase()+" +5");
-      b.dataset.stat=stat;
-      b.onclick=()=>{
-        const i=keys.indexOf(stat);
-        if(i>=0)keys.splice(i,1);else if(keys.length<3)keys.push(stat);
-        refreshStats();updateCounts(Pt());
-      };
-      grid.append(b);
-    }
-    box.append(title,grid);refreshStats();return box;
-  }
   function showPrize(){
     for(const {item,b} of options){
       b.setAttribute("aria-pressed",String(item===picked));
@@ -2405,19 +2497,26 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.id===480968?"初學者系列":picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.id===480968?"初學者系列":picked.id===401174?"天籟頌者、樂之舞靈":picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);
-      if(picked.series==="gap"){
-        body.append(node("strong","傳說 · 自選 3 種素質，各 +5"),node("small","同批中獎沿用下列選擇，取得後自動上鎖。"));
-        for(const part of prizeParts(picked))body.append(statPicker(part,part.id===510165?"A 刃":part.id===510166?"B 刃":"武器詞條"));
-      }
-      body.append(node("strong",picked.series==="gap"?"裝備能力與條件":picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
+      body.append(node("strong",picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
       const ul=node("ul");
-      for(const part of description(picked).split(/。|\n/))if(part.trim())ul.append(node("li",part.trim()));
+      for(const part of description(picked).split(/。|\n/))if(part.trim()){
+        const text=part.trim(),li=node("li");
+        const grade=text.match(/^「([DCBA]階)」(.+)$/),step=text.match(/^(基礎|精煉(?:每)? \+\d+) · (.+)$/);
+        if(grade||step){
+          const [,label,value]=grade||step;
+          li.append(node("span",label,grade?"mc-condition mc-grade":"mc-condition"),document.createTextNode(value));
+        }else{
+          if(/^搭配|^雙 A 階/.test(text))li.className="mc-set";
+          li.textContent=text;
+        }
+        ul.append(li);
+      }
       body.append(ul);
-      if(picked!==fragment&&picked.series!=="gap")body.append(node("small","特殊裝備無稀有度，取得後自動上鎖，不會自動販售。"));
+      if(picked!==fragment)body.append(node("small","特殊裝備無稀有度，取得後自動上鎖，不會自動販售。"));
     }else{
       const hint=node("div","","mc-empty");
       hint.append(node("strong","選擇想要的頭獎"),node("span","從左側選擇裝備或能量碎片，查看完整效果。"));
@@ -2430,9 +2529,8 @@ function capsuleTown(){
     b.onclick=()=>perform(()=>{
       const {wallet,results}=capsuleDraw(Pt(),picked.id,n,item=>{
         const gear=Lh(item.id,item.sockets);
-        if(item.series==="gap")gear.tier=En(gear);
         return gear;
-      },Math.random,selections);
+      },Math.random);
       capsuleSave(wallet);
       const totals={};
       for(const key of results)totals[key]=(totals[key]??0)+1;
@@ -2446,11 +2544,11 @@ function capsuleTown(){
     const n=wallet.mvpCapsules??0,misses=(petMode?state?.pet:state)?.misses??0;
     const max=petMode?100:150,full=petMode&&!petAvailable(Ln().pets,state?.pet??{}).length;
     el("progress").max=max;
-    el("progress").hidden=full;
-    el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span",full?"一階已集滿":"距保底 "+(max-misses)+" 抽"));
+    const skins=panel.classList.contains("skin-mode");
+    el("progress").hidden=full||skins;
+    el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span",skins?"無保底":full?"一階已集滿":"距保底 "+(max-misses)+" 抽"));
     el("progress").value=misses;
-    const missing=picked?.series==="gap"&&prizeParts(picked).some(part=>!validGapStats(selections[part.id]));
-    for(const [cost,b] of buttons)b.disabled=!picked||missing||cost>n;
+    for(const [cost,b] of buttons)b.disabled=!picked||cost>n;
   }
   const effects={exp:"Base、Job 經驗 ×2",drop:"裝備、卡片 ×2",gum:"裝備、卡片 ×3",power:"全階級物傷、MATK +5%，HP 上限 −3%",life:"每 5 秒回復 5% HP，狂怒時無效"};
   function refresh(){

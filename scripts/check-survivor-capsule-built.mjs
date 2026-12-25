@@ -6,7 +6,13 @@ import {learnJobSkill} from "./survivor-ro-job-progress.mjs";
 export function verifyCapsuleGear(q){
   // Independent checkpoints from TW item descriptions, not generated from the effects switch.
   // Character level 250, six base stats at 120, refine +12 only on refinable slots.
-  const expected={2936:"jobBonus.vit=1",
+  const expected={
+    480830:"equipAtk=90 traitValues.POW=12 damageRates.criticalDamage=25",
+    480944:"equipAtk=160 traitValues.POW=12 damageRates.meleeDamage=32",
+    460112:"otherMatk=90 skillWeapons.cast=15",
+    460118:"equipAtk=90 damageRates.atkRate=5",
+    490810:"skillWeapons.delay=5 traitValues.POW=8",
+    2936:"jobBonus.vit=1",
     410254:"equipAtk=180 otherMatk=180",420236:"traits.patk=5 traits.smatk=5 affinityRates.resistRace.angel=3",
     420199:"skillWeapons.cast=8 skillWeapons.delay=5 castHeal.fixedMs=100",19181:"skillWeapons.delay=5",
     420194:"bonuses.flee=20 affinityRates.damageElement.all=16 affinityRates.damageElement.wind=6",
@@ -170,8 +176,8 @@ export function verifyCapsuleGear(q){
     assert.equal(heart.affinityRates.resistElement.fire,-5);
     console.log("MOROCC_RING_OK");
   }
-  assert.equal(q.baseGear.length,63);
-  assert.equal(Object.keys(expected).length,63);
+  assert.equal(q.baseGear.length,68);
+  assert.equal(Object.keys(expected).length,68);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
@@ -202,7 +208,9 @@ export function verifyCapsuleGear(q){
     const def=q.Ae[id];
     assert.equal(def.cardSlots,sockets,String(id));
     const c=make();
-    assert.equal(q.Ao(c,def),id!==22222,"knight restrictions "+id);
+    const restricted={480830:"ninja",480944:"star_gladiator",460118:"super_novice"}[id];
+    assert.equal(q.Ao(c,def),!restricted&&id!==22222,"knight restrictions "+id);
+    if(restricted){c.job=restricted;assert.ok(q.Ao(c,def),id+" class access")}
     const canRefine=["shoes","head_top","garment","armor","shield"].includes(def.slot);
     wear(c,id,canRefine?12:0,Array(sockets).fill(null));
     const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
@@ -588,7 +596,7 @@ export function verifyPrizeCombat(q,app,events,map){
   try{
     const frontier=frontierGear.filter(t=>t.upper);
     for(const {id,name,gradable,upper,jobs,hat} of [...q.baseGear,...ltGear,...frontier]){
-      const job=upper?jobs[0]:id===22222?"monk":"knight";
+      const job=upper?jobs[0]:({480830:"ninja",480944:"star_gladiator",460118:"super_novice",460119:"super_novice",22222:"monk"}[id]??"knight");
       const c=q.survivorPreviewCharacter(job);
       Object.assign(c,{level:250,stats:{str:120,agi:120,vit:120,int:120,dex:120,luk:120},inventory:[],equipped:{}});
       const wear=(itemId,cards=[])=>{
@@ -598,7 +606,7 @@ export function verifyPrizeCombat(q,app,events,map){
         c.equipped[slot.id]=uid;
       };
       if(upper==="cardinal")c.roSkills={...c.roSkills,ro_ab_adoramus:10};
-      if(upper||id===22222)Object.assign(c,{level:275,upperJob:upper??"sura",advanced:true,jobLevel:60,priorJobLevel:70,rebirths:1,rebirthJob:job});
+      if(upper||id===22222)Object.assign(c,{level:275,upperJob:upper??({ninja:"shinkiro",star_gladiator:"sky_emperor",super_novice:"hyper_novice"}[job]??"sura"),advanced:true,jobLevel:60,priorJobLevel:70,rebirths:1,rebirthJob:job});
       if(upper)assert.ok(!q.Ao({...c,upperJob:null},q.Ae[id]));
       assert.ok(q.Ao(c,q.Ae[id]),name);
       if(!hat&&!frontier.find(w=>w.id===id)?.dimension)wear(upper?frontier.find(w=>w.hat===id).id:id===22222?1501:1102);

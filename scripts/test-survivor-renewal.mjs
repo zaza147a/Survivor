@@ -83,17 +83,17 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1714);assert.equal(new Set(rows.map(x=>x.id)).size,817);
+ assert.equal(rows.length,1753);assert.equal(new Set(rows.map(x=>x.id)).size,854);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5474);
+ assert.equal(drops,5492);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
- assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,120);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,122);
 });
 test("CH2 reduces regular hits by 99% and MVP hits by 99.9% without changing other maps",()=>{
  const {maps,monsters}=load("./survivor-ch2.json");
@@ -185,8 +185,8 @@ test("Canyon, sanctuary and pit map weights and shared card drops follow the two
 });
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
- assert.equal(bosses.length,120);
- assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442]);
+ assert.equal(bosses.length,122);
+ assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442,22394,22438]);
  assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
  const bug=bosses.find(b=>b.id===1086);
  assert.equal(bug.card,4128);
@@ -336,7 +336,7 @@ test("northern rise sprites have all directions and valid frame references",()=>
 });
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,798);
+ assert.equal(Object.keys(mapping).length,835);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

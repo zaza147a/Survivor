@@ -837,6 +837,17 @@ test('Quagmire automatic targeting avoids occupied areas, blocked paths and fiel
  }
 });
 
+test("大天使 LT 弓身彈影需持有 A 階盾且突破極限生效",()=>{
+ const ctx={capsuleProcs:{angelRelocation:true}},player={x:10,y:20,facingX:0,facingY:1};
+ const game={state:"playing",time:1,player,weapons:[],loadout:{},stats:{ext:{renewalLoadout:ctx}},survivorRenewalBuffs:new Map(),
+  walk:{resolveSwept:(_x,_y,x,y)=>[x,y]}};
+ assert.equal(abilities.survivorManualRelocation(game),false);
+ game.survivorRenewalBuffs.set("ro_hn_breakinglimit",{until:Infinity});
+ assert.equal(abilities.survivorManualRelocation(game),true);
+ ctx.capsuleProcs.angelRelocation=false;
+ assert.equal(abilities.survivorManualRelocation(game),false);
+});
+
 test("manual relocation follows facing and respects walkability and active casting",()=>{
  const player={x:10,y:20,facingX:0,facingY:1};
  const game={state:"playing",time:0,player,weapons:[],loadout:{survivorRelocation:true},

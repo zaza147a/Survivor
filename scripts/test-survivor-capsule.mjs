@@ -493,6 +493,10 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
       const actual=path.split(".").reduce((row,k)=>row?.[k],fx)??0;
       assert.equal(actual,expected,id+" +"+rank+" "+path);
     };
+    check(480830,"extra.atk",15*half);
+    check(480944,"extra.atk",15*half+(rank>=9?70:0));
+    check(460118,"extra.atk",10*half+(rank>=9?30:0));
+    check(460112,"extra.matk",10*half+(rank>=9?30:0));
     check(480341,"extra.atk",10*half);
     check(480341,"affinity.damageSize.medium",rank>=11?20:0);
     check(480737,"rates.hitDamage",4*third);
@@ -656,7 +660,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,42);
+  assert.equal(ltGear.length,44);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -720,6 +724,8 @@ test("Votum and Argutus require the correct ring, grade and card",()=>{
 // no trait points or set partners, non-refinable headgear/accessories at +0.
 test("every LT has a numerical TW checkpoint, including non-gradable accessories",()=>{
   const checkpoints={
+    460113:"extra.matk=140 special.smatk=7",
+    460119:"extra.atk=140 affinity.damageSize.all=8",
     470183:"extra.atk=130 special.patk=7 extra.hpRate=25 rates.criticalDamage=35",
     470182:"extra.skills.SR_RIDEINLIGHTNING=80 extra.fixed=500 special.smatk=2",
     470199:"extra.fixed=1000 extra.delay=10 rates.rangedResistance=10",
@@ -1330,11 +1336,11 @@ test("兩頂耶斯卡夫冠冕、武器精煉與 A 階超過 +10 套卡、權能
 import depthItems from "./survivor-depth-gear.json" with {type:"json"};
 import depthRaids from "./survivor-raids.json" with {type:"json"};
 import depthMobs from "./survivor-renewal-monsters.json" with {type:"json"};
-test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
+test("深層深淵單抽與黯淡冰晶固定千分之一單抽",()=>{
  for(let i=22252;i<=22261;i++){
   const m=depthMobs.monsters[i];
-  assert.deepEqual(m.DepthWeapons,depthItems.filter(t=>t.series==="depth").map(t=>t.id));
-  assert.equal(m.DepthWeapons.length,28);
+  assert.deepEqual([...m.DepthWeapons].sort(),depthItems.filter(t=>t.series==="depth").map(t=>t.id).sort());
+  assert.equal(m.DepthWeapons.length,30);
   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
   for(const [j,id] of m.DepthWeapons.entries()){
    let n=0;
@@ -1346,27 +1352,24 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
   assert.deepEqual(pool,depthItems.filter(x=>x.series==="glacier"&&!!x.subtype===(id===21531)).map(t=>t.id));
   assert.equal(pool.length,id===21531?21:6);
   for(const bonus of [0,2]){
-   let n=0;
-   const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3,rng:()=>n++%2?.2:.199999};
-   assert.deepEqual(rollRenewalDrops(m,{},opts).equipment,pool.filter((_,j)=>j%2===0));
+   const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3};
+   assert.deepEqual(rollRenewalDrops(m,{},{...opts,rng:()=>.001}).equipment,[]);
+   for(const [index,item] of pool.entries()){
+    let n=0;
+    assert.deepEqual(rollRenewalDrops(m,{},{...opts,rng:()=>n++?(index+.5)/pool.length:.000999}).equipment,[item]);
+   }
   }
  }
 });
-test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
+test("特殊裝備分類獨立於轉蛋資格，時隙雙刃不附詞條",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black","radiance","curse","strategy"].includes(t.series));
-  const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
-  if(t.from||t.series==="black"||(!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
-  const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
-  if(t.series==="gap"){
-    for(const bad of [[],["str","str","luk"],["str","vit","pow"],["int","dex"]])
-      assert.throws(()=>draw({...selections,[t.id]:bad}),/不同的素質/);
-    if(t.id===510165)assert.throws(()=>draw({510165:selections[510165]}));
-  }
-  const next=draw(selections);
+  assert.ok(isCapsuleEquipment(t.id),t.name);
+  const draw=()=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99).wallet;
+  if(t.from||!["gap","ring","rune","yorscalp","morocc","radiance","sky","curse","strategy"].includes(t.series)||t.id===510166){assert.throws(draw);continue}
+  const next=draw();
   if(t.series==="gap")for(const part of next.inventory){
-    assert.equal(part.quality,4);assert.equal(part.safe,true);
-    assert.deepEqual(part.affixes,selections[part.itemId].map(stat=>({stat,value:5})));
+    assert.ok(!part.quality);assert.equal(part.safe,true);
+    assert.deepEqual(part.affixes??[],[]);
   }
   assert.deepEqual(next.inventory.map(w=>w.itemId),t.id===510165?[510165,510166]:[t.id]);
   assert.equal(next.mvpCapsules,299);assert.equal(next.capsuleState.misses,0);
@@ -1729,8 +1732,8 @@ test("耶斯卡夫同款卡片逐張計武器精煉，頭冠套裝只生效一�
 
 import {purchaseVtCard,vtCardIds} from "./survivor-sealed.mjs";
 test("VT shop charges exactly 200M once per card, rejects invalid requests",()=>{
- assert.deepEqual(vtCardIds,[300916,300931,300932,300930,300915]);
- let w={zeny:1e9,cards:{300915:2},capsuleState:{shards:81}};
+ assert.deepEqual(vtCardIds,[300916,300931,300932,300930,300915,300933]);
+ let w={zeny:1.2e9,cards:{300915:2},capsuleState:{shards:81}};
  assert.throws(()=>purchaseVtCard(w,4001));
  for(const id of vtCardIds){
    const next=purchaseVtCard(w,id);
@@ -1973,4 +1976,24 @@ test("進階武器 A 階冷卻與 +12 冷卻分開套用，B 階不觸發",()=>{
     assert.deepEqual(effects(11,"A").cooldowns??{},gradeOnly,String(itemId));
     assert.deepEqual(effects(12,"A").cooldowns??{},{...gradeOnly,...plus12},String(itemId));
   }
+});
+
+test("天空套裝獨立判定精煉、品級及前置技能",()=>{
+ const fx=(id,r=12,grade="A",ranks={})=>{
+  const w=depthItems.find(x=>x.id===id);
+  return capsuleGearEffects({capsuleRanks:ranks},[{slot:"head_top",inst:{itemId:w.crown,refine:r,equipmentGrade:grade,cards:[]}},{slot:"weapon",inst:{itemId:id,refine:12,equipmentGrade:"A",cards:[]}}],{}).extra;
+ };
+ assert.equal(fx(530076,7).cooldowns.IG_CROSS_RAIN,-1000);
+ assert.equal(fx(530076,12,"B").cooldowns?.IG_CROSS_RAIN,undefined);
+ for(const [id,key,n] of [[510199,"ABC_DEFT_STAB",10],[28145,"MT_POWERFUL_SWING",5],[700125,"WH_HAWKRUSH",5],[550190,"CD_FRAMEN",5],[560086,"SR_TIGERCANNON",10],[540122,"SKE_SKY_MOON",5],[540125,"EM_TERRA_DRIVE",5],[650062,"SS_REIKETSUHOU",10],[830047,"NW_MIDNIGHT_FALLEN",5]]){
+  const ranks={["ro_"+key.toLowerCase()]:n};
+  assert.equal(fx(id,12,"A",ranks).procs.sky,id);
+  for(const v of [fx(id),fx(id,11,"A",ranks),fx(id,12,"B",ranks)])assert.equal(v.procs?.sky,undefined);
+ }
+ assert.equal(fx(500134).skills.WL_CHAINLIGHTNING,48);
+ for(const [id,k,n,target,ms] of [[610093,"SHC_SAVAGE_IMPACT",10],[550194,"AG_ASTRAL_STRIKE",10,"AG_SOUL_VC_STRIKE"],[500136,"BO_MAYHEMIC_THORNS",5],[570093,"TR_ROSEBLOSSOM",5,null,-150],[580093,"TR_ROSEBLOSSOM",5,null,-150],[630066,"DK_DRAGONIC_AURA",10,"DK_DRAGONIC_BREATH",-150]]){
+  const ranks={["ro_"+k.toLowerCase()]:n};
+  assert.equal(fx(id,12,"A",ranks).cooldowns[target||k],ms??-200);
+  assert.equal(fx(id,11,"A",ranks).cooldowns?.[target||k],undefined);
+ }
 });

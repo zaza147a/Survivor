@@ -347,5 +347,11 @@
   "rgs_dun1": [
     "ch2_feeos",
     "ch2_antirrhinum2"
+  ],
+  "nif_fild03": [
+    "nightmare_piamette"
+  ],
+  "cmd_bhole": [
+    "peska"
   ]
 }

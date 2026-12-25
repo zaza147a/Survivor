@@ -603,12 +603,20 @@ function survivorSetRenewalBuff(game, id, seconds, apply) {
   game.survivorRenewalBuffs ??= new Map();
   const entry = {until: game.time + seconds, refreshAt:game.time+seconds*.9, apply};
   game.survivorRenewalBuffs.set(id, entry);
+  if(id==="ro_hn_breakinglimit"&&typeof document!=="undefined"){
+    const button=document.getElementById("solo-relocation");
+    if(button&&survivorHasRelocation(game))button.hidden=false;
+  }
   game.addBuff("ro_" + id, 1, seconds, id);
   game.recomputeStats();
   if (seconds === Infinity) return;
   game.schedule(seconds, () => {
     if (game.survivorRenewalBuffs.get(id) !== entry) return;
     game.survivorRenewalBuffs.delete(id);
+    if(id==="ro_hn_breakinglimit"&&typeof document!=="undefined"){
+      const button=document.getElementById("solo-relocation");
+      if(button)button.hidden=!survivorHasRelocation(game);
+    }
     game.recomputeStats();
   });
 }
@@ -3255,6 +3263,10 @@ function survivorGrandCross(game, weapon, skill, rank) {
   const numbers=new WeakMap();
   const {x, y} = game.player;
   if (game.player.dead || !survivorGrandCrossTargets(game, x, y).length) return false;
+  if(game.stats.ext?.renewalLoadout?.capsuleProcs?.odinShield){
+    (game.capsuleUntil??={}).odinShield=game.time+30;
+    game.recomputeStats();
+  }
   game.hp -= Math.floor(game.hp * .2);
   game.survivorGrandCrossUntil = game.time + skill.duration / 1000;
   const mod = weapon.mod(game);
@@ -4699,6 +4711,7 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
       if(id===27219)grants.DC_FORTUNEKISS=Math.max(grants.DC_FORTUNEKISS??0,high?7:5);
     }
   }
+  if(equipped.some(({inst})=>[460118,460119].includes(inst.itemId)&&inst.refine>=12))grants.SR_TIGERCANNON=10;
   if(equipped.some(({inst})=>inst.itemId===480968&&inst.equipmentGrade==="A")&&
      inheritedSkills(character,survivorHighTree(character)).ro_hn_selfstudy_tatics>=10)
     grants.IQ_OLEUM_SANCTUM=Math.max(5,grants.IQ_OLEUM_SANCTUM??0);
@@ -4969,9 +4982,14 @@ function survivorRelocationLearned(character){
   return !!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_mo_bodyrelocation??0)>0;
 }
 
+function survivorHasRelocation(game){
+  return !!(game.loadout?.survivorRelocation||
+    (game.stats?.ext?.renewalLoadout?.capsuleProcs?.angelRelocation&&
+     game.survivorRenewalBuffs?.get("ro_hn_breakinglimit")?.until>game.time));
+}
 function survivorManualRelocation(game){
   if(survivorBerserkBlocks(game))return false;
-  if(game?.state!=="playing"||!game.loadout?.survivorRelocation||!game.walk||
+  if(game?.state!=="playing"||!survivorHasRelocation(game)||!game.walk||
      game.player.dead||game.weapons.some(weapon=>weapon.casting)||
      survivorBladeStopActive(game)||survivorSteelBodyActive(game)||renewalPlayerStatusBlocks(game,"move"))return false;
   const {x,y,facingX,facingY}=game.player;

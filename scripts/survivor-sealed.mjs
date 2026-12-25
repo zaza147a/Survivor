@@ -214,7 +214,7 @@ export function recyclerDraw(w,pools,entries=null,rng=Math.random,target=null){
   cards[id]=sealedCount(sealedCount(cards[id]??0)+1);
   return {prize:{id,active:true,jackpot,pity},wallet:{...w,cards,capsuleState:state}};
 }
-export const vtCardIds=[300916,300931,300932,300930,300915];
+export const vtCardIds=[300916,300931,300932,300930,300915,300933];
 export const vtCardPrice=200000000;
 export function purchaseVtCard(w,id){
  if(!vtCardIds.includes(id))throw Error("沒有這張商品卡");
@@ -355,7 +355,7 @@ function sealedTown(){
   const store=el("[data-vt]"),price=vtCardPrice.toLocaleString("en-US")+" Zeny";
   store.replaceChildren();
   el("[data-count]").textContent="持有 "+(w.zeny??0).toLocaleString("en-US")+" Zeny · 代幣 "+(w.zenyTokens??0)+" 枚（不足時自動兌換）";
-  el("[data-rule]").textContent="VT 朝聖祭 · 頭具卡片 · 每張 "+price;
+  el("[data-rule]").textContent="聯動卡片 · 頭具與鞋子 · 每張 "+price;
   for(const id of vtCardIds){
    const line=tile({id,active:true},w),copy=line.lastElementChild;
    const controls=document.createElement("footer"),buy=document.createElement("button");

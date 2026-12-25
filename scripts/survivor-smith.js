@@ -217,7 +217,9 @@ function smithUpgradeDetail(){
    try{
      const current=Pt(),source=current.inventory.find(x=>x.uid===uid);
      if(!source||(!mining&&!Lo(t,source))||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
-     capsuleSave(capsuleUpgrade(current,uid,Zm(),grading?"grade":plan.frontier?target:plan.design));
+     const upgraded=capsuleUpgrade(current,uid,Zm(),grading?"grade":plan.frontier?target:plan.design);
+     if(!grading&&!svDetach(upgraded,new Set([uid]),msg=>confirm(msg)))return;
+     capsuleSave(upgraded);
      const saved=Pt().inventory.find(x=>x.uid===uid);
      if(saved?.itemId!==target||(grading&&saved.equipmentGrade!==plan.grade))throw Error("請確認裝備儲存狀態");
      n='<div role="status" class="ref-result ok">'+title+'成功 · '+Ns(change)+'</div>';

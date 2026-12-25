@@ -10,7 +10,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -64,7 +64,7 @@ function monster(id){
   }
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   const pool=m.MineWeapons??m.FrontierWeapons??m.DepthWeapons??[];
-  for(const key of m.GlacierGear??[])row.drops.push({type:"gear",key,rate:2000});
+  for(const key of m.GlacierGear??[])row.drops.push({type:"gear",key,rate:10/m.GlacierGear.length});
   for(const key of pool)row.drops.push({type:"gear",key,rate:50/pool.length});
   if(m.MinePlans)row.plans=m.MinePlans.map(id=>q.survivorRaidMaterials[id]);
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
@@ -93,7 +93,7 @@ for(const {record:{Id:id}} of JSON.parse(readFileSync(new URL("./survivor-sealed
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
 for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance","curse","strategy"].includes(w.series)),frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc","radiance","sky","curse","strategy"].includes(w.series)),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];
@@ -299,7 +299,27 @@ for(const [id,p] of Object.entries(q.petBook)){
   pets[id]={name:p.name,kind,limited:!!p.limited,cost,path,effects,
     next:q.petRecipes.filter(k=>q.petBook[k].parent===id),image,width,height,frame};
 }
-const data={pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const runItems={};
+for(const [key,item] of Object.entries(q.Rs)){
+ const slot={potion:"藥水",elixir:"靈藥",blessing:"祝福",dish:"料理",deity:"神器"}[item.slot]??"其他";
+ const icon=manifest.items[item.icon]?.icon;
+ const desc=item.range.map(v=>q.d(item.text(v)));
+ const note=key==="p_cd"||key==="b_cd"?"寶箱攻速合計上限 50%，共通延遲最多減少 100%。":key==="g_avarice"||key==="b_plenty"?"Zeny 加成無上限。":"";
+ runItems[key]={name:q.d(item.name),slot,image:icon?"assets/"+icon:null,desc,note};
+}
+const tablets={};
+for(const set of q.tabletBook.sets){
+ const costs=rows=>rows.map(([name,count])=>{
+  const item=q.tabletBook.items[name];
+  return {name,count,card:item.card,source:item.card?"卡冊":Object.values(item.sources).join("、")+" · 5%"};
+ });
+ const fragments=set.keys.map(name=>({name,rows:costs(q.tabletBook.frag[name])}));
+ const activation=costs(set.cost);
+ const chance=Array.from({length:15},(_,level)=>q.tabletChance(set,{level}));
+ tablets[set.id]={name:set.name,slot:set.chapter,fragments,activation,chance,
+  desc:[set.desc,...set.keys,...[...activation,...fragments.flatMap(x=>x.rows)].map(x=>x.name+" "+x.source)]};
+}
+const data={runItems,tablets,pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),

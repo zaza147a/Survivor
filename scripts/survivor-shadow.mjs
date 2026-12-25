@@ -145,7 +145,7 @@ export function shadowStock(w,c){
   }
   for(const item of Object.values(w.capsuleState?.shadowItems??{}))
     if(item.owner===c.id&&!active.has(item.uid))list.push({...item,count:1});
-  return list;
+  return list.sort((a,b)=>a.id-b.id||b.r-a.r);
 }
 export function shadowMove(w,{id,r},delta){
   if(!shadowBook[id]||!Number.isInteger(r)||r<0||r>10)throw Error("影子裝備資料異常");
@@ -182,7 +182,7 @@ export function shadowChange(w,c,slot,item){
       gear[slot]=uid;
     }
   }else delete gear[slot];
-  if(old&&items[old]&&!items[old].lines&&!Object.values(routes).some(row=>row[slot]===old)){
+  if(old&&items[old]&&!items[old].lines&&!Object.values(state.gearSets??{}).some(list=>list.some(p=>Object.values(p.shadow).some(g=>g.uid===old)))&&!Object.values(routes).some(row=>row[slot]===old)){
     shadowMove(w,items[old],1);delete items[old];
   }
 }
@@ -429,6 +429,7 @@ function shadowMaterialName(id){
   return key?capsuleBalls[key][0]+"號碼球":capsuleMaterials[id]??survivorRaidMaterials[id];
 }
 function shadowMaterialIcon(id){
+  if(typeof tabletNotes!=="undefined"&&tabletNotes[id])return '<img alt="" src="assets/shadow/980099.png">';
   if(shadowBallView[id])return capsuleBall(shadowBallView[id]).outerHTML;
   if(capsuleMaterials[id])return capsuleIcon(id).outerHTML;
   const name=survivorRaidMaterials[id];
@@ -439,7 +440,7 @@ function shadowMaterialDetail(box,id,count){
   if(!name)return false;
   const info={980099:"深層・黑炎王座通關取得。黑炎防具與黑龍戒指每次附魔消耗 1 個。",23436:"忽克連 → 影子精煉。每把必定 +1，最高 +10。",23926:"忽克連 → 影子精煉。每把直升 +9，限 +8 以下。",1001253:"影子專屬地圖掉落。至忽克連 → 影子附魔，指定詞條。",1001256:"忽克連 → LT 改造。每次消耗 1 顆。"};
   const key=shadowBallView[id];
-  const note=key?"MVP 轉蛋機 → 材料與兌換。每顆可換 "+Object.values(shadowBook).filter(o=>o.ball===key).map(o=>o.name).join(" 或 "):info[id]??(name.startsWith("增幅設計圖")?"忽克連 → 礦山改造，選擇對應武器。":"副本材料");
+  const note=key?"MVP 轉蛋機 → 材料與兌換。每顆可換 "+Object.values(shadowBook).filter(o=>o.ball===key).map(o=>o.name).join(" 或 "):info[id]??(typeof tabletNotes!=="undefined"?tabletNotes[id]:null)??(name.startsWith("增幅設計圖")?"忽克連 → 礦山改造，選擇對應武器。":"副本材料");
   box.innerHTML='<div class="box-title">材料詳情</div><div class="eq-item">'+shadowMaterialIcon(id)+'<div class="eq-info"><b>'+name+'</b> × '+count.toLocaleString()+'<p>'+note+'</p></div></div>';
   return true;
 }

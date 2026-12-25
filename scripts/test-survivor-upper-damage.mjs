@@ -19,8 +19,63 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+// Korean live server. Per-rank base percentages before mastery, traits and Base Lv.
+// kROM skill IDs in kro-285-audit.csv, official notices 8211 and 8366.
+const koreanBase={
+ DK_HACKANDSLASHER:[1500,2500,3500,4500,5500,6500,7500,8500,9500,10500],
+ DK_DRAGONIC_BREATH:[650,1050,1450,1850,2250,2650,3050,3450,3850,4250],
+ DK_MADNESS_CRUSHER:[6100,10450,14800,19150,23500],
+ DK_DRAGONIC_PIERCE:[1630,2360,3090,3820,4550],
+ IG_OVERSLASH:[260,520,780,1040,1300,1560,1820,2080,2340,2600],
+ IG_IMPERIAL_PRESSURE:[6400,9050,11700,14350,17000],
+ SHC_SAVAGE_IMPACT:[130,260,390,520,650,780,910,1040,1170,1300],
+ SHC_SHADOW_STAB:[650,1300,1950,2600,3250],
+ SHC_IMPACT_CRATER:[200,400,600,800,1000],
+ ABC_ABYSS_SQUARE:[900,1800,2700,3600,4500],
+ ABC_FRENZY_SHOT:[1175,2000,2825,3650,4475,5300,6125,6950,7775,8600],
+ ABC_CHASING_SHOT:[2600,3450,4300,5150,6000],
+ SKE_NOON_BLAST:[3300,4850,6400,7950,9500],
+ SKE_MIDNIGHT_KICK:[2550,4250,5950,7650,9350],
+ SKE_SKY_SUN:[1900,3550,5200,6850,8500],
+ SKE_SKY_MOON:[1750,2250,2750,3250,3750],
+ BO_MAYHEMIC_THORNS:[540,880,1220,1560,1900,2240,2580,2920,3260,3600],
+ BO_DUST_EXPLOSION:[1120,1740,2360,2980,3600],
+ IQ_MASSIVE_F_BLASTER:[2500,5000,7500,10000,12500,15000,17500,20000,22500,25000],
+ IQ_SECOND_JUDGEMENT:[2500,3000,3500,4000,4500],
+ IQ_THIRD_CONSECRATION:[1250,2500,3750,5000,6250],
+ AG_DESTRUCTIVE_HURRICANE:[3850,7100,10350,13600,16850],
+ AG_SOUL_VC_STRIKE:[380,710,1040,1370,1700],
+ AG_CRYSTAL_IMPACT:[1800,3200,4600,6000,7400],
+ AG_ASTRAL_STRIKE:[3300,5900,8500,11100,13700,16300,18900,21500,24100,26700],
+ HN_SHIELD_CHAIN_RUSH:[1900,3200,4500,5800,7100,8400,9700,11000,12300,13600],
+ HN_METEOR_STORM_BUSTER:[900,1500,2100,2700,3300,3900,4500,5100,5700,6300],
+ HN_MEGA_SONIC_BLOW:[1725,2550,3375,4200,5025,5850,6675,7500,8325,9150],
+ SS_KUNAIKAITEN:[2350,3700,5050,6400,7750],
+ SS_KUNAIKUSSETSU:[750,1200,1650,2100,2550,3000,3450,3900,4350,4800],
+ SS_HITOUAKUMU:[22500],
+ SS_KAGEAKUMU:[22500],
+ SS_ANKOKURYUUAKUMU:[17500],
+ CD_ARBITRIUM:[1200,2400,3600,4800,6000,7200,8400,9600,10800,12000],
+ CD_EFFLIGO:[1800,3600,5400,7200,9000,10800,12600,14400,16200,18000],
+ CD_PETITIO:[1375,2750,4125,5500,6875,8250,9625,11000,12375,13750],
+ CD_FRAMEN:[1550,3100,4650,6200,7750],
+ EM_DIAMOND_STORM:[3600,6600,9600,12600,15600],
+ EM_TERRA_DRIVE:[3600,6600,9600,12600,15600],
+ EM_PSYCHIC_STREAM:[5600,9450,13300,17150,21000],
+ MT_RUSH_STRIKE:[4400,8150,11900,15650,19400],
+ MT_POWERFUL_SWING:[1180,2060,2940,3820,4700],
+ NW_THE_VIGILANTE_AT_NIGHT:[350,700,1050,1400,1750],
+ NW_WILD_FIRE:[5050,8600,12150,15700,19250],
+ NW_WILD_SHOT:[1080,1310,1540,1770,2000],
+ NW_MIDNIGHT_FALLEN:[3350,4200,5050,5900,6750],
+};
+for(const [key,values] of Object.entries(koreanBase)){
+ const [base,step]=upperAttack[key]??upperFuture285[key];
+ assert.equal(values.length,rows[key].max,key);
+ assert.deepEqual(values.map((_,i)=>base+step*(i+1)),values,key);
+}
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -58,7 +113,7 @@ for(const [key,status] of [
  g.survivorRenewalBuffs.delete(id);
  assert.deepEqual(profile(),base,key);
 }
-// TW client normal coefficient is 50 + 350 per learned rank.
+// kROM 6001 normal coefficient is 250 + 400 per learned rank.
 // The aura entry scales the HP and SP contributions by the learned rank.
 for(const aura of [false,true]){
  const key="DK_DRAGONIC_BREATH",g=setup(key,aura);
@@ -68,8 +123,23 @@ for(const aura of [false,true]){
    const p=upperProfile(g,rows[key],r);
    assert.equal(p.hits,-2);
    assert.equal(p.ranged,true);
-   assert.ok(Math.abs(p.ratio*100-(aura?2625+(2625+.035*9987*2.5)*r:29365-875*(10-r)))<1e-8);
+   assert.ok(Math.abs(p.ratio*100-(aura?(950+(400+350+.0175*9987)*r)*2.5:(950+(400+250+.0125*9987)*r)*2.5))<1e-8);
  }
+}
+// kROM level tables (Divine Pride). Same fixture stats and hit counts as above.
+const korean={
+ DK_HACKANDSLASHER:[885,1000],DK_MADNESS_CRUSHER:[2780,4350],DK_DRAGONIC_PIERCE:[1285,730],"DK_DRAGONIC_PIERCE(ex)":[1650,780],
+ SHC_SAVAGE_IMPACT:[275,130],"SHC_SAVAGE_IMPACT(ex)":[385,160],SHC_IMPACT_CRATER:[165,200],SHC_SHADOW_STAB:[275,650],"SHC_SHADOW_STAB(ex)":[275,650],
+ IG_OVERSLASH:[385,860],IG_IMPERIAL_PRESSURE:[4537,2650],
+ ABC_ABYSS_SQUARE:[205,1400],"ABC_ABYSS_SQUARE(ex)":[205,1400],"ABC_CHAIN_REACTION_SHOT(2)":[1505,2650],
+ ABC_FRENZY_SHOT:[905,825],ABC_CHASING_SHOT:[1935,850],"ABC_CHASING_SHOT(ex)":[2370,850],
+ SKE_MIDNIGHT_KICK:[1125,1750],"SKE_MIDNIGHT_KICK(ex)":[2075,2050],
+ SKE_NOON_BLAST:[2025,1600],"SKE_NOON_BLAST(ex)":[2025,1600],SKE_SKY_SUN:[525,1720],SKE_SKY_MOON:[1635,590]
+};
+for(const [id,[,values]] of Object.entries(expected)){
+ if(korean[id]){const [base,step]=korean[id];expected[id][1]=values.map((_,i)=>(base+step*(i+1))*2.37)}
+ if(id==="DK_DRAGONIC_BREATH")expected[id][1]=values.map((_,i)=>(635+(400+.00625*23457+.0125*1028)*(i+1))*2.37);
+ if(id==="DK_DRAGONIC_BREATH(ex)")expected[id][1]=values.map((_,i)=>(635+(400+.00875*23457+.0175*1028)*(i+1))*2.37);
 }
 const failures=[];
 let total=0;
@@ -98,7 +168,7 @@ assert.equal(failures.length,0);
 {
  const g=setup("BO_RESEARCHREPORT",false);
  g.survivorRenewalBuffs.set("ro_bo_researchreport",{until:2});
- for(const [key,percent] of [["BO_EXPLOSIVE_POWDER",4800],["BO_MAYHEMIC_THORNS",2400],["BO_DUST_EXPLOSION",4505]]){
+ for(const [key,percent] of [["BO_EXPLOSIVE_POWDER",4800],["BO_MAYHEMIC_THORNS",2650],["BO_DUST_EXPLOSION",4755]]){
    assert.equal(upperProfile(g,rows[key],5).ratio,percent*237/10000,key);
  }
  for(const race of ["Plant","Formless","Demon"])for(const element of ["WATER","WIND","FIRE","GROUND"]){
@@ -122,8 +192,8 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
  AB_JUDEX:r=>lv(300+70*r),AB_ADORAMUS:r=>lv(300+250*r),
- CD_ARBITRIUM:r=>lv(1100*r+287),CD_FRAMEN:r=>lv(1350*r+123),CD_DIVINUS_FLOS:r=>lv(4000*r+1110),
- CD_PNEUMATICUS_PROCELLA:r=>lv(590+2100*r),CD_EFFLIGO:r=>lv(1650*r+465),CD_PETITIO:r=>lv(1550*r+275),
+ CD_ARBITRIUM:r=>lv(1200*r+637),CD_FRAMEN:r=>lv(1600*r+123),CD_DIVINUS_FLOS:r=>lv(4000*r+1110),
+ CD_PNEUMATICUS_PROCELLA:r=>lv(590+2100*r),CD_EFFLIGO:r=>lv(1800*r+465),CD_PETITIO:r=>lv(1875*r+275),
  CD_PUNITIO:r=>lv(1625+550*r),CD_LEX_EXPIATRIX:r=>lv(2205+1000*r),
  // kRO 285 draft, 237 Base, 55 POW, 37 CON and maxed prerequisites.
  DK_SERVANT_W_CLEAVE:r=>lv(575+750*r),IG_SHIELD_SLAM:r=>lv(4275+4000*r),
@@ -138,16 +208,16 @@ const formulas={
  WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(609+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
  TR_SOUNDBLEND:r=>(120*r+205)*2.37,TR_ROSEBLOSSOM:r=>(200+2000*r+37*15)*2.37,TR_RHYTHMSHOOTING:r=>(550+950*r+37*25)*2.37,
  TR_METALIC_FURY:r=>(3850*r+41*7.5)*2.37,TR_RHYTHMICAL_WAVE:r=>(250+3650*r+820)*2.37,
- HN_DOUBLEBOWLINGBASH:r=>(360+430*r)*2.37,HN_MEGA_SONIC_BLOW:r=>(1120+800*r)*2.37,
- HN_SHIELD_CHAIN_RUSH:r=>(1015+1080*r)*2.37,HN_SPIRAL_PIERCE_MAX:r=>(1165+1530*r)*2.37,
- HN_METEOR_STORM_BUSTER:r=>(423+370*r)*2.37,HN_JUPITEL_THUNDER_STORM:r=>(1830*r+123)*2.37,
+ HN_DOUBLEBOWLINGBASH:r=>(360+430*r)*2.37,HN_MEGA_SONIC_BLOW:r=>(1120+875*r)*2.37,
+ HN_SHIELD_CHAIN_RUSH:r=>(765+1330*r)*2.37,HN_SPIRAL_PIERCE_MAX:r=>(1165+1530*r)*2.37,
+ HN_METEOR_STORM_BUSTER:r=>(423+650*r)*2.37,HN_JUPITEL_THUNDER_STORM:r=>(1830*r+123)*2.37,
  HN_JACK_FROST_NOVA:r=>(564+530*r)*2.37,HN_HELLS_DRIVE:r=>(1823+940*r)*2.37,
  HN_NAPALM_VULCAN_STRIKE:r=>(473+690*r)*2.37,HN_GROUND_GRAVITATION:r=>(3410+1540*r)*2.37,
- SS_SEKIENHOU:r=>(805+1800*r)*2.37,SS_REIKETSUHOU:r=>(655+1350*r)*2.37,SS_RAIDENPOU:r=>(805+1500*r)*2.37,
- SS_KINRYUUHOU:r=>(1005+1650*r)*2.37,SS_ANTENPOU:r=>(655+950*r)*2.37,SS_ANKOKURYUUAKUMU:()=>15910*2.37,
- SS_KUNAIWAIKYOKU:r=>(465+700*r)*2.37,SS_KUNAIKAITEN:r=>(1170+6050*r)*2.37,SS_KUNAIKUSSETSU:r=>(525+470*r)*2.37,
- SS_HITOUAKUMU:()=>18550*2.37,SS_FUUMASHOUAKU:r=>(1015+400*r)*2.37,SS_FUUMAKOUCHIKU:r=>(1175+2750*r)*2.37,
- SS_KAGEGARI:r=>(765+950*r)*2.37,SS_KAGENOMAI:r=>(970+1600*r)*2.37,SS_KAGEGISSEN:r=>(1775+2450*r)*2.37,SS_KAGEAKUMU:r=>(18000*r+550)*2.37,
+ SS_SEKIENHOU:r=>(805+1800*r)*2.37,SS_REIKETSUHOU:r=>(655+1350*r)*2.37,SS_RAIDENPOU:r=>(805+1800*r)*2.37,
+ SS_KINRYUUHOU:r=>(1005+1650*r)*2.37,SS_ANTENPOU:r=>(655+950*r)*2.37,SS_ANKOKURYUUAKUMU:()=>17910*2.37,
+ SS_KUNAIWAIKYOKU:r=>(465+700*r)*2.37,SS_KUNAIKAITEN:r=>(1220+2350*r)*2.37,SS_KUNAIKUSSETSU:r=>(575+500*r)*2.37,
+ SS_HITOUAKUMU:()=>23050*2.37,SS_FUUMASHOUAKU:r=>(1015+400*r)*2.37,SS_FUUMAKOUCHIKU:r=>(1175+2750*r)*2.37,
+ SS_KAGEGARI:r=>(765+950*r)*2.37,SS_KAGENOMAI:r=>(970+1600*r)*2.37,SS_KAGEGISSEN:r=>(1775+2450*r)*2.37,SS_KAGEAKUMU:r=>(22500*r+550)*2.37,
  WL_TETRAVORTEX:r=>800+400*r,
  WL_CRIMSONROCK:r=>(700+r*600)*237/100,
  WL_EARTHSTRAIN:r=>(1000+r*600)*237/100,
@@ -160,17 +230,17 @@ const formulas={
  AG_ALL_BLOOM:r=>(200+r*1200+41*5)*237/100,
  AG_RAIN_OF_CRYSTAL:r=>(180+r*760+41*5)*237/100,
  AG_FROZEN_SLASH:r=>(450+r*950+41*5)*237/100,
- AG_CRYSTAL_IMPACT:r=>(250+r*1300+41*5)*237/100,
+ AG_CRYSTAL_IMPACT:r=>(400+r*1400+41*10)*237/100,
  AG_TORNADO_STORM:r=>(100+r*760+41*5)*237/100,
  AG_STORM_CANNON:r=>(r*1550+41*5)*237/100,
- AG_DESTRUCTIVE_HURRICANE:r=>(600+r*2850+41*5)*237/100,
+ AG_DESTRUCTIVE_HURRICANE:r=>(600+r*3250+41*10)*237/100,
  AG_STRANTUM_TREMOR:r=>(100+r*730+41*5)*237/100,
  AG_ROCK_DOWN:r=>(r*1550+41*5)*237/100,
  AG_VIOLENT_QUAKE:r=>(200+r*1200+41*5)*237/100,
  AG_DEADLY_PROJECTION:r=>(r*2800+41*5)*237/100,
  AG_MYSTERY_ILLUSION:r=>(r*950+41*5)*237/100,
- AG_SOUL_VC_STRIKE:r=>(r*300+41*3)*237/100,
- AG_ASTRAL_STRIKE:r=>(300+r*1800+41*3)*237/100,
+ AG_SOUL_VC_STRIKE:r=>(50+r*330+41*3)*237/100,
+ AG_ASTRAL_STRIKE:r=>(700+r*2600+41*3)*237/100,
  WL_FROSTMISTY:r=>(200+100*r)*2.37,
  WL_DRAINLIFE:r=>(500+100*r+76)*2.37,
  AG_CRIMSON_ARROW:r=>(400*r+123)*2.37,
@@ -180,17 +250,17 @@ const formulas={
  SR_RAMPAGEBLASTER:r=>(350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,
  SR_WINDMILL:()=>lv(329),SR_GATEOFHELL:r=>500*r*2.37,SR_GENTLETOUCH_QUIET:r=>lv(100*r+92),
  SR_HOWLINGOFLION:r=>lv(500*r),SR_RIDEINLIGHTNING:r=>40*r*2.37,
- IQ_OLEUM_SANCTUM:r=>(775+2000*r)*2.37,IQ_MASSIVE_F_BLASTER:r=>(825+2300*r)*2.37,
+ IQ_OLEUM_SANCTUM:r=>(775+2000*r)*2.37,IQ_MASSIVE_F_BLASTER:r=>(825+2500*r)*2.37,
  IQ_EXPOSION_BLASTER:r=>(1000+2600*r)*2.37,IQ_FIRST_BRAND:r=>(275+1200*r)*2.37,
  IQ_SECOND_FLAME:r=>(695+2900*r)*2.37,IQ_SECOND_FAITH:r=>(375+2300*r)*2.37,
- IQ_SECOND_JUDGEMENT:r=>(535+2600*r)*2.37,IQ_THIRD_PUNISH:r=>(1000+1800*r)*2.37,
- IQ_THIRD_FLAME_BOMB:r=>(5241+650*r)*2.37,IQ_THIRD_CONSECRATION:r=>(550+700*r)*2.37,
+ IQ_SECOND_JUDGEMENT:r=>(2385+500*r)*2.37,IQ_THIRD_PUNISH:r=>(1000+1800*r)*2.37,
+ IQ_THIRD_FLAME_BOMB:r=>(5241+650*r)*2.37,IQ_THIRD_CONSECRATION:r=>(550+1250*r)*2.37,
  IQ_BLAZING_FLAME_BLAST:r=>(2275+3800*r)*2.37,
  // ROCalculator presets at STR 109, INT 76, POW 55 and Base 237.
  GN_CRAZYWEED:r=>(700+100*r)*2.37,GN_HELLS_PLANT:r=>(100*r+380)*2.37,
  GN_CART_TORNADO:r=>506+200*r,GN_CARTCANNON:r=>(350*r+152)*2.37,GN_SPORE_EXPLOSION:r=>(476+200*r)*2.37,
- BO_EXPLOSIVE_POWDER:r=>(885+650*r)*2.37,BO_MAYHEMIC_THORNS:r=>(585+300*r)*2.37,
- BO_MYSTERY_POWDER:r=>(1555+4000*r)*2.37,BO_DUST_EXPLOSION:r=>(505+600*r)*2.37,
+ BO_EXPLOSIVE_POWDER:r=>(885+650*r)*2.37,BO_MAYHEMIC_THORNS:r=>(585+340*r)*2.37,
+ BO_MYSTERY_POWDER:r=>(1555+4000*r)*2.37,BO_DUST_EXPLOSION:r=>(555+620*r)*2.37,
  ...Object.fromEntries(["FIRE","GROUND","WATER","WIND"].map(element=>["BO_ACIDIFIED_ZONE_"+element,r=>(400*r+330)*2.37])),
  RK_PHANTOMTHRUST:r=>lv(180+20*r,150),
  LG_PINPOINTATTACK:r=>lv(100*r+405,120),LG_RAGEBURST:()=>lv(3000+2346),
@@ -204,19 +274,19 @@ const formulas={
  WH_HAWKRUSH:r=>lv(floor((500*r+185)*1.5)),WH_HAWKBOOMERANG:r=>lv((600*r+370)*1.5),
  SHC_DANCING_KNIFE:r=>lv(200*r+275),
  SKE_RISING_SUN:r=>lv(775+650*r),SKE_RISING_MOON:r=>lv(975+500*r),
- SKE_TWINKLING_GALAXY:r=>lv(525+630*r),SKE_STAR_BURST:r=>lv(775+430*r),
+ SKE_TWINKLING_GALAXY:r=>lv(525+630*r),SKE_STAR_BURST:r=>lv(775+450*r),
  SKE_SUNSET_BLAST:r=>lv(1475+550*r),SKE_DAWN_BREAK:r=>lv(1025+900*r),SKE_STAR_CANNON:r=>lv(425+700*r)
 };
 for(const key of ["WH_DEEPBLINDTRAP","WH_SOLIDTRAP","WH_SWIFTTRAP","WH_FLAMETRAP"])formulas[key]=r=>2*lv(850*r+185);
 // TW calculator defaults and pinned Renewal expressions, without active statuses.
 for(const [key,[base,step]] of Object.entries({
  SO_PSYCHIC_WAVE:[228,70],SO_VARETYR_SPEAR:[902,38],SO_DIAMONDDUST:[652,76],SO_EARTHGRAVE:[652,76],SO_CLOUD_KILL:[228,40],SO_POISON_BUSTER:[1076,300],
- EM_DIAMOND_STORM:[705,2400],EM_TERRA_DRIVE:[705,2400],EM_LIGHTNING_LAND:[905,1100],EM_VENOM_SWAMP:[905,1100],EM_CONFLAGRATION:[905,1100],EM_ELEMENTAL_BUSTER:[960,2650],EM_PSYCHIC_STREAM:[1287,3500],
+ EM_DIAMOND_STORM:[805,3000],EM_TERRA_DRIVE:[805,3000],EM_LIGHTNING_LAND:[905,1100],EM_VENOM_SWAMP:[905,1100],EM_CONFLAGRATION:[905,1100],EM_ELEMENTAL_BUSTER:[960,2650],EM_PSYCHIC_STREAM:[2037,3850],
  NC_BOOSTKNUCKLE:[192,240],NC_VULCANARM:[92,230],NC_ARMSCANNON:[400,350],NC_AXETORNADO:[284,180],NC_AXEBOOMERANG:[280,40],NC_POWERSWING:[400,100],NC_PILEBUNKER:[409,100],
- MT_AXE_STOMP:[725,1150],MT_MIGHTY_SMASH:[465,240],MT_TRIPLE_LASER:[1310,1150],MT_SPARK_BLASTER:[985,1400],MT_RUSH_STRIKE:[55,3500],MT_POWERFUL_SWING:[355,850],MT_ENERGY_CANNONADE:[305,750],MT_RUSH_QUAKE:[550,3600],MT_A_MACHINE:[425,700],
+ MT_AXE_STOMP:[725,1150],MT_MIGHTY_SMASH:[465,240],MT_TRIPLE_LASER:[1310,1150],MT_SPARK_BLASTER:[985,1400],MT_RUSH_STRIKE:[705,3750],MT_POWERFUL_SWING:[355,880],MT_ENERGY_CANNONADE:[305,750],MT_RUSH_QUAKE:[550,3600],MT_A_MACHINE:[425,700],
  RL_R_TRIP:[500,200],RL_D_TAIL:[500,200],RL_FIREDANCE:[200,100],
  NW_BASIC_GRENADE:[2185,2100],NW_HASTY_FIRE_IN_THE_HOLE:[1885,1500],NW_GRENADES_DROPPING:[1035,850],NW_MISSION_BOMBARD:[6185,1800],
- NW_MAGAZINE_FOR_ONE:[374,800],NW_THE_VIGILANTE_AT_NIGHT:[111,800],NW_ONLY_ONE_BULLET:[1311,3400],NW_SPIRAL_SHOOTING:[1511,2800],NW_WILD_FIRE:[1111,2450],NW_WILD_SHOT:[907,180],NW_MIDNIGHT_FALLEN:[2437,800]
+ NW_MAGAZINE_FOR_ONE:[374,800],NW_THE_VIGILANTE_AT_NIGHT:[961,800],NW_ONLY_ONE_BULLET:[1311,3400],NW_SPIRAL_SHOOTING:[1511,2800],NW_WILD_FIRE:[1611,3550],NW_WILD_SHOT:[887,230],NW_MIDNIGHT_FALLEN:[2537,850]
 }))formulas[key]=r=>(base+step*r)*2.37;
 Object.assign(formulas,{GS_DISARM:()=>100,WS_CARTTERMINATION:r=>Math.floor(8000/(16-r)),RL_AM_BLAST:r=>3500+300*r,RL_SLUGSHOT:r=>1200*r,NC_MAGMA_ERUPTION:r=>450+50*r,RL_QD_SHOT:()=>100});
 Object.assign(formulas,{NC_FLAMELAUNCHER:r=>lv(300+300*r,150),NC_COLDSLOWER:r=>lv(300+300*r,150),RL_HAMMER_OF_GOD:r=>lv(100*r),RL_MASS_SPIRAL:r=>200*r,RL_H_MINE:r=>200+200*r,RL_FIRE_RAIN:r=>3500+300*r,RL_S_STORM:r=>1700+200*r,RL_BANISHING_BUSTER:r=>(1000+200*r)*237/120,MT_OVERDRIVE_PROTOCAL:r=>lv(3375+1050*r)});
@@ -289,7 +359,7 @@ for(const key of ["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","DK_DRAGONIC_BREATH"
   console.log("SP_COMPARE",key,aura,old,now);
   const reference={
    RK_DRAGONBREATH:[467400,584063],RK_DRAGONBREATH_WATER:[467400,584063],
-   DK_DRAGONIC_BREATH:aura?[26291250,27287453]:[19063700,19775100],
+   DK_DRAGONIC_BREATH:aura?[13919400,14417502]:[10356900,10712687],
    SR_TIGERCANNON:[10701300,10809971],SR_GATEOFHELL:[1427850,1458354]
   };
   assert.deepEqual([old,now],reference[key],key);
@@ -307,7 +377,7 @@ for(const [key,counts] of Object.entries({
  SKE_ALL_IN_THE_SKY:[1,3,3],ABC_ABYSS_SQUARE:[20,20,20],ABC_ABYSS_FLAME:[5,3,3],
  RK_SONICWAVE:[1,1,1],DK_STORMSLASH:[5,5,5],ABC_CHAIN_REACTION_SHOT:[2,2,2]
 }))assert.deepEqual(strike(key).map(arr=>arr.length),counts,key);
-assert.deepEqual(strike("ABC_CHAIN_REACTION_SHOT")[0],[4250,13550].map(v=>Math.round((v+555)*2.37)));
+assert.deepEqual(strike("ABC_CHAIN_REACTION_SHOT")[0],[4250,14200].map(v=>Math.round((v+555)*2.37)));
 assert.deepEqual(strike("RK_DRAGONBREATH_WATER"),strike("RK_DRAGONBREATH"));
 for(const aura of [false,true]){
  const key="DK_DRAGONIC_BREATH",g=setup(key,aura);
@@ -328,7 +398,7 @@ const sparse=setup("IG_CROSS_RAIN",false),ctx=sparse.stats.ext.renewalLoadout;
 ctx.upperRanks={ro_ig_spear_sword_m:2,ro_ig_shield_mastery:8,ro_wh_naturefriendly:3,ro_ht_steelcrow:4,ro_ra_rangermain:9};
 const check=(k,r,v)=>assert.ok(Math.abs(upperProfile(sparse,rows[k],r).ratio*100-v*2.37)<1e-6,k);
 check("IG_CROSS_RAIN",3,470*3+41*7);
-check("IG_IMPERIAL_PRESSURE",2,5600+1850*2+50*2+41*7);
+check("IG_IMPERIAL_PRESSURE",2,3750+2650*2+50*2+41*7);
 check("IG_SHIELD_SHOOTING",2,1000+(3500+150*8)*2+55*10+1100+85);
 check("WH_WILD_WALK",1,1800+2800+37*5+30*7);
 sparse.upperStacks.bolt={count:2,until:3};
@@ -395,7 +465,7 @@ for(const [key,enhanced] of [["BO_EXPLOSIVE_POWDER",5],["BO_MAYHEMIC_THORNS",4]]
    g.damageEnemy=(e,n)=>events[targets.indexOf(e)].push(n);
    upperStrike(g,{mod:()=>({})},s,r,targets,targets[0],128,targets[0]);
    const active=time===2,powder=key==="BO_EXPLOSIVE_POWDER";
-   const damage=Math.round((powder?(active?1050+750*r:885+650*r):(active?900+300*r:585+300*r))*237/100);
+   const damage=Math.round((powder?(active?1050+750*r:885+650*r):(active?950+340*r:585+340*r))*237/100);
    for(const hits of events)assert.deepEqual(hits,Array(active?enhanced:3).fill(damage),key+" rank "+r+" time "+time);
   }
  }
@@ -443,16 +513,17 @@ for(const key of Object.keys(upperAttack)){
   const pulses=({SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
+  if(key==="NW_MISSION_BOMBARD")for(let j=1;j<=40;j++)wanted.push([Math.round((800+rank*200+10*30+37*5)*2.37),3]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
-  if(key==="AG_ASTRAL_STRIKE")for(let i=0;i<12;i++)wanted.push([Math.round((650+rank*10+123)*2.37),1]);
+  if(key==="AG_ASTRAL_STRIKE")for(let i=0;i<12;i++)wanted.push([Math.round((650*rank+123)*2.37),1]);
   if(key==="WL_CHAINLIGHTNING")for(let i=1;i<4;i++)wanted.push([Math.round(rate)-100*i,1]);
-  if(key==="CD_ARBITRIUM")wanted[1]=[lv(1850*rank+410),1];
+  if(key==="CD_ARBITRIUM")wanted[1]=[lv(1200*rank+637),1];
   if(key==="WL_HELLINFERNO")wanted[1]=[Math.round(600*rank*2.37),3];
   if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),2];
-  if(key==="TR_ROSEBLOSSOM")wanted.push([Math.round((250+2800*rank+555)*2.37),1]);
+  if(key==="TR_ROSEBLOSSOM")wanted.push([Math.round((550+3850*rank+555)*2.37),1]);
   if(key==="HN_METEOR_STORM_BUSTER"){
    wanted.length=0;
-   for(let i=0;i<[3,3,4,4,5,5,5,6,6,7][rank-1];i++)wanted.push([Math.round(rate),3],[Math.round((573+210*rank)*2.37),1]);
+   for(let i=0;i<[3,3,4,4,5,5,5,6,6,7][rank-1];i++)wanted.push([Math.round(rate),3],[Math.round((573+350*rank)*2.37),1]);
   }
   if(key==="HN_JACK_FROST_NOVA"){
    wanted[0]=[Math.round((82+230*rank)*2.37),1];
@@ -460,7 +531,7 @@ for(const key of Object.keys(upperAttack)){
   }
   if(key==="HN_GROUND_GRAVITATION"){
    wanted[0][1]=2;
-   for(let i=0;i<10;i++)wanted.push([Math.round((882+740*rank)*2.37),1]);
+   for(let i=0;i<10;i++)wanted.push([Math.round((882+720*rank)*2.37),1]);
   }
   if(key==="NC_MAGMA_ERUPTION")for(let i=0;i<10;i++)wanted.push([800+200*rank,1]);
   assert.deepEqual(events,wanted,id+" rank "+rank);
@@ -535,7 +606,7 @@ helpers.survivorPhysicalRanged=id=>id==="bow";
  const massive=rows.IQ_MASSIVE_F_BLASTER;
  for(const race of ["Demon","Brute","Angel"]){
   const profile=upperProfile(g,massive,10,race);
-  assert.ok(Math.abs(profile.ratio-(race==="Angel"?23825:26150)*.0237)<1e-6);
+  assert.ok(Math.abs(profile.ratio-(race==="Angel"?25825:28150)*.0237)<1e-6);
   assert.equal(profile.hits,3);
  }
  g.massiveFlameUntil=10;
@@ -762,7 +833,7 @@ for(let r=1;r<=5;r++){
    assert.equal(cast("AG_CRIMSON_ARROW",i).length,i?3:2);
    for(const k of ["AG_ROCK_DOWN","AG_STORM_CANNON"])
      assert.equal(cast(k,i)[0][0],Math.round(((i?1850:1550)*rows[k].max+205)*2.37));
-   assert.equal(cast("AG_DESTRUCTIVE_HURRICANE",i)[0][0],Math.round((600+2850*5+205+(i===1?12500:0))*2.37*(i===3?2.5:i===5?.8:1)));
+   assert.equal(cast("AG_DESTRUCTIVE_HURRICANE",i)[0][0],Math.round((600+3250*5+410+(i===1?12500:0))*2.37*(i===3?2.5:i===5?.8:1)));
  }
  console.log("CLIMAX_LEVELS_OK");
 }
@@ -847,11 +918,19 @@ for(const [key,total,step] of [["WM_SEVERE_RAINSTORM",12,.3],["SS_FUUMASHOUAKU",
  g.stats.ext.upper.mystic=false;
  cast("TR_ROSEBLOSSOM");
  assert.equal(queue[1][0],.5);queue[1][1]();
- assert.deepEqual(hits,[[10,Math.round((200+2200*5+555)*2.37)],[10,Math.round((250+3000*5+555)*2.37)],[25,Math.round((250+2800*5+555)*2.37)]]);
+ assert.deepEqual(hits,[[10,Math.round((200+2200*5+555)*2.37)],[10,Math.round((550+4050*5+555)*2.37)],[25,Math.round((550+3850*5+555)*2.37)]]);
  g.time+=20;queue[0][1]();
  assert.equal(hits.at(-1)[1],Math.round((600+205)*2.37));
 }
 
+{
+ const g=setup("NW_MISSION_BOMBARD",false),e={x:0,y:0},timers=[],radii=[];
+ Object.assign(g,{player:{x:0,y:0},schedule:(delay,fn)=>timers.push([delay,fn]),enemiesInRadius:(x,y,r)=>{radii.push(r);return []}});
+ upperStrike(g,{mod:()=>({})},rows.NW_MISSION_BOMBARD,10,[e],e,128,e);
+ assert.equal(timers.length,40);
+ timers.forEach(([delay,fn],i)=>{assert.equal(delay,(i+1)/4);fn()});
+ assert.deepEqual(radii,[128,...Array(40).fill(64)]);
+}
 // Sonata can be applied before or after each song. Recomputing must not compound the bonus.
 for(const [key,stat,amount] of [["TR_PRON_MARCH","patk",r=>6*r],["TR_JAWAII_SERENADE","smatk",r=>6*r],["TR_MUSICAL_INTERLUDE","res",r=>10+10*r]]){
  for(const order of ["off","before","after"])for(let rank=1;rank<=rows[key].max;rank++){

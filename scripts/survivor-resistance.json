@@ -1,22 +1,20 @@
 {
-  "21555": {"Res":500,"Mres":500,"ResistanceSource":21555},
-  "21579": {"Res":500,"Mres":500,"ResistanceSource":21579},
-  "21571": {"Res":500,"Mres":500,"ResistanceSource":21571},
-  "21563": {"Res":500,"Mres":500,"ResistanceSource":21563},
-  "21935": {"Res":670,"Mres":524,"ResistanceSource":21935},
-  "21927": {"Res":724,"Mres":568,"ResistanceSource":21927},
-  "21943": {"Res":900,"Mres":712,"ResistanceSource":21943},
-  "22252": {"Res":1725,"Mres":2009,"ResistanceSource":22252},
-    "22253": {"Res":1651,"Mres":1923,"ResistanceSource":22253},
-    "22254": {"Res":2066,"Mres":2401,"ResistanceSource":22254},
-    "22255": {"Res":1734,"Mres":2019,"ResistanceSource":22255},
-    "22256": {"Res":851,"Mres":1915,"ResistanceSource":22256},
-    "22257": {"Res":1067,"Mres":2177,"ResistanceSource":22257},
-    "22258": {"Res":2412,"Mres":1768,"ResistanceSource":22258},
-    "22259": {"Res":1734,"Mres":2019,"ResistanceSource":22259},
-    "22260": {"Res":1987,"Mres":2311,"ResistanceSource":22260},
-    "22261": {"Res":2257,"Mres":2623,"ResistanceSource":22261},
-    "20177": {
+  "20175": {
+    "Res": 405,
+    "Mres": 191,
+    "ResistanceSource": 20940
+  },
+  "20176": {
+    "Res": 209,
+    "Mres": 170,
+    "ResistanceSource": 20936
+  },
+  "20177": {
+    "Res": 405,
+    "Mres": 191,
+    "ResistanceSource": 20940
+  },
+  "20178": {
     "Res": 405,
     "Mres": 191,
     "ResistanceSource": 20940
@@ -25,6 +23,101 @@
     "Res": 476,
     "Mres": 282,
     "ResistanceSource": 20941
+  },
+  "20616": {
+    "Res": 141,
+    "Mres": 197,
+    "ResistanceSource": 21300
+  },
+  "20617": {
+    "Res": 141,
+    "Mres": 197,
+    "ResistanceSource": 21300
+  },
+  "20892": {
+    "Res": 445,
+    "Mres": 288,
+    "ResistanceSource": 20892
+  },
+  "20893": {
+    "Res": 430,
+    "Mres": 400,
+    "ResistanceSource": 20893
+  },
+  "20920": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "20921": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "20928": {
+    "Res": 271,
+    "Mres": 470,
+    "ResistanceSource": 20928
+  },
+  "20929": {
+    "Res": 221,
+    "Mres": 130,
+    "ResistanceSource": 20929
+  },
+  "20933": {
+    "Res": 144,
+    "Mres": 109,
+    "ResistanceSource": 20933
+  },
+  "20934": {
+    "Res": 278,
+    "Mres": 367,
+    "ResistanceSource": 20934
+  },
+  "20935": {
+    "Res": 190,
+    "Mres": 89,
+    "ResistanceSource": 20935
+  },
+  "20936": {
+    "Res": 209,
+    "Mres": 170,
+    "ResistanceSource": 20936
+  },
+  "20937": {
+    "Res": 201,
+    "Mres": 119,
+    "ResistanceSource": 20937
+  },
+  "20938": {
+    "Res": 149,
+    "Mres": 113,
+    "ResistanceSource": 20938
+  },
+  "20939": {
+    "Res": 163,
+    "Mres": 76,
+    "ResistanceSource": 20939
+  },
+  "20941": {
+    "Res": 476,
+    "Mres": 282,
+    "ResistanceSource": 20941
+  },
+  "20943": {
+    "Res": 273,
+    "Mres": 539,
+    "ResistanceSource": 20943
+  },
+  "21301": {
+    "Res": 205,
+    "Mres": 368,
+    "ResistanceSource": 21301
+  },
+  "21524": {
+    "Res": 141,
+    "Mres": 197,
+    "ResistanceSource": 21300
   },
   "21526": {
     "Res": 141,
@@ -46,447 +139,7 @@
     "Mres": 125,
     "ResistanceSource": 20931
   },
-  "21952": {
-    "Res": 347,
-    "Mres": 278,
-    "ResistanceSource": 21949
-  },
-  "21954": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "21969": {
-    "Res": 212,
-    "Mres": 125,
-    "ResistanceSource": 20931
-  },
-  "21983": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21990": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "21970": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "21301": {
-    "Res": 205,
-    "Mres": 368,
-    "ResistanceSource": 21301
-  },
-  "20616": {
-    "Res": 141,
-    "Mres": 197,
-    "ResistanceSource": 21300
-  },
-  "20617": {
-    "Res": 141,
-    "Mres": 197,
-    "ResistanceSource": 21300
-  },
-  "20929": {
-    "Res": 221,
-    "Mres": 130,
-    "ResistanceSource": 20929
-  },
-  "20933": {
-    "Res": 144,
-    "Mres": 109,
-    "ResistanceSource": 20933
-  },
-  "20934": {
-    "Res": 278,
-    "Mres": 367,
-    "ResistanceSource": 20934
-  },
-  "20920": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "20921": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "20928": {
-    "Res": 271,
-    "Mres": 470,
-    "ResistanceSource": 20928
-  },
-  "20941": {
-    "Res": 476,
-    "Mres": 282,
-    "ResistanceSource": 20941
-  },
-  "20936": {
-    "Res": 209,
-    "Mres": 170,
-    "ResistanceSource": 20936
-  },
-  "20943": {
-    "Res": 273,
-    "Mres": 539,
-    "ResistanceSource": 20943
-  },
-  "21947": {
-    "Res": 1630,
-    "Mres": 954,
-    "ResistanceSource": 22143
-  },
-  "21948": {
-    "Res": 227,
-    "Mres": 376,
-    "ResistanceSource": 21953
-  },
-  "22353": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22323": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22327": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22326": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22354": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22325": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22324": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22357": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22355": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22356": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "22358": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "22359": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "22360": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "22361": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "20176": {
-    "Res": 209,
-    "Mres": 170,
-    "ResistanceSource": 20936
-  },
-  "20175": {
-    "Res": 405,
-    "Mres": 191,
-    "ResistanceSource": 20940
-  },
-  "20178": {
-    "Res": 405,
-    "Mres": 191,
-    "ResistanceSource": 20940
-  },
-  "21951": {
-    "Res": 1630,
-    "Mres": 954,
-    "ResistanceSource": 22143
-  },
-  "21953": {
-    "Res": 227,
-    "Mres": 376,
-    "ResistanceSource": 21953
-  },
-  "22513": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22509": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22508": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22510": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22512": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22514": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22507": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22511": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22520": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22523": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22518": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22521": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22519": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22517": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22516": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22522": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22531": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22527": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22526": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22528": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22530": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22532": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22525": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22529": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22546": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22549": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22544": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22547": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22545": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22543": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22542": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "22548": {
-    "Res": 469,
-    "Mres": 377,
-    "ResistanceSource": 21954
-  },
-  "21524": {
-    "Res": 141,
-    "Mres": 197,
-    "ResistanceSource": 21300
-  },
-  "21984": {
-    "Res": 212,
-    "Mres": 125,
-    "ResistanceSource": 20931
-  },
-  "21965": {
-    "Res": 212,
-    "Mres": 125,
-    "ResistanceSource": 20931
-  },
-  "21966": {
-    "Res": 212,
-    "Mres": 125,
-    "ResistanceSource": 20931
-  },
-  "21974": {
-    "Res": 212,
-    "Mres": 125,
-    "ResistanceSource": 20931
-  },
-  "21975": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21968": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21978": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "23060": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "21971": {
-    "Res": 471,
-    "Mres": 278,
-    "ResistanceSource": 20920
-  },
-  "21967": {
-    "Res": 341,
-    "Mres": 160,
-    "ResistanceSource": 20921
-  },
-  "21972": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21973": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21986": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21985": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21989": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21987": {
-    "Res": 329,
-    "Mres": 195,
-    "ResistanceSource": 20924
-  },
-  "21988": {
+  "21538": {
     "Res": 319,
     "Mres": 150,
     "ResistanceSource": 20927
@@ -501,20 +154,230 @@
     "Mres": 150,
     "ResistanceSource": 20927
   },
-  "21538": {
-    "Res": 319,
-    "Mres": 150,
-    "ResistanceSource": 20927
-  },
   "21543": {
     "Res": 319,
     "Mres": 150,
     "ResistanceSource": 20927
   },
+  "21555": {
+    "Res": 500,
+    "Mres": 500,
+    "ResistanceSource": 21555
+  },
+  "21563": {
+    "Res": 500,
+    "Mres": 500,
+    "ResistanceSource": 21563
+  },
+  "21571": {
+    "Res": 500,
+    "Mres": 500,
+    "ResistanceSource": 21571
+  },
+  "21579": {
+    "Res": 500,
+    "Mres": 500,
+    "ResistanceSource": 21579
+  },
   "21600": {
     "Res": 319,
     "Mres": 150,
     "ResistanceSource": 20927
+  },
+  "21927": {
+    "Res": 724,
+    "Mres": 568,
+    "ResistanceSource": 21927
+  },
+  "21935": {
+    "Res": 670,
+    "Mres": 524,
+    "ResistanceSource": 21935
+  },
+  "21943": {
+    "Res": 900,
+    "Mres": 712,
+    "ResistanceSource": 21943
+  },
+  "21947": {
+    "Res": 1630,
+    "Mres": 954,
+    "ResistanceSource": 22143
+  },
+  "21948": {
+    "Res": 227,
+    "Mres": 376,
+    "ResistanceSource": 21953
+  },
+  "21951": {
+    "Res": 1630,
+    "Mres": 954,
+    "ResistanceSource": 22143
+  },
+  "21952": {
+    "Res": 347,
+    "Mres": 278,
+    "ResistanceSource": 21949
+  },
+  "21953": {
+    "Res": 227,
+    "Mres": 376,
+    "ResistanceSource": 21953
+  },
+  "21954": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "21965": {
+    "Res": 212,
+    "Mres": 125,
+    "ResistanceSource": 20931
+  },
+  "21966": {
+    "Res": 212,
+    "Mres": 125,
+    "ResistanceSource": 20931
+  },
+  "21967": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "21968": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21969": {
+    "Res": 212,
+    "Mres": 125,
+    "ResistanceSource": 20931
+  },
+  "21970": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "21971": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "21972": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21973": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21974": {
+    "Res": 212,
+    "Mres": 125,
+    "ResistanceSource": 20931
+  },
+  "21975": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21978": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21983": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21984": {
+    "Res": 212,
+    "Mres": 125,
+    "ResistanceSource": 20931
+  },
+  "21985": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21986": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21987": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21988": {
+    "Res": 319,
+    "Mres": 150,
+    "ResistanceSource": 20927
+  },
+  "21989": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "21990": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "22252": {
+    "Res": 1725,
+    "Mres": 2009,
+    "ResistanceSource": 22252
+  },
+  "22253": {
+    "Res": 1651,
+    "Mres": 1923,
+    "ResistanceSource": 22253
+  },
+  "22254": {
+    "Res": 2066,
+    "Mres": 2401,
+    "ResistanceSource": 22254
+  },
+  "22255": {
+    "Res": 1734,
+    "Mres": 2019,
+    "ResistanceSource": 22255
+  },
+  "22256": {
+    "Res": 851,
+    "Mres": 1915,
+    "ResistanceSource": 22256
+  },
+  "22257": {
+    "Res": 1067,
+    "Mres": 2177,
+    "ResistanceSource": 22257
+  },
+  "22258": {
+    "Res": 2412,
+    "Mres": 1768,
+    "ResistanceSource": 22258
+  },
+  "22259": {
+    "Res": 1734,
+    "Mres": 2019,
+    "ResistanceSource": 22259
+  },
+  "22260": {
+    "Res": 1987,
+    "Mres": 2311,
+    "ResistanceSource": 22260
+  },
+  "22261": {
+    "Res": 2257,
+    "Mres": 2623,
+    "ResistanceSource": 22261
   },
   "22313": {
     "Res": 319,
@@ -540,6 +403,126 @@
     "Res": 471,
     "Mres": 278,
     "ResistanceSource": 20920
+  },
+  "22323": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22324": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22325": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22326": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22327": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22353": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22354": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22355": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22356": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22357": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
+  },
+  "22358": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "22359": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "22360": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "22361": {
+    "Res": 341,
+    "Mres": 160,
+    "ResistanceSource": 20921
+  },
+  "22383": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22384": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22385": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22386": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22387": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22388": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22389": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22390": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22391": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22392": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
   },
   "22395": {
     "Res": 469,
@@ -577,6 +560,216 @@
     "ResistanceSource": 21954
   },
   "22402": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22431": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22433": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22434": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22435": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22436": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22437": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22439": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22440": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22441": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22442": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22507": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22508": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22509": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22510": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22511": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22512": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22513": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22514": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22516": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22517": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22518": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22519": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22520": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22521": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22522": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22523": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22525": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22526": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22527": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22528": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22529": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22530": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22531": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22532": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22542": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22543": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22544": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22545": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22546": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22547": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22548": {
+    "Res": 469,
+    "Mres": 377,
+    "ResistanceSource": 21954
+  },
+  "22549": {
     "Res": 469,
     "Mres": 377,
     "ResistanceSource": 21954
@@ -671,14 +864,64 @@
     "Mres": 278,
     "ResistanceSource": 20920
   },
-  "20893": {
-    "Res": 430,
-    "Mres": 400,
-    "ResistanceSource": 20893
+  "23060": {
+    "Res": 471,
+    "Mres": 278,
+    "ResistanceSource": 20920
   },
-  "20892": {
-    "Res": 445,
-    "Mres": 288,
-    "ResistanceSource": 20892
+  "22446": {
+    "Res": 141,
+    "Mres": 197,
+    "ResistanceSource": 21300
+  },
+  "22449": {
+    "Res": 319,
+    "Mres": 150,
+    "ResistanceSource": 20927
+  },
+  "22452": {
+    "Res": 319,
+    "Mres": 150,
+    "ResistanceSource": 20927
+  },
+  "22463": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "22464": {
+    "Res": 329,
+    "Mres": 195,
+    "ResistanceSource": 20924
+  },
+  "22472": {
+    "Res": 476,
+    "Mres": 282,
+    "ResistanceSource": 20941
+  },
+  "22473": {
+    "Res": 149,
+    "Mres": 113,
+    "ResistanceSource": 20938
+  },
+  "22474": {
+    "Res": 476,
+    "Mres": 282,
+    "ResistanceSource": 20941
+  },
+  "22475": {
+    "Res": 476,
+    "Mres": 282,
+    "ResistanceSource": 20941
+  },
+  "22484": {
+    "Res": 405,
+    "Mres": 191,
+    "ResistanceSource": 20940
+  },
+  "22486": {
+    "Res": 405,
+    "Mres": 191,
+    "ResistanceSource": 20940
   }
 }

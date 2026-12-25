@@ -130,7 +130,7 @@ for(const r of db.routes){
  const base=Object.values(db.maps).find(m=>m.code===r.sourceId);
  db.maps["raid-"+r.sourceId]={...base,...(r.bossOnly?{normal:[],mainLevel:260,range:[260,260],bossOnly:true}:{}),name:r.name,region:"副本連戰",material:db.materials[r.material],finals:r.bosses.map(id=>({id,kind:"mvp"}))};
 }
-const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',pets:'寵物',cards:'卡片',gear:'裝備',shadow:'影子裝備',enchants:'附魔',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
+const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',pets:'寵物',runItems:'局內道具',tablets:'符文石碑',cards:'卡片',gear:'裝備',shadow:'影子裝備',enchants:'附魔',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
 db.guide={tower:{name:'無盡之塔樓層表'},start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
@@ -160,6 +160,7 @@ function updates(r){
  '<div class="release-links">'+link(pos-1,'較新 · ')+link(pos+1,'較早 · ')+'</div>';
 }
 function summary(t,r){
+ if(t==='tablets'||t==='runItems')return r.slot;
  if(t==='updates')return r.date;
  if(t==='pets')return r.kind+(r.cost?' · 精髓 × '+r.cost:' · 自選頭獎')+(r.limited?' · 暫時絕版':'');
  if(t==='maps')return range(r);
@@ -183,6 +184,23 @@ function hero(r,tag,sub,art=thumb(r)){
  return '<div class="hero">'+art+'<div><span class="tag">'+esc(tag)+'</span><h2>'+esc(r.name)+'</h2><p>'+esc(sub)+'</p></div></div>';
 }
 function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m.finals.some(f=>f.id===k))}
+function runItemPage(r){
+ const effects=value=>value.split(" · ").map(x=>'<li>'+esc(x)+'</li>').join('');
+ return hero(r,'局內道具 · '+r.slot,'每次取得的加成範圍')+
+ ['最低加成','最高加成'].map((label,i)=>title(label)+'<ul class="release-list">'+effects(r.desc[i])+'</ul>').join('')+
+ (r.note?'<p>'+esc(r.note)+'</p>':'');
+}
+function tabletPage(r){
+ const pct=x=>Number(x.toFixed(3))+'%';
+ const costs=rows=>'<ul class="release-list">'+rows.map(x=>'<li><strong>'+(x.card?'<a href="#cards/'+x.card+'">'+esc(x.name)+'</a>':esc(x.name))+' × '+x.count+'</strong><br>'+esc(x.source)+'</li>').join('')+'</ul>';
+ return hero(r,'符文石碑 · '+r.slot,'天津石碑研究員 · 帳號共用 · 限裝一組')+
+ title("裝備效果")+r.desc[0].split(/(?=\[\d+\])/).map(x=>'<p>'+esc(x)+'</p>').join('')+
+ (r.desc[0].includes('SP')?'<p>單人版未開放 SP，相關效果不生效。</p>':'')+
+ title('點亮碎片')+'<p>點亮兩片即可啟用。已點亮的碎片可供其他套組使用。材料掉率會套用掉寶加成。</p>'+
+ r.fragments.map(f=>'<details><summary>'+esc(f.name)+'</summary>'+costs(f.rows)+'</details>').join('')+
+ title('啟用材料')+costs(r.activation)+title('強化')+'<p>每次消耗 1 顆 MVP 轉蛋。失敗保留等級並增加下次機率，升級後重計。</p><table><thead><tr><th>目標</th><th>成功率</th><th>每次失敗加成</th></tr></thead><tbody>'+
+ r.chance.map((c,i)=>'<tr><td>+'+(i+1)+'</td><td>'+pct(c.rate)+'</td><td>+'+pct(c.step)+'</td></tr>').join('')+'</tbody></table>';
+}
 function petPage(r){
  const parent=db.pets[r.path.at(-2)],total=r.path.reduce((n,k)=>n+db.pets[k].cost,0);
  const obtain=parent?'持有'+parent.name+'，親密度達 910 後，在寵物詳情選擇「進化」。':
@@ -211,7 +229,7 @@ function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  (r.raidReduction?'<p>'+r.raidReduction+'</p>':'')+
  (r.black?note("22 件裝備每件掉率 1%，合計 22%，每次最多掉落 1 件，掉寶加成無效。動作時間缺值沿用原型，使用通用 MVP 技能。"):"")+
- (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
+ (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num>=22431&&r.num<=22442?'六圍、雙防、攻擊、速度、射程與經驗':r.num>=22383&&r.num<=22394?'武器攻擊、魔法攻擊、速度與射程':r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.black?'擊敗本層 MVP 必得 1 顆 MVP 轉蛋。':r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="285" value="'+Math.min(285,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
@@ -232,15 +250,18 @@ function itemEffects(lines){
      if(!text)continue;
      let tone='',label='',value=text;
      const stat=text.match(/^(基礎[^：]{1,10}|穿戴需求|防具等級|武器等級|武器攻擊屬性|防禦屬性|裝備限制|插槽)：(.+)$/);
-     const grade=text.match(/^\[([ABCD])階級\]\s*(.*)$/);
+     const grade=text.match(/^\[([ABCD])階級\]\s*(.*)$/)??text.match(/^([ABCD]) 階 · (.+)$/);
+     const threshold=text.match(/^(基礎|精煉(?:每)? \+\d+) · (.+)$/);
      const profession=text.match(/^裝備者為「([^」]+)」(系列)?時[，,]\s*(.+)$/);
      const condition=text.match(/^((?:精煉每|每精煉|精煉|基本屬性|搭配「|當.{1,20}精煉|\+\d)[^，,。]{0,44})[，,]\s*(.+)$/);
      if(stat){section='裝備資料';[,label,value]=stat}
      else if(text==='[各階級追加能力]'){section='評級加成';continue}
      else if(grade){section='評級加成';label=grade[1]+' 階';value=grade[2]}
+     else if(threshold){[,label,value]=threshold;section=label==='基礎'?'裝備效果':'精煉加成'}
+     else if(/^雙 A 階/.test(text)){section='套裝效果';label='進階條件'}
      else if(profession){job=profession[1]+(profession[2]??'')+'限定';section=job;value=profession[3]}
      else if(/^(〔[^〕]*未開放〕|未開放：)/.test(text)){section='尚未開放';tone='pending'}
-     else if(/^(特殊裝備|實際能力|原版另有|改造來源|可用 .*改造)/.test(text)){section='說明';tone='remark'}
+     else if(/^(特殊裝備|自動販售預設|實際能力|原版另有|改造來源|可用 .*改造)/.test(text)){section='說明';tone='remark'}
      else if(/^(搭配|裝備組合|套裝|與「.+同時裝備)/.test(text))section='套裝效果';
      else if(section!=='套裝效果'&&section!=='評級加成'&&section!==job&&/^(精煉|每精煉|\+\d)/.test(text))section='精煉加成';
      else if(section==='說明'||section==='尚未開放')section='裝備效果';
@@ -435,7 +456,7 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):'');
  const tags=t==='maps'?[r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
- const extra=t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
+ const extra=t==='runItems'?[r.note]:t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
  const haystack=[...extra,r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
@@ -486,7 +507,7 @@ function resultLink({t,k,r},globalSearch){
 }
 function list(selectFirst=false){
  const q=query.value.trim().toLowerCase();
- const globalSearch=q&&type!=='gear'&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
+ const globalSearch=q&&!['guide','tablets','runItems'].includes(type)&&type!=='gear'&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
  const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)&&matchesStage(l.r)
    &&(!gearSource.value||l.t==='gear'&&!!l.r.capsule===(gearSource.value==='capsule'))
    &&(!filter.value||l.tags.includes(filter.value))
@@ -513,7 +534,7 @@ function syncFilters(){
  filter.hidden=filter.length<2||(!gear&&!facetOptions[type]&&type!=='enchants'&&!!query.value);
  weaponType.hidden=!gear||gearSource.value==='capsule'||!!filter.value&&filter.value!=='武器';
  if(weaponType.hidden)weaponType.value='';
- query.placeholder=type==='enchants'?'搜尋裝備、附魔或材料':facetOptions[type]?'搜尋'+labels[type]:gear?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
+ query.placeholder=type==='tablets'?'搜尋套組、材料或魔物':type==='runItems'?'搜尋道具或加成':type==='guide'?'搜尋遊戲指南':type==='enchants'?'搜尋裝備、附魔或材料':facetOptions[type]?'搜尋'+labels[type]:gear?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
  query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
@@ -541,7 +562,7 @@ function draw(){
  if(!matchesStage(r))facet='';
  syncFilters();
  list();
- page.innerHTML=({updates,maps:mapPage,mobs:mobPage,pets:petPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
+ page.innerHTML=({updates,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
 query.oninput=()=>{if(!facetOptions[type]&&type!=='enchants'&&type!=='gear')filter.value='';syncFilters();list()};

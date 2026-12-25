@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,274);
+  assert.equal(Object.keys(book.targets).length,292);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -183,9 +183,9 @@ test("time boot procs use separate attack and defense triggers",()=>{
   capsuleLifeTick(game);capsuleLifeTick(game);
   assert.equal(game.hp,2500);
 });
-test("radiance crowns share ten three-level paths and a fixed raid material per crown",()=>{
+test("radiance and sky crowns share ten three-level paths and a fixed raid material per crown",()=>{
  const crowns=Object.keys(book.targets).filter(id=>book.targets[id]>=90100&&book.targets[id]<90106);
- assert.equal(crowns.length,16);
+ assert.equal(crowns.length,32);
  for(const itemId of crowns){
   const item={itemId:Number(itemId)};
   const [paths]=enchantSlots(item);

@@ -44151,6 +44151,284 @@
       "source": "688.pdf",
       "bioDescription": "變動詠唱與技能後延遲各 −1%，精煉每 +3 各再 −1%。龜裂與特定同時裝備時各再 −2%。",
       "Script": ""
+    },
+    "aegis_300558": {
+      "Id": 300558,
+      "AegisName": "aegis_300558",
+      "Name": "南瓜傀儡娃娃卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300612": {
+      "Id": 300612,
+      "AegisName": "aegis_300612",
+      "Name": "荷儂卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300611": {
+      "Id": 300611,
+      "AegisName": "aegis_300611",
+      "Name": "塔西卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300242": {
+      "Id": 300242,
+      "AegisName": "aegis_300242",
+      "Name": "幽靈魔方卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300636": {
+      "Id": 300636,
+      "AegisName": "aegis_300636",
+      "Name": "焰火波利卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300639": {
+      "Id": 300639,
+      "AegisName": "aegis_300639",
+      "Name": "熔岩蛤蜊卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300642": {
+      "Id": 300642,
+      "AegisName": "aegis_300642",
+      "Name": "被汙染的絲綢蛙卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300647": {
+      "Id": 300647,
+      "AegisName": "aegis_300647",
+      "Name": "喵吱卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300648": {
+      "Id": 300648,
+      "AegisName": "aegis_300648",
+      "Name": "暗影看守人卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300656": {
+      "Id": 300656,
+      "AegisName": "aegis_300656",
+      "Name": "怪奇彩色皮影魔卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300657": {
+      "Id": 300657,
+      "AegisName": "aegis_300657",
+      "Name": "耳靈仔卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300658": {
+      "Id": 300658,
+      "AegisName": "aegis_300658",
+      "Name": "不死軍團將軍卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300663": {
+      "Id": 300663,
+      "AegisName": "aegis_300663",
+      "Name": "高階魅魔卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300664": {
+      "Id": 300664,
+      "AegisName": "aegis_300664",
+      "Name": "高階夢魘卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// survivor-capsule.mjs",
+      "source": "twRO iteminfo 440c8d5",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [
