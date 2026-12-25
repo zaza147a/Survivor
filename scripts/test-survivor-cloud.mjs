@@ -1010,13 +1010,13 @@ test("large offline loot is settled in one cloud write when local capacity permi
   const code=readFileSync(new URL("./survivor-offline.js",import.meta.url),"utf8");
   const item={name:"影子".repeat(50),id:1,desc:'"甲"'};
   const source=code.slice(code.indexOf("function survivorOfflineDraft("),code.indexOf("function survivorDeferOffline("));
-  const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a"}}});
+  const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a",time:60,speed:3}}});
   const rolls=[];
   const env={Blob,performance:{now:()=>0},localStorage:{length:0},xa:k=>k,Ir:1,Cw:2,
     ds:{getItem:k=>k===1?wallet:JSON.stringify([{id:1,job:"a"}])},BI:x=>x,
     survivorOfflineCloud:()=>true,survivorTakeMeal:()=>false,capsuleConsume:()=>({used:{}}),
-    survivorOfflineRandom:(s,i)=>rolls.push(i),survivorOfflineRun:()=>{},
-    Rw:c=>{for(let i=0;i<50;i++)c.inventory.push(item)}};
+    survivorOfflineRandom:(s,i)=>rolls.push(i),survivorOfflineRun:()=>({}),
+    Rw:(c,result)=>{assert.equal(result.completedAt,1+(rolls.at(-1)+1)*20000);for(let i=0;i<50;i++)c.inventory.push(item)}};
   runInNewContext(source,env);
   let writes=0;
   const cloud={flushOffline:async()=>{},render(){},sync:{async settleOffline(token,account){

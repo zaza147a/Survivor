@@ -61,7 +61,10 @@ function normalizeExpeditions(value) {
     const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
     const towerItems=Object.fromEntries(["potion","elixir","blessing","dish","deity"]
       .filter(k=>validId(row.towerItems?.[k])).map(k=>[k,row.towerItems[k]]));
-    return [id,{maps,...(Object.keys(towerItems).length?{towerItems}:{}),
+    return [id,{maps,
+      ...([1,2,3].includes(row.worldSpeed)?{worldSpeed:row.worldSpeed}:{}),
+      ...(MODES.includes(row.worldMode)?{worldMode:row.worldMode}:{}),
+      ...(Object.keys(towerItems).length?{towerItems}:{}),
       ...([1,2,3].includes(row.towerSpeed)?{towerSpeed:row.towerSpeed}:{}),...(Number.isSafeInteger(row.meal)&&row.meal>0?{meal:row.meal}:{}),...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
       ...(["off","on"].includes(row.mado)?{mado:row.mado}:{}),
       ...(["none","fire","water","wind","earth","high_fire","high_water","high_wind","high_earth","high_poison"].includes(row.spirit)?{spirit:row.spirit}:{}),

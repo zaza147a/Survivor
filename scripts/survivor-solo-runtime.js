@@ -7,6 +7,7 @@ let survivorRetryTimer = 0;
 const survivorRetryTotals = new WeakMap();
 const survivorRunSales = new WeakMap();
 const survivorPityAwards = new WeakMap();
+const christmasWins=new WeakSet();
 
 function survivorMvpCard(nativeId){
   if(nativeId?.startsWith?.("raid_"))return; // No raid pity, even on a natural drop.
@@ -40,6 +41,12 @@ function survivorSettleMvpCards(character,result,wallet=Pt()){
   const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
   const capsules=survivorCapsuleCount(Object.entries(result.killsBy??{}),result.mvps);
   const rewards=capsules?{mvpCapsules:(wallet.mvpCapsules??0)+capsules}:{};
+  if(result.win&&!result.towerRun&&!result.worldBoss&&christmasActive(result.completedAt)){
+    const state={...wallet.capsuleState},event={...state.christmas26};
+    event.count=(event.count??0)+1;
+    rewards.capsuleState={...state,christmas26:event};
+    if(result.loot)christmasWins.add(result.loot);
+  }
   const gain=id=>{
     rewards.raidMaterials??={...wallet.raidMaterials};
     rewards.raidMaterials[id]=(rewards.raidMaterials[id]??0)+1;
@@ -95,6 +102,7 @@ function survivorBindLootPanel(){
     const totals=settled??retryLootSnapshot(previous,game,game.survivorLoot.preview,shadowBook);
     const capsules=totals.capsules??((previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled));
     summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
+      (totals.snow?" · ❄ 聖誕雪花 × "+totals.snow:"")+
       (capsules?" · MVP 轉蛋 × "+capsules:"")+" · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+
       (settled?"":" · 本場取得 "+runZenyIncome(game).toLocaleString()+"（1:1，開箱不扣）");
     if(!changed)return;
@@ -243,6 +251,36 @@ function survivorBackslide(game){
   }
   return false;
 }
+function survivorBindCrowControls(game,active=()=>W===game){
+  const crowBar=document.getElementById("solo-crow-controls");
+  if(crowBar){
+    crowBar.replaceChildren();
+    for(const key of ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"]){
+      const skill=survivorUpperData[key],w=game.weapons?.find(w=>w.id===skill.id);
+      if(!w)continue;
+      const row=document.createElement("div"),mode=document.createElement("button"),cast=document.createElement("button");
+      row.style.cssText="display:flex;gap:4px;margin:3px 0";
+      mode.className=cast.className="ro-btn small";cast.style.flex="1";
+      const modes=game.survivorManualCrow??={};
+      function draw(){
+        mode.textContent=modes[key]?"手動":"自動";cast.textContent=skill.name;cast.disabled=!modes[key];
+        mode.setAttribute("aria-label",skill.name+"切換自動或手動");mode.setAttribute("aria-pressed",String(!!modes[key]));
+      }
+      mode.onclick=()=>{modes[key]=!modes[key];delete game.crowOrders?.[key];draw()};
+      cast.onclick=()=>{
+        if(!active()||game.state!=="playing"||game.player.dead||!modes[key])return;
+        if(w.timer>0||w.casting){cast.textContent=skill.name+" · 冷卻中"}
+        else{
+          (game.crowOrders??={})[key]=game.time+3;
+          cast.textContent=skill.name+" · 待施放";
+        }
+        setTimeout(draw,1000);
+      };
+      draw();row.append(mode,cast);crowBar.append(row);
+    }
+    crowBar.hidden=!crowBar.children.length;
+  }
+}
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
   game.survivorNoticePending=survivorBerserkBlocks(game);
   const character=st(characterId)??Ht;
@@ -289,34 +327,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
       }else if(game.survivorMado==="on")game.fourSlide={key:key.toUpperCase(),until:game.time+3};
     };
   }
-  const crowBar=document.getElementById("solo-crow-controls");
-  if(crowBar){
-    crowBar.replaceChildren();
-    for(const key of ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"]){
-      const skill=survivorUpperData[key],w=game.weapons?.find(w=>w.id===skill.id);
-      if(!w)continue;
-      const row=document.createElement("div"),mode=document.createElement("button"),cast=document.createElement("button");
-      row.style.cssText="display:flex;gap:4px;margin:3px 0";
-      mode.className=cast.className="ro-btn small";cast.style.flex="1";
-      const modes=game.survivorManualCrow??={};
-      function draw(){
-        mode.textContent=modes[key]?"手動":"自動";cast.textContent=skill.name;cast.disabled=!modes[key];
-        mode.setAttribute("aria-label",skill.name+"切換自動或手動");mode.setAttribute("aria-pressed",String(!!modes[key]));
-      }
-      mode.onclick=()=>{modes[key]=!modes[key];delete game.crowOrders?.[key];draw()};
-      cast.onclick=()=>{
-        if(W!==game||game.state!=="playing"||game.player.dead||!modes[key])return;
-        if(w.timer>0||w.casting){cast.textContent=skill.name+" · 冷卻中"}
-        else{
-          (game.crowOrders??={})[key]=game.time+3;
-          cast.textContent=skill.name+" · 待施放";
-        }
-        setTimeout(draw,1000);
-      };
-      draw();row.append(mode,cast);crowBar.append(row);
-    }
-    crowBar.hidden=!crowBar.children.length;
-  }
+  survivorBindCrowControls(game);
   const destruct=document.getElementById("solo-destruct");
   if(destruct){
     destruct.hidden=!game.weapons?.some(w=>w.id==="ro_nc_selfdestruction");
@@ -1171,6 +1182,7 @@ function survivorSettle(game, characterId, abandoned, won) {
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
   if(log&&!log.settled){
     log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot),shadowBook);
+    log.settled.snow=(log.previous?.snow??0)+Number(christmasWins.has(game.runLoot));
     log.settled.capsules=(log.previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled);
     delete log.preview;
     log.previous=null;

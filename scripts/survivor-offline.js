@@ -125,7 +125,7 @@ async function survivorStartOffline(template){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
         const active=old?.remaining?old.template:template;
-        wallet.offline={template:{...active,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
+        wallet.offline={template:{...active,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollStart:old.rollStart??old.start??0,rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -186,6 +186,11 @@ function survivorRetainedLoot(result){
       list.append(row);
     }
   }
+  if(result.snow){
+    const snow=document.createElement("strong");
+    snow.textContent="❄ 聖誕雪花 × "+result.snow;
+    list.prepend(snow);
+  }
   if(!list.childElementCount)list.textContent="本次沒有保留物品";
   return list;
 }
@@ -204,6 +209,7 @@ function survivorCreditOffline(draft,result,pity){
   total.gear+=sale.kept.length;
   total.cards+=result.cards.length;
   total.zeny+=result.zeny;
+  if(pity?.capsuleState?.christmas26)total.snow=(total.snow??0)+1;
   total.capsules+=(pity?.mvpCapsules??wallet.mvpCapsules)-wallet.mvpCapsules;
   wallet.zeny+=result.zeny;
   if(!Number.isSafeInteger(wallet.zeny))throw Error("Zeny 超出存檔範圍");
@@ -275,7 +281,9 @@ async function survivorAdvanceOffline(draft,count,report){
     const {used,wallet:next}=capsuleConsume(wallet,true);
     if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
     const run=used.exp?{...t,baseExp:t.baseExp*2,jobExp:t.jobExp*2}:t;
-    Rw(c,survivorOfflineRun(run,used,survivorOfflineRandom(session,total.count)),draft);
+    const result=survivorOfflineRun(run,used,survivorOfflineRandom(session,total.count));
+    result.completedAt=(session.rollStart??session.start)+((session.rollOffset??0)+total.count+1)*t.time*1000/t.speed;
+    Rw(c,result,draft);
     draft.free-=JSON.stringify(c.inventory.slice(begin)).length;
     total.base+=Math.round(run.baseExp);
     total.job+=c.promotion?0:Math.round(run.jobExp);
@@ -303,7 +311,7 @@ async function survivorClaimOffline(token,report,now=Date.now(),preview=null){
     const rolled=performance.now();
     const {level,exp,jobLevel,jobExp,record}=c;
     total.remaining=count-total.count;
-    wallet.offline={template:t,token,remaining:total.remaining,...(total.remaining?{rollToken:session.rollToken??token,rollOffset:(session.rollOffset??0)+total.count}:{}),pending:{level,exp,jobLevel,jobExp,record}};
+    wallet.offline={template:t,token,remaining:total.remaining,...(total.remaining?{rollStart:session.rollStart??session.start,rollToken:session.rollToken??token,rollOffset:(session.rollOffset??0)+total.count}:{}),pending:{level,exp,jobLevel,jobExp,record}};
     if(cloud){
       bankSurplusZeny(wallet);
       const roster=survivorOfflineRoster(wallet.offline);
@@ -328,7 +336,7 @@ async function survivorClaimOffline(token,report,now=Date.now(),preview=null){
 function survivorDeferOffline(session,count){
   const account=Pt();
   if(account.offline?.token!==session.token||!account.offline.start)throw Error("此場次已結算");
-  account.offline={template:session.template,remaining:count,rollToken:session.rollToken??session.token,rollOffset:session.rollOffset??0};
+  account.offline={template:session.template,remaining:count,rollStart:session.rollStart??session.start,rollToken:session.rollToken??session.token,rollOffset:session.rollOffset??0};
   survivorOfflineSave(account);
   return {deferred:true,remaining:count};
 }

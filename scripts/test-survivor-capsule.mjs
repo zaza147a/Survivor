@@ -2134,3 +2134,36 @@ test("幽靈魔方與伽利略南瓜魂各自判定千分之一，僅七秒",()=
   else assert.equal(g.stats.ext.renewalIgnoreSize,true);
  }
 });
+
+import {christmasActive,christmasShopOpen,christmasRedeem} from "./survivor-capsule.mjs";
+
+test("聖誕活動 · 台灣時間截止、三種帳號限領、兩種糖與原保底互不影響",()=>{
+  const end=Date.parse("2026-12-29T00:00:00+08:00"),pool={skins:new Map([["pope",true]]),cards:new Set([4128]),create};
+  assert.equal(christmasActive(end-1),true);
+  assert.equal(christmasActive(end),false);
+  const initial={inventory:[],cards:{4128:1},mvpCapsules:5,capsuleState:{christmas26:{count:1500},misses:149}};
+  let wallet=initial;
+  const get=(kind,id)=>christmasRedeem(wallet,kind,id,pool,end-1);
+  const close=Date.parse("2027-01-02T00:00:00+08:00");
+  assert.equal(christmasShopOpen(end),true);
+  assert.equal(christmasRedeem(wallet,"drop",null,pool,close-1).capsuleState.bag.drop,1);
+  assert.throws(()=>christmasRedeem(wallet,"drop",null,pool,close));
+  for(const [kind,id] of [["skin","missing"],["card",0],["prize",-1]])assert.throws(()=>get(kind,id));
+  for(const [kind,id] of [["skin","pope"],["card",4128],["prize",baseGear[0].id]]){
+    wallet=get(kind,id);
+    assert.throws(()=>get(kind,id));
+  }
+  assert.equal(wallet.capsuleState.petSkins.pope,true);
+  assert.equal(wallet.cards[4128],2);
+  assert.equal(wallet.inventory[0].safe,true);
+  assert.equal(wallet.capsuleState.christmas26.count,900);
+  for(let i=0;i<30;i++){wallet=get("gum");wallet=get("drop")}
+  assert.equal(wallet.capsuleState.christmas26.count,0);
+  assert.deepEqual(wallet.capsuleState.bag,{gum:30,drop:30});
+  assert.equal(wallet.capsuleState.misses,149);
+  assert.equal(wallet.mvpCapsules,5);
+  assert.throws(()=>get("drop"));
+  assert.equal(initial.capsuleState.christmas26.count,1500);
+  assert.equal(initial.inventory.length,0);
+  assert.equal(christmasRedeem(initial,"prize",1001256,pool,end-1).capsuleState.bag[1001256],1);
+});

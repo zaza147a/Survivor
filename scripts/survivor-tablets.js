@@ -109,7 +109,35 @@ function tabletHeal(game,hit){
  const skill=tabletSkills.get(hit.src)??survivorRenewal[hit.src];
  if(skill?.target==="Attack"&&(hit.survivorAttackKind==="magic"||skill.magic))game.healPlayer(amount);
 }
-function tabletOpen(id){
+// Use the same map roster and final-boss choices as the expedition picker.
+function tabletRoutes(){
+ const byItem=new Map(),cards=new Set(Object.values(tabletBook.items).map(i=>i.card).filter(Boolean));
+ const loot=new Map();
+ function index(stage,map){
+  const finals=map.raid?map.mvps:sourceMapFinalCandidates(map).map(r=>r.id);
+  for(const key of new Set([...map.monsters.map(r=>r.id),...finals])){
+   const mob=survivorMonsterMapping[key],cacheKey=mob+":"+(survivorAreas[map.id]?.bioCard||map.id==="shadow_only"?map.id:"");
+   if(!loot.has(cacheKey))loot.set(cacheKey,[...(tabletDrops[mob]??[]),...survivorDropPreview(key,map.id).cards.filter(id=>cards.has(id))]);
+   for(const item of loot.get(cacheKey)){
+    if(!byItem.has(item))byItem.set(item,[]);
+    const routes=byItem.get(item);
+    if(routes.some(r=>r.map===map))continue;
+    routes.push({stage,map,monster:d(Xe[key].name),finalId:map.raid?finals.at(-1):finals.includes(key)?key:null});
+   }
+  }
+ }
+ We.forEach((region,stage)=>{
+  if(region.season||!region.map||region.storyOnly)return;
+  for(const map of survivorReadyMaps(region.id)){
+   index(stage,map);
+   for(const raid of survivorRaids)if(raid.sourceId===map.id)
+    index(stage,{...map,raid,name:raid.name,bosses:[],mvps:raid.bosses});
+  }
+ });
+ return byItem;
+}
+function tabletOpen(id,depart=K1){
+ const routes=tabletRoutes(),currentHero=()=>st(id);
  const {panel,nav,body,el,act,say}=svWindow("符文石碑 · 帳號共用");
  panel.classList.add("tb-panel");
  el(panel,"style",`
@@ -144,6 +172,9 @@ function tabletOpen(id){
  .tb-panel summary span{float:right;font-size:13px}
  .tb-panel .tb-cost{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 10px;border-top:1px solid #e1e8f6}
  .tb-panel .tb-cost small{line-height:1.45}
+ .tb-panel .tb-route{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+ .tb-panel .tb-route select,.tb-panel .tb-route small{min-width:0;flex:1;overflow-wrap:anywhere}
+ .tb-panel .tb-route button{flex:none;padding:5px 13px}
  .tb-panel .tb-action{display:flex;justify-content:center;padding:10px;background:#f6f9ff}
  .tb-panel .tb-action button{width:100%;max-width:360px}
  .tb-panel .tb-switch{display:none}
@@ -204,6 +235,24 @@ function tabletOpen(id){
     const line=el(parent,"div","","tb-cost"),have=count(name);
     const info=el(line,"div");el(info,"b",name);el(info,"small",tabletItem(name).source);
     el(line,"strong",have.toLocaleString("en-US")+" / "+n.toLocaleString("en-US"),"tb-count "+(have>=n?"tb-good":"tb-short"));
+    if(have>=n)continue;
+    const choices=routes.get(tabletItem(name).key);
+    if(!choices?.length)continue;
+    const field=el(line,"div","","tb-route");
+    const label=r=>r.map.name+" · "+r.monster;
+    let pick;
+    if(choices.length>1){
+     pick=el(field,"select");pick.setAttribute("aria-label",name+"掉落地圖");
+     for(const r of choices)el(pick,"option",label(r));
+    }else el(field,"small",label(choices[0]));
+    const go=act(field,"出發",()=>{
+     const {stage,map,finalId}=choices[pick?.selectedIndex??0],hero=currentHero();
+     if(!hero||!Ym(hero,stage).unlocked||!Ym(hero,stage).storyOk)throw Error("地圖尚未開放");
+     panel.close();
+     survivorDeparturePool={stage:We[stage].id,maps:[map],finalId};
+     depart(hero,We[stage].id);
+    },"ro-btn primary");
+    go.setAttribute("aria-label",name+" · 出發");
    }
   }
   const st=t.sets?.[set.id],n=tabletCount(set,t),head=el(detail,"article"),line=el(head,"div","","tb-line");

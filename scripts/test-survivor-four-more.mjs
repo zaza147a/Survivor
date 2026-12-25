@@ -159,7 +159,7 @@ test("cancel and slide buttons require manual input and only affect the active r
   {id:"ro_sa_castcancel"},{id:"ro_nc_f_sideslide"},
   {id:"firebolt",casting:{left:.4},endCast:(g,success)=>{assert.equal(g,game);assert.equal(success,false);cancels++}}
  ]};
- const context={W:game,game,document};
+ const context={W:game,game,document,survivorBindCrowControls(){}};
  runInNewContext(ui.slice(start,ui.indexOf("const destruct=",start)),context);
  assert.equal(cancels,0);
  assert.equal(buttons["solo-nc_b_sideslide"].hidden,true);
@@ -197,13 +197,13 @@ test("Cart Termination requires Cart Boost and Quick Draw only accepts an active
 });
 
 test("two independent crow controls queue only manual ready skills",()=>{
- const source=read("survivor-solo-runtime.js"),start=source.indexOf("const crowBar=");
+ const source=read("survivor-solo-runtime.js"),start=source.indexOf("function survivorBindCrowControls(");
  const survivorUpperData=JSON.parse(read("survivor-upper.json"));
  const keys=["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"];
  const game={time:10,state:"playing",player:{},weapons:keys.map(k=>({id:survivorUpperData[k].id,timer:0}))};
  const element=()=>({style:{},children:[],append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},setAttribute(){}});
  const bar=element(),document={getElementById:()=>bar,createElement:element};
- runInNewContext(source.slice(start,source.indexOf("const destruct=",start)),{W:game,game,document,survivorUpperData,setTimeout:f=>f()});
+ runInNewContext(source.slice(start,source.indexOf("function survivorApplyBattleOptions",start))+";survivorBindCrowControls(game)",{W:game,game,document,survivorUpperData,setTimeout:f=>f()});
  assert.equal(bar.children.length,2);
  for(const [i,key] of keys.entries()){
   const [mode,cast]=bar.children[i].children;

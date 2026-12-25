@@ -3043,7 +3043,7 @@ function survivorTradePrice(characterId,price,direction){
           Yo(account);n="已賣出 1 枚代幣，獲得 100,000,000 Zeny。";c();
         }
       };
-      ruleButton.textContent=survivorUi?.preferences.autoSellQuality===5?"新掉落裝備全賣 · 修改篩選":survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
+      ruleButton.textContent=survivorUi?.preferences.autoSellQuality===5?"一般裝備全賣 · 修改篩選":survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
       if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。全選包含特殊裝備。穿戴中及受保護的裝備不會賣出。";
       Xt("shop-total")''')
     shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
@@ -3806,7 +3806,7 @@ function bV(){
         source = source[:start] + replacement + source[end:]
     if cloud_url:
         source = replace_once(source,'ce.addNpc("vendor"', '((town)=>registerPostman(town,e,survivorCloud,()=>ce===town&&pc===a,()=>gt("mailbox"),()=>ve("mailbox"),()=>{Object.assign(e,st(a));tc(a)}))(ce),ce.addNpc("vendor"')
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("tablet","npc_librarian","石碑研究員","符文石碑",-446,-142,5,()=>tabletOpen(a)),ce.addNpc("kafra","npc_kafra","卡普拉","帳號倉庫",-122,-142,5,()=>svWarehouse(a)),survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_capsule","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'christmasNotice(),ce.addNpc("tablet","npc_librarian","石碑研究員","符文石碑",-446,-142,5,()=>tabletOpen(a)),ce.addNpc("kafra","npc_kafra","卡普拉","帳號倉庫",-122,-142,5,()=>svWarehouse(a)),survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_capsule","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:a.job==="super_novice"?"超級初學者":La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -4645,6 +4645,9 @@ for (const [id, node] of Object.entries(Js)) {
             background:#edf3ff; color:#24385e; box-shadow:0 2px 7px #14243f66;
             font:600 12px/1.25 system-ui,sans-serif;
         }
+        @media (max-width:600px) {
+          #solo-battle-options.tower-controls { left:auto; width:155px; max-width:90vw; grid-template-columns:minmax(0,1fr) }
+        }
         #solo-battle-options[hidden], #solo-options-pane[hidden], #opt-body[hidden],
         #opt-defaults[hidden], #solo-skill-panel[hidden], #solo-skill-reset[hidden] { display:none; }
         #solo-battle-options label {
@@ -4672,11 +4675,14 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-battle-options .solo-switch { display:flex; align-items:center; justify-content:space-between; width:100%; min-width:0; min-height:29px; padding:2px 3px; font:inherit; border:1px solid #b9cbea; border-radius:6px; color:#164578; background:white; cursor:pointer; touch-action:manipulation }
         .solo-switch::after { content:""; width:29px; height:17px; flex:none; border-radius:10px; background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8092ab }
         .solo-switch[aria-checked="true"]::after { background:radial-gradient(circle at 20px 50%,white 6px,transparent 7px),#315bbb }
+        #solo-battle-options label.solo-special-row{grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;border-top:1px solid #becfed;margin-top:3px;padding:8px 3px 4px;cursor:pointer;font-size:11px;white-space:normal}
+        #solo-battle-options .solo-special-row input{width:15px;height:15px;margin:0;accent-color:#305ec4}
+        #solo-battle-options .solo-special-row:has(:checked){background:#fff1db;color:#79420e}
         #solo-battle-options .solo-sell-label { grid-template-columns:minmax(0,1fr); gap:3px; text-align:center; padding-top:2px; font-size:11px }
         #solo-battle-options.party-cards > :not(#solo-card-toggle) { display:none!important }
         #solo-battle-options:not(.party-cards) #solo-pace[aria-expanded="false"] ~ * { display:none }
-        #solo-battle-options.tower-controls > :not(label:has(#solo-movement,#solo-speed)){ display:none!important }
-        #solo-battle-options.tower-controls > label:has(#solo-movement,#solo-speed){ display:grid!important }
+        #solo-battle-options.tower-controls > :not(#solo-crow-controls,label:has(#solo-movement,#solo-speed)){ display:none!important }
+        #solo-battle-options.tower-controls > label:has(#solo-movement,#solo-speed),#solo-battle-options.tower-controls > #solo-crow-controls:not([hidden]){ display:grid!important }
         #solo-pace::after { content:" ▴" }
         #solo-pace[aria-expanded="false"]::after { content:" ▾" }
         #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
@@ -4882,7 +4888,8 @@ for (const [id, node] of Object.entries(Js)) {
           <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
           <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
           <button class="solo-view" type="button" popovertarget="solo-loot">累積戰利品</button>
-          <label class="solo-sell-label"><input type="checkbox" id="solo-battle-special">自動販售特殊裝備</label><label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label><button type="button" class="solo-view" data-sale-rule>詞條保留設定</button>
+          <label class="solo-sell-label">一般裝備自動販售<select id="solo-battle-sell"></select></label><button type="button" class="solo-view" data-sale-rule>詞條保留設定</button>
+          <label class="solo-special-row"><input type="checkbox" id="solo-battle-special">自動販售特殊裝備</label>
         </div>
       </div>
       <div id="skillbar" style="max-width:94vw;overflow-x:auto"></div>""")
@@ -4894,7 +4901,7 @@ for (const [id, node] of Object.entries(Js)) {
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰（背景持續）</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row"><b>自動販售特殊裝備</b><input type="checkbox" id="solo-sell-special"></label>
-            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
+            <label class="opt-row"><b>一般裝備自動販售</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">一般裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
             </div>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
@@ -5818,7 +5825,7 @@ function z_(id,seconds){
     source = replace_section(source, "function Zn(a){", "const z5=new Set", "function Zn(a){return a.pet&&mg(a.pet)?a.pet:null}")
     source = replace_section(source, "function oo(a,e=Ln())", "function Wo(a)", "function oo(a){const skin=a&&survivorPetLook();return skin?'skin:'+skin:a}")
     source = replace_once(source, "function Wo(a){", "function Wo(a){if(a.startsWith('skin:'))return a.slice(5);if(Object.hasOwn(petBook,a))return petBook[a].sprite;")
-    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "this.sprite.scale.set(e.startsWith('skin:')?survivorSkinScale(e.slice(5)):(((l=$n[n])==null?void 0:l.scale)??.9))")
+    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "this.sprite.scale.set(e.startsWith('skin:')?1:(((l=$n[n])==null?void 0:l.scale)??.9))")
     source = replace_once(source, "function fg(a){", "function fg(a){if(a.startsWith('skin:'))return re.sheetInfo(a.slice(5))?a:null;if(Object.hasOwn(petBook,a))return a;")
     source = replace_once(source,"new JH(this,this.pet,oo(n.pet))","new JH(this,this.pet,n.pet)")
     source = replace_section(source, "function U5(a,e){", "const sI=xw/2", "function U5(){return 0}")

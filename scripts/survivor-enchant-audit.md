@@ -55,7 +55,7 @@
 | 10014 | [烏爾蒂奧聖魔法斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480088) | 2 | 3 |
 | 10015 | [鬥氣纏身](https://ragnaplace.com/zh-t/ro/tw/item/480149) | 2 | 3 |
 | 10016 | [特利斯坦王國斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480452) | 2 | 3 |
-| 10017 | [仿生鋁合金花盆-LT](https://ragnaplace.com/zh-t/ro/tw/item/460066) | 4 | 2 |
+| 10017 | [仿生鋁合金花盆-LT](https://ragnaplace.com/zh-t/ro/tw/item/460066)、[奧丁恩惠盾牌-LT、大天使庇佑之盾-LT 等盾牌](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=217811) | 6 | 2 |
 | 10018 | [阿斯特莉亞鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450385) | 1 | 3 |
 | 10019 | [夢羅克盜墓者披巾](https://ragnaplace.com/zh-t/ro/tw/item/480480) | 2 | 3 |
 | 10020 | [念動風神斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480242) | 2 | 3 |

@@ -287,12 +287,20 @@ function worldLobby(c){
     for(const row of board.leaders)list.append(coffeeElement("li",row.position+"　"+row.hero+" · "+row.job+"　"+worldNumber(row.cleared)+" DPS"));
   }).catch(()=>content.textContent="暫時無法讀取本週首領，請稍後重試。");
 }
-function worldSetup(game,c,begin,cancel){
+function worldSetup(game,c,begin,cancel,room){
   const panel=towerPanel();
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
   panel.append(coffeeElement("h3","世界首領 · 入場設定"),worldBossProfile(game.towerRun.pool[0]),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
   const settings=survivorExpeditionSettings(c.id);
+  function choice(label,source,value){
+    const wrap=coffeeElement("label",label),select=va(source).cloneNode(true);
+    select.id="world-"+source;select.value=String(value);
+    select.setAttribute("aria-label",label);wrap.append(select);panel.append(wrap);
+    return select;
+  }
+  const speed=choice("倍速","solo-speed",settings.worldSpeed??room.speed);
+  const mode=choice("掛機","solo-movement",settings.worldMode??game.towerRun.mode);
   survivorRestoreAttackElements(game,settings);
   for(const kind of ["wind","converter","arrow","spirit","integration","shape","mado","fist","fragment","crest","enemyCrest"]){
     const select=document.createElement("select");
@@ -303,7 +311,11 @@ function worldSetup(game,c,begin,cancel){
   const power=document.createElement("input"),label=coffeeElement("label","戰鬥藥 ×1（持有 "+(Pt().capsuleState?.bag?.power??0)+"）");
   power.type="checkbox";power.disabled=!Pt().capsuleState?.bag?.power;label.append(power);
   panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,
-    coffeeButton("開始挑戰 · 01:00",()=>{started=true;panel.close();begin(null,power.checked,false)}),
+    coffeeButton("開始挑戰 · 01:00",()=>{
+      room.speed=Number(speed.value);game.towerRun.mode=mode.value;
+      survivorRememberExpedition(c.id,{worldSpeed:room.speed,worldMode:mode.value});
+      started=true;panel.close();begin(null,power.checked,false);
+    }),
     coffeeButton("返回主城",()=>panel.close()));
 }
 function towerLobby(c){
@@ -399,15 +411,18 @@ function towerEquip(c){
 function towerControls(room,run,finish){
   const panel=va("solo-battle-options"),speed=va("solo-speed"),mode=va("solo-movement");
   const controls=[speed,mode].map(input=>({input,value:input.value,change:input.onchange}));
+  panel.classList.remove("party-cards");
   panel.classList.add("tower-controls");
+  const game=room.game;
+  if(game)survivorBindCrowControls(game,()=>coffeeTraining===room&&!room.paused&&run.intermission==null);
   panel.hidden=false;
   speed.value=String(room.speed);
   mode.value=run.mode;
   speed.onchange=()=>{
     room.speed=Number(speed.value);
-    survivorRememberExpedition(room.id,{towerSpeed:room.speed});
+    survivorRememberExpedition(room.id,run.world?{worldSpeed:room.speed}:{towerSpeed:room.speed});
   };
-  mode.onchange=()=>run.mode=mode.value;
+  mode.onchange=()=>{run.mode=mode.value;if(run.world)survivorRememberExpedition(room.id,{worldMode:mode.value})};
   const exit=va("finish-btn");
   exit.textContent="結束挑戰";
   exit.onclick=finish;
@@ -415,6 +430,8 @@ function towerControls(room,run,finish){
   return ()=>{
     panel.hidden=true;
     panel.classList.remove("tower-controls");
+    const crow=va("solo-crow-controls");
+    crow.replaceChildren();crow.hidden=true;
     for(const {input,value,change} of controls){
       input.value=value;
       input.onchange=change;
@@ -666,6 +683,6 @@ async function towerEnter(character,world=null){
         void next();
       }catch(err){fail(err)}
     };
-    if(world)worldSetup(game,c,begin,exit);else towerSetup(c,begin,exit);
+    if(world)worldSetup(game,c,begin,exit,room);else towerSetup(c,begin,exit);
   }catch(err){fail(err)}
 }

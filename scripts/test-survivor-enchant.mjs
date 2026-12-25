@@ -133,7 +133,13 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,292);
+  assert.equal(Object.keys(book.targets).length,294);
+  for(const itemId of [460113,460119]){
+    assert.equal(enchantSlots({itemId}),enchantSlots({itemId:460115}));
+    assert.equal(enchantSlots({itemId}).length,2);
+    assert.equal(enchantOptions({itemId},1)[0].name,"星魂Lv1");
+    assert.deepEqual(enchantSlots({itemId:itemId-1}),[]);
+  }
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
