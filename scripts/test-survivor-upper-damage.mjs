@@ -126,6 +126,27 @@ for(const aura of [false,true]){
    assert.ok(Math.abs(p.ratio*100-(aura?(950+(400+350+.0175*9987)*r)*2.5:(950+(400+250+.0125*9987)*r)*2.5))<1e-8);
  }
 }
+// kRO 5201/5204/5205/6608 per-hit tables. ROCalc V10 supplies POW only for the first three.
+// https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=2&skillid=6608 confirms POW but omits coefficient.
+for(const level of [200,285])for(const pow of [0,100,175])for(let r=1;r<=5;r++){
+ const g=setup("DK_SERVANTWEAPON",false);
+ g.charExp.level=level;
+ g.stats.ext.renewalLoadout.traitValues.POW=pow;
+ const hits=[];
+ upperSummon(g,"DK_SERVANTWEAPON",r,(_,v)=>hits.push(v));
+ assert.equal(hits.length,3);
+ for(const v of hits)assert.ok(Math.abs(v-(600+850*r+pow*5)*level/100)<1e-7);
+ for(const [key,base] of [["DK_SERVANT_W_PHANTOM",200+300*r],["DK_SERVANT_W_DEMOL",500*r]]){
+  const p=upperProfile(g,rows[key],r);
+  assert.equal(p.hits,5);assert.ok(Math.abs(p.ratio-Math.floor((base+pow*5)*level/100)/100)<1e-7,key);
+ }
+ for(const vigor of [false,true]){
+  if(vigor)g.survivorRenewalBuffs.set(rows.DK_VIGOR.id,{until:Infinity});
+  const p=upperProfile(g,rows.DK_SERVANT_W_CLEAVE,r);
+  assert.equal(p.hits,vigor?4:3);
+  assert.ok(Math.abs(p.ratio-Math.floor(((vigor?150+1050*r:300+750*r)+pow*5)*level/100)/100)<1e-7);
+ }
+}
 // kROM level tables (Divine Pride). Same fixture stats and hit counts as above.
 const korean={
  DK_HACKANDSLASHER:[885,1000],DK_MADNESS_CRUSHER:[2780,4350],DK_DRAGONIC_PIERCE:[1285,730],"DK_DRAGONIC_PIERCE(ex)":[1650,780],

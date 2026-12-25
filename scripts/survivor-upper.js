@@ -466,7 +466,7 @@ function survivorUpperDescription(s,r){
   IQ_FIRST_FAITH_POWER:"破天擊 3 擊，可暴擊。攜帶多章時採最高章。",
   IQ_JUDGE:"破天擊 4 擊，不暴擊。攜帶多章時採最高章。",
   IQ_THIRD_EXOR_FLAME:"破天擊 2 擊，不暴擊並吸血。攜帶多章時採最高章。",
-  DK_SERVANT_W_CLEAVE:"需僕從武器。活力狀態改為每擊 "+(150+1050*r)+"% × 4。",
+  DK_SERVANT_W_CLEAVE:"需僕從武器。每擊另計 POW × 5（沿用現行係數，韓服未公布數值）。活力狀態改為基礎每擊 "+(150+1050*r)+"% × 4。",
   IG_SHIELD_SLAM:"防盾精熟每級 +300%。向目標突進，神聖防護下改為遠距。",
   BO_RAMPANT_VINE:"仿生精熟每級 +40%。攜帶召喚爬行者時改為 5 擊。",
   SHC_VENOMIGNITION:"入場常駐。HIT +"+(50+20*r)+"，命中物理傷害 +"+(25+15*r)+"%。普攻與技能均不能暴擊。",
