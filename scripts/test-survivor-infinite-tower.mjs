@@ -31,6 +31,20 @@ test("tower supplies only consume the chosen meal and one combat drug",()=>{
  assert.deepEqual(wallet.capsuleState,{bag:{power:0,gum:1,exp:1,life:1},ready:{power:false,gum:true}});
  assert.equal(env.towerSupplies(wallet,10,true).used,false);
 });
+test("world supplies consume life once, independently of power and regular ready toggles",()=>{
+ const env=vm.createContext({spendZeny});
+ for(const file of ["survivor-consumables.js","survivor-infinite-tower.js"])vm.runInContext(readFileSync(new URL(file,import.meta.url),"utf8"),env);
+ const wallet={capsuleState:{bag:{power:1,life:2},ready:{life:true}}};
+ assert.equal(env.towerSupplies(wallet,0,false).usedLife,false);
+ const both=env.towerSupplies(wallet,0,true,true);
+ assert.ok(both.used&&both.usedLife);
+ assert.equal(wallet.capsuleState.bag.life,1);
+ assert.equal(wallet.capsuleState.ready.life,true);
+ assert.ok(env.towerSupplies(wallet,0,false,true).usedLife);
+ assert.equal(wallet.capsuleState.ready.life,false);
+ assert.equal(env.towerSupplies(wallet,0,false,true).usedLife,false);
+ assert.equal(wallet.capsuleState.bag.life,0);
+});
 test("tower precision, cycles and independent rewards",()=>{
   for(const [floor,expected] of [[1,100000],[10,100000],[11,90000],[81,20000],[90,20000],[91,10000],[101,9000],[181,1000],[191,900],[271,100],[361,10],[451,1],[1000,1]]){
     assert.equal(ctx.towerDamage(floor,1000000),expected);
@@ -75,7 +89,7 @@ test("weekly report carries the character and the week the challenge began",asyn
   assert.match(await ctx.towerReport(client,1,"hero",10,"天帝","id",{arena:"tower",week:"2026-12-21"}),/參加獎/);
   assert.match(await ctx.towerReport(client,2,"hero",11),/未登入/);
 });
-test("world boss keeps the solo HUD peak through 60 seconds and cannot be killed",()=>{
+test("world boss keeps the best rolling second through 60 seconds and cannot be killed",()=>{
  const timer={};ctx.va=()=>timer;ctx.survivorFinalSpot=()=>({});
  let done=0;
  const game={time:0,player:{},bosses:[],dmgLog:new Map(),events:{onGameOver(){done++}},
@@ -86,11 +100,18 @@ test("world boss keeps the solo HUD peak through 60 seconds and cannot be killed
  assert.equal(run.deadline,60);
  game.time=.5;game.logDamage("a","one",500);
  game.time=2;game.logDamage("b","two",700);
+ assert.equal(run.peak,700);
+ game.time=57.9;game.logDamage("a","one",600);
+ game.time=58.1;game.logDamage("a","one",700);
+ game.logDamage("b","two",500);
+ assert.equal(run.peak,1800);
+ game.time=58.9;game.logDamage("c","three",200);
+ assert.equal(run.recentDamage,1400);
  game.time=59;game.logDamage("c","three",1000);
- assert.equal(run.peak,600);
+ assert.equal(run.peak,2400);
  run.boss.hp-=100000;game.killEnemy(run.boss);assert.equal(run.boss.hp,5000);
  game.tick(1);game.tick(1);game.logDamage("d","late",999999);
- assert.equal(run.peak,600);assert.equal(timer.textContent,"00:00");assert.equal(done,1);
+ assert.equal(run.peak,2400);assert.equal(timer.textContent,"00:00");assert.equal(done,1);
 });
 const pg="/usr/lib/postgresql";
 test("isolated PostgreSQL tower ranking and permissions",{skip:!existsSync(pg)||process.getuid()===0},()=>{

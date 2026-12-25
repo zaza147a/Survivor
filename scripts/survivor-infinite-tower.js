@@ -121,14 +121,17 @@ function towerInit(game,pool,credit){
   run.createBoss=game.spawnEnemy.bind(game);
   game.spawnEnemy=()=>null;
   const tick=game.tick;
-  // The existing solo DPS panel divides total logged damage by elapsed game time.
+  // Recent game-time second (t-1, t]. Coalesce hits from the same tick.
   const log=game.logDamage;
   game.logDamage=function(...args){
-    const result=log.apply(this,args);
-    if(run.world&&run.boss&&!run.timedOut){
-      let total=0;
-      for(const parts of this.dmgLog.values())for(const n of parts.values())total+=n;
-      run.peak=Math.max(run.peak,total/Math.max(1,this.time-run.started));
+    const result=log.apply(this,args),damage=args[2],now=this.time;
+    if(run.world&&run.boss&&!run.timedOut&&now>=run.started&&now<run.deadline&&Number.isFinite(damage)&&damage>0){
+      const hits=run.recentHits;
+      while(hits.length&&hits[0].time<=now-1+1e-8)run.recentDamage-=hits.shift().damage;
+      if(hits.at(-1)?.time===now)hits.at(-1).damage+=damage;
+      else hits.push({time:now,damage});
+      run.recentDamage+=damage;
+      run.peak=Math.max(run.peak,run.recentDamage);
     }
     return result;
   };
@@ -215,7 +218,7 @@ function towerSpawn(game,id){
   run.started=game.time;
   run.deadline=game.time+(run.world?60:towerSeconds);
   if(run.world){
-    run.peak=0;
+    run.peak=0;run.recentHits=[];run.recentDamage=0;
     // Keep finite values for HP ratios, damage accounting and the boss HUD.
     Object.defineProperty(enemy,"hp",{configurable:true,get:()=>enemy.maxHp,set(){}});
   }
@@ -275,7 +278,7 @@ function worldBossProfile(id){
 function worldLobby(c){
   if(coffeeTraining||document.querySelector(".infinite-tower"))return;
   const panel=towerPanel(),client=towerClient(),content=coffeeElement("div","讀取本週首領…");
-  panel.append(coffeeElement("h3","世界首領 · 單人挑戰"),coffeeElement("p","全服每週隨機一隻 MVP。無限 HP、減傷 99.99%，沒有寶箱。倒數 60 秒，取局內總 DPS 最高瞬間值。提前離開或死亡不計成績。"),coffeeElement("p",weeklyPrizes),content,coffeeButton("返回",()=>panel.close()));
+  panel.append(coffeeElement("h3","世界首領 · 單人挑戰"),coffeeElement("p","全服每週隨機一隻 MVP。無限 HP、減傷 99.99%，沒有寶箱。倒數 60 秒，每次命中統計最近 1 秒的總傷害，取全場最高值。提前離開或死亡不計成績。"),coffeeElement("p",weeklyPrizes),content,coffeeButton("返回",()=>panel.close()));
   if(!client){content.textContent="請先登入。";return}
   client.towerBoard("world").then(board=>{
     if(!towerPool().includes(board.boss))throw Error();
@@ -321,14 +324,19 @@ function worldSetup(game,c,begin,cancel,room){
   survivorBindAttackElementSelectors(game,"world-attack-",()=>!started);
   const power=document.createElement("input"),label=coffeeElement("label","戰鬥藥 ×1（持有 "+(Pt().capsuleState?.bag?.power??0)+"）");
   power.type="checkbox";power.disabled=!Pt().capsuleState?.bag?.power;label.append(power);
-  panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,
+  const life=document.createElement("input"),stock=Pt().capsuleState?.bag?.life??0;
+  const lifeLabel=coffeeElement("label","小型生命水 ×1（持有 "+stock+"）");
+  life.type="checkbox";life.id="world-life";life.disabled=!Number.isSafeInteger(stock)||stock<1;
+  lifeLabel.append(life);
+  panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,lifeLabel,
+    coffeeElement("small","小型生命水每 5 秒回復最大 HP 的 5%，狂怒時無效。"),
     coffeeButton("開始挑戰 · 01:00",()=>{
       room.speed=Number(speed.value);game.towerRun.mode=mode.value;
       const worldCrow={...settings.worldCrow};
       for(const [key,select] of crowChoices)worldCrow[key]=select.value==="manual";
       game.survivorManualCrow={...worldCrow};
       survivorRememberExpedition(c.id,{worldSpeed:room.speed,worldMode:mode.value,worldCrow});
-      started=true;panel.close();begin(null,power.checked,false);
+      if(started)return;started=true;panel.close();begin(null,power.checked,false,life.checked);
     }),
     coffeeButton("返回主城",()=>panel.close()));
 }
@@ -369,12 +377,15 @@ function survivorRegisterInfiniteTower(town,current){
     if(c)towerLobby(c);
   });
 }
-function towerSupplies(wallet,value,power){
+function towerSupplies(wallet,value,power,life=false){
   const meal=survivorTakeMeal(wallet,value);
   const bag=wallet.capsuleState?.bag;
-  const used=!!(power&&Number.isSafeInteger(bag?.power)&&bag.power>0);
-  if(used&&!--bag.power&&wallet.capsuleState.ready)wallet.capsuleState.ready.power=false;
-  return {meal,used};
+  const take=(key,selected)=>{
+    if(!selected||!Number.isSafeInteger(bag?.[key])||bag[key]<1)return false;
+    if(!--bag[key]&&wallet.capsuleState.ready)wallet.capsuleState.ready[key]=false;
+    return true;
+  };
+  return {meal,used:take("power",power),usedLife:take("life",life)};
 }
 function towerSetup(c,begin,cancel){
   const panel=towerPanel(),items={};
@@ -677,18 +688,18 @@ async function towerEnter(character,world=null){
         }
       }catch(err){fail(err)}
     };
-    const begin=(items,power,autoElement)=>{
+    const begin=(items,power,autoElement,life=false)=>{
       try{
         const wallet=Pt(),choice=survivorExpeditionSettings(c.id).meal;
-        const {meal,used}=towerSupplies(wallet,choice,power);
+        const {meal,used,usedLife}=towerSupplies(wallet,choice,power,world&&life);
         if(meal){
           game.loadout.applyStats=yg(c,meal).applyStats;
           game.loadout.survivorMeal=meal.value;
         }
-        if(used)game.capsuleBuffs={power:true};
+        if(used||usedLife)game.capsuleBuffs={power:used,life:usedLife};
         run.autoElement=autoElement;
         if(world){game.recomputeStats();game.hp=game.stats.maxHp}else towerBuild(game,items);
-        if(used||meal?.cost)capsuleSave(wallet);
+        if(used||usedLife||meal?.cost)capsuleSave(wallet);
         if(choice&&!meal)survivorMealWarning();
         // Mount the same HUD as expeditions, without enabling normal save/retry logic.
         hud=new J6(game,c.name,sheets);
