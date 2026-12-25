@@ -4063,7 +4063,7 @@ function survivorPersistRepair(wallet,heroes){
   return true;
 }
 """)
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";','').replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";','').replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible,enchantEntry} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"

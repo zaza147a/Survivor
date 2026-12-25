@@ -1,6 +1,6 @@
 import {zenyAvailable,spendZeny} from "./survivor-solo-controls.mjs";
 import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
-import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";
+import {enchantApply,enchantCompatible,enchantEntry} from "./survivor-enchant.mjs";
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
 import depthGear from "./survivor-depth-gear.json" with {type:"json"};
 const frontierById=Object.fromEntries([...frontierGear,...depthGear].map(t=>[t.id,t]));
@@ -309,6 +309,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const power=n=>merge(special,{patk:n,smatk:n}),resist=n=>merge(special,{res:n,mres:n});
   const skill=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.skills??={},key,n)};
   const cd=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.cooldowns??={},key,n)};
+  let dawnCluster;
   const mineProcs=[];let kronos=false,stormCast=0;
   if(has(510105)&&has(510106)){
     const sum=ref(510105)+ref(510106);
@@ -1125,6 +1126,15 @@ export function capsuleGearEffects(character,equipped,traits){
         if(card(4403)&&card(4480)){delay(30);add(special,"patk",15)}
         break;
       }
+      case 480894:
+        atk(15*x+at(9,70),0);add(traits,"CON",2*x);add(flat,"critical",2*x);
+        add(rates,"rangedDamage",8*y);delay(3*z);speed(at(7,15));
+        skill("NW_ONLY_ONE_BULLET NW_SPIRAL_SHOOTING NW_MAGAZINE_FOR_ONE",at(9,20));
+        add(rates,"hitDamage",at(11,12));crit(at(11,25));group("damageRace",at(13,12));
+        if(D)group("damageElement",12);
+        if(C)add(extra,"shadowResPierce",10);
+        if(B)group("damageSize",12);
+        break;
       case 480944:
         atk(15*x+at(9,70),0);add(traits,"POW",2*x);add(rates,"meleeDamage",8*y);
         speed(5*z);fixed(at(7,200));skill("SKE_RISING_MOON SKE_MIDNIGHT_KICK",at(9,20));
@@ -1561,10 +1571,38 @@ export function capsuleGearEffects(character,equipped,traits){
         break;
       case 480070:all(z);group("resistClass",3*z,"normal");delay(at(13,10));break;
       case 480153:merge(flat,{critical:2*y,flee:3*y,hit:3*y});both(2*z);break;
-      case 470291:
+      case 470291:{
+        // TWRO 470291, https://ragnaplace.com/zh-t/ro/tw/item/470291
+        // Check the actual armor enchant slot. Cosmic and Lv.1 are separate items.
+        const armor=equipped.find(({inst})=>{
+          const stone=inst.enchantments?.[2];
+          return stone>=310675&&stone<=310691&&(stone-310674)%3!==0&&enchantEntry(inst,2);
+        })?.inst;
+        if(armor){
+          const stone=armor.enchantments[2],max=(stone-310674)%3===2;
+          const kind=floor((stone-310674)/3);
+          const [key,value]=[["str",max?120:100],["vit",max?150:120],["dex",max?200:150],
+            ["atkRate",max?25:20],["int",max?150:120],["matkRate",max?35:30]][kind];
+          dawnCluster={key,value,magic:kind>=4};
+          // C and A are equipment bonuses, independent of the ten-second proc.
+          if(C)switch(kind){
+            case 0:add(traits,"POW",max?10:7);if(A){add(traits,"POW",max?18:12);add(extra,"perfectHit",max?15:8)}break;
+            case 1:hp(max?10:8);add(special,"patk",10);
+              if(A){hp(max?20:15);add(special,"patk",15);group("damageSize",max?30:25)}break;
+            case 2:add(traits,"CON",max?12:10);
+              if(A){add(traits,"CON",max?27:20);add(rates,"rangedDamage",max?15:8)}break;
+            case 3:add(flat,"critical",max?8:7);
+              if(A){add(flat,"critical",max?17:12);add(special,"crate",max?12:10)}break;
+            case 4:add(traits,"SPL",max?12:10);
+              if(A){add(traits,"SPL",max?27:20);fixed(max?300:200)}break;
+            case 5:add(extra,"cast",max?25:20);add(special,"smatk",10);
+              if(A){add(extra,"cast",max?45:35);add(special,"smatk",15);group("magicDamageSize",max?30:25)}break;
+          }
+        }
         if(D)hp(5);if(C)pct(7);if(B)fixed(300);if(A)pair("Class",10);
         atk(10*x);merge(traits,{POW:2*y,SPL:2*y,CON:2*y});both(at(7,12));delay(at(9,8));fixed(at(11,700));
         group("damageRace",at(13,12));group("magicDamageRace",at(13,12));break;
+      }
       case 470290:
         if(D)merge(traits,{POW:2,SPL:2,CON:2});if(C)atk(30);if(B)fixed(500);if(A)power(7);
         hp(x);group("damageSize",4*y);group("magicDamageSize",4*y);pct(at(7,5));delay(at(9,5));fixed(at(12,500));break;
@@ -1857,7 +1895,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     ghostLude:character.job==="super_novice"&&card(300242)&&card(300243),
-    evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
+    dawnCluster,blackmist:grade(480894)===4,evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
     kronos,stormCast,angelRelocation:grade(460119)===4,sky:extra.sky,radiance:extra.radiance,bio:extra.bio,
     jeweliant:card(300006),electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
@@ -1984,6 +2022,10 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=capsuleTimeProc(game,fx.timeEnchant,false,weapon,magic,random);
+  if(fx.dawnCluster&&(fx.dawnCluster.magic?magic:weapon)&&random()<.03){
+    (game.capsuleUntil??={}).dawnCluster=game.time+10;
+    refresh=true;
+  }
   if(fx.pickaxe&&weapon&&!survivorPhysicalRanged(hit.src)&&random()<.05){
     (game.capsuleUntil??={}).pickaxe=game.time+7;refresh=true;
   }
@@ -2173,6 +2215,11 @@ export function capsuleProcStats(game,stats,traitFn){
       affinity[key]={...affinity[key],all:(affinity[key]?.all??0)+20};
     }
   }
+  const cluster=active("dawnCluster");
+  if(cluster){
+    const target=cluster.key==="atkRate"||cluster.key==="matkRate"?rates:stats;
+    target[cluster.key]=(target[cluster.key]??0)+cluster.value;
+  }
   if(active("kronos"))rates.matkRate=(rates.matkRate??0)+12;
   if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
   for(const [id,,,,physical,magic] of ctx.capsuleProcs?.mineProcs??[]){
@@ -2283,7 +2330,7 @@ function capsulePlan(item,design,grading=false){
   if(["morocc","garnet","asprika"].includes(frontierById[item.itemId]?.series))return null;
   if(!Number.isInteger(item.refine)||item.refine<10)return null;
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
-  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
+  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291,480894].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
 }
 export function capsuleUpgrade(wallet,uid,worn,design){

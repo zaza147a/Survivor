@@ -47,7 +47,10 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,244);
+assert.equal(machineRows.length,245);
+assert.match(wiki.gear[470291].desc.join(" "),/智慧星團/);
+assert.doesNotMatch(wiki.gear[470291].desc.join(" "),/附魔未開放/);
+assert.match(wiki.gear[480894].desc.join(" "),/局內常駐/);
 for(const [base,upgrade,cost] of [[490103,490467,1],[490189,490468,1],[2541,480115,10]]){
  assert.equal(wiki.gear[base].capsule,true);
  assert.equal(wiki.gear[upgrade].capsule,false);
@@ -3991,6 +3994,29 @@ for(const upperJob of [undefined,...paceRoutes.super_novice]){
  }
  console.log("PASSIVE_EFFECTS_OK");
 }
+// Solo Blackmist follows Hidden Card, including past the original 300 s.
+let blackmistBaseDex;
+for(const [grade,on] of [["A",false],["B",true],["A",true]]){
+ const c={...paceCharacter(q,"gunslinger","night_watch"),level:200,jobLevel:1};
+ c.inventory=[{uid:"blackmist",itemId:480894,refine:13,equipmentGrade:grade,cards:[null]}];c.equipped={};
+ q.X5(c,"blackmist","garment");assert.equal(c.equipped.garment,"blackmist");
+ const load=q.yg(c);
+ load.survivorSupportRanks=on?{ro_nw_hidden_card:10}:{};
+ load.survivorAttackRanks={};
+ const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+ g.spawnHold=true;g.god=true;
+ for(let i=0;i<90;i++)g.tick(1/30);
+ const active=grade==="A"&&on;
+ const cds=()=>["only_one_bullet","spiral_shooting","magazine_for_one"].map(k=>q.survivorIndependentCooldown(g,{id:"ro_nw_"+k,rank:5}));
+ if(!on)blackmistBaseDex=g.stats.dex;
+ for(const seconds of [3,301,600]){
+   g.time=seconds;g.tick(1/30);g.recomputeStats();
+   assert.equal(g.stats.dex,blackmistBaseDex+(active?100:0),"Blackmist DEX "+grade+" "+on+" "+seconds);
+   assert.deepEqual(cds(),active?[.25,.35,.35]:[.35,.5,.5]);
+   if(on)assert.equal(g.survivorRenewalBuffs.get("ro_nw_hidden_card").until,Infinity);
+ }
+}
+console.log("BLACKMIST_OK");
 // Exercise real casts, timers and basic attacks together, including inherited buffs.
 for(const [id,skill] of Object.entries(q.survivorRenewal)){
  if(skill.kind==="highSupport")assert.equal(q.survivorUsesSupportChannel(id),!skill.control&&skill.key!=="ST_FULLSTRIP",id);

@@ -2,6 +2,7 @@
 // LT IDs are conversion targets, never eligible for the initial pool.
 export const baseGear = Object.freeze([
   Object.freeze({"id":480830,"name":"邪魂雙刃","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"忍者系列"}),
+  Object.freeze({"id":480894,"name":"黑硝煙披風","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"全職業"}),
   Object.freeze({"id":480944,"name":"天機掌握披掛","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"拳聖系列"}),
   Object.freeze({"id":490810,"name":"繽紛結晶戒指","slot":"飾品","sockets":1,"level":150,"defense":0,"armorLevel":1,"jobs":"全職業"}),
   Object.freeze({"id":460118,"name":"大天使庇佑之盾","slot":"盾牌","sockets":1,"level":150,"defense":30,"armorLevel":1,"jobs":"初學者系列"}),

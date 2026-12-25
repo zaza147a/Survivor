@@ -34,9 +34,9 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- // 68 base + 14 frontier + 117 depth + one fragment option.
- assert.equal(await panel.locator("[data-prize]").count(),200);
- for(const id of [2541,490103,490189,470127]){
+ // 69 base + 14 frontier + 117 depth + one fragment option.
+ assert.equal(await panel.locator("[data-prize]").count(),201);
+ for(const id of [2541,490103,490189,470127,480894]){
    const entry=prize(id);
    assert.equal(await entry.count(),1);
    await entry.locator("img").first().evaluate(img=>img.decode());

@@ -482,6 +482,64 @@ test("only named pairs stack, once per distinct pair even with repeated cards",(
 
 // An independent TW checkpoint on each refinable prize at every legal rank.
 // Test the pre-threshold side as well as the bonus (absent modifiers mean zero).
+test("Dawn boots require a valid star cluster, with permanent shoe grades and a refreshable hit proc",()=>{
+ const build=(stone,equipmentGrade,armor=450299)=>{
+   const traits={};
+   const fx=capsuleGearEffects({level:200,traits:{}},[{inst:{itemId:470291,equipmentGrade}},{inst:{itemId:armor,enchantments:[null,null,stone]}}],traits);
+   return {...fx,traits};
+ };
+ for(const id of [310674,310677,310680,310683,310686,310689,315295,315300,null])
+   assert.ok(!build(id,"A").extra.procs?.dawnCluster);
+ assert.ok(!build(310676,"A",1101).extra.procs?.dawnCluster);
+ const fields=[
+  ["str",100,120,"traits.POW",7,10,19,28,"extra.perfectHit",8,15],
+  ["vit",120,150,"extra.hpRate",8,10,23,30,"affinity.damageSize.all",25,30],
+  ["dex",150,200,"traits.CON",10,12,30,39,"rates.rangedDamage",8,15],
+  ["atkRate",20,25,"flat.critical",7,8,19,25,"special.crate",10,12],
+  ["int",120,150,"traits.SPL",10,12,30,39,"extra.fixed",200,300],
+  ["matkRate",30,35,"extra.cast",20,25,55,70,"affinity.magicDamageSize.all",25,30]
+ ];
+ for(const [i,row] of fields.entries())for(const l of [0,1]){
+   const id=310675+i*3+l,key=row[0],magic=i>=4;
+   for(const [n,grade] of ["","D","C","B","A"].entries()){
+     const fx=build(id,grade),base=build(null,grade);
+     const delta=path=>{
+       const get=o=>path.split(".").reduce((p,k)=>p?.[k],o)??0;
+       return get(fx)-get(base);
+     };
+     assert.equal(delta(row[3]),n<2?0:row[(n===4?6:4)+l],id+grade);
+     assert.equal(delta(row[8]),n===4?row[9+l]:0,id+grade);
+     if(i===1||i===5)assert.equal(delta(i===1?"special.patk":"special.smatk"),n<2?0:n===4?25:10);
+   }
+   const ctx={capsuleProcs:build(id,"").extra.procs,damageRates:{atkRate:0,matkRate:0}};
+   const g={time:1,recomputeStats(){
+     this.stats={str:0,vit:0,int:0,dex:0,ext:{renewalLoadout:ctx}};
+     capsuleProcStats(this,this.stats,()=>({}));
+   }};
+   const read=()=>g.stats[key]??g.stats.ext.renewalLoadout.damageRates[key];
+   const hit={survivorAttackKind:magic?"magic":"weapon"};
+   g.recomputeStats();
+   capsuleOnHit(g,{survivorAttackKind:magic?"weapon":"magic"},1,()=>0);
+   capsuleOnHit(g,hit,0,()=>0);
+   capsuleOnHit(g,hit,1,()=>.03);
+   assert.equal(read(),0);
+   capsuleOnHit(g,hit,1,()=>.0299);assert.equal(read(),row[1+l]);
+   g.time=9;capsuleOnHit(g,hit,1,()=>0);assert.equal(read(),row[1+l]);
+   g.time=18.99;capsuleExpire(g);assert.equal(read(),row[1+l]);
+   g.time=19;capsuleExpire(g);assert.equal(read(),0);
+ }
+});
+test("Blackmist Cape thresholds and cumulative grades",()=>{
+  for(const [i,equipmentGrade] of ["","D","C","B","A"].entries()){
+    const traits={};
+    const fx=capsuleGearEffects({level:150},[{inst:{itemId:480894,refine:13,equipmentGrade}}],traits);
+    assert.equal(traits.CON,12);
+    assert.equal(fx.affinity.damageElement?.all??0,i>=1?12:0);
+    assert.equal(fx.extra.shadowResPierce??0,i>=2?10:0);
+    assert.equal(fx.affinity.damageSize?.all??0,i>=3?12:0);
+    assert.equal(!!fx.extra.procs?.blackmist,i===4);
+  }
+});
 test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
   const refinable=baseGear.filter(g=>["頭上","披肩","靴子","鎧甲","盾牌"].includes(g.slot));
   const seen=new Set();
@@ -494,6 +552,16 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
       assert.equal(actual,expected,id+" +"+rank+" "+path);
     };
     check(480830,"extra.atk",15*half);
+    check(480894,"extra.atk",15*half+(rank>=9?70:0));
+    check(480894,"extra.delay",3*quarter);
+    check(480894,"flat.critical",2*half);
+    check(480894,"flat.aspdRate",rank>=7?15:0);
+    check(480894,"rates.rangedDamage",8*third);
+    check(480894,"rates.hitDamage",rank>=11?12:0);
+    check(480894,"rates.criticalDamage",rank>=11?25:0);
+    check(480894,"affinity.damageRace.all",rank>=13?12:0);
+    for(const name of ["NW_ONLY_ONE_BULLET","NW_MAGAZINE_FOR_ONE","NW_SPIRAL_SHOOTING"])
+      check(480894,"extra.skills."+name,rank>=9?20:0);
     check(480944,"extra.atk",15*half+(rank>=9?70:0));
     check(460118,"extra.atk",10*half+(rank>=9?30:0));
     check(460112,"extra.matk",10*half+(rank>=9?30:0));
@@ -682,7 +750,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
       assert.ok(Object.values(fx).some(o=>Object.keys(o).length&&o!==fx.extra)||Object.keys(fx.extra).some(k=>k!=="pen")||refine<4,row.name);
     }
   }
-  for(const id of [470291,470290,400980,510192])grade(start(id));
+  for(const id of [470291,470290,480894,400980,510192])grade(start(id));
   for(const id of [490669,490804,490704,420323,1101])assert.throws(()=>capsuleUpgrade(start(id),uid,worn));
 });
 test("LT recovery, shield sets, traits and shadow cape boundaries",()=>{

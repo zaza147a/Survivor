@@ -824,6 +824,13 @@ function survivorUpperApply(stats,s,r){
    survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
   if(key==="breakthrough"||key==="transcendence")survivorModifyHp(stats,hp=>hp+350*r+(r>=5?250:0));
   if(key==="frigg")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
+  // Solo rule: the A-grade cape follows Hidden Card for its full lifetime.
+  if(key==="hiddenCard"&&n>0&&ext.renewalLoadout?.capsuleProcs?.blackmist){
+   const ctx=ext.renewalLoadout,sw=ctx.skillWeapons,cd={...sw?.cooldowns};
+   capsuleMerge(cd,{NW_MAGAZINE_FOR_ONE:-150,NW_SPIRAL_SHOOTING:-150,NW_ONLY_ONE_BULLET:-100});
+   stats.dex+=100;
+   ext.renewalLoadout={...ctx,skillWeapons:{...sw,cooldowns:cd}};
+  }
   if(key==="int")stats.int+=n;
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
   if(key==="inspiration"){

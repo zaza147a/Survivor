@@ -8,6 +8,7 @@ export function verifyCapsuleGear(q){
   // Character level 250, six base stats at 120, refine +12 only on refinable slots.
   const expected={
     480830:"equipAtk=90 traitValues.POW=12 damageRates.criticalDamage=25",
+    480894:"equipAtk=160 traitValues.CON=12 damageRates.rangedDamage=32 damageRates.criticalDamage=25",
     480944:"equipAtk=160 traitValues.POW=12 damageRates.meleeDamage=32",
     460112:"otherMatk=90 skillWeapons.cast=15",
     460118:"equipAtk=90 damageRates.atkRate=5",
@@ -195,8 +196,8 @@ export function verifyCapsuleGear(q){
     assert.equal(q.survivorEquipmentGrantedRanks(novice,null,false,()=>true).energy_coat,1);
     console.log("GARNET_ASPRIKA_OK");
   }
-  assert.equal(q.baseGear.length,68);
-  assert.equal(Object.keys(expected).length,68);
+  assert.equal(q.baseGear.length,69);
+  assert.equal(Object.keys(expected).length,69);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
@@ -250,6 +251,20 @@ export function verifyCapsuleGear(q){
       for(const k of ["str","agi","vit","dex","luk","int","maxHp"])assert.ok(Number.isFinite(stats[k]),id+" "+rank+" "+k);
     }
   }
+  for(const [i,key] of ["str","vit","dex","atkRate","int","matkRate"].entries()){
+    const c=make();
+    wear(c,470291,13,[null]);c.inventory.at(-1).equipmentGrade="A";
+    wear(c,450299,0,[null]);c.inventory.at(-1).enchantments=[null,null,310676+3*i];
+    const g={time:1,recomputeStats(){this.stats=q.K5(c);q.capsuleProcStats(this,this.stats,q.traitBonuses)}};
+    g.recomputeStats();
+    const value=()=>key.endsWith("Rate")?g.stats.ext.renewalLoadout.damageRates[key]:g.stats[key];
+    const prior=value();
+    q.capsuleOnHit(g,{survivorAttackKind:i<4?"weapon":"magic"},100,()=>.029);
+    assert.equal(value()-prior,[120,150,200,25,150,35][i],"Dawn "+key);
+    g.time=11;q.capsuleExpire(g);
+    assert.equal(value(),prior);
+  }
+  console.log("DAWN_CLUSTERS_OK");
   const scarf=make();
   wear(scarf,28502,0);wear(scarf,2202,0);
   assert.equal(q.K5(scarf).ext.renewalLoadout.damageRates.criticalDamage,30);
