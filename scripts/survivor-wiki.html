@@ -113,6 +113,11 @@ img[src*="capsule/9801"]{mix-blend-mode:multiply;filter:contrast(1.06);backgroun
 #results .pick svg.thumb{grid-row:1/3;width:36px;height:38px}
 .pet-tiers .rule{display:grid;grid-template-columns:130px 1fr}
 @media(max-width:760px){.pet-tiers .rule{grid-template-columns:105px 1fr;font-size:14px}.pet-tiers~.values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot-summary.affix-summary ul{grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr))}
+.slot-summary.affix-summary li{color:#244168;padding:7px 10px}
+.slot-summary.affix-summary li b{font-variant-numeric:tabular-nums}
+.affix-summary>div{flex-wrap:wrap}
+.affix-summary>div span{font-size:14px}
 </style>
 </head>
 <body>
@@ -320,12 +325,27 @@ function shadowPage(r){
    title('取得方式')+'<p>'+esc(r.origin)+'</p>'+(r.shadowMap?'<a class="tag" href="#maps/'+r.shadowMap+'">查看影子專屬地圖 →</a>':'')+
    title('效果與條件')+itemEffects(r.desc)+title('影子附魔')+(options||'<p>目前沒有可用附魔。</p>');
 }
+function affixSummary(slots,itemId){
+ if(!slots?.length)return '';
+ const groups=[];
+ slots.forEach(({material,options},i)=>{
+   const prior=groups.at(-1);
+   if(prior&&prior.material===material&&JSON.stringify(prior.options)===JSON.stringify(options))prior.indices.push(i+1);
+   else groups.push({indices:[i+1],material,options});
+ });
+ const row=text=>{
+   const m=text.match(/^(.*?)\s+([+−]?\d+%?|[無水地火風毒聖暗念不死]+屬性)$/u);
+   return '<li>'+(m?'<span>'+esc(m[1])+'</span><b>'+esc(m[2])+'</b>':esc(text))+'</li>';
+ };
+ return '<div class="slot-summary affix-summary"><div><strong>詞綴選項</strong><span>每欄自選 1 項，直接取得滿值'+([15367,450385].includes(Number(itemId))?"。第 2、3 欄的種族與屬性增傷須同為物理或同為魔法，共通效果不限。":"")+'</span></div>'+
+   groups.map(({indices,material,options})=>'<section><h4>第 '+indices.join('、')+' 欄<small>每欄消耗 '+esc(material)+' × 1</small></h4><ul>'+options.map(row).join('')+'</ul></section>').join('')+'</div>';
+}
 function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>({k,m,rate:d.rate})));
  const recipe=type==='gear'&&db.enchants[id]?.recipe;
  return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
- title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+(recipe?slotSummary(recipe):'')+
+ title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+affixSummary(r.affixSlots,id)+(recipe?slotSummary(recipe):'')+
  (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
  (r.vtShop?title('取得方式')+'<p>天津卡片回收員 → 販賣卡片 · 每張 200,000,000 Zeny</p>':r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
@@ -457,7 +477,7 @@ const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):'');
  const tags=t==='maps'?[...(r.hardBand?['高難地圖',r.hardBand]:['一般地圖']),r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
  const extra=t==='runItems'?[r.note]:t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
- const haystack=[...extra,r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[...extra,...(r.affixSlots??[]).flatMap(x=>['詞綴',x.material,...x.options]),r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 let facet='';

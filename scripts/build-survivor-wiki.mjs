@@ -212,8 +212,8 @@ for(const [id,recipe] of Object.entries(enchantBook.targets)){
 }
 import enchantDB from "./survivor-enchants.json" with {type:"json"};
 for(const [itemId,record] of Object.entries(gear)){
- for(const [j,slot] of smithAffixSlots({itemId}).entries())
-  record.desc.push("詞綴 "+(j+1)+" · "+materials[slot[0].material]+" × 1，自選滿值 · "+slot.map(x=>x.name).join("、"));
+ for(const slot of smithAffixSlots({itemId}))
+  (record.affixSlots??=[]).push({material:materials[slot[0].material],options:slot.map(x=>x.name)});
 }
 import {smithAffixSlots,enchantChance,enchantText} from "./survivor-enchant.mjs";
 // Classify by the actual drop source, never by words in the card description.

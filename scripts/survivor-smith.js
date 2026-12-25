@@ -121,13 +121,13 @@ function smithEnchantDetail(){
   }
   const plan=box.querySelector(".smith-plan");plan.before(tabs);
   if(affix){
-   plan.querySelector("small").textContent="依序自選，每欄消耗 1 個材料，直接取得最大值。免費清除單欄，不退材料。與一般附魔分開保存、同時生效。"+(!regular.length?" 一般附魔需改造為 LT。":"");
+   plan.querySelector("small").textContent="依序自選，每欄消耗 1 個材料，直接取得最大值。免費清除單欄，不退材料。與一般附魔分開保存、同時生效。"+([15367,450385].includes(Number(item.itemId))?" 第 2、3 欄的種族與屬性增傷須同為物理或同為魔法，共通效果不限。":"");
    go.textContent="詞綴";
   }
  }
  const slots=affix?available:regular,entry=affix?smithAffixEntry:enchantEntry;
  for(const [index] of slots.entries()){
-  const current=entry(item,index),options=affix?(current?[]:slots[index]):enchantOptions(item,index);
+  const current=entry(item,index),options=affix?(current?[]:smithAffixOptions(item,index)):enchantOptions(item,index);
   const locked=!current&&slots.slice(0,index).some((_,j)=>!entry(item,j));
   const row=document.createElement("section");
   row.className="enchant-slot";

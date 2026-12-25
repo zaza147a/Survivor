@@ -1463,6 +1463,10 @@ try{
      },
      ringResult(){const w=Pt(),x=w.inventory[0];return [x.itemId,x.cards[0],x.safe,w.capsuleState.bag[1001256],w.zeny]},
      oreResult(){const w=Pt();return [w.inventory[0].refine,w.zeny,w.materials[Ut.elunium]??0,w.zenyTokens??0]},
+     affixDetails(){
+       const item={...Lh(450299,1),smithAffixes:["extra.hpRate","extra.atk","armor.fire"]};
+       return [Am(item,"inventory"),survivorWornSections(item),Am({...item,smithAffixes:undefined})];
+     },
      affixSnapshot(){return Pt().inventory.find(x=>x.itemId===450358)?.smithAffixes},
      armorPreview(ore=false){
        const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:ore?0:12}));
@@ -1953,6 +1957,27 @@ try{
  }else if(process.argv.includes("--enchant")){
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const panes=await p.evaluate(()=>qa.affixDetails().map(html=>{
+       const div=document.createElement("div");div.innerHTML=html;
+       return [div.querySelectorAll(".wear-smith-affixes li").length,div.querySelectorAll(".wear-enchants:not(.wear-smith-affixes) li").length,div.textContent];
+     }));
+     for(const [i,[count,ordinary,text]] of panes.entries()){
+       assert.equal(ordinary,3);
+       assert.equal(count,i===2?0:3);
+       if(i<2)assert.match(text,/鎧甲賦予火屬性/);
+       assert.doesNotMatch(text,/鎧甲賦予水屬性/);
+     }
+     await p.goto("http://localhost/wiki.html#gear/450299");
+     const summary=p.locator("article .affix-summary");
+     await summary.waitFor({timeout:5000});
+     assert.equal(await summary.locator("section").count(),2);
+     assert.equal(await summary.locator("li").count(),32);
+     assert.match(await summary.innerText(),/第 1、2 欄/);
+     assert.doesNotMatch(await p.locator("article .effects").first().innerText(),/詞綴 1 ·/);
+     assert.ok(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     await summary.screenshot({path:resolve(root,"..","affix-summary-"+width+".png")});
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());

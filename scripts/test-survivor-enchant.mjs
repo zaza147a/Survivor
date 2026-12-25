@@ -431,7 +431,7 @@ test("二次元鞋與左耳環 61 種附魔逐槽結算，檢查精煉與評級�
   assert.deepEqual([...seen].sort(),Array.from({length:61},(_,i)=>315858+i));
 });
 
-import {smithAffixSlots,smithAffixChange,smithAffixEntry} from "./survivor-enchant.mjs";
+import {smithAffixOptions,smithAffixSlots,smithAffixChange,smithAffixEntry} from "./survivor-enchant.mjs";
 test("自選詞綴與附魔欄獨立，原版與 LT 並用同一套材料",()=>{
  for(const [base,lt,counts] of [[450356,450358,[19,17,13]],[450355,450357,[19,17,13]],[450175,450299,[14,14,18]],[490088,490452,[6,8,13]],[480076,480312,[18,26]]]){
   const slots=smithAffixSlots({itemId:lt});
@@ -468,4 +468,43 @@ test("自選詞綴與附魔欄獨立，原版與 LT 並用同一套材料",()=>{
  const w=enchantChange({inventory:[{...inst,uid:"e"}]},"e",new Set(),0,null);
  assert.deepEqual(w.inventory[0].smithAffixes,inst.smithAffixes);
  assert.equal(enchantApply({},[{inst:w.inventory[0]}],{}).extra.hp,10000);
+});
+
+test("台服額外能力清單的欄數、滿值、材料與實際加成",()=>{
+ const cases=[
+  [[490030,490404],[6,8,33],[6607,6607,6607]],[[22202,470183],[12,32,33],[6607,6607,6607]],
+  [[15367,450385],[2,27,28],[6671,6671,1000397]],[[22167,470205],[2,20,16],[1000397,6671,6671]],
+  [[450537,450538],[19,17,13],[6671,6671,1000397]],
+  [[480153,480410],[48]],[[20748],[22]],[[480175,480554],[33]],
+  [[480088,480428,480154,480399,480242,480482,480276,480526,480601,480602,480737,480738],[29]],
+  [[480452,480453,480480,480481,480149,480454],[28]]
+ ];
+ for(const [ids,counts,mats=[6671]] of cases)for(const itemId of ids){
+  const slots=smithAffixSlots({itemId});
+  assert.deepEqual(slots.map(s=>s.length),counts);
+  for(const [j,slot] of slots.entries()){
+   assert.equal(new Set(slot.map(o=>o.id)).size,slot.length);
+   for(const opt of slot){
+    assert.equal(opt.material,mats[j]);
+    const inst={itemId,smithAffixes:{[j]:opt.id}};
+    const result=enchantApply({},[{inst}],{});
+    assert.equal(opt.id.split(".").reduce((o,k)=>o[k],result),opt.effects[0][1]);
+   }
+  }
+ }
+ for(const itemId of [480737,480738])assert.equal(smithAffixEntry({itemId,smithAffixes:["extra.hpRate"]},0).effects[0][1],10);
+});
+test("阿斯特莉亞鎧甲的種族與屬性增傷雙向限制，清除中間欄不能繞過",()=>{
+ for(const itemId of [15367,450385])for(const [x,y] of [["damage","magicDamage"],["magicDamage","damage"]]){
+  const item={itemId,uid:"a",smithAffixes:["extra.hp","affinity."+x+"Race.dragon"]};
+  const w={inventory:[item],raidMaterials:{6671:1,1000397:1}};
+  const change=(wallet,j,id)=>smithAffixChange(wallet,"a",new Set(),j,id);
+  assert.equal(smithAffixOptions(item,2).length,18);
+  assert.throws(()=>change(w,2,"affinity."+y+"Element.fire"));
+  const set=change(w,2,"affinity."+x+"Element.fire");
+  const cleared=change(set,1,null);
+  assert.throws(()=>change(cleared,1,"affinity."+y+"Race.dragon"));
+  assert.equal(change(cleared,1,"extra.delay").raidMaterials[6671],0);
+  assert.equal(change(w,2,"rates.meleeResistance").raidMaterials[1000397],0);
+ }
 });

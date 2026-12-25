@@ -5687,6 +5687,18 @@ function verifyIncomingHp(){
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),.97);
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",true,false),1);
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,false),1);
+  for(const magic of [false,true]){
+    const key=magic?"magicResistTargetElement":"physicalResistTargetElement";
+    const rates=ext.renewalLoadout.affinityRates={[key]:{fire:10},resistTargetElement:{fire:5}};
+    const fire={def:{id:"ch2_flameanima"}};
+    assert.equal(q.survivorIncomingAffinity(game,fire,"neutral",!magic,magic),.85);
+    assert.equal(q.survivorIncomingAffinity(game,fire,"neutral",magic,!magic),.95);
+    assert.equal(q.survivorIncomingAffinity(game,lunatic,"fire",!magic,magic),1);
+    assert.equal(rates.resistTargetElement.fire,5);
+  }
+  ext.renewalLoadout.affinityRates={physicalResistClass:{normal:10}};
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",true,false),.9);
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),1);
   // Morbang checks the attacker's innate element independently of the hit.
   ext.renewalLoadout.affinityRates={resistTargetElement:{fire:15},resistRace:{formless:15},resistSize:{medium:15,large:15}};
   for(const magic of [true,false]){

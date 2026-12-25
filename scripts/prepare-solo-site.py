@@ -1488,8 +1488,12 @@ function survivorMvpWeaponPower(game,enemy){
 // Damage-specific size reductions share the size stage with general resistance.
 function survivorPhysicalResists(game,rates){
   const n=game.stats.ext?.renewalLoadout?.cardSpecial?.bossPhysicalResist;
-  if(!n||!rates)return rates;
-  return {...rates,resistClass:{...rates.resistClass,boss:(rates.resistClass?.boss??0)+n}};
+  if(!rates||(!n&&!rates.physicalResistClass&&!rates.physicalResistTargetElement))return rates;
+  const resistClass={...rates.resistClass},resistTargetElement={...rates.resistTargetElement};
+  capsuleMerge(resistClass,rates.physicalResistClass);
+  capsuleMerge(resistTargetElement,rates.physicalResistTargetElement);
+  if(n)resistClass.boss=(resistClass.boss??0)+n;
+  return {...rates,resistClass,resistTargetElement};
 }
 function survivorSizeResistance(rates,bonus){
   if(!bonus)return rates;
@@ -1696,7 +1700,7 @@ function survivorIncomingAffinity(game,enemy,element,physical=false,magic=false)
   const rank=game.stats.ext?.renewalDragonology;
   if(!rates&&!rank)return survivorIncomingArmorAffinity(game,element);
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
-  const fromElement=monster?.Element?(rates?.resistTargetElement?.all??0)+(rates?.resistTargetElement?.[monster.Element.toLowerCase()]??0):0;
+  const fromElement=monster?.Element?(rates?.resistTargetElement?.all??0)+(rates?.resistTargetElement?.[monster.Element.toLowerCase()]??0)+(magic&&!physical?(rates?.magicResistTargetElement?.[monster.Element.toLowerCase()]??0):0):0;
   return Math.max(0,1-fromElement/100)*survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*survivorIncomingArmorAffinity(game,element);
 }
 function survivorBongunIncomingWeaponMultiplier(game,enemy){
@@ -1948,6 +1952,8 @@ function survivorDetailRows(stats){
   for(const [key,name] of [["meleeResistance","近距離抗性"],["rangedResistance","遠距離抗性"],["hardDefRate","裝備 DEF"],["softDefRate","素質 DEF"],["hardMdefRate","裝備 MDEF"],["softMdefRate","素質 MDEF"]])put(1,name,r[key]);
   put(1,"護甲減傷",100*Math.min(.4,ext.runArmor??0));
   group(1,"攻擊屬性抗性",a.resistElement);group(1,"敵人屬性抗性",a.resistTargetElement);
+  group(1,"敵人屬性物理抗性",a.physicalResistTargetElement);group(1,"敵人屬性魔法抗性",a.magicResistTargetElement);
+  group(1,"階級物理抗性",a.physicalResistClass);
   group(1,"種族抗性",a.resistRace);group(1,"階級抗性",a.resistClass);
   group(1,"體型抗性",a.resistSize);group(1,"額外魔法體型抗性",a.magicResistSize);group(1,"額外物理體型抗性",a.physicalResistSize);
   put(2,"變動詠唱速度",100*(stats.castHaste??0));
@@ -4510,6 +4516,9 @@ for (const [id, node] of Object.entries(Js)) {
         .gear-details .wear-enchants li{display:flex;align-items:baseline;gap:8px}
         .gear-details .wear-enchants li>span{flex:none;border-radius:5px;background:#eee4ff;color:#66349a;text-align:center;width:21px;font-weight:bold}
         .gear-details .wear-enchants b{color:#58377f}
+        .gear-details .wear-smith-affixes h4{background:#e1f4f6;color:#13646c;border-color:#28909c}
+        .gear-details .wear-smith-affixes li>span{background:#e1f4f6;color:#13646c}
+        .gear-details .wear-smith-affixes b{color:#135967}
         .gear-details .wear-enchants small{display:block;font-size:13px;color:#48405e}
         .gear-details .bon-affix{color:#7e4d0e;font-weight:700}
         .gear-details .bon-jewel img{width:20px;vertical-align:middle}

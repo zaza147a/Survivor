@@ -28,7 +28,7 @@ const smithAffixBook=(()=>{
  const book={};
  function register(base,lt,slots){
   const recipe=enchantDB.recipes[enchantDB.targets[lt]];
-  book[base]=book[lt]=slots.map((slot,i)=>slot.map(entry=>({...entry,material:recipe[i][0][0],level:1,maxLevel:1,chance:100,limit:1,attempt:1})));
+  book[base]=book[lt]=slots.map((slot,i)=>slot.map(entry=>({...entry,material:recipe?.[i]?.[0]?.[0]??([470183,490404].includes(lt)?6607:6671),level:1,maxLevel:1,chance:100,limit:1,attempt:1})));
  }
  register(450356,450358,dragon(false));
  register(450355,450357,dragon(true));
@@ -40,10 +40,69 @@ const smithAffixBook=(()=>{
  register(490088,490452,[stats(10),[...attack(false),...attack(true),speed,cast(15),delay(8),heal(30)],
   [range(18),near(18),magic(18),...[false,true].flatMap(m=>group(m,"Class",classes,18)),...[false,true].flatMap(m=>group(m,"Size",sizes,18))]]);
  register(480076,480312,[[...cloak,cast(10),delay(15)],[...cloak,...["POW","SPL","STA","WIS","CON","CRT"].map(k=>trait(k,10)),special("P.ATK",10),special("S.MATK",10),...[true,false].flatMap(m=>group(m,"Class",{boss:"首領"},10))]]);
+ // TWRO Scroll2 tables. Collapse repeated ranges at the maximum, excluding SP.
+ const flat=(k,n)=>val("flat."+k,n,k.toUpperCase()+" +"+n);
+ const both=fn=>[false,true].flatMap(fn);
+ const power=(m,n)=>[...group(m,"Class",classes,n),...group(m,"Size",sizes,n)];
+ const vs=(m,n)=>group(m,"Element",elements,n);
+ const third=n=>[range(n),near(n),magic(n),...both(m=>[...power(m,n),...group(m,"Race",races,n)])];
+ // Time_Essen_TW, Time_Energe_Ball_TW
+ register(490030,490404,[stats(15),[...attack(false),...attack(true),speed,cast(15),delay(8),heal(30)],third(15)]);
+ register(22202,470183,[
+  [...stats(5),...["POW","SPL","STA","WIS","CON","CRT"].map(k=>trait(k,5))],
+  [...attack(false),...attack(true),flat("flee",50),flat("hit",50),flat("def",100),flat("mdef",30),speed,cast(15),delay(10),heal(30),...both(m=>vs(m,12))],
+  third(12)
+ ]);
+ // AA_Melee_TW, AA_Magic_TW, AS_F_TW
+ const resist=(m,kind,dict,n)=>Object.entries(dict).map(([k,label])=>
+  val("affinity."+(m?"magic":"physical")+"Resist"+kind+"."+k,n,"來自"+label+(kind==="TargetElement"?"屬性":"")+"魔物的"+(m?"魔法":"物理")+"傷害 −"+n+"%"));
+ const melee=n=>val("rates.meleeResistance",n,"受到近距離物理傷害 −"+n+"%");
+ register(15367,450385,[
+  [hp(20000),hpPct(25)],
+  [hp(5000),hpPct(15),...attack(false,100),...attack(true,100),...both(m=>group(m,"Race",races,15)),delay(8)],
+  [...both(m=>resist(m,"Size",sizes,15)),melee(10),val("rates.rangedResistance",10,"受到遠距離物理傷害 −10%"),...both(m=>vs(m,15))]
+ ]);
+ register(22167,470205,[
+  [hp(8000),hpPct(15)],both(m=>resist(m,"TargetElement",elements,10)),
+  [melee(15),...["water","earth","fire","wind"].map(k=>val("affinity.resistElement."+k,5,elements[k]+"屬性攻擊抗性 +5%")),
+   ...both(m=>resist(m,"Size",sizes,5)),heal(30),cast(15),delay(5),...resist(false,"Class",classes,10)]
+ ]);
+ register(450537,450538,dragon(false)); // Kore_Metal_TW
+ const base=[hp(5000),hpPct(10),aspd(1),flat("def",50),flat("mdef",10),flat("flee",50)];
+ const pct=(m,n)=>attack(m,120,n)[1];
+ const pen=m=>Object.entries(classes).map(([c,label])=>{
+  const k=m?"mdef":"def";
+  return val("extra.pen."+k+"Class."+c,10,"無視"+label+"階級 "+k.toUpperCase()+" 10%");
+ });
+ const spell=(k,n)=>val("affinity.magicAttackElement."+k,n,elements[k]+"屬性魔法傷害 +"+n+"%");
+ // SunShine_Sand, Dead_Soul_Record_TW
+ register(480153,480410,[[...base,...both(m=>power(m,10)),...both(pen),range(12),near(12),pct(true,12),delay(15),cast(12),heal(20),spell("neutral",12),spell("holy",12),...both(m=>vs(m,12))]]);
+ register(20748,20748,[[...base,...both(m=>power(m,10)),pct(false,8),pct(true,8),crit(10),delay(15),cast(12),heal(20)]]);
+ for(const [id,lt,types] of [
+  [480088,480428,["neutral","holy"]], // God_Favor_TW
+  [480154,480399,["fire","dark"]], // Hell_fire_D_Box
+  [480242,480482,["wind","ghost"]], // Psy_Wind_Orb
+  [480276,480526,["water","earth"]], // Nature_Life
+  [480601,480602,["undead","poison"]], // B_H_P_Stone_TW
+  [480175,480554,["water","earth","fire","wind","holy","all"]] // Change_Mana_Stone
+ ])register(id,lt,[[...base,...power(true,10),...pen(true),pct(true,8),delay(8),cast(12),heal(20),...vs(true,10),...types.map(k=>k==="all"?magic(10):spell(k,10))]]);
+ for(const [id,lt,extras] of [
+  [480452,480453,[crit(10),range(10)]], // Kingdom_Of_Power
+  [480480,480481,[crit(10),near(10)]], // A_C_Relic
+  [480149,480454,[range(8),near(8)]], // Battle_Aura_TW
+  [480737,480738,[near(10),range(10),val("rates.hitDamage",10,"命中物理傷害 +10%")]] // Mecha_Core_TW, MHP +10% by request
+ ])register(id,lt,[[...base,...power(false,8),...pen(false),pct(false,8),delay(8),cast(12),...vs(false,10),...extras]]);
  return book;
 })();
 export function smithAffixSlots(item){return smithAffixBook[item?.itemId]??[]}
-export function smithAffixEntry(item,j){return smithAffixSlots(item)[j]?.find(o=>o.id===item.smithAffixes?.[j])}
+export function smithAffixOptions(item,j){
+ const options=smithAffixSlots(item)[j]??[];
+ if(![15367,450385].includes(Number(item.itemId))||![1,2].includes(j))return options;
+ const kind=id=>/^affinity\.(magicDamage|damage)(Race|Element)\./.exec(id)?.[1];
+ const other=kind(item.smithAffixes?.[3-j]);
+ return other?options.filter(o=>!kind(o.id)||kind(o.id)===other):options;
+}
+export function smithAffixEntry(item,j){return (j===2?smithAffixOptions(item,j):smithAffixSlots(item)[j])?.find(o=>o.id===item.smithAffixes?.[j])}
 export function smithAffixChange(wallet,uid,worn,j,id){
  const matches=wallet.inventory.filter(x=>x.uid===uid),item=matches[0];
  if(!uid||matches.length!==1||worn.has(uid)||!Number.isInteger(j)||!smithAffixSlots(item)[j])throw Error("請選擇已卸下的詞綴裝備");
@@ -51,7 +110,7 @@ export function smithAffixChange(wallet,uid,worn,j,id){
  if(id===null){
   if(!smithAffixEntry(item,j))throw Error("此欄沒有詞綴");
  }else{
-  const option=slots[j].find(x=>x.id===id);
+  const option=smithAffixOptions(item,j).find(x=>x.id===id);
   if(!option||smithAffixEntry(item,j)||slots.slice(0,j).some((_,i)=>!smithAffixEntry(item,i)))throw Error("請依序設定空白詞綴欄");
   const stock=wallet.raidMaterials?.[option.material];
   if(!Number.isSafeInteger(stock)||stock<1)throw Error("副本材料不足");
