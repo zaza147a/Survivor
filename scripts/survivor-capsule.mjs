@@ -277,6 +277,10 @@ export function capsuleGearEffects(character,equipped,traits){
     const refined=Number(inst.refine>=12);
     for(const id of inst.cards??[]){
       switch(id){
+        case 300671:{
+          const bonus=2+Math.max(0,(inst.refine??0)-8);
+          group("damageElement",bonus);group("magicDamageElement",bonus);break;
+        }
         case 300933:{
           const bonus=3+(inst.refine>=9?3:0)+(inst.refine>=14?4:0);
           group("damageRace",bonus);group("magicDamageRace",bonus);break;

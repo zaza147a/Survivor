@@ -17,15 +17,19 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',177],['BOSS',28],['封印王卡',57],['一般',595]]){
+  for(const [rank,n] of [['MVP',177],['BOSS',28],['封印王卡',57],['一般',596]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
   }
   await facet("一般");
+  await rows.filter({hasText:"肉粽角卡片"}).click();
+  await p.getByText(/天津卡片回收員.*200,000,000 Zeny/).waitFor();
+  assert.match(await p.locator("article").innerText(),/鞋子.*全屬性.*14%/s);
   const vt=rows.filter({hasText:"VT朝聖祭"});
   assert.equal(await vt.count(),5);
   await vt.first().click();
+  await p.locator("article").getByText(/VT朝聖祭/).first().waitFor();
   await p.getByText(/天津卡片回收員.*200,000,000 Zeny/).waitFor();
   assert.match(await p.locator("article").innerText(),/≥ 99.*≥ \+12/s);
   await check();

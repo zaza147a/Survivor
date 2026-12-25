@@ -1848,8 +1848,8 @@ test("耶斯卡夫同款卡片逐張計武器精煉，頭冠套裝只生效一�
 
 import {purchaseVtCard,vtCardIds} from "./survivor-sealed.mjs";
 test("VT shop charges exactly 200M once per card, rejects invalid requests",()=>{
- assert.deepEqual(vtCardIds,[300916,300931,300932,300930,300915,300933]);
- let w={zeny:1.2e9,cards:{300915:2},capsuleState:{shards:81}};
+ assert.deepEqual(vtCardIds,[300916,300931,300932,300930,300915,300933,300671]);
+ let w={zeny:1.4e9,cards:{300915:2},capsuleState:{shards:81}};
  assert.throws(()=>purchaseVtCard(w,4001));
  for(const id of vtCardIds){
    const next=purchaseVtCard(w,id);
@@ -2200,6 +2200,16 @@ test("each sky and dancer weapon requires its own crown and removes the paired b
  }
 });
 
+test("300671 scales only with the equipped shoes, physical and magic target elements",()=>{
+ for(const [refine,bonus] of [[0,2],[8,2],[9,3],[10,4],[12,6],[20,14]]){
+  const {affinity:a}=capsuleGearEffects({level:285,job:"summoner"},[
+   {slot:"shoes",inst:{itemId:2401,cards:[300671],refine}},
+   {slot:"armor",inst:{itemId:2301,cards:[],refine:20}}],{});
+  assert.equal(a.damageElement.all,bonus);
+  assert.equal(a.magicDamageElement.all,bonus);
+  assert.equal(a.damageRace?.all??0,0);
+ }
+});
 test("element head cards use only their host refine and correct damage channel, including all 16 elemental cards",()=>{
  const from=(card,refine,job="super_novice")=>capsuleGearEffects({level:285,job},[
    {slot:card===300933?"shoes":"head_top",inst:{itemId:card===300933?2401:2220,cards:[card],refine}},
@@ -2283,4 +2293,24 @@ test("聖誕活動 · 台灣時間截止、三種帳號限領、兩種糖與原�
   assert.equal(initial.capsuleState.christmas26.count,1500);
   assert.equal(initial.inventory.length,0);
   assert.equal(christmasRedeem(initial,"prize",1001256,pool,end-1).capsuleState.bag[1001256],1);
+});
+
+test("Spirit crown pairs gate bonuses by both grades, combined refinement and learned ranks",()=>{
+ const pair=(id,crown,grade="A",r=12,ranks={})=>capsuleGearEffects({capsuleRanks:ranks},
+  [id,crown].map((itemId,i)=>({slot:i?"head_top":"weapon",inst:{itemId,refine:i?r:12,equipmentGrade:i?grade:"A"}})),{}).extra;
+ for(const [id,crown,key] of [[550131,400544,"SOA_TALISMAN_OF_BLUE_DRAGON"],[550132,400544,"SOA_TALISMAN_OF_WHITE_TIGER"],[550134,400546,"SH_CHUL_HO_SONIC_CLAW"],[550135,400546,"SH_HYUN_ROK_CANNON"],[550159,400546,"SH_CHUL_HO_BATTERING"]]){
+  assert.equal(pair(id,crown).skills[key]-pair(id,crown,"B").skills[key],24,String(id));
+  assert.equal(pair(id,crown,"B").depthWeapon,undefined);
+ }
+ for(const [id,crown,rank,n,cd,ms] of [
+  [550187,401060,"ro_sh_hogogong_strike",7,"SH_CHUL_HO_BATTERING",-250],
+  [550197,401220,"ro_soa_talisman_of_four_bearing_god",5,"SOA_TALISMAN_OF_FOUR_BEARING_GOD",-250],
+  [550228,401447,"ro_sh_hyun_rok_spirit_power",7,"SH_HYUN_ROK_SPIRIT_POWER",-300],
+  [550235,401554,"ro_soa_talisman_of_black_tortoise",5,null,550235]
+ ])for(const [grade,r,learned] of [["A",12,n],["B",12,n],["A",11,n],["A",12,n-1]]){
+  const fx=pair(id,crown,grade,r,{[rank]:learned});
+  assert.equal(cd?fx.cooldowns?.[cd]:fx.radiance,grade==="A"&&r===12&&learned===n?ms:undefined,String(id));
+ }
+ assert.equal(pair(550155,400544).cooldowns.SOA_EXORCISM_OF_MALICIOUS_SOUL,-300);
+ assert.equal(pair(550159,400546).cooldowns.SH_CHUL_HO_SONIC_CLAW,150);
 });

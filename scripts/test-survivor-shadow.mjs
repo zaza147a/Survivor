@@ -11,7 +11,7 @@ function effects(ids,r=10,character=c){
  return fx;
 }
 test("shadow pool excludes all four exchange items",()=>{
- assert.equal(shadowPool.length,212);
+ assert.equal(shadowPool.length,264);
  assert.equal(shadowDrop(()=>.001),null);
  shadowPool.forEach((id,i)=>{
    const rolls=[.00099,(i+.5)/shadowPool.length];
@@ -112,7 +112,7 @@ test("3.0 all ten jobs: shield, glove, full set and independent +27 checks",()=>
 });
 test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
  const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
- assert.equal(sets.length,124);
+ assert.equal(sets.length,168);
  for(const [key,o] of sets){
    const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
    for(let r=0;r<=10;r++){
@@ -250,5 +250,24 @@ test("一般影子套裝、全能與無極逐件驗證兩欄滿值、扣費、�
   shadowApply(c,[item()],fx);
   assert.equal(fx.extra.atk-(plain.extra.atk??0),15);
   assert.equal(fx.special.res-(plain.special.res??0),15);
+ }
+});
+
+test("Night Watch spiral and wild gun pairs and shared ninja variants",()=>{
+ const actor={...c,upperJob:"night_watch"};
+ const fx=effects([24926,24927,24928,24929,24792,24793],9,actor);
+ for(const k of ["NW_SPIRAL_SHOOTING","NW_MAGAZINE_FOR_ONE","NW_ONLY_ONE_BULLET","NW_WILD_SHOT"])assert.equal(fx.extra.skills[k],14,k);
+ assert.equal(fx.special.crate,2);assert.equal(fx.flat.critical,22);
+ assert.equal(fx.extra.shadowResPierce,20);assert.equal(fx.affinity.damageSize.all,14);
+ for(const upperJob of ["shinkiro","shiranui"]){
+  const ninja={...c,upperJob};
+  assert.equal(effects([24914,24915,24792],9,ninja).extra.shadowMresPierce,10);
+  assert.equal(effects([1270123,1270124,24792],9,ninja).extra.shadowResPierce,10);
+  assert.equal(effects([24856,24857,24793],9,ninja).extra.pen.defRace.all,50);
+ }
+ for(const id of [24856,24868])for(let i=id;i<id+4;i++){
+  const options=shadowOptions({id:i,r:10},1);
+  assert.equal(options.length,id===24856?16:15);
+  for(const option of options.slice(5))assert.equal(option.n,7);
  }
 });

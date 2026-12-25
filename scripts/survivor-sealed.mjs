@@ -217,7 +217,7 @@ export function recyclerDraw(w,pools,entries=null,rng=Math.random,target=null){
   cards[id]=sealedCount(sealedCount(cards[id]??0)+1);
   return {prize:{id,active:true,jackpot,pity},wallet:{...w,cards,capsuleState:state}};
 }
-export const vtCardIds=[300916,300931,300932,300930,300915,300933];
+export const vtCardIds=[300916,300931,300932,300930,300915,300933,300671];
 export const vtCardPrice=200000000;
 export function purchaseVtCard(w,id){
  if(!vtCardIds.includes(id))throw Error("沒有這張商品卡");

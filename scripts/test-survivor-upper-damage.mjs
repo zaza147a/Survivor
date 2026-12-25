@@ -9,6 +9,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),"utf8");
 const rows=JSON.parse(read("survivor-upper.json"));
 const expected=JSON.parse(read("survivor-upper-reference.json"));
 const helpers={
+ survivorSharedAttackInterval:()=>.25,survivorRaidDamage:(_,n)=>n,
  survivorSkillLandingSafe:()=>true, // damage fixtures have no active warnings
  survivorRenewal:Object.fromEntries(Object.values(rows).map(s=>[s.id,s])),
  re:{},survivorBaseSkillRank:(_,w)=>w.rank,survivorAreaScale:()=>1,
@@ -20,7 +21,7 @@ const helpers={
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
 const {upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+ read("survivor-renewal-skills.js").match(/function survivorGunBleeding[\s\S]*?\n\}/)[0]+"\n"+read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 // Korean live server. Per-rank base percentages before mastery, traits and Base Lv.
 // kROM skill IDs in kro-285-audit.csv, official notices 8211 and 8366.
 const spiritBase={SOA_EXORCISM_OF_MALICIOUS_SOUL:[150,300,450,600,750],SOA_FIELD_OF_KIRIN:[2400,3950,5500,7050,8600],
@@ -148,6 +149,39 @@ function setup(key,ex){
   loadout:{survivorPassiveRanks:passives,survivorAttackRanks:{huuma:5,bash:10,ro_lk_spiralpierce:5}},
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
+}
+// Target-specific Renewal checks in addition to the per-rank tables below.
+{
+ const roll=helpers.ge,immune=helpers.survivorEnemyStatusImmune;
+ const trial=(key,level,chance,boss=false,dead=false)=>{
+  const g=setup(key,false),s=rows[key],e={x:32,y:0,hp:1e8,maxHp:1e8,def:{boss}},queue=[],hits=[];
+  g.charExp.level=level;g.loadout.survivorPassiveRanks={};
+  Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
+  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],schedule:(t,f)=>queue.push([t,f]),
+   damageEnemy:(_,n,h)=>{hits.push([n,h.element]);e.hp-=n}});
+  helpers.ge=()=>chance;
+  upperStrike(g,{mod:()=>({})},s,s.max,[e],{x:e.x,y:e.y},96,e);
+  if(dead)e.dead=true;
+  for(const [,fn] of queue)fn();
+  return {hits,waits:queue.map(([t])=>t),e};
+ };
+ for(const k of ["SU_SCAROFTAROU","SU_BITE","SU_PICKYPECK","SU_SCRATCH","SU_SV_STEMSPEAR"]){
+  assert.equal(trial(k,29,0).hits.length,1,k);
+  assert.deepEqual(trial(k,30,.099).waits,[1.25],k);
+  assert.equal(trial(k,30,.10).hits.length,1,k);
+  assert.equal(trial(k,285,.949).hits.length,2,k);
+  assert.equal(trial(k,285,.95).hits.length,1,k);
+  assert.equal(trial(k,285,0,false,true).hits.length,1,k);
+ }
+ assert.equal(trial("SU_SCAROFTAROU",100,.9,true).hits[0][0],2*trial("SU_SCAROFTAROU",100,.9).hits[0][0]);
+ const rain=trial("SU_CN_METEOR",100,.5);
+ assert.deepEqual(rain.waits,[.7,1.4,2.1,2.8,3.5,4.2,4.9]);
+ assert.equal(rain.hits.length,7);assert.equal(trial("SU_CN_METEOR",100,0).hits.length,0);
+ assert.deepEqual(rows.SH_HYUN_ROKS_BREEZE.area,[2,2,3,3,4,4,5]);
+ assert.equal(trial("SP_SHA",100,.99).e.upperShaUntil,undefined);
+ helpers.survivorEnemyStatusImmune=()=>false;
+ assert.equal(trial("SP_SHA",100,.99).e.upperShaUntil,8);
+ helpers.ge=roll;helpers.survivorEnemyStatusImmune=immune;
 }
 // Buff-gated 285 variants stay active across a long run and revert on removal.
 for(const [key,status] of [
@@ -575,6 +609,7 @@ for(const key of Object.keys(upperAttack)){
  if(!variants.length)variants.push(key);
  for(const id of variants)for(let rank=1;rank<=s.max;rank++){
   const ex=/\((ex|max)\)$/.test(id),g=setup(key,ex);
+  helpers.ge=key==="SU_CN_METEOR"?()=>.5:()=>0;
   if(spiritBase[key])g.loadout.survivorPassiveRanks={};
   if(key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")g.spiritCastCount=1;
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
@@ -591,7 +626,7 @@ for(const key of Object.keys(upperAttack)){
    key.startsWith("SU_")||key==="SP_SHA"?spiritBase[key][rank-1]:
    spiritBase[key]?lv(spiritBase[key][rank-1]+(key==="SOA_TALISMAN_OF_SOUL_STEALING"?123:key==="SOA_EXORCISM_OF_MALICIOUS_SOUL"?41:key==="SOA_FIELD_OF_KIRIN"?287:key.startsWith("SOA_")?205:key.startsWith("SH_")?(s.magic?205:275):0)):
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=({SH_HYUN_ROKS_BREEZE:15,SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
+  const pulses=({SU_CN_METEOR:rank+2,SU_BITE:2,SU_SCRATCH:2,SU_SV_STEMSPEAR:2,SU_SCAROFTAROU:2,SU_PICKYPECK:2,SH_HYUN_ROKS_BREEZE:15,SO_PSYCHIC_WAVE:rank+2,SO_CLOUD_KILL:rank*2,EM_VENOM_SWAMP:10,EM_CONFLAGRATION:10,EM_LIGHTNING_LAND:10,CD_PNEUMATICUS_PROCELLA:4,SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="NW_MISSION_BOMBARD")for(let j=1;j<=40;j++)wanted.push([Math.round((800+rank*200+10*30+37*5)*2.37),3]);
@@ -1281,4 +1316,29 @@ for(let rank=1;rank<=5;rank++){
  const hit=()=>upperIncoming(g,null,100,false,true,false,true,"neutral");
  assert.equal(hit(),0);assert.equal(hit(),50);assert.equal(hit(),100);
  g.stats.ext.upper.stoop=1;assert.equal(hit(),10);
+}
+
+for(const [effect,cast,key,required] of [
+ [{sky:550187},"SH_CHUL_HO_BATTERING","SH_HOGOGONG_STRIKE",7],
+ [{radiance:550235},"SOA_TALISMAN_OF_RED_PHOENIX","SOA_TALISMAN_OF_BLACK_TORTOISE",5],
+ [{bio:{id:550244}},"SOA_TALISMAN_OF_FOUR_BEARING_GOD","SOA_FIELD_OF_KIRIN",5],
+ [{depthWeapon:550131},"SOA_TALISMAN_OF_BLUE_DRAGON","SOA_TALISMAN_OF_RED_PHOENIX",1],
+ [{depthWeapon:550132},"SOA_TALISMAN_OF_WHITE_TIGER","SOA_TALISMAN_OF_BLACK_TORTOISE",1]
+]){
+ const g=setup(key,false),e={x:8,y:0},hits=[],ctx=g.stats.ext.renewalLoadout;
+ Object.assign(g.stats,{atk:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n,h)=>hits.push([n,h.src])});
+ helpers.survivorRenewal[rows[key].id]=rows[key];
+ ctx.capsuleProcs=effect;
+ ctx.upperRanks={[rows[key].id]:0};
+ frontierAfterCast(g,cast,e);assert.equal(hits.length,0,key);
+ ctx.upperRanks[rows[key].id]=required;
+ frontierAfterCast(g,cast,e);assert.ok(hits.some(([n,src])=>n>0&&src===rows[key].id),key);
+}
+{
+ const g=setup("SH_HYUN_ROKS_BREEZE",false);
+ g.stats.ext.renewalLoadout.capsuleProcs={bio:{id:550246}};
+ g.recomputeStats=()=>{};
+ frontierAfterCast(g,"SH_HYUN_ROK_CANNON",{});assert.equal(g.capsuleUntil?.bio,undefined);
+ frontierAfterCast(g,"SH_HYUN_ROKS_BREEZE",{});assert.equal(g.capsuleUntil.bio,g.time+30);
 }

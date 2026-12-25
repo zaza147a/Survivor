@@ -563,9 +563,9 @@ function survivorChooseWaveMonster(game,pool){
     equipment.update(sealed_cards)
     vt_cards = json.loads((capsule_dir / "survivor-vt-cards.json").read_text(encoding="utf8"))
     for cid, info in vt_cards.items():
-        key = "VT_Festival_" + cid
+        key = "ZongZi_Horn_Card" if cid=="300671" else "VT_Festival_" + cid
         equipment[key] = {"Id":int(cid), "Type":"Card", "Name":info["name"], "AegisName":key,
-                          "Locations":{("Shoes" if cid=="300933" else "Head_Top"):True}, "Script":"// VT festival conditions evaluated in capsuleGearEffects"}
+                          "Locations":{("Shoes" if cid in ("300933","300671") else "Head_Top"):True}, "Script":"// VT festival conditions evaluated in capsuleGearEffects"}
     card_slots = {}
     for row in equipment.values():
         if row["Type"] != "Card":
@@ -1891,7 +1891,7 @@ function survivorMonsterMoveSpeed(enemy,time,game){
   const marsh=enemy.upperEffects?.WL_MARSHOFABYSS;
   const trap=enemy.upperEffects?.RL_B_TRAP;
   const delay=(1+.25*doramFieldRank(game,enemy,"SU_CN_POWDERING"))*(trap?.until>time?1+.25*trap.r:1)*(marsh?.until>time?1+marsh.r/10:1)*(enemy.upperFreezingUntil>time?1.3:1);
-  return (enemy.survivorWalkSpeed??enemy.def.speed)/delay*(enemy.gospelSlow>time?.75:1)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
+  return (enemy.survivorWalkSpeed??enemy.def.speed)/delay*(enemy.upperShaUntil>time?.5:1)*(enemy.gospelSlow>time?.75:1)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorDetailRows(stats){
   const ext=stats.ext??{},ctx=ext.renewalLoadout??{},r=ctx.damageRates??{},a=ctx.affinityRates??{},pen=ctx.defensePenetration??{};
@@ -4273,7 +4273,7 @@ function survivorPersistRepair(wallet,heroes){
     apostles = {"27322":"魔神使徒阿哈特卡片","27323":"魔神使徒許乃任卡片"}
     card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
-    card_defs.extend('de(%s,"vt_%s","%s",1,[]);' % (cid,cid,"shoes" if cid=="300933" else "headgear") for cid in vt_cards)
+    card_defs.extend('de(%s,"vt_%s","%s",1,[]);' % (cid,cid,"shoes" if cid in ("300933","300671") else "headgear") for cid in vt_cards)
     card_defs.extend('de(%s,"bio_%s","accessory",1,[]);' % (cid,cid) for cid in range(301051,301063))
     card_defs.append('de(27262,"raid_2564","accessory",1,[]);')
     for entry in priority:

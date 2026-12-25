@@ -72,3 +72,42 @@ test("novice potion eligibility and costume stone sets",()=>{
  assert.equal(fx.extra.skills.HN_DOUBLEBOWLINGBASH,15);assert.equal(fx.extra.skills.HN_MEGA_SONIC_BLOW,10);
  assert.equal(Object.keys(fx.affinity.magicAttackElement).length,7);
 });
+test("class stones respect slots, learned rank steps and cloak identity",()=>{
+ const env={costumeJobs:JSON.parse(src("costume-stones.json"))};
+ const wardrobe=src("wardrobe.mjs");
+ runInNewContext(wardrobe.slice(0,wardrobe.indexOf("function materialCost")),env);
+ const run=(head,cloak,ranks)=>{
+  const fx={};
+  env.costumeApply({head_top:head+"(頭上)",head_mid:head+"(頭中)",head_low:head+"(頭下)",garment:cloak+"(披肩)"},fx,ranks);
+  return fx;
+ };
+ for(const rank of [0,1,2,5,9,10]){
+  const fx=run("叛亂者石II","夜行使石II",{ro_nw_p_f_i:rank,ro_rl_p_alter:5,ro_rl_heat_barrel:5,ro_rl_s_storm:5});
+  assert.equal(fx.extra.fixed??0,100*Math.floor(rank/2));
+  assert.equal(fx.affinity?.damageSize?.all??0,3*Math.floor(rank/2));
+  assert.equal(fx.special.crate,3);assert.equal(fx.extra.skills.RL_HAMMER_OF_GOD,35);
+  assert.equal(fx.extra.skills.NW_MIDNIGHT_FALLEN,15);
+  assert.equal(fx.extra.skills.NW_WILD_SHOT,10);
+  assert.equal(fx.extra.skills.NW_MAGAZINE_FOR_ONE,10);
+  const m=run("機械工匠石II","機甲神匠石II",{ro_mt_twoaxedef:rank,ro_nc_trainingaxe:rank,ro_nc_researchfe:rank,ro_nc_axetornado:5});
+  assert.equal(m.extra.delay??0,Math.floor(rank/2));
+  assert.equal(m.affinity?.damageSize?.all??0,3*Math.floor(rank/2));
+  assert.equal(m.extra.skills.NC_POWERSWING,50);assert.equal(m.extra.skills.MT_POWERFUL_SWING,15);
+  assert.equal(m.rates?.meleeDamage??0,2*rank);
+ }
+ const gun=run("叛亂者石II","叛亂者石",{ro_rl_p_alter:5,ro_rl_s_storm:5});
+ assert.equal(gun.extra.skills.RL_HAMMER_OF_GOD,80);
+ assert.equal(gun.extra.skills.RL_R_TRIP,40);
+ assert.equal(gun.extra.skills.RL_BANISHING_BUSTER,45);
+ assert.equal(gun.extra.skills.NW_WILD_SHOT,undefined);
+ const cat=run("召喚師石II","魂靈師石II",{ro_sh_mystical_creature_mastery:9,ro_sh_colors_of_hyun_rok:5,ro_su_freshshrimp:5});
+ assert.equal(cat.affinity.magicDamageRace.all,12);assert.equal(cat.extra.skills.SH_HYUN_ROK_SPIRIT_POWER,10);
+ assert.equal(cat.special.smatk,3);assert.equal(cat.extra.fixed,500);
+ const soul=run("獵靈士石II","契靈士石II",{ro_sp_spa:5,ro_soa_talisman_of_soul_stealing:5});
+ assert.equal(soul.extra.skills.SP_SPA,15);assert.equal(soul.extra.fixed,500);
+ assert.equal(soul.extra.skills.SOA_TALISMAN_OF_SOUL_STEALING,20);
+ assert.equal(run("獵靈士石","契靈士石",{ro_soa_circle_of_directions_and_elementals:5,ro_sp_swhoo:5}).affinity.magicDamageSize.all,15);
+ assert.equal(run("大主教石II","樞機主教石II",{}).extra.skills.CD_DIVINUS_FLOS,15);
+ assert.equal(run("月影忍者石","疾風忍者石",{ro_ss_tokedasu:5}).extra.cast,15);
+ assert.equal(run("妖術師石","元素支配者石",{ro_em_spell_enchanting:5}).affinity.magicDamageElement.all,15);
+});

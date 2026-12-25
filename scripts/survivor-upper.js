@@ -681,6 +681,12 @@ function survivorUpperDescription(s,r){
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
   if(k==="TR_RHYTHMSHOOTING")parts.push("混聲烙印時基礎倍率改為 "+(850+1050*r)+"%。舞台禮儀每級另加 CON × 5 個百分點，烙印時改為 CON × 7");
   if(k==="TR_RHYTHMICAL_WAVE")parts.push("神秘交響曲時基礎倍率改為 "+(450+4650*r)+"%。舞台禮儀每級另加 SPL × 4 個百分點，神秘交響曲時改為 SPL × 7");
+  if(["SU_BITE","SU_SCRATCH","SU_PICKYPECK","SU_SCAROFTAROU","SU_SV_STEMSPEAR"].includes(k))parts.push("Base Lv.30 起，每 3 級有 1% 機率追加一次攻擊");
+  if(k==="SU_SCAROFTAROU")parts.push("對首領傷害加倍，創傷持續扣血尚未開放");
+  if(k==="SU_PICKYPECK")parts.push("目標 HP 低於一半時傷害加倍");
+  if(k==="SU_CN_METEOR")parts.push("每顆隨機落點，各影響 5×5 格");
+  if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")parts.push("出血機率 "+(k==="SU_SCRATCH"?70+10*r:10)+"%");
+  if(k==="SP_SHA")parts.push("移動速度減半 "+upperDuration(s,r)+" 秒");
   if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+survivorRenewalValue(s.pulses,r)+" 次");
   if(k==="HN_SHIELD_CHAIN_RUSH")parts.push("自學策略每級另加 "+3*r+" 個百分點，再依 Base 等級調整");
   const grenadeBonus={NW_BASIC_GRENADE:50,NW_HASTY_FIRE_IN_THE_HOLE:20,NW_GRENADES_DROPPING:30,NW_MISSION_BOMBARD:100}[k];
@@ -1946,11 +1952,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
-  if(k==="SU_CN_METEOR"&&color>0&&color<7&&(stats.ext.upper.deerLink||upperActive(g,"SH_TEMPORARY_COMMUNION")))p.ratio*=1.5;
   if(e.upperEffects?.SP_SOULCURSE?.until>g.time){
    if(k==="SP_CURSEEXPLOSION")p.ratio*=3;
    if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL")p.ratio=upperRatio(g,s,r,[0,250,1]);
   }
+  if(k==="SU_SCAROFTAROU"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"||survivorOriginalMonster(e)?.Modes?.Mvp))p.ratio*=2;
   if(k==="SU_PICKYPECK"&&e.hp<e.maxHp/2)p.ratio*=2;
   if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
   if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
@@ -2002,16 +2008,19 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  // the same target are allowed only while the chain has fewer than four hits.
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
  const fieldTime=archFieldSeconds(s,r,climax);
- const strike=(index=0)=>{
+ const strike=(index=0,repeatTargets=null)=>{
   if((fieldTime||bombard)&&g.player.dead)return;
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
-  const current=bombard?g.enemiesInRadius(center.x,center.y,index?radius/2:radius):gravity?g.enemiesInRadius(center.x,center.y,radius):k==="TR_ROSEBLOSSOM"?(index?g.enemiesInRadius(primary.x,primary.y,[2,2,3,3,4][r-1]*32):[primary]):bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
+  const catMeteor=k==="SU_CN_METEOR",cell=catMeteor?radius/3:0;
+  const x=catMeteor?center.x+(Math.floor(ge()*7)-3)*cell:0,y=catMeteor?center.y+(Math.floor(ge()*7)-3)*cell:0;
+  const current=repeatTargets??(catMeteor?g.enemiesInRadius(x,y,3*cell).filter(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=2*cell):bombard?g.enemiesInRadius(center.x,center.y,index?radius/2:radius):gravity?g.enemiesInRadius(center.x,center.y,radius):k==="TR_ROSEBLOSSOM"?(index?g.enemiesInRadius(primary.x,primary.y,[2,2,3,3,4][r-1]*32):[primary]):bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets);
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
    if(!bolt&&(fieldTime||k.startsWith("WL_")||k.startsWith("AG_"))&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
+   if(k==="SU_CN_METEOR"&&color>0&&color<7&&(stats.ext.upper.deerLink||upperActive(g,"SH_TEMPORARY_COMMUNION")))ratio*=1.5;
    if(k==="SR_RAMPAGEBLASTER"&&e.earthShakerUntil>g.time)ratio=upperRatio(g,s,r,[0,550]);
    if(k==="SR_KNUCKLEARROW"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"))ratio=upperRatio(g,s,r,[500,200]);
    const marked=e.upperSoundBlendUntil>g.time;
@@ -2078,6 +2087,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
     (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
    if(e.hp<hpBefore&&!e.dead&&!e.removed){
+    if(k==="SP_SHA"&&!survivorEnemyStatusImmune(e))e.upperShaUntil=g.time+upperDuration(s,r);
+    if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")survivorGunBleeding(g,e,r,108,ge,s.id,k==="SU_SCRATCH"?(70+10*r)/100:.1);
     if(k==="RL_H_MINE"&&!s.detonate&&e===primary)(e.upperEffects??={}).RL_H_MINE={until:g.time+50,r};
     if(k==="RL_AM_BLAST"&&ge()<.2+.1*r)(e.upperEffects??={}).RL_AM_BLAST={until:g.time+5+r,r};
     if(k==="GS_DISARM"&&!survivorEnemyStatusImmune(e)){
@@ -2137,7 +2148,16 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
  };
  if(k==="TR_SOUNDBLEND"){g.schedule(upperDuration(s,r),()=>strike());return}
+ if(k==="SU_CN_METEOR"){
+  for(let i=1;i<=ticks;i++)g.schedule(i*s.tickMs/1000,()=>strike(i-1));
+  return;
+ }
  strike();
+ // Renewal skill.cpp 1c330583, one timer per target, no additional action lock.
+ if(["SU_BITE","SU_SCRATCH","SU_SV_STEMSPEAR","SU_SCAROFTAROU","SU_PICKYPECK"].includes(k)&&upperLevel(g)>=30){
+  const again=targets.filter(e=>!e.dead&&!e.removed&&ge()*100<Math.floor(upperLevel(g)/3));
+  if(again.length)g.schedule(survivorSharedAttackInterval(g)+survivorRenewalValue(s.delay,r)/1000,()=>{if(!g.player.dead)strike(0,again)});
+ }
  if(k==="NC_MAGMA_ERUPTION")for(let i=1;i<=10;i++)g.schedule(i*.5,()=>{
   for(const e of g.enemiesInRadius(center.x,center.y,radius)){
    g.damageEnemy(e,800+200*r,{src:s.id,element:"fire",part:"技能"});

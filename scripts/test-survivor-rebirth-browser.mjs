@@ -2044,7 +2044,7 @@ try{
      await p.locator("#smith-query").fill("靈巧");
      await click('#smith-list .cand:has-text("靈巧")');
      await click("#smith-detail .enchant-slot button");
-     await click("#smith-detail .enchant-slot:nth-last-of-type(1) button");
+     await p.locator("#smith-detail .enchant-slot button").nth(1).click({timeout:3000});
      await click('#smith-tabs [data-mode="shadow"]');
      await click('#smith-list .cand:has-text("純淨")');
      await click("#smith-go");
@@ -2086,7 +2086,7 @@ try{
      await click("#gear-front");
      assert.equal(await p.locator("#gear-front").getAttribute("aria-pressed"),"true");
      assert.equal(await p.locator('#charpanel .equip-slot[data-slot="weapon"]').count(),1);
-     assert.deepEqual(await p.locator("#charpanel .tab-btn[data-tab]:visible").allTextContents(),["裝備","背包","卡片","寵物","狀態","職業"]);
+     assert.deepEqual(await p.locator("#charpanel .tab-btn[data-tab]:visible").allTextContents(),["裝備","背包","卡片","寵物","套組","狀態","職業"]);
      await p.evaluate(()=>qa.shadowMaterialsTest());
      await click('#charpanel [data-tab="inv"]');
      assert.doesNotMatch(await p.locator("#cp-inv-filters").innerText(),/海神之憤怒|增幅設計圖|參宿四靈魂/);

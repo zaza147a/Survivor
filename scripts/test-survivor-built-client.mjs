@@ -58,8 +58,8 @@ for(const [base,upgrade,cost] of [[490103,490467,1],[490189,490468,1],[2541,4801
  assert.equal(wiki.gear[upgrade].fragments,cost);
 }
 assert.equal(wiki.gear[480968].capsule,true);
-assert.equal(Object.keys(wiki.shadow).length,216);
-assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,212);
+assert.equal(Object.keys(wiki.shadow).length,268);
+assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,264);
 for(const key of Object.keys(wiki.shadow))assert.ok(!wiki.gear[key],key);
 for(const id of [8100013,8100014,8100015,8100016]){
   assert.equal(wiki.shadow[id].job,"終極初學者");

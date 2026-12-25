@@ -12,8 +12,9 @@ export function shadowExchange(wallet,id){
 }
 export function shadowAllowed(c,id){
   const o=shadowBook[id];
-  return !!o&&c.level>=o.level&&(!o.job||o.job===c.upperJob||o.job==="troubadour"&&c.upperJob==="trouvere")&&
-    (o.ball!=="master"||Object.values(shadowBook).some(x=>x.job&&(x.job===c.upperJob||x.job==="troubadour"&&c.upperJob==="trouvere")));
+  const matches=job=>job===c.upperJob||job==="troubadour"&&c.upperJob==="trouvere"||job==="shinkiro"&&c.upperJob==="shiranui";
+  return !!o&&c.level>=o.level&&(!o.job||matches(o.job))&&
+    (o.ball!=="master"||Object.values(shadowBook).some(x=>x.job&&matches(x.job)));
 }
 export function shadowApply(c,items,fx){
   const worn={},extra=fx.extra;

@@ -254,7 +254,7 @@ const shadowBalls={clear:"清澈",dawn:"純淨",master:"大師"};
 for(const [key,o] of Object.entries(shadowBook)){
   const id=Number(key);
   assert(!gear[id]&&!!shadowSlots[o.slot],o.name);
-  const job=o.job==="troubadour"?"天籟頌者、樂之舞靈":upperNames[o.job]??classes[o.job]?.name;
+  const job=o.job==="shinkiro"?"流浪忍者、疾風忍者":o.job==="troubadour"?"天籟頌者、樂之舞靈":upperNames[o.job]??classes[o.job]?.name;
   const origin=o.ball?"MVP 轉蛋機 → 材料與兌換 · "+shadowBalls[o.ball]+"號碼球 × 1":
     "影子專屬地圖 · 每隻魔物有 0.1% 機率掉落一件，"+shadowPool.length+" 件等機率，本件約 "+(0.1/shadowPool.length).toFixed(6)+"%。";
   const options=[0,1,2].map(i=>shadowOptions({id,r:10},i).map(x=>[x.label,x.cost])).filter(slot=>slot.length);

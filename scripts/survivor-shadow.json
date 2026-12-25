@@ -3276,5 +3276,985 @@
     "step": 2,
     "stat": 10,
     "defOnly": false
+  },
+  "24856": {
+    "name": "影子疾風忍者&流浪忍者鎧甲",
+    "slot": "armor",
+    "group": "job3",
+    "base": 24856,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。僅限流浪忍者&疾風忍者系列可裝備。搭配影子大師神盾時，全特性素質+2。搭配影子大師神盾、影子流浪忍者&疾風忍者(鎧甲/戰靴)裝備時，P.ATK+1，S.MATK+1，精煉度總和為27以上時，無視全種族(玩家除外)的物理/魔法防禦力50%。搭配影子大師(手套/神盾)、影子流浪忍者&疾風忍者(鎧甲/戰靴/耳環/墜子)裝備時，無視全種族(玩家除外)的物理/魔法抵抗力20%。系列:影子裝備位置:鎧甲重量:0要求等級:200裝備:流浪忍者、疾風忍者}slotCount=0ClassNum=0costume=false",
+    "job": "shinkiro",
+    "souls": {
+      "風魔飛鏢-掌握": [
+        "SS_FUUMASHOUAKU"
+      ],
+      "風魔飛鏢-構築": [
+        "SS_FUUMAKOUCHIKU"
+      ],
+      "火焰砲": [
+        "SS_SEKIENHOU"
+      ],
+      "冷焰砲": [
+        "SS_REIKETSUHOU"
+      ],
+      "雷電砲": [
+        "SS_RAIDENPOU"
+      ],
+      "金龍砲": [
+        "SS_KINRYUUHOU"
+      ],
+      "暗戰砲": [
+        "SS_ANTENPOU"
+      ],
+      "飛刀-扭曲": [
+        "SS_KUNAIWAIKYOKU"
+      ],
+      "飛刀-曲折": [
+        "SS_KUNAIKUSSETSU"
+      ],
+      "詭影舞動": [
+        "SS_KAGENOMAI"
+      ],
+      "詭影閃光": [
+        "SS_KAGEGISSEN"
+      ]
+    }
+  },
+  "24857": {
+    "name": "影子疾風忍者&流浪忍者戰靴",
+    "slot": "shoes",
+    "group": "job3",
+    "base": 24856,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。僅限流浪忍者&疾風忍者系列可裝備。搭配影子大師神盾時，全特性素質+2。系列:影子裝備位置:鞋子重量:0要求等級:200裝備:流浪忍者、疾風忍者}slotCount=0ClassNum=0costume=false",
+    "job": "shinkiro"
+  },
+  "24858": {
+    "name": "影子疾風忍者&流浪忍者耳環",
+    "slot": "acc1",
+    "group": "job3",
+    "base": 24856,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖耳環，還可激發出裝備者的潛能。僅限流浪忍者&疾風忍者系列可裝備。搭配影子大師手套時，全特性素質+2。搭配影子大師手套、影子流浪忍者&疾風忍者(耳環/墜子)裝備時，P.ATK+1、S.MATK+1，精煉度總和為27以上時，無視全種族(玩家除外)的物理/魔法防禦力50%。系列:影子裝備位置:耳環重量:0要求等級:200裝備:流浪忍者、疾風忍者}slotCount=0ClassNum=0costume=false",
+    "job": "shinkiro"
+  },
+  "24859": {
+    "name": "影子疾風忍者&流浪忍者墜子",
+    "slot": "acc2",
+    "group": "job3",
+    "base": 24856,
+    "level": 200,
+    "description": "據說可以守護裝備者的神聖項鍊，還可激發出裝備者的潛能。僅限流浪忍者&疾風忍者系列可裝備。搭配影子大師手套時，全特性素質+2。系列:影子裝備位置:墜子重量:0要求等級:200裝備:流浪忍者、疾風忍者}slotCount=0ClassNum=0costume=false",
+    "job": "shinkiro"
+  },
+  "24868": {
+    "name": "影子終極初學者鎧甲",
+    "slot": "armor",
+    "group": "job3",
+    "base": 24868,
+    "level": 200,
+    "description": "可套在鎧甲上的鎧甲，有額外的防禦效果。雖然可以單穿，但防禦效果會降低。只有終極初學者系列可穿戴。搭配「影子大師神盾」時，全特性素質+2。搭配「影子大師神盾」、「影子終極初學者(鎧甲/戰靴)」時，P.ATK+1，S.MATK+1，精煉度總和達27以上時，無視全種族(玩家除外)的物理和魔法防禦50%。搭配「影子大師(手套/神盾)」、「影子終極初學者(鎧甲/戰靴/耳環/墜子)」時，無視全種族(玩家除外)的物理和魔法抵抗力20%。",
+    "job": "hyper_novice",
+    "souls": {
+      "雙重怪物互擊": [
+        "HN_DOUBLEBOWLINGBASH"
+      ],
+      "巨型音速投擲": [
+        "HN_MEGA_SONIC_BLOW"
+      ],
+      "連續盾擊衝撞": [
+        "HN_SHIELD_CHAIN_RUSH"
+      ],
+      "螺旋擊刺Max": [
+        "HN_SPIRAL_PIERCE_MAX"
+      ],
+      "隕石術猛擊": [
+        "HN_METEOR_STORM_BUSTER"
+      ],
+      "雷鳴術風暴": [
+        "HN_JUPITEL_THUNDER_STORM"
+      ],
+      "新霜凍術": [
+        "HN_JACK_FROST_NOVA"
+      ],
+      "地獄毀滅": [
+        "HN_HELLS_DRIVE"
+      ],
+      "地面重力": [
+        "HN_GROUND_GRAVITATION"
+      ],
+      "念力連擊攻擊": [
+        "HN_NAPALM_VULCAN_STRIKE"
+      ]
+    }
+  },
+  "24869": {
+    "name": "影子終極初學者戰靴",
+    "slot": "shoes",
+    "group": "job3",
+    "base": 24868,
+    "level": 200,
+    "description": "可穿在鞋子裡面的靴子，雖然可以單穿，但效果會降低。只有終極初學者系列可穿戴。搭配「影子大師神盾」時，全特性素質+2。",
+    "job": "hyper_novice"
+  },
+  "24870": {
+    "name": "影子終極初學者耳環",
+    "slot": "acc1",
+    "group": "job3",
+    "base": 24868,
+    "level": 200,
+    "description": "據說可保護裝備者的神聖耳環，裝備後可激發出裝備者的潛能。只有終極初學者系列可穿戴。搭配「影子大師手套」時，全特性素質+2。搭配「影子大師手套」、「影子終極初學者(耳環/墜子)」時，P.ATK+1，S.MATK+1，精煉度總和達27以上時，無視全種族(玩家除外)的物理和魔法防禦50%。",
+    "job": "hyper_novice"
+  },
+  "24871": {
+    "name": "影子終極初學者墜子",
+    "slot": "acc2",
+    "group": "job3",
+    "base": 24868,
+    "level": 200,
+    "description": "據說可保護裝備者的神聖項鍊，裝備後可激發出裝備者的潛能。只有終極初學者系列可穿戴。搭配「影子大師手套」時，全特性素質+2。",
+    "job": "hyper_novice"
+  },
+  "24914": {
+    "name": "影子火焰砲耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24914,
+    "level": 200,
+    "description": "火焰砲傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_SEKIENHOU"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24915": {
+    "name": "影子火焰砲墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24914,
+    "level": 200,
+    "description": "雷電砲傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_RAIDENPOU"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24916": {
+    "name": "影子金龍砲鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24914,
+    "level": 200,
+    "description": "金龍砲傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列戰靴，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_KINRYUUHOU"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24917": {
+    "name": "影子金龍砲戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24914,
+    "level": 200,
+    "description": "冷焰砲傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_REIKETSUHOU"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24922": {
+    "name": "影子節奏戰波耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24922,
+    "level": 200,
+    "description": "節奏戰波傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "troubadour",
+    "skills": [
+      "TR_RHYTHMICAL_WAVE"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24923": {
+    "name": "影子節奏戰波墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24922,
+    "level": 200,
+    "description": "節奏戰波傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "troubadour",
+    "skills": [
+      "TR_RHYTHMICAL_WAVE"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24924": {
+    "name": "影子金屬狂怒鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24922,
+    "level": 200,
+    "description": "金屬狂怒傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列戰靴，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "troubadour",
+    "skills": [
+      "TR_METALIC_FURY"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24925": {
+    "name": "影子金屬狂怒戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24922,
+    "level": 200,
+    "description": "金屬狂怒傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列鎧甲，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "troubadour",
+    "skills": [
+      "TR_METALIC_FURY"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24926": {
+    "name": "影子螺旋直擊耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24926,
+    "level": 200,
+    "description": "螺旋射擊傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列墜子，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "night_watch",
+    "skills": [
+      "NW_SPIRAL_SHOOTING"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24927": {
+    "name": "影子螺旋直擊墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24926,
+    "level": 200,
+    "description": "梅格競直擊傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列耳環，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "night_watch",
+    "skills": [
+      "NW_MAGAZINE_FOR_ONE"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24928": {
+    "name": "影子狂野槍彈鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24926,
+    "level": 200,
+    "description": "獨一槍彈傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "night_watch",
+    "skills": [
+      "NW_ONLY_ONE_BULLET"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24929": {
+    "name": "影子狂野槍彈戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24926,
+    "level": 200,
+    "description": "狂野射擊傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "night_watch",
+    "skills": [
+      "NW_WILD_SHOT"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24936": {
+    "name": "影子粉碎踏滅耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24936,
+    "level": 200,
+    "description": "強力粉碎傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列墜子，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "meister",
+    "skills": [
+      "MT_MIGHTY_SMASH"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24937": {
+    "name": "影子粉碎踏滅墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24936,
+    "level": 200,
+    "description": "戰斧踏滅傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列耳環，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "meister",
+    "skills": [
+      "MT_AXE_STOMP"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24938": {
+    "name": "影子強力衝鋒鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24936,
+    "level": 200,
+    "description": "爆發橫掃傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "meister",
+    "skills": [
+      "MT_POWERFUL_SWING"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24939": {
+    "name": "影子強力衝鋒戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24936,
+    "level": 200,
+    "description": "衝鋒斬擊傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "meister",
+    "skills": [
+      "MT_RUSH_STRIKE"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24944": {
+    "name": "影子念力霜凍耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24944,
+    "level": 200,
+    "description": "念力連擊攻擊傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "hyper_novice",
+    "skills": [
+      "HN_NAPALM_VULCAN_STRIKE"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24945": {
+    "name": "影子念力霜凍墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24944,
+    "level": 200,
+    "description": "新霜凍術傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "hyper_novice",
+    "skills": [
+      "HN_JACK_FROST_NOVA"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24946": {
+    "name": "影子雷鳴隕石鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24944,
+    "level": 200,
+    "description": "雷鳴術風暴傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列戰靴，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "hyper_novice",
+    "skills": [
+      "HN_JUPITEL_THUNDER_STORM"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24947": {
+    "name": "影子雷鳴隕石戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24944,
+    "level": 200,
+    "description": "隕石術猛擊傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列鎧甲，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "hyper_novice",
+    "skills": [
+      "HN_METEOR_STORM_BUSTER"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24956": {
+    "name": "影子鐵虎空心爪耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24956,
+    "level": 200,
+    "description": "鐵虎空心爪傷害 +5%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +1%。搭配同系列墜子，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_CHUL_HO_SONIC_CLAW"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 5,
+    "step": 1,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24957": {
+    "name": "影子鐵虎空心爪墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24956,
+    "level": 200,
+    "description": "鐵虎空心爪傷害 +5%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +1%。搭配同系列耳環，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_CHUL_HO_SONIC_CLAW"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 5,
+    "step": 1,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24958": {
+    "name": "影子虎高空亂舞鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24956,
+    "level": 200,
+    "description": "虎高空亂打傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_HOGOGONG_STRIKE"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24959": {
+    "name": "影子虎高空亂舞戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24956,
+    "level": 200,
+    "description": "鐵虎亂舞傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "spirit_handler",
+    "skills": [
+      "SH_CHUL_HO_BATTERING"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "24979": {
+    "name": "影子灼熱岩漿耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24979,
+    "level": 200,
+    "description": "灼熱岩漿傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "elemental_master",
+    "skills": [
+      "EM_CONFLAGRATION"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24980": {
+    "name": "影子灼熱岩漿墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24979,
+    "level": 200,
+    "description": "灼熱岩漿傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "elemental_master",
+    "skills": [
+      "EM_CONFLAGRATION"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24981": {
+    "name": "影子雷霆沼澤鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24979,
+    "level": 200,
+    "description": "雷霆陣地傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列戰靴，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "elemental_master",
+    "skills": [
+      "EM_LIGHTNING_LAND"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24982": {
+    "name": "影子雷霆沼澤戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24979,
+    "level": 200,
+    "description": "毒液沼澤傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "elemental_master",
+    "skills": [
+      "EM_VENOM_SWAMP"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24987": {
+    "name": "影子白虎玄武耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 24987,
+    "level": 200,
+    "description": "白虎符傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_WHITE_TIGER"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24988": {
+    "name": "影子白虎玄武墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 24987,
+    "level": 200,
+    "description": "玄武符傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_BLACK_TORTOISE"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24989": {
+    "name": "影子四方神符鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 24987,
+    "level": 200,
+    "description": "四方神符傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列戰靴，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_FOUR_BEARING_GOD"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "24990": {
+    "name": "影子四方神符戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 24987,
+    "level": 200,
+    "description": "四方神符傷害 +5%。每精煉 +2，MATK +10。每精煉 +3，傷害再 +1%。搭配同系列鎧甲，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師神盾，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "soul_ascetic",
+    "skills": [
+      "SOA_TALISMAN_OF_FOUR_BEARING_GOD"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 5,
+    "step": 1,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270115": {
+    "name": "影子聖靈風暴耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 1270115,
+    "level": 200,
+    "description": "聖靈鎮魂傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列墜子，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "cardinal",
+    "skills": [
+      "CD_FRAMEN"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270116": {
+    "name": "影子聖靈風暴墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 1270115,
+    "level": 200,
+    "description": "驅魔風暴傷害 +8%。每精煉 +2，MATK +7。每精煉 +3，傷害再 +2%。搭配同系列耳環，MATK +2%、S.MATK +2。合計精煉 +15 對全體型魔法傷害 +7%，+18 無視 MDEF 50%。再搭配影子大師手套，對全屬性目標魔法傷害 +3%、S.MATK +2。三件合計精煉 +27 無視 MRES 10%。",
+    "job": "cardinal",
+    "skills": [
+      "CD_PNEUMATICUS_PROCELLA"
+    ],
+    "magic": true,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 7,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270117": {
+    "name": "影子破壞聖光鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 1270115,
+    "level": 200,
+    "description": "破壞擊傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "cardinal",
+    "skills": [
+      "CD_EFFLIGO"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "1270118": {
+    "name": "影子破壞聖光戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 1270115,
+    "level": 200,
+    "description": "聖光打擊傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "cardinal",
+    "skills": [
+      "CD_PETITIO"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "1270130": {
+    "name": "影子狂野獵鷹耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 1270130,
+    "level": 200,
+    "description": "狂野疾行傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列墜子，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "windhawk",
+    "skills": [
+      "WH_WILD_WALK"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "1270131": {
+    "name": "影子狂野獵鷹墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 1270130,
+    "level": 200,
+    "description": "獵鷹狙擊、獵鷹奇襲傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列耳環，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，CRI +3、C.RATE +1。三件合計精煉 +27 無視 RES 10%。",
+    "job": "windhawk",
+    "skills": [
+      "WH_HAWKBOOMERANG",
+      "WH_HAWKRUSH"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": true
+  },
+  "1270132": {
+    "name": "影子進階陷阱鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 1270130,
+    "level": 200,
+    "description": "磐石陷阱、火焰陷阱傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "windhawk",
+    "skills": [
+      "WH_SOLIDTRAP",
+      "WH_FLAMETRAP"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270133": {
+    "name": "影子進階陷阱戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 1270130,
+    "level": 200,
+    "description": "深盲陷阱、急速陷阱傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "windhawk",
+    "skills": [
+      "WH_DEEPBLINDTRAP",
+      "WH_SWIFTTRAP"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270123": {
+    "name": "影子詭影閃光舞動耳環",
+    "slot": "acc1",
+    "group": "job4",
+    "base": 1270123,
+    "level": 200,
+    "description": "詭影閃光傷害 +8%。每精煉 +2，CRI +1、ATK +4。每精煉 +3，傷害再 +2%。搭配同系列墜子，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_KAGEGISSEN"
+    ],
+    "magic": false,
+    "crit": true,
+    "boost": 8,
+    "step": 2,
+    "stat": 4,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270124": {
+    "name": "影子詭影閃光舞動墜子",
+    "slot": "acc2",
+    "group": "job4",
+    "base": 1270123,
+    "level": 200,
+    "description": "詭影舞動傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列耳環，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師手套，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_KAGENOMAI"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270125": {
+    "name": "影子飛刀風魔鎧甲",
+    "slot": "armor",
+    "group": "job4",
+    "base": 1270123,
+    "level": 200,
+    "description": "飛刀-旋轉、飛刀-曲折傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列戰靴，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_KUNAIKAITEN",
+      "SS_KUNAIKUSSETSU"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
+  },
+  "1270126": {
+    "name": "影子飛刀風魔戰靴",
+    "slot": "shoes",
+    "group": "job4",
+    "base": 1270123,
+    "level": 200,
+    "description": "風魔飛鏢–掌握、風魔飛鏢–構築傷害 +8%。每精煉 +2，ATK +10。每精煉 +3，傷害再 +2%。搭配同系列鎧甲，ATK +2%、P.ATK +2。合計精煉 +15 對全體型物理傷害 +7%，+18 無視 DEF 50%。再搭配影子大師神盾，對全屬性目標物理傷害 +3%、P.ATK +2。三件合計精煉 +27 無視 RES 10%。",
+    "job": "shinkiro",
+    "skills": [
+      "SS_FUUMASHOUAKU",
+      "SS_FUUMAKOUCHIKU"
+    ],
+    "magic": false,
+    "crit": false,
+    "boost": 8,
+    "step": 2,
+    "stat": 10,
+    "defOnly": false,
+    "tripleCrit": false
   }
 }
