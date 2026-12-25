@@ -216,7 +216,7 @@ function petPage(r){
  const stages=['陌生 · 0','普通 · 250','有點親密 · 750','非常親密 · 910'];
  return hero(r,r.kind+(r.limited?' · 台服暫時絕版':''),obtain)+
   (r.cost?'<div class="path">'+path+'</div>'+note('本次消耗強烈靈魂精髓 '+r.cost+' 個。'+(total>r.cost?'從一階蛋開始共需 '+total+' 個。':'')+(parent?'進化後保留原寵物。':'')):'')+
-  title('親密度與能力')+'<div class="effects pet-tiers">'+stages.map((label,i)=>'<div class="rule"><b>'+label+'</b><span>'+esc(r.effects[i]||'無額外能力')+'</span></div>').join('')+'</div>'+
+  title('親密度與能力')+'<p>線上及離線出戰每場每滿 5 秒增加 1 點，上限 1,000 點。離線按開始掛機時的出戰寵物計算，領取時入帳。</p>'+'<div class="effects pet-tiers">'+stages.map((label,i)=>'<div class="rule"><b>'+label+'</b><span>'+esc(r.effects[i]||'無額外能力')+'</span></div>').join('')+'</div>'+
   '<p class="muted">新取得的寵物從 250 點開始。出戰每滿 5 秒增加 1 點，結算時累加，上限 1,000 點。只套用目前階段的能力。</p>'+
   (r.next.length?title('可進化為')+grid(r.next.map(k=>tile('pets',k,'親密度 910 · 精髓 × '+db.pets[k].cost))):'')+
   title('寵物轉蛋')+values([['自選一階蛋','1%'],['強烈靈魂精髓','10%'],['副獎','89%'],['保底','第 100 抽']])+
@@ -346,7 +346,7 @@ function itemPage(r){
  return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
  title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+affixSummary(r.affixSlots,id)+(recipe?slotSummary(recipe):'')+
- (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
+ (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 '+(r.fragments??1)+' 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
  (r.vtShop?title('取得方式')+'<p>天津卡片回收員 → 販賣卡片 · 每張 200,000,000 Zeny</p>':r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function enchantPage(r){

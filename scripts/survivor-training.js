@@ -17,6 +17,7 @@ function coffeeTrainingEntry(c){
    survivorDummyDialog(c);
  };
 }
+const survivorDummySizes={Small:"小型",Medium:"中型",Large:"大型"};
 const survivorDummyElements={Neutral:"無",Water:"水",Earth:"地",Fire:"火",Wind:"風",Poison:"毒",Holy:"聖",Dark:"暗",Ghost:"念",Undead:"不死"};
 function survivorDummyDialog(c,room){
  if(document.getElementById("dummy-settings"))return;
@@ -24,12 +25,12 @@ function survivorDummyDialog(c,room){
  const panel=document.createElement("dialog");
  panel.id="dummy-settings";panel.lang="zh-Hant";
  panel.style.cssText="width:min(360px,92vw);max-height:88dvh;overflow:auto;padding:18px;border:2px solid #89a8df;background:#f5f8ff;color:#19305b;border-radius:16px;box-shadow:0 12px 55px #071d4777;font:15px/1.5 system-ui";
- panel.innerHTML='<form style="display:grid;gap:12px"><strong style="font-size:19px;color:#214f9c">傷害測試區</strong><div>固定木樁 · 無限 HP · 不消耗道具</div><div class="dummy-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><small>沿用角色裝備與技能。套用設定會重新開始測試，不計入關卡獎勵。</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ro-btn">取消</button><button type="submit" class="ro-btn primary">開始測試</button></div></form>';
+ panel.innerHTML='<form style="display:grid;gap:12px"><strong style="font-size:19px;color:#214f9c">傷害測試區</strong><div>固定木樁 · 無限 HP · 不消耗道具</div><div class="dummy-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><small>與世界王相同，逐次命中記錄最近 1 秒的最高總傷害。套用設定會重新開始測試，不計入關卡獎勵。</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ro-btn">取消</button><button type="submit" class="ro-btn primary">開始測試</button></div></form>';
  const form=panel.querySelector("form"),grid=panel.querySelector(".dummy-grid");
- const prior=room?.target??{};
- for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
+ const prior={Size:"Medium",...room?.target};
+ for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Size","體型",survivorDummySizes],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
    const label=document.createElement("label"),input=document.createElement(options?"select":"input");
-   label.style.minWidth="0";input.name=key;
+   if(key==="Size")label.style.gridColumn="1 / -1";label.style.minWidth="0";input.name=key;
    input.style.cssText="display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #99afe0;background:white;color:#19305b;border-radius:7px;padding:7px;font:16px system-ui";
    if(options)for(const [value,title] of Object.entries(options))input.add(new Option(title,value));
    else Object.assign(input,{type:"number",required:true,min:"0",max:"99999",step:"1",inputMode:"numeric"});
@@ -45,7 +46,7 @@ function survivorDummyDialog(c,room){
  form.querySelector("button").onclick=close;
  form.onsubmit=e=>{
    e.preventDefault();
-   const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k==="Element"?v:Number(v)]));
+   const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k==="Element"||k==="Size"?v:Number(v)]));
    close();
    if(room){survivorDummyStart(room,cfg);return}
    ve("stages");void coffeeEnterTraining(c,cfg);
@@ -86,9 +87,12 @@ function survivorDummyStart(room,target){
  const e=g.enemies.find(x=>x.coffeeDummy);
  const base=survivorOriginalMonster(e);
  if(!base)throw Error("無法讀取木樁資料");
- e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:"Formless",Size:"Medium"};
+ e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:"Formless",Size:Object.hasOwn(survivorDummySizes,target.Size)?target.Size:"Medium"};
  e.def={...e.def,name:"無限木樁"};
  survivorAttachPost(e);
+ g.trainingDamage={recentDamage:0,recentHits:[],peak:0};
+ survivorTrackSecond(g,g.trainingDamage,()=>true);
+ room.peak.textContent="最高 DPS 0";
  // Retain the last successful hit independently of the immortal HP getter.
  e.survivorDummyHits=0;
  Object.defineProperty(e,"hp",{configurable:true,get:()=>e.maxHp,set:value=>{if(value<e.maxHp)e.survivorDummyHits++}});
@@ -99,7 +103,7 @@ function survivorDummyStart(room,target){
    room.dps.list.replaceChildren();
    room.dps.apply();
  }
- room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
+ room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
 
 }
 async function coffeeEnterTraining(c,target){
@@ -139,7 +143,9 @@ async function coffeeEnterTraining(c,target){
    room.info=coffeeElement("div");
    const controls=coffeeElement("div");controls.style.cssText="display:flex;justify-content:center;gap:6px;margin-top:5px;flex-wrap:wrap";
    controls.append(coffeeButton("設定木樁",()=>survivorDummyDialog(c,room)),coffeeButton("重測",()=>survivorDummyStart(room,room.target)),coffeeButton("離開",exit));
-   hud.append(room.info,controls);
+   room.peak=coffeeElement("strong");
+   room.peak.style.cssText="color:#144d9c;font-size:16px";
+   hud.append(room.info,room.peak,controls);
    survivorDummyStart(room,target);
    // Reuse the battle damage window without mounting the expedition save HUD.
    const dps=room.dps=new gR(room.game);
@@ -164,6 +170,8 @@ async function coffeeEnterTraining(c,target){
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
      if(g.world3d.loading)return;
      survivorForeground(g,ticker.deltaMS/1000);
+     const score="最高 DPS "+Math.floor(g.trainingDamage.peak).toLocaleString("zh-TW");
+     if(room.peak.textContent!==score)room.peak.textContent=score;
      room.dps.update();
      g.renderWorld();
    };

@@ -125,7 +125,8 @@ async function survivorStartOffline(template){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
         const active=old?.remaining?old.template:template;
-        wallet.offline={template:{...active,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollStart:old.rollStart??old.start??0,rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
+        const battlePet=old?.remaining&&Object.hasOwn(active,"battlePet")?active.battlePet:st(active.id)?.pet??null;
+        wallet.offline={template:{...active,battlePet,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollStart:old.rollStart??old.start??0,rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -311,6 +312,8 @@ async function survivorClaimOffline(token,report,now=Date.now(),preview=null){
     const rolled=performance.now();
     const {level,exp,jobLevel,jobExp,record}=c;
     total.remaining=count-total.count;
+    const petId=Object.hasOwn(t,"battlePet")?t.battlePet:c.pet;
+    if(petId)total.bond=petOfflineCredit(wallet,petId,Ln().pets,t.time,total.count,O_,fb);
     wallet.offline={template:t,token,remaining:total.remaining,...(total.remaining?{rollStart:session.rollStart??session.start,rollToken:session.rollToken??token,rollOffset:(session.rollOffset??0)+total.count}:{}),pending:{level,exp,jobLevel,jobExp,record}};
     if(cloud){
       bankSurplusZeny(wallet);
@@ -357,6 +360,8 @@ function survivorResumeOffline(){
   modal.querySelector("b").textContent=t.name+" · "+t.map+" · "+d(Xe[t.source.finalId].name);
   const elements={fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒",neutral:"無"};
   const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
+  const petId=Object.hasOwn(t,"battlePet")?t.battlePet:st(t.id)?.pet;
+  if(petId&&mg(petId))options.push(Aa(petId)+" 親密度每場 +"+Math.floor(t.time/O_)+"（上限 "+fb+"）");
   if(t.aspdPotion)options.push(t.aspdPotion);
   const meal=survivorMealByValue(t.meal);
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
@@ -456,6 +461,10 @@ function survivorResumeOffline(){
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
       note.textContent="保留一般裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      if(result.bond){
+        const {id,gain,after}=result.bond;
+        output.textContent+="\n"+Aa(id)+" 親密度 +"+gain+"（"+after+" / "+fb+"）";
+      }
       if(meal)output.textContent+="\n料理 "+result.mealRuns+" 場，未使用 "+(result.count-result.mealRuns)+" 場，花費 "+result.mealCost.toLocaleString()+" Zeny";
       output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
       const heading=document.createElement("h4");

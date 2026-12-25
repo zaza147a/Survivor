@@ -192,7 +192,7 @@ function smithUpgradeDetail(){
  const blocked=!grading&&item&&conversionBlocked(item);
  const requirement=grading?"":!item?"可精煉裝備須達 +10 才可改造，不可精煉裝備免此限制。":!conversionRequiresRefine(item)?"此裝備不可精煉，免 +10 限制。":blocked?"需精煉至 +10 才可改造（目前 +"+(item.refine??0)+"）":"已達精煉 +10 改造門檻。";
  const hint=requirement?'<div class="'+(blocked?'ref-warn':'base-stats')+'"><b>'+requirement+'</b></div>':"";
- const note=plan?.frontier?"改造為特殊裝備，不保留品質及隨機詞條。精煉 +10 起免材料，保留精煉、階級、卡片與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片與保護。":grading?"僅列出精煉 +10 以上且可評級的五級武器與二級防具。每次提升一階，保留精煉。":"礦山改造消耗對應設計圖 1 張。邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、相容附魔與保護狀態。";
+ const note=plan?.frontier?"改造為特殊裝備，不保留品質及隨機詞條。精煉 +10 起免材料，保留精煉、階級、卡片與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片與保護。":grading?"僅列出精煉 +10 以上且可評級的五級武器與二級防具。每次提升一階，保留精煉。":"礦山改造消耗對應設計圖 1 張。邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片，阿斯富力咖改造為世界之光需 10 顆。保留精煉、卡片、相容附魔與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -207,12 +207,12 @@ function smithUpgradeDetail(){
  const cost=plan.cost??1,ok=plan.frontier?item.refine>=10:Number.isSafeInteger(stock)&&stock>=cost;
  const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
  const target=plan.target?.id??item.itemId;
- const warning=target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
+ const warning=target===490467&&item.cards?.some(id=>capsuleCardSide(id))?"改造後為通用飾品，限定部位的卡片會退回卡冊。":target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
  go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+hint+n+ladder+
    '<div class="ref-ore sel smith-cost">'+(mining||plan.frontier?"":grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
-   '<span class="cand-info"><b>'+(plan.frontier?"精煉 +10 · 免材料":mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
+   '<span class="cand-info"><b>'+(plan.frontier?"精煉 +10 · 免材料":mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × '+cost)+'</b><small>持有 '+balance+
    (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
    '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
    '<details><summary>查看'+title+'後的裝備效果</summary><ul>'+survivorCapsuleDescription(target)+

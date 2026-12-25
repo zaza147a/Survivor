@@ -3,10 +3,27 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {capsuleTable} from "./survivor-capsule.mjs";
 import book from "./survivor-pets.json" with {type:"json"};
-import {petStrike,petHurt,petResists,petApply,petCost,petDraw,petFirst,petIds,petRecipes,petRoster,petSidePool,petUnlock} from "./survivor-pets.mjs";
+import {petOfflineCredit,petStrike,petHurt,petResists,petApply,petCost,petDraw,petFirst,petIds,petRecipes,petRoster,petSidePool,petUnlock} from "./survivor-pets.mjs";
 
 const wallet=(essence=0)=>({mvpCapsules:200,capsuleState:{target:42,misses:149,pet:{essence}}});
 const loyal={intimacy:910};
+test("Offline intimacy uses completed run time and never rolls back online progress",()=>{
+  const w=wallet(),old={poring:{intimacy:890}};
+  assert.equal(petOfflineCredit(w,"unknown",old,10,1,5,1000),undefined);
+  assert.equal(petOfflineCredit(w,"poring",old,10,0,5,1000),undefined);
+  assert.equal(petOfflineCredit(w,"poring",old,4.99,20,5,1000).gain,0);
+  assert.deepEqual(petOfflineCredit(w,"poring",old,14.9,10,5,1000),{id:"poring",gain:20,after:910});
+  assert.equal(old.poring.intimacy,890);
+  const load=()=>petRoster(old,JSON.parse(JSON.stringify(w)));
+  assert.equal(load().poring.intimacy,910);
+  assert.equal(load().poring.intimacy,910);
+  old.poring.intimacy=950;
+  assert.equal(load().poring.intimacy,950);
+  assert.equal(petOfflineCredit(w,"poring",load(),60,20,5,1000).gain,50);
+  assert.equal(load().poring.intimacy,1000);
+  assert.equal(petOfflineCredit(w,"poring",load(),60,1,5,1000).gain,0);
+  assert.deepEqual(petRoster({},w),{});
+});
 test("Pet book has real sheets with idle and walk, no orphan recipes",()=>{
   assert.equal(petIds.length,134);
   assert.equal(petFirst.length,82);

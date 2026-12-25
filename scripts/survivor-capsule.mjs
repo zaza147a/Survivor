@@ -15,7 +15,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","radiance","sky","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -1874,7 +1874,7 @@ export function capsuleGearEffects(character,equipped,traits){
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     flameAnima:card(300774),
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
-    ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
+    ltMagic:grade(480554)===4||(has(490103)||has(490467))&&!["warlock","arch_mage"].includes(character.upperJob),ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
     dragonBoots:ref(470441)>=13?2:ref(470440)>=13?1:0,
     prayer:ref(470341)>=13,judgement:grade(470182)>=2,emerald:ref(470269)>=11,
     ltRevenge:has(480650)&&card(4457),ltMind:has(480651)&&card(4457),
@@ -1884,6 +1884,30 @@ export function capsuleGearEffects(character,equipped,traits){
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   const result=enchantApply(character,equipped,{flat,rates,stats,special,extra,affinity});
   if(card(27322)&&card(27323))add(extra,"hpRate",5);
+  // TWRO Garnet: original accessories combine with either boot. LT bonuses require exact LT pieces.
+  if(has(490189)){
+    pct(floor(s/16),floor(i/16));
+    if(character.job==="super_novice"){
+      phys(floor((s+l)/24));magic(2*floor((i+d)/24));
+    }
+    if(has(490103)){
+      group("resistElement",5);
+      const r=ref(470127)||ref(470199);
+      group("resistElement",3*floor(r/3),"neutral");
+      if(has(470199))group("resistElement",3*floor(r/4),"water wind earth fire");
+    }
+  }
+  if(has(490467)&&has(490468)){
+    add(rates,"rangedResistance",5);
+    group("resistRace",3,"demihuman");
+    if(has(470199)){
+      const r=ref(470199);
+      group("resistElement",5+3*floor(r/3));
+      group("resistElement",3*floor(r/4),"water wind earth fire");
+      // The set increases incoming damage, hence negative resistance.
+      add(rates,"rangedResistance",(grade(470199)===4?5:0)-2*floor((POW+SPL)/10));
+    }
+  }
   if(has(490088)&&card(27322))add(extra,"hpRate",15);
   if(has(490452)){
     for(const cid of [27322,27323])if(card(cid)){add(extra,"hpRate",15);atk(50)}
@@ -2234,7 +2258,7 @@ function mineRecipes(item){
 function conversionRequiresRefine(item){
   if(typeof au==="function"&&typeof Ae!=="undefined")return !!au(Ae[item.itemId]);
   const base=baseGear.find(g=>g.id===item.itemId)??frontierById[item.itemId];
-  return !["頭中","頭下","飾品"].includes(base?.slot)&&item.itemId!==490088;
+  return !["頭中","頭下","飾品","飾品(左)","飾品(右)"].includes(base?.slot)&&item.itemId!==2541;
 }
 function conversionBlocked(item){
   return conversionRequiresRefine(item)&&(!Number.isInteger(item.refine)||item.refine<10);
@@ -2252,8 +2276,11 @@ function capsulePlan(item,design,grading=false){
   }
   if(design!=null)return null;
   const target=ltGear.find(g=>g.from===item.itemId)??depthGear.find(g=>g.from&&g.from===item.itemId);
-  if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
-  if(frontierById[item.itemId]?.series==="morocc")return null;
+  if(target){
+    const cost=target.fragments??1;
+    return {target,cost,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · "+cost+" 顆伊美樂心臟能量碎片"};
+  }
+  if(["morocc","garnet","asprika"].includes(frontierById[item.itemId]?.series))return null;
   if(!Number.isInteger(item.refine)||item.refine<10)return null;
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
   if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
@@ -2285,15 +2312,21 @@ export function capsuleUpgrade(wallet,uid,worn,design){
       next.raidMaterials={...wallet.raidMaterials,[design]:stock-1};
     }else{
     const bag={...wallet.capsuleState?.bag};
-    if(!Number.isSafeInteger(bag[1001256])||bag[1001256]<1)throw Error("伊美樂心臟能量碎片不足");
+    if(!Number.isSafeInteger(bag[1001256])||bag[1001256]<plan.cost)throw Error("伊美樂心臟能量碎片不足");
     if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
-    bag[1001256]--;
+    bag[1001256]-=plan.cost;
     next.capsuleState={...wallet.capsuleState,bag};
     }
     if(item.enchantments?.some(Boolean)&&!enchantCompatible(item,plan.target.id))throw Error("改造後附魔槽不相容，請先清除附魔");
     updated.itemId=plan.target.id;
     delete updated.quality;delete updated.affixes;delete updated.unid;
     updated.cards=Array.from({length:plan.target.sockets},(_,n)=>plan.target.id===510106?null:item.cards[n]??null);
+    // The right-only Garnet becomes a universal accessory. Return incompatible cards now.
+    if(plan.target.id===490467&&updated.cards.some(id=>capsuleCardSide(id))){
+      next.cards={...wallet.cards};
+      capsuleReturnWrongCards({cards:next.cards,inventory:[updated]},[]);
+      if(!Number.isSafeInteger(next.cards[item.cards[0]]))throw Error("卡冊數量異常");
+    }
   }else{
     if(!spendZeny(next,plan.cost))throw Error("Zeny 不足");
     updated.equipmentGrade=plan.grade;
@@ -2668,7 +2701,7 @@ function capsuleTown(initial="draw"){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.id===480968?"初學者系列":picked.id===401174?"天籟頌者、樂之舞靈":picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.id===480968?"初學者系列":picked.id===401174?"天籟頌者、樂之舞靈":picked.upper==="shinkiro"?"流浪忍者、疾風忍者":picked.upper?upperNames[picked.upper]:["yorscalp","morocc","asprika","garnet"].includes(picked.series)?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);

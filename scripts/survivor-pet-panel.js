@@ -140,7 +140,7 @@ function petPanel(c,save,redraw){
     const line=node("div","pt-tier"+(active?" pt-now":""));
     line.append(node("b","",label+" "+n),node("span","",petText(id,n)));detail.append(line);
    }
-   detail.append(node("small","pt-hint","出戰每 5 秒增加 1 點，結算時累加。進化需親密度 910，保留原寵物。"));
+   detail.append(node("small","pt-hint","線上與離線出戰每場每滿 5 秒增加 1 點，領取離線獎勵時入帳。進化需親密度 910，保留原寵物。"));
    if(r.limited)detail.append(node("small","pt-hint","台服暫時絕版 · 單人模式收錄"));
    if(r.source?.includes("ntome"))detail.append(node("small","pt-hint","圖鑑資料 · 台服公告待補"));
   }

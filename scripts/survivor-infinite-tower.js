@@ -111,6 +111,22 @@ function towerClock(game){
   const left=Math.max(0,Math.ceil(game.towerRun.deadline-game.time-1e-8));
   return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
 }
+// World boss and practice both use (t-1, t] in game seconds. Merge simultaneous hits.
+function survivorTrackSecond(game,run,active){
+  const log=game.logDamage;
+  game.logDamage=function(...args){
+    const result=log.apply(this,args),damage=args[2],now=this.time;
+    if(active(now)&&Number.isFinite(damage)&&damage>0){
+      const hits=run.recentHits;
+      while(hits.length&&hits[0].time<=now-1+1e-8)run.recentDamage-=hits.shift().damage;
+      if(hits.at(-1)?.time===now)hits.at(-1).damage+=damage;
+      else hits.push({time:now,damage});
+      run.recentDamage+=damage;
+      run.peak=Math.max(run.peak,run.recentDamage);
+    }
+    return result;
+  };
+}
 function towerInit(game,pool,credit){
   const run=game.towerRun={mode:"hunt",floor:1,cleared:0,pool,capsules:0,cards:[],credit};
   game.script={...game.script,survivorExpeditionVersion:1,survivorSourcePlan:{monsters:[],final:{}}};
@@ -121,20 +137,7 @@ function towerInit(game,pool,credit){
   run.createBoss=game.spawnEnemy.bind(game);
   game.spawnEnemy=()=>null;
   const tick=game.tick;
-  // Recent game-time second (t-1, t]. Coalesce hits from the same tick.
-  const log=game.logDamage;
-  game.logDamage=function(...args){
-    const result=log.apply(this,args),damage=args[2],now=this.time;
-    if(run.world&&run.boss&&!run.timedOut&&now>=run.started&&now<run.deadline&&Number.isFinite(damage)&&damage>0){
-      const hits=run.recentHits;
-      while(hits.length&&hits[0].time<=now-1+1e-8)run.recentDamage-=hits.shift().damage;
-      if(hits.at(-1)?.time===now)hits.at(-1).damage+=damage;
-      else hits.push({time:now,damage});
-      run.recentDamage+=damage;
-      run.peak=Math.max(run.peak,run.recentDamage);
-    }
-    return result;
-  };
+  survivorTrackSecond(game,run,now=>run.world&&run.boss&&!run.timedOut&&now>=run.started&&now<run.deadline);
   // Stop before resolving attacks at the deadline, including catch-up ticks.
   game.tick=function(dt){
     if(run.timedOut||(!run.boss&&run.intermission==null&&!this.player.dead))return;

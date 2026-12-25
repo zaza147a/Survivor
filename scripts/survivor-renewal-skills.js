@@ -4703,6 +4703,7 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  if(character.job==="super_novice"&&equipped.some(({inst})=>inst.itemId===490189))grants.MG_ENERGYCOAT=1;
   if(character.job==="super_novice"&&character.upperJob&&costumeState(Pt(),character).stones?.garment==="超級初學者石(披肩)"){
     const learned=inheritedSkills(character,survivorHighTree(character));
     if(learned.ro_nv_breakthrough>=5)grants.RK_WINDCUTTER=Math.max(5,grants.RK_WINDCUTTER??0);

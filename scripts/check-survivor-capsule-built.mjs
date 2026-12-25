@@ -176,6 +176,25 @@ export function verifyCapsuleGear(q){
     assert.equal(heart.affinityRates.resistElement.fire,-5);
     console.log("MOROCC_RING_OK");
   }
+  {
+    for(const id of [2541,480115,490103,490189,490467,490468]){
+      const c=make();
+      assert.ok(q.Ao(c,q.Ae[id]),String(id));
+      wear(c,id,0);
+      const load=q.K5(c).ext.renewalLoadout;
+      assert.ok(load.complete,String(id));
+      if(id===2541)assert.equal(load.affinityRates.physicalResistElement.all,30);
+      if(id===480115)for(const k of ["resistElement","damageSize","magicDamageSize"])assert.equal(load.affinityRates[k].all,30);
+      if(id===490103)assert.ok(c.equipped.acc2);
+      if(id===490189||id===490468)assert.ok(c.equipped.acc1);
+      if(id===490467)assert.ok(q.capsuleSlotAllowed(q.Ae[id],"acc1")&&q.capsuleSlotAllowed(q.Ae[id],"acc2"));
+    }
+    const novice=q.survivorPreviewCharacter("super_novice");
+    Object.assign(novice,{level:150,upperJob:null,equipped:{},inventory:[]});
+    wear(novice,490189,0);
+    assert.equal(q.survivorEquipmentGrantedRanks(novice,null,false,()=>true).energy_coat,1);
+    console.log("GARNET_ASPRIKA_OK");
+  }
   assert.equal(q.baseGear.length,68);
   assert.equal(Object.keys(expected).length,68);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());

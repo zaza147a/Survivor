@@ -15,7 +15,24 @@ export function petRoster(old,wallet){
   for(const [id,at] of Object.entries(wallet.capsuleState?.pet?.born??{})){
     if(Object.hasOwn(petBook,id)&&!pets[id])pets[id]={intimacy:250,at};
   }
+  // Offline rewards and the claim token share a single wallet commit.
+  // Keep the higher online value when the legacy pet record catches up.
+  for(const [id,value] of Object.entries(wallet.capsuleState?.pet?.offlineIntimacy??{})){
+    if(Object.hasOwn(pets,id)&&Number.isSafeInteger(value)&&value<=1000&&value>pets[id].intimacy)
+      pets[id]={...pets[id],intimacy:value};
+  }
   return pets;
+}
+export function petOfflineCredit(wallet,id,owned,seconds,count,interval,cap){
+  if(!Object.hasOwn(owned,id)||!Number.isFinite(seconds)||seconds<=0||!Number.isSafeInteger(count)||count<=0)return;
+  const before=owned[id].intimacy;
+  if(!Number.isSafeInteger(before)||before<0||before>cap)return;
+  const after=Math.min(cap,before+Math.floor(seconds/interval)*count);
+  if(after>before){
+    const state=wallet.capsuleState??={},pet=state.pet??={};
+    (pet.offlineIntimacy??={})[id]=after;
+  }
+  return {id,gain:after-before,after};
 }
 function petDraft(wallet){
   const state={...wallet.capsuleState},p=state.pet??{};

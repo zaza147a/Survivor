@@ -47,7 +47,13 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,241);
+assert.equal(machineRows.length,244);
+for(const [base,upgrade,cost] of [[490103,490467,1],[490189,490468,1],[2541,480115,10]]){
+ assert.equal(wiki.gear[base].capsule,true);
+ assert.equal(wiki.gear[upgrade].capsule,false);
+ assert.equal(wiki.gear[upgrade].from,base);
+ assert.equal(wiki.gear[upgrade].fragments,cost);
+}
 assert.equal(wiki.gear[480968].capsule,true);
 assert.equal(Object.keys(wiki.shadow).length,200);
 assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,196);
@@ -5709,6 +5715,9 @@ function verifyIncomingHp(){
   ext.renewalLoadout.affinityRates={physicalResistClass:{normal:10}};
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",true,false),.9);
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),1);
+  ext.renewalLoadout.affinityRates={physicalResistElement:{all:30}};
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"fire",true,false),.7);
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"fire",false,true),1);
   // Morbang checks the attacker's innate element independently of the hit.
   ext.renewalLoadout.affinityRates={resistTargetElement:{fire:15},resistRace:{formless:15},resistSize:{medium:15,large:15}};
   for(const magic of [true,false]){

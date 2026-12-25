@@ -523,13 +523,13 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=item.get("series") in ("ring","black","curse") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+            Refineable=item["id"]!=2541 and (item.get("series") in ("ring","black","curse") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor")))
     for item_id, job in [(460118,"SuperNovice"),(460119,"SuperNovice"),(480944,"StarGladiator"),(480830,"Ninja")]:
         equipment[f"TW_Capsule_{item_id}"]["Jobs"] = {job:True}
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
-        if item.get("series") in ("yorscalp","morocc","black","curse"):continue  # all jobs
+        if item.get("series") in ("yorscalp","morocc","garnet","asprika","black","curse"):continue  # all jobs
         row["Jobs"] = {{"super_novice":"SuperNovice","swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
@@ -1488,12 +1488,14 @@ function survivorMvpWeaponPower(game,enemy){
 // Damage-specific size reductions share the size stage with general resistance.
 function survivorPhysicalResists(game,rates){
   const n=game.stats.ext?.renewalLoadout?.cardSpecial?.bossPhysicalResist;
-  if(!rates||(!n&&!rates.physicalResistClass&&!rates.physicalResistTargetElement))return rates;
+  if(!rates||(!n&&!rates.physicalResistClass&&!rates.physicalResistTargetElement&&!rates.physicalResistElement))return rates;
   const resistClass={...rates.resistClass},resistTargetElement={...rates.resistTargetElement};
   capsuleMerge(resistClass,rates.physicalResistClass);
   capsuleMerge(resistTargetElement,rates.physicalResistTargetElement);
   if(n)resistClass.boss=(resistClass.boss??0)+n;
-  return {...rates,resistClass,resistTargetElement};
+  const resistElement={...rates.resistElement};
+  capsuleMerge(resistElement,rates.physicalResistElement);
+  return {...rates,resistClass,resistTargetElement,resistElement};
 }
 function survivorSizeResistance(rates,bonus){
   if(!bonus)return rates;
@@ -1953,7 +1955,7 @@ function survivorDetailRows(stats){
   put(1,"護甲減傷",100*Math.min(.4,ext.runArmor??0));
   group(1,"攻擊屬性抗性",a.resistElement);group(1,"敵人屬性抗性",a.resistTargetElement);
   group(1,"敵人屬性物理抗性",a.physicalResistTargetElement);group(1,"敵人屬性魔法抗性",a.magicResistTargetElement);
-  group(1,"階級物理抗性",a.physicalResistClass);
+  group(1,"階級物理抗性",a.physicalResistClass);group(1,"物理攻擊屬性抗性",a.physicalResistElement);
   group(1,"種族抗性",a.resistRace);group(1,"階級抗性",a.resistClass);
   group(1,"體型抗性",a.resistSize);group(1,"額外魔法體型抗性",a.magicResistSize);group(1,"額外物理體型抗性",a.physicalResistSize);
   put(2,"變動詠唱速度",100*(stats.castHaste??0));
@@ -3652,6 +3654,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'function coffeePlaceTargets(game,targetId="poring"){', 'function coffeePlaceTargets(game,targetId="poring",single=false){')
     source = replace_once(source,'for(let i=0;i<10;i++){\n    const x=best.x+(i-4.5)*gap','for(let i=0;i<(single?1:10);i++){\n    const x=single?best.x:best.x+(i-4.5)*gap')
     source = replace_once(source,'if(Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))','if(single?valid(x,y)&&valid(x,y+21):Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))')
+    source = replace_once(source, '${Ha(s/n)} ${d("DPS")}', '${a.trainingDamage?"最高 "+Ha(a.trainingDamage.peak):Ha(s/n)} ${d("DPS")}')
     # Route only offline pickup rolls through the session stream. Live games use the original defaults.
     source = replace_once(source, "this.t3Loot,false);if(i===null)return", "this.t3Loot,false,this.offlineRandom);if(i===null)return")
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
@@ -4317,7 +4320,7 @@ function survivorPersistRepair(wallet,heroes){
     for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","black","curse") else {}
+        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","garnet","asprika","black","curse") else {}
         fixed_jobs = {460118:"super_novice",460119:"super_novice",480944:"star_gladiator",480830:"ninja"}
         if item["id"] in fixed_jobs:
             restrictions["jobs"] = [fixed_jobs[item["id"]]]
@@ -5184,7 +5187,7 @@ for (const [id, node] of Object.entries(Js)) {
                 description.append("台服原圖待補，目前使用暫代圖示。")
             gear = next((t for t in frontier if t["id"] == item_id), None)
             note = capsule_info[str(item_id)][0]
-            if gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky"):
+            if item_id in (470127,470199) or gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky", "garnet", "asprika"):
                 # Both the in-game tooltip and Wiki render each entry on a separate line.
                 for line in re.split(r"(?<=。)|(?<=；)|、(?=(?:每精煉|精煉)\s*\+)|(?<=，)(?=當裝備的「)", note):
                     if line.strip():

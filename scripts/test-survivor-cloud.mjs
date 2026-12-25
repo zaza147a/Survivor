@@ -1004,13 +1004,48 @@ test("silent socket reconnects after the grace probe",async t=>{
   room.close();
 });
 
+test("offline pet gain survives interrupted character save, partial claims and retries",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {runInNewContext}=await import("node:vm");
+  const {petOfflineCredit,petRoster}=await import("./survivor-pets.mjs");
+  const code=readFileSync(new URL("./survivor-offline.js",import.meta.url),"utf8");
+  const source=code.slice(code.indexOf("function survivorOfflineRoster("),code.indexOf("function survivorResumeOffline("));
+  let wallet=JSON.stringify({inventory:[],offline:{start:1,token:"first",template:{id:1,job:"a",battlePet:"poring",time:14.9,speed:3}}});
+  let roster=JSON.stringify([{id:1,job:"a",pet:"other"}]);
+  const owned={poring:{intimacy:250},other:{intimacy:800}};
+  const Pt=()=>JSON.parse(wallet),Ln=()=>({pets:petRoster(owned,Pt())});
+  const env={performance:{now:()=>0},localStorage:{length:0},xa:k=>k,Ir:1,Cw:2,Pt,Ln,petOfflineCredit,O_:5,fb:1000,
+    ds:{getItem:k=>k===1?wallet:roster},BI:x=>x,Tn:()=>JSON.parse(roster),sd:()=>{throw Error("interrupted")},
+    survivorOfflineSave:w=>{wallet=JSON.stringify(w)},survivorOfflineCloud:()=>null,survivorTakeMeal:()=>false,
+    capsuleConsume:wallet=>({used:{},wallet}),survivorOfflineRun:()=>({}),Rw:c=>c.inventory.push({id:1}),
+    survivorOfflineLock:fn=>fn(),survivorOfflineCount:s=>({count:s.remaining||3})};
+  runInNewContext(source,env);
+  const draft=env.survivorOfflineDraft("first");
+  draft.free=1;
+  await assert.rejects(env.survivorClaimOffline("first",()=>{},10,draft),/interrupted/);
+  assert.equal(Pt().offline.remaining,2);
+  assert.equal(Ln().pets.poring.intimacy,252);
+  env.sd=r=>{roster=JSON.stringify(r)};
+  env.survivorOfflineProgress(Pt().offline);
+  env.survivorOfflineProgress(Pt().offline);
+  await assert.rejects(env.survivorClaimOffline("first",()=>{}));
+  assert.equal(Ln().pets.poring.intimacy,252);
+  const next=Pt();
+  Object.assign(next.offline,{start:2,token:"next"});
+  wallet=JSON.stringify(next);
+  const result=await env.survivorClaimOffline("next",()=>{});
+  assert.equal(result.bond.gain,4);
+  assert.equal(Ln().pets.poring.intimacy,256);
+  assert.equal(Ln().pets.other.intimacy,800);
+});
+
 test("large offline loot is settled in one cloud write when local capacity permits",async()=>{
   const {readFileSync}=await import("node:fs");
   const {runInNewContext}=await import("node:vm");
   const code=readFileSync(new URL("./survivor-offline.js",import.meta.url),"utf8");
   const item={name:"影子".repeat(50),id:1,desc:'"甲"'};
   const source=code.slice(code.indexOf("function survivorOfflineDraft("),code.indexOf("function survivorDeferOffline("));
-  const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a",time:60,speed:3}}});
+  const wallet=JSON.stringify({inventory:[],offline:{start:1,token:"a",template:{id:1,job:"a",battlePet:"poring",time:60,speed:3}}});
   const rolls=[];
   const env={Blob,performance:{now:()=>0},localStorage:{length:0},xa:k=>k,Ir:1,Cw:2,
     ds:{getItem:k=>k===1?wallet:JSON.stringify([{id:1,job:"a"}])},BI:x=>x,
@@ -1028,10 +1063,15 @@ test("large offline loot is settled in one cloud write when local capacity permi
   }}};
   Object.assign(env,{survivorOfflineCloud:()=>cloud,survivorOfflineLock:fn=>fn(),
     survivorOfflineCount:()=>({count:312}),survivorOfflineRoster:()=>[{}],bankSurplusZeny:()=>{}});
+  const {petOfflineCredit}=await import("./survivor-pets.mjs");
+  Object.assign(env,{petOfflineCredit,Ln:()=>({pets:{poring:{intimacy:250}}}),O_:5,fb:1000});
   const preview=env.survivorOfflineDraft("a");
   await env.survivorAdvanceOffline(preview,200,()=>{});
   assert.equal(writes,0);
+  assert.equal(preview.wallet.capsuleState?.pet?.offlineIntimacy,undefined);
   const result=await env.survivorClaimOffline("a",()=>{},10,preview);
+  assert.equal(result.bond.gain,750);
+  assert.equal(preview.wallet.capsuleState.pet.offlineIntimacy.poring,1000);
   assert.equal(result.count,312);
   assert.equal(writes,1);
   assert.deepEqual(rolls,Array.from({length:312},(_,i)=>i));

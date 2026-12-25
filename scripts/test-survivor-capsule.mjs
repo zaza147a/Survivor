@@ -1365,7 +1365,7 @@ test("特殊裝備分類獨立於轉蛋資格，時隙雙刃不附詞條",()=>{
  for(const t of depthItems){
   assert.ok(isCapsuleEquipment(t.id),t.name);
   const draw=()=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99).wallet;
-  if(t.from||!["gap","ring","rune","yorscalp","morocc","radiance","sky","curse","strategy"].includes(t.series)||t.id===510166){assert.throws(draw);continue}
+  if(t.from||!["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)||t.id===510166){assert.throws(draw);continue}
   const next=draw();
   if(t.series==="gap")for(const part of next.inventory){
     assert.ok(!part.quality);assert.equal(part.safe,true);
@@ -1475,6 +1475,54 @@ test("絕望之神夢羅克兩張獨立使徒卡，不取代本體保底",()=>{
  for(const [a,b,expected] of [[.099,.1,[27322]],[.1,.099,[27323]],[.099,.099,[27322,27323]],[.1,.1,[]]]){
    const rolls=[.9,a,b];
    assert.deepEqual(rollRenewalDrops(m,items,{rng:()=>rolls.shift()??.9}).cards,expected);
+ }
+});
+test("深紅套裝的精煉、階級、基本素質、職業與同名飾品條件",()=>{
+ const wear=(ids,c={},refine=12,equipmentGrade="A")=>capsuleGearEffects(c,ids.map(itemId=>({inst:{itemId,cards:[],refine,equipmentGrade}})),{});
+ const original=wear([470127,490103,490189],{job:"super_novice",stats:{str:32,luk:16,int:48,dex:24}});
+ assert.equal(original.rates.atkRate,18);assert.equal(original.rates.matkRate,19);
+ assert.equal(original.rates.meleeDamage,2);assert.equal(original.rates.rangedDamage,2);
+ assert.equal(original.affinity.magicAttackElement.all,6);
+ assert.equal(original.affinity.resistElement.neutral,22);
+ assert.equal(original.affinity.resistElement.all,10);
+ assert.equal(original.affinity.resistElement.fire,10);
+ const mixed=wear([470199,490103,490189]);
+ assert.equal(mixed.affinity.resistElement.neutral,27);
+ assert.equal(mixed.affinity.resistElement.fire,19);
+ assert.equal(mixed.affinity.resistElement.all,15);
+ for(const id of [490103,490467])for(const upperJob of ["warlock","arch_mage","sorcerer"]){
+   const capsuleProcs=wear([id],{upperJob}).extra.procs;
+   assert.equal(capsuleMaxMatk({stats:{ext:{renewalLoadout:{capsuleProcs}}}}),upperJob==="sorcerer");
+ }
+ const lt=wear([470199,490467,490468],{traits:{POW:58,SPL:51}},13);
+ assert.equal(lt.rates.rangedResistance,10);
+ assert.equal(lt.affinity.resistRace.demihuman,3);
+ assert.equal(lt.affinity.resistElement.all,32);
+ assert.equal(lt.affinity.resistElement.fire,19);
+ assert.equal(lt.affinity.resistElement.neutral,10);
+ assert.equal(lt.extra.delay,20);assert.equal(lt.extra.fixed,1000);
+ assert.equal(wear([490467,490468]).rates.rangedResistance,15);
+ assert.equal(wear([490103,490468]).rates.rangedResistance,10);
+ assert.equal(wear([490467,490467]).rates.atkRate,24);
+});
+test("深紅右墜改成通用 LT 時僅退限定卡，不更動原錢包或重複退卡",()=>{
+ const item={uid:"g",itemId:490103,cards:[300223],safe:true};
+ const source={inventory:[item],cards:{300223:2},capsuleState:{bag:{1001256:1}}};
+ const next=capsuleUpgrade(source,"g",new Set());
+ assert.equal(source.cards[300223],2);assert.deepEqual(item.cards,[300223]);
+ assert.deepEqual(next.inventory[0].cards,[null]);
+ assert.equal(next.cards[300223],3);
+ assert.equal(capsuleReturnWrongCards(next,[]),false);
+});
+test("阿斯富力咖改造 10 片，新飾品 1 片，未精煉鞋子仍禁止改造",()=>{
+ for(const [itemId,to,cost] of [[2541,480115,10],[490103,490467,1],[490189,490468,1],[470127,470199,1]]){
+  const item={uid:"g",itemId,cards:itemId===2541?[]:[27322],safe:true};
+  const upgrade=n=>capsuleUpgrade({inventory:[item],capsuleState:{bag:{1001256:n}}},"g",new Set());
+  if(itemId===470127){assert.throws(()=>upgrade(10),/精煉/);item.refine=10}
+  assert.throws(()=>upgrade(cost-1),/碎片不足/);
+  const next=upgrade(cost);
+  assert.equal(next.capsuleState.bag[1001256],0);
+  assert.deepEqual(next.inventory,[{...item,itemId:to,cards:itemId===2541?[null]:item.cards}]);
  }
 });
 test("普通連通之環只用一顆碎片改造，保留使徒卡，LT 不可重複改造",()=>{

@@ -34,8 +34,15 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- // 63 base + 14 frontier + 81 depth + one fragment option.
- assert.equal(await panel.locator("[data-prize]").count(),159);
+ // 68 base + 14 frontier + 117 depth + one fragment option.
+ assert.equal(await panel.locator("[data-prize]").count(),200);
+ for(const id of [2541,490103,490189,470127]){
+   const entry=prize(id);
+   assert.equal(await entry.count(),1);
+   await entry.locator("img").first().evaluate(img=>img.decode());
+ }
+ for(const id of [480115,490467,490468,470199])assert.equal(await prize(id).count(),0);
+ if(process.argv.includes("--dummy")){await close();return}
  assert.equal(await prize(480968).count(),1);
  assert.equal(await prize(491142).count(),1);
  assert.equal(await prize(490452).count(),0);
@@ -154,6 +161,7 @@ async function capeProbe(){
    throw error;
  });
  if(!process.argv.includes("--portrait")){
+ if(!process.argv.includes("--dummy")){
  const terrain=await p.evaluate(()=>window.capeTest("terrain"));
  assert.deepEqual(terrain,[true,false]);
  console.log("TERRAIN_LOAD_OK",terrain);
@@ -195,6 +203,7 @@ async function capeProbe(){
    assert.ok(result.visible[fx]>0,fx);
   }
  }
+ }
  p.on('console',m=>{if(m.type()==='error')console.log('PRACTICE_ERROR',m.text().slice(0,300))});
  assert.deepEqual(await p.evaluate(()=>window.checkDigits()),[4,'999','1K','12.3K','1M','2.3M','1000M','1B','1T','1Qa','1Qi']);
  const session=await p.context().newCDPSession(p);
@@ -215,6 +224,9 @@ async function capeProbe(){
  for(let round=0;round<4;round++){
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
+ assert.equal(await panel.locator("[name=Size]").inputValue(),"Medium");
+ const size=["Small","Large","Medium","Small"][round];
+ await panel.locator("[name=Size]").selectOption(size);
  await panel.locator("[name=Element]").selectOption("Fire");
  await panel.locator("[name=ElementLevel]").selectOption("3");
  for(const [k,n] of [["Defense",100],["MagicDefense",50],["Res",300],["Mres",200]])await panel.locator("[name="+k+"]").fill(String(n));
@@ -232,11 +244,20 @@ async function capeProbe(){
  await p.keyboard.press("k");
  await dps.waitFor({state:"visible"});
  const [n,hp,max,m]=await p.evaluate(()=>window.probeTarget());
+ assert.equal(m.Size,size);
+ assert.ok(await p.evaluate(()=>towerGame().trainingDamage.peak>0));
+ assert.match(await dps.locator(".dps-total").innerText(),/最高/);
+ await p.evaluate(()=>{window.previousMeter=towerGame().trainingDamage});
  assert.deepEqual([n,hp,m.Element,m.ElementLevel,m.Defense,m.MagicDefense,m.Res,m.Mres],[1,max,"Fire",3,100,50,300,200]);
  await p.locator("#dummy-hud").getByText("設定木樁").click();
+ assert.equal(await panel.locator("[name=Size]").inputValue(),size);
+ await panel.locator("[name=Size]").selectOption("Large");
+ await panel.locator("[name=Element]").selectOption("Ghost");
  await panel.locator("[name=Res]").fill("0");
  await panel.locator("[type=submit]").click();
  assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
+ assert.ok(await p.evaluate(()=>towerGame().trainingDamage!==window.previousMeter));
+ assert.deepEqual(await p.evaluate(()=>[probeTarget()[3].Size,probeTarget()[3].Element]),["Large","Ghost"]);
  await p.locator("#dummy-hud").getByText("重測").click();
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
  assert.equal(await p.locator("#dps").count(),1);
@@ -261,6 +282,7 @@ async function capeProbe(){
  await profile(round);
  }
  await checkMachine(p);
+ if(process.argv.includes("--dummy")){console.log("DUMMY_PRIZES_OK");return}
  }
  await p.evaluate(()=>seedTowerSupplies());
  const [size,initial]=await p.evaluate(()=>window.towerProbe());
@@ -571,7 +593,7 @@ async function fight(tier){
 }
 
 try{
- if(process.argv.includes("--portrait")){await capeProbe()}else{
+ if(process.argv.includes("--portrait")||process.argv.includes("--dummy")){await capeProbe()}else{
  if(process.argv.includes("--offline")){
    const {execFileSync:runTowerTests}=await import("node:child_process");
    runTowerTests(process.execPath,["scripts/test-survivor-infinite-tower.mjs"],{stdio:"inherit"});
