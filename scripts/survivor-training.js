@@ -28,9 +28,9 @@ function survivorDummyDialog(c,room){
  panel.innerHTML='<form style="display:grid;gap:12px"><strong style="font-size:19px;color:#214f9c">傷害測試區</strong><div>固定木樁 · 無限 HP · 不消耗道具</div><div class="dummy-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><small>與世界王相同，逐次命中記錄最近 1 秒的最高總傷害。套用設定會重新開始測試，不計入關卡獎勵。</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ro-btn">取消</button><button type="submit" class="ro-btn primary">開始測試</button></div></form>';
  const form=panel.querySelector("form"),grid=panel.querySelector(".dummy-grid");
  const prior={Size:"Medium",...room?.target};
- for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Size","體型",survivorDummySizes],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
+ for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Size","體型",survivorDummySizes],["Race","種族",survivorBossRaces],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
    const label=document.createElement("label"),input=document.createElement(options?"select":"input");
-   if(key==="Size")label.style.gridColumn="1 / -1";label.style.minWidth="0";input.name=key;
+   label.style.minWidth="0";input.name=key;
    input.style.cssText="display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #99afe0;background:white;color:#19305b;border-radius:7px;padding:7px;font:16px system-ui";
    if(options)for(const [value,title] of Object.entries(options))input.add(new Option(title,value));
    else Object.assign(input,{type:"number",required:true,min:"0",max:"99999",step:"1",inputMode:"numeric"});
@@ -46,7 +46,7 @@ function survivorDummyDialog(c,room){
  form.querySelector("button").onclick=close;
  form.onsubmit=e=>{
    e.preventDefault();
-   const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k==="Element"||k==="Size"?v:Number(v)]));
+   const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,["Element","Size","Race"].includes(k)?v:Number(v)]));
    close();
    if(room){survivorDummyStart(room,cfg);return}
    ve("stages");void coffeeEnterTraining(c,cfg);
@@ -87,7 +87,7 @@ function survivorDummyStart(room,target){
  const e=g.enemies.find(x=>x.coffeeDummy);
  const base=survivorOriginalMonster(e);
  if(!base)throw Error("無法讀取木樁資料");
- e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:"Formless",Size:Object.hasOwn(survivorDummySizes,target.Size)?target.Size:"Medium"};
+ e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:Object.hasOwn(survivorBossRaces,target.Race)?target.Race:"Formless",Size:Object.hasOwn(survivorDummySizes,target.Size)?target.Size:"Medium"};
  e.def={...e.def,name:"無限木樁"};
  survivorAttachPost(e);
  g.trainingDamage={recentDamage:0,recentHits:[],peak:0};
@@ -103,7 +103,7 @@ function survivorDummyStart(room,target){
    room.dps.list.replaceChildren();
    room.dps.apply();
  }
- room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
+ room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · "+survivorBossRaces[e.survivorDummyRecord.Race]+"種族 · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
 
 }
 async function coffeeEnterTraining(c,target){

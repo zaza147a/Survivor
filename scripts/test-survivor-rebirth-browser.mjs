@@ -34,9 +34,9 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- // 69 base + 14 frontier + 117 depth + one fragment option.
- assert.equal(await panel.locator("[data-prize]").count(),201);
- for(const id of [2541,490103,490189,470127,480894]){
+ // 69 base + 16 frontier + 131 depth + one fragment option.
+ assert.equal(await panel.locator("[data-prize]").count(),217);
+ for(const id of [2541,490103,490189,470127,480894,400990,400992,401060,401220,401447,401554]){
    const entry=prize(id);
    assert.equal(await entry.count(),1);
    await entry.locator("img").first().evaluate(img=>img.decode());
@@ -224,7 +224,14 @@ async function capeProbe(){
  for(let round=0;round<4;round++){
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
+ await p.setViewportSize(round%2?{width:390,height:780}:{width:1280,height:800});
+ assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert.equal(await panel.locator("[name=Size]").evaluate(el=>el.offsetTop),await panel.locator("[name=Race]").evaluate(el=>el.offsetTop));
  assert.equal(await panel.locator("[name=Size]").inputValue(),"Medium");
+ const race=["Dragon","DemiHuman","Undead","Brute"][round];
+ assert.equal(await panel.locator("[name=Race]").inputValue(),"Formless");
+ assert.equal(await panel.locator("[name=Race] option").count(),10);
+ await panel.locator("[name=Race]").selectOption(race);
  const size=["Small","Large","Medium","Small"][round];
  await panel.locator("[name=Size]").selectOption(size);
  await panel.locator("[name=Element]").selectOption("Fire");
@@ -244,13 +251,15 @@ async function capeProbe(){
  await p.keyboard.press("k");
  await dps.waitFor({state:"visible"});
  const [n,hp,max,m]=await p.evaluate(()=>window.probeTarget());
- assert.equal(m.Size,size);
+ assert.equal(m.Size,size);assert.equal(m.Race,race);
  assert.ok(await p.evaluate(()=>towerGame().trainingDamage.peak>0));
  assert.match(await dps.locator(".dps-total").innerText(),/最高/);
  await p.evaluate(()=>{window.previousMeter=towerGame().trainingDamage});
  assert.deepEqual([n,hp,m.Element,m.ElementLevel,m.Defense,m.MagicDefense,m.Res,m.Mres],[1,max,"Fire",3,100,50,300,200]);
  await p.locator("#dummy-hud").getByText("設定木樁").click();
  assert.equal(await panel.locator("[name=Size]").inputValue(),size);
+ assert.equal(await panel.locator("[name=Race]").inputValue(),race);
+ await panel.locator("[name=Race]").selectOption("Angel");
  await panel.locator("[name=Size]").selectOption("Large");
  await panel.locator("[name=Element]").selectOption("Ghost");
  await panel.locator("[name=Res]").fill("0");
@@ -258,7 +267,14 @@ async function capeProbe(){
  assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
  assert.ok(await p.evaluate(()=>towerGame().trainingDamage!==window.previousMeter));
  assert.deepEqual(await p.evaluate(()=>[probeTarget()[3].Size,probeTarget()[3].Element]),["Large","Ghost"]);
- await p.locator("#dummy-hud").getByText("重測").click();
+ const reset=await p.evaluate(()=>{
+   const meter=towerGame().trainingDamage;
+   [...document.querySelectorAll("#dummy-hud button")].find(el=>el.textContent==="重測").click();
+   return [meter!==towerGame().trainingDamage,towerGame().trainingDamage.peak];
+ });
+ assert.deepEqual(reset,[true,0]);
+ assert.equal(await p.evaluate(()=>probeTarget()[3].Race),"Angel");
+ assert.match(await p.locator("#dummy-hud").innerText(),/天使種族/);
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
  assert.equal(await p.locator("#dps").count(),1);
  await dps.locator(".dps-total").waitFor({state:"visible"});

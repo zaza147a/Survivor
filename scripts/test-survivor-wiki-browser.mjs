@@ -169,8 +169,12 @@ try{
   await p.waitForSelector('a[href^="#maps/"]');
   for(const [band,n] of [[90,4],[99,21],[99.99,10]]){
    await p.locator('#filter').selectOption({label:'高難地圖 · '+band+'% 減傷'});
+   await p.waitForFunction(n=>document.querySelectorAll("#results a").length===n,n);
    assert.equal(await rows.count(),n);
-   await rows.first().click();await check();
+   const mapKey=(await rows.first().getAttribute("href")).split("/")[1];
+   await rows.first().click();
+   await p.waitForFunction(k=>location.hash==="#maps/"+k&&document.title===db.maps[k].name+" · Survivor Wiki",mapKey);
+   await check();
   }
   await p.goto(url+'#guide');
   assert.equal(await rows.filter({hasText:'初學者時裝附魔'}).count(),0);

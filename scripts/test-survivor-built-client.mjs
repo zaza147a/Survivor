@@ -1204,14 +1204,27 @@ assert.equal(q.yg(shieldPreview).shield,true);
     const probe={...mob,Defense:101,Level:50,Vit:52};
     const read=()=>q.survivorEffectiveMonsterStats(game,enemy,probe);
     const before=read(),normal=damage(),magic=damage({survivorAttackKind:"magic"});
-    const checkZero=()=>{
+    const checkZero=(race="Formless",kind="weapon")=>{
       const g={...game,damageMultiplier:()=>1,petrifiedMult:()=>1,player:{x:0,y:0}};
       const zero={def:{id:"poring"},coffeeDummy:true,survivorProvoke:enemy.survivorProvoke,
         survivorDummyRecord:{...mob,Id:0,Level:1,Vit:0,Agi:0,Int:0,Luk:0,Defense:0,MagicDefense:0,
-          Race:"Formless",Size:"Medium",Res:0,Mres:0}};
+          Race:race,Size:"Medium",Res:0,Mres:0}};
       return q.survivorTargetDamage(g,zero,{raw:1000,critical:false,
-        hit:{...hit,coffeeExtra:true,survivorIgnoreElement:true}}).damage;
+        hit:{...hit,survivorAttackKind:kind,coffeeExtra:true,survivorIgnoreElement:true}}).damage;
     };
+    const savedAffinity=ctx.affinityRates;
+    for(const kind of ["weapon","magic"]){
+      const group=kind==="weapon"?"damageRace":"magicDamageRace";
+      for(const race of ["Formless","Undead","Brute","Plant","Insect","Fish","Demon","DemiHuman","Angel","Dragon"]){
+        const other=race==="Dragon"?"Angel":"Dragon";
+        const neutral=checkZero(race,kind),control=checkZero(other,kind);
+        ctx.affinityRates={...savedAffinity,[group]:{[race.toLowerCase()]:20}};
+        assert.ok(checkZero(race,kind)>neutral,kind+" "+race+" bonus did not apply");
+        assert.equal(checkZero(other,kind),control,kind+" bonus leaked from "+race);
+        ctx.affinityRates=savedAffinity;
+      }
+    }
+    console.log("DUMMY_RACE_OK 10 physical + 10 magic");
     const base=checkZero();
     assert.ok(base>0);
     enemy.survivorProvoke=effect;
@@ -1267,6 +1280,13 @@ assert.equal(q.yg(shieldPreview).shield,true);
     assert.equal(basic("atk_sword"),normalSword);
     delete stats.ext.upper.ranged;
     assert.equal(shoot(),2000);
+  }
+  for(const Race of ["Formless","Brute","Fish","Plant"]){
+    const target={def:{id:"poring"},coffeeDummy:true,survivorDummyRecord:{...q.survivorMonsterCatalog[q.survivorMonsterMapping.poring],Race}};
+    const bonus=src=>q.upperOutgoing(game,target,{...hit,src,survivorWeaponRange:"ranged"},1000);
+    const values=["ro_wh_galestorm","ro_wh_crescive_bolt","ro_wh_fragment_bolt"].map(bonus);
+    assert.deepEqual(values,["Brute","Fish"].includes(Race)?[1500,1800,1000]:[1000,1200,1000]);
+    console.log("GALE_RACE_OK",Race,values);
   }
   stats.ext.upper=savedUpper;
   delete stats.ext.renewalMaximize;
