@@ -2138,7 +2138,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1433);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1452);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});

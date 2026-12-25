@@ -104,7 +104,13 @@ try{
   await p.waitForSelector('.recipe');
   assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);
   await p.locator('#stone-search').fill('');
-  assert.equal(await p.locator('.recipe').count(),101);
+  assert.equal(await p.locator('.recipe').count(),120);
+  for(const skill of ['貓薄荷隕石','艾斯核','青龍符','玄鹿葉風']){
+   await p.locator('#stone-search').fill(skill);
+   assert.equal(await p.locator('.recipe').count(),1);
+   assert.ok((await p.locator('.recipe').innerText()).includes(skill));
+  }
+  await p.locator('#stone-search').fill('');
   await check();
   assert.deepEqual(await p.evaluate(()=>Object.entries(db.enchants).filter(([key,item])=>!db.gear[key]||db.recipes[item.recipe].some(s=>s.some(([m,...levels])=>!db.materials[m]||levels.some(([k,c,n])=>!db.stones[k]?.text||n!==Math.ceil(100/c)))))),[]);
   await p.goto(url+'#enchants/400723');

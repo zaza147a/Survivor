@@ -1,3 +1,4 @@
+import {capsuleFrontierActive,capsuleGearEffects,capsuleProcStats} from "./survivor-capsule.mjs";
 // Numeric fixtures from landgris ROCalculator skills.json, SHA-256
 // 737fb62c0e30e91c530de35cc541e0d15ed1bbc2886cdc6938b1e7ce0434a8a9.
 // Calculator defaults for prerequisite ranks, explicit stats below. Values are
@@ -23,7 +24,7 @@ const helpers={
 const {upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
  read("survivor-renewal-skills.js").match(/function survivorGunBleeding[\s\S]*?\n\}/)[0]+"\n"+read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperSpiritHealing,upperFuture285,upperFollowUp,shadowBasicMod,frontierAfterCast,upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 // Korean live server. Per-rank base percentages before mastery, traits and Base Lv.
-// kROM skill IDs in kro-285-audit.csv, official notices 8211 and 8366.
+// kROM rank tables and single-player exceptions: docs/spirits-and-doram-acceptance.md.
 const spiritBase={SOA_EXORCISM_OF_MALICIOUS_SOUL:[150,300,450,600,750],SOA_FIELD_OF_KIRIN:[2400,3950,5500,7050,8600],
  "SH_CHUL_HO_BATTERING": [ 800, 1050, 1300, 1550, 1800, 2050, 2300
  ],
@@ -1341,4 +1342,33 @@ for(const [effect,cast,key,required] of [
  g.recomputeStats=()=>{};
  frontierAfterCast(g,"SH_HYUN_ROK_CANNON",{});assert.equal(g.capsuleUntil?.bio,undefined);
  frontierAfterCast(g,"SH_HYUN_ROKS_BREEZE",{});assert.equal(g.capsuleUntil.bio,g.time+30);
+}
+
+// Exercise the real set gate, cooldown and 40% follow-up with a controlled roll.
+{
+ const key="SH_HYUN_ROKS_BREEZE",id=rows[key].id,roll=helpers.ge;
+ helpers.capsuleFrontierActive=capsuleFrontierActive;
+ helpers.survivorRenewal[id]=rows[key];
+ for(const [grade,refine,rank,active,chance,expected] of [
+  ["A",12,7,true,.399999,15],["A",12,7,true,.4,0],["B",12,7,true,0,0],
+  ["A",11,7,true,0,0],["A",12,6,true,0,0],["A",12,7,false,0,0]
+ ]){
+  const g=setup(key,false),ctx=g.stats.ext.renewalLoadout,e={x:8,y:0},hits=[];
+  const gear=[550178,400992].map((itemId,i)=>({slot:i?"head_top":"weapon",
+   inst:{itemId,refine:i?refine:12,equipmentGrade:i?grade:"A"}}));
+  ctx.capsuleProcs=capsuleGearEffects({},gear,{}).extra.procs;
+  ctx.upperRanks={[id]:rank};
+  ctx.skillWeapons={};
+  if(active)g.survivorRenewalBuffs.set("ro_sh_temporary_communion",{until:Infinity});
+  Object.assign(g.stats,{atk:100,matk:100});
+  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n,h)=>hits.push([n,h.src])});
+  helpers.ge=()=>chance;
+  capsuleProcStats(g,g.stats,()=>({}));
+  assert.equal(g.stats.ext.renewalLoadout.skillWeapons.cooldowns?.SH_HYUN_ROK_SPIRIT_POWER??0,
+   grade==="A"&&refine===12&&rank===7&&active?-200:0);
+  frontierAfterCast(g,"SH_HYUN_ROK_SPIRIT_POWER",e);
+  assert.equal(hits.length,expected);
+  assert.ok(hits.every(([damage,src])=>damage>0&&src===id));
+ }
+ helpers.ge=roll;
 }

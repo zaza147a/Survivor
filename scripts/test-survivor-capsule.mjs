@@ -1,3 +1,4 @@
+import {enchantChange} from "./survivor-enchant.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {twMagic,twMonsterPhysicalResistance,twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
@@ -1015,6 +1016,19 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
       assert.equal(pair.extra.delay??0,sum>=22?15:0);
       assert.equal(pair.extra.skills.GC_CROSSIMPACT,sum>=22?45:sum>=18?35:20);
       assert.equal(pair.extra.skills.SHC_SHADOW_STAB,sum>=22?40:sum>=18?30:20);
+    }
+    // 庇佑與波洛西狐尾杖（TW 440c8d5），+11 與 C、A 階各再增加 10%。
+    for(let r=0;r<=20;r++)for(const grade of ["","D","C","B","A"]){
+      const base=apply(550006,r,"").extra,up=apply(550091,r,grade).extra;
+      const extra=(r>=11?10:0)+({A:20,B:10,C:10}[grade]??0);
+      for(const key of ["SU_CN_METEOR","SU_PICKYPECK"]){
+        assert.equal(base.skills[key],r>=9?35:15);
+        assert.equal(up.skills[key],(r>=9?40:20)+extra);
+      }
+      for(const key of ["SH_HYUN_ROKS_BREEZE","SH_HOGOGONG_STRIKE"]){
+        assert.equal(base.skills[key],undefined);
+        assert.equal(up.skills[key],(r>=9?30:20)+extra);
+      }
     }
     const a=apply(510051,12,"B");
     assert.equal(a.extra.skills.ABC_ABYSS_SQUARE,52);
@@ -2313,4 +2327,32 @@ test("Spirit crown pairs gate bonuses by both grades, combined refinement and le
  }
  assert.equal(pair(550155,400544).cooldowns.SOA_EXORCISM_OF_MALICIOUS_SOUL,-300);
  assert.equal(pair(550159,400546).cooldowns.SH_CHUL_HO_SONIC_CLAW,150);
+});
+
+// TW itemInfo 440c8d5, snow magic 311247–249, 311260–264, 311316–320, 311331–334, 313820–821.
+test("黯淡冰晶的獵靈士與杜蘭族附魔按職階分槽，精煉門檻套用到技能",()=>{
+ const first={311247:"SP_SPA",311248:"SP_SWHOO",311249:"SP_CURSEEXPLOSION",
+  311260:"SU_SV_STEMSPEAR",311261:"SU_CN_METEOR",311262:"SU_LUNATICCARROTBEAT",311263:"SU_PICKYPECK",311264:"SU_SVG_SPIRIT"};
+ const both={311316:"SOA_TALISMAN_OF_BLUE_DRAGON",311317:"SOA_TALISMAN_OF_WHITE_TIGER",311318:"SOA_TALISMAN_OF_RED_PHOENIX",
+  311319:"SOA_TALISMAN_OF_BLACK_TORTOISE",311320:"SOA_EXORCISM_OF_MALICIOUS_SOUL",311331:"SH_CHUL_HO_SONIC_CLAW",
+  311332:"SH_HOGOGONG_STRIKE",311333:"SH_HYUN_ROKS_BREEZE",311334:"SH_HYUN_ROK_CANNON",313820:"SH_CHUL_HO_BATTERING",313821:"SH_HYUN_ROK_SPIRIT_POWER"};
+ for(const [raw,key] of Object.entries({...first,...both})){
+  const id=Number(raw),itemId=/^(SP|SOA)_/.test(key)?550089:550090;
+  const w={inventory:[{uid:"ice",itemId,refine:12,cards:[]}],raidMaterials:{6752:2}};
+  const apply=(wallet,index)=>enchantChange(wallet,"ice",new Set(),index,id,()=>0);
+  const one=apply(w,0);
+  assert.equal(one.raidMaterials[6752],1);
+  if(first[id])assert.throws(()=>apply(one,1),/無法套用/);
+  else {
+   const two=apply(one,1);
+   assert.equal(two.raidMaterials[6752],0);
+   assert.equal(depthEffect(["weapon",itemId,12,"A",two.inventory[0].enchantments]).extra.skills[key],70);
+  }
+  for(let r=0;r<=20;r++){
+   const fx=depthEffect(["weapon",itemId,r,"A",one.inventory[0].enchantments]).extra;
+   const damage=first[id]?20+10*Math.floor(r/3)+(r>=9&&id!==311261?20:0)+(r>=11?20:0):10+5*Math.floor(r/4)+(r>=9?10:0);
+   assert.equal(fx.skills[key],damage,key+" +"+r);
+   assert.equal(fx.cooldowns?.[key]??0,id===311261&&r>=9?-1500:0,key+" +"+r);
+  }
+ }
 });

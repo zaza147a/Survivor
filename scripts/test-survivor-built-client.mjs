@@ -2387,6 +2387,26 @@ function verifyStartingCombatAndMonsterStats() {
       const {equipmentIds,cardIds,resolvedCards,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
+    for(const [job,tier,id,stones,skills] of [
+      ["summoner",undefined,550090,[311261,313821],{SU_CN_METEOR:80,SH_HYUN_ROK_SPIRIT_POWER:35}],
+      ["summoner","spirit_handler",550090,[311263,311331],{SU_PICKYPECK:100,SH_CHUL_HO_SONIC_CLAW:35}],
+      ["soul_linker","soul_reaper",640034,[311248,311317],{SP_SWHOO:100,SOA_TALISMAN_OF_WHITE_TIGER:35}],
+      ["soul_linker","soul_ascetic",550089,[311247,311316],{SP_SPA:100,SOA_TALISMAN_OF_BLUE_DRAGON:35}],
+      ["summoner",undefined,550006,[],{SU_CN_METEOR:35,SU_PICKYPECK:35}],
+      ["summoner","spirit_handler",550091,[],{SU_CN_METEOR:70,SU_PICKYPECK:70,SH_HYUN_ROKS_BREEZE:60,SH_HOGOGONG_STRIKE:60}]
+    ]){
+      const w={...gear(id),refine:12};
+      if(id===550091)w.equipmentGrade="A";
+      if(stones.length)w.enchantments=[...stones,null];
+      const c={...paceCharacter(q,job,tier),level:285,equipped:{},inventory:[w]};
+      assert.ok(q.Ao(c,q.Ae[id]),job+" "+id);
+      q.X5(c,w.uid,"weapon");
+      assert.equal(c.equipped.weapon,w.uid);
+      const sw=q.K5(c).ext.renewalLoadout.skillWeapons;
+      for(const [key,value] of Object.entries(skills))assert.equal(sw.skills[key],value,id+" "+key);
+      if(stones[0]===311261)assert.equal(sw.cooldowns.SU_CN_METEOR,-1500);
+    }
+    console.log("SPIRIT_SNOW_AND_MINE_OK");
     const expandedMine=JSON.parse(readFileSync(new URL("./survivor-mine-weapons.json",import.meta.url)));
     for(const [job,ids] of Object.entries({
       hyper_novice:[500007,500044,550055],trouvere:[1984,26200,26215,580005,580028,580034,700009],
