@@ -1,9 +1,23 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {upperSkillTree,upperRoutes,secondParents,learnJobSkill,switchJob} from './survivor-ro-job-progress.mjs';
+import {upperSkillTree,upperRoutes,secondParents,learnJobSkill,resetJobSkills,switchJob} from './survivor-ro-job-progress.mjs';
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 const json=file=>JSON.parse(readFileSync(new URL(file,import.meta.url)));
 const base=json('survivor-ro-skill-tree.json'),high=json('survivor-rebirth-skills.json').jobs,rows=json('survivor-upper.json');
+{
+ const c={job:"crusader",jobLevel:50,roSkills:{auto_guard:2},jobProgress:{
+  swordsman:{level:50,skills:{sword_mastery:5,two_hand:4,bash:5}},
+  knight:{level:50,skills:{auto_counter:1}}
+ }};
+ const reset=resetJobSkills(base,c,"swordsman");
+ assert.equal(reset.refunded,12);
+ assert.equal(reset.retained,2);
+ assert.deepEqual(reset.next.jobProgress.swordsman.skills,{sword_mastery:1,two_hand:1});
+ assert.deepEqual(reset.next.jobProgress.knight,c.jobProgress.knight);
+ assert.deepEqual(reset.next.roSkills,c.roSkills);
+ assert.equal(c.jobProgress.swordsman.skills.bash,5);
+ assert.equal(resetJobSkills(base,reset.next,"swordsman").refunded,0);
+}
 let count=0;const checked=new Set();
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const direct=!secondParents[route];
@@ -33,6 +47,12 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
    const next=learnJobSkill(full,c,row.key,row.max,true);
    if(!next){console.error('unreachable',job,row.key,row.requires);process.exitCode=1;continue}
    assert.equal(next.roSkills[row.id],row.max);
+   if(!row.automatic){
+     const reset=resetJobSkills(full,next,row.tier>2?row.owner:job);
+     assert.ok(reset?.refunded>=row.max,row.key);
+     assert.ok(!reset.next.roSkills[row.id],row.key);
+     assert.equal(next.roSkills[row.id],row.max);
+   }
    const restored=switchJob(switchJob(next,parent,c.advanced),job,c.advanced);
    assert.deepEqual(restored.roSkills,next.roSkills);
    for(const key of Object.keys(row.requires))if(unique.has(key))assert.equal(learnJobSkill(full,next,key,0,true),null);

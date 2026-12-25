@@ -525,7 +525,8 @@ function resultLink({t,k,r},globalSearch){
  }
  return start+'">'+(r.atlas?'<img loading="lazy" alt="" class="'+(r.code.startsWith('moc_prydn')?'nightmare':'')+'" src="'+esc(r.atlas)+'">':'')+'<b>'+esc(r.name)+'</b><small>'+esc(globalSearch?labels[t]:summary(t,r))+'</small></a>';
 }
-function list(selectFirst=false){
+function list(selectFirst=false,retainPosition=false){
+ const top=results.scrollTop;
  const q=query.value.trim().toLowerCase();
  const globalSearch=q&&!['guide','tablets','runItems'].includes(type)&&type!=='gear'&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
  const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)&&matchesStage(l.r)
@@ -533,12 +534,12 @@ function list(selectFirst=false){
    &&(!filter.value||l.tags.includes(filter.value))
    &&(!weaponType.value||l.r.weaponType===weaponType.value));
  if(selectFirst&&filtered.length&&!filtered.some(l=>l.k===id&&l.t===type)){
-   history.replaceState(null,'',route(type,filtered[0].k));draw();return;
+   history.replaceState(null,'',route(type,filtered[0].k));results.scrollTop=0;draw();return;
  }
  results.innerHTML=filtered.map(link=>resultLink(link,globalSearch)).join('');
  $('#total').textContent=filtered.length?(q?'搜尋結果':labels[type])+' · '+filtered.length+' 筆':'找不到資料，請更換關鍵字或篩選。';
  const current=results.querySelector('.active');
- results.scrollTop=current&&!q?current.offsetTop-results.offsetTop-55:0;
+ results.scrollTop=retainPosition?top:current&&!q?current.offsetTop-results.offsetTop-55:0;
 }
 function syncFilters(){
  setFacets();
@@ -581,7 +582,7 @@ function draw(){
  if(weaponType.value!==r.weaponType)weaponType.value='';
  if(!matchesStage(r))facet='';
  syncFilters();
- list();
+ list(false,!changed);
  page.innerHTML=({updates,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
@@ -595,9 +596,10 @@ document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link)return;
  if(link.closest('article,.bulletin'))resetFilters();
+ const fromResults=results.contains(link);
  if(link.hash===location.hash)draw();
  if(link.closest('nav'))window.scrollTo(0,0);
- else requestAnimationFrame(()=>{if(page.getBoundingClientRect().top<0||window.innerWidth<=760)page.scrollIntoView({block:'start'})});
+ else if(!fromResults||window.innerWidth<=760)requestAnimationFrame(()=>{if(page.getBoundingClientRect().top<0||window.innerWidth<=760)page.scrollIntoView({block:'start'})});
 });
 window.onhashchange=draw;
 draw();

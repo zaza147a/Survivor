@@ -3188,7 +3188,7 @@ function survivorStatBatch(character,key,count){
 }
 """
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {renewalJobGrowth,upperRoutes,upperSkillTree,tierLevels,remainingJobPoints,adjustTrait,traitAllocation,traitBonuses,traitKeys,upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {renewalJobGrowth,upperRoutes,upperSkillTree,tierLevels,remainingJobPoints,adjustTrait,traitAllocation,traitBonuses,traitKeys,upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,resetJobSkills,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorTreeEffect(id,rank){
@@ -3196,6 +3196,29 @@ function survivorTreeEffect(id,rank){
 }
 function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorHighTree(character), job=progressionJob(character), current=tree.jobs[job], progress=saveCurrentJob(character);
+  // Rebuilding the tree can move rows above the clicked skill (prerequisites,
+  // support choices, cost text). Anchor the actual button, not the old scrollTop.
+  const supportOpen=root.querySelector(":scope > details:not([data-skill-group])")?.open??true;
+  function saveAt(next,button){
+    const y=button.getBoundingClientRect().top,action=button.dataset.skillAction;
+    const focused=document.activeElement===button;
+    const scroll=[];
+    for(let node=root;node;node=node.parentElement){
+      if(node.scrollHeight>node.clientHeight&&/auto|scroll/.test(getComputedStyle(node).overflowY))scroll.push(node);
+    }
+    save(next);
+    const anchor=Array.from(root.querySelectorAll("[data-skill-action]")).find(el=>el.dataset.skillAction===action);
+    if(!anchor)return;
+    if(focused&&!anchor.disabled)anchor.focus({preventScroll:true});
+    for(const node of scroll){
+      const delta=anchor.getBoundingClientRect().top-y;
+      if(Math.abs(delta)<.5)break;
+      // The game scales the panel to fit the viewport. Convert screen
+      // pixels to the scroll container's layout pixels.
+      const scale=node.getBoundingClientRect().height/node.offsetHeight;
+      node.scrollTop+=delta/(scale||1);
+    }
+  }
   root.replaceChildren();root.style.display="flex";root.style.flexDirection="column";root.style.alignItems="stretch";root.style.gap="10px";
   const jobs=document.createElement("div");jobs.className="ro-jobs";
   const normal=character.advanced?(character.jobProgress??{}):progress;
@@ -3273,7 +3296,7 @@ function survivorRenderSkillTree(character,save){
     save(next);
   };
   jobs.append(portrait,selector,change,detail);root.append(jobs);
-  const supportSection=document.createElement("details");supportSection.open=true;
+  const supportSection=document.createElement("details");supportSection.open=supportOpen;
   const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
   supportList.style.padding="0";supportList.style.listStyle="none";supportReset.type="button";supportReset.className="ro-btn small";
@@ -3371,7 +3394,17 @@ function survivorRenderSkillTree(character,save){
     block.open=!collapsed.has(key);
     block.ontoggle=()=>{if(block.isConnected)block.open?collapsed.delete(key):collapsed.add(key)};
     const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";
-    block.append(heading,list);root.append(block);
+    const reset=resetJobSkills(tree,character,key);
+    const toolbar=document.createElement("div"),button=document.createElement("button"),note=document.createElement("small");
+    toolbar.className="skill-refund";
+    button.type="button";button.className="ro-btn small";button.textContent="重置本職階";
+    button.dataset.skillAction="reset:"+key;
+    button.setAttribute("aria-label","重置"+poolName(key)+"技能");
+    button.disabled=!reset?.refunded;
+    note.textContent=(reset?.refunded?"可退還 "+reset.refunded+" 點":"無可退還點數")+(reset?.retained?" · 保留其他職階所需前置 "+reset.retained+" 點":"");
+    button.onclick=()=>{if(reset?.refunded)saveAt(reset.next,button)};
+    toolbar.append(note,button);
+    block.append(heading,toolbar,list);root.append(block);
     return list;
   }
   for(const owner of owners){
@@ -3414,7 +3447,8 @@ function survivorRenderSkillTree(character,save){
           const note=document.createElement("small");note.style.display="block";
           note.textContent="本次消耗："+costs.join("、");label.append(note);
         }
-        button.disabled=!next;button.onclick=()=>{if(next)save(next)};line.append(button);
+        button.dataset.skillAction=owner+":"+row.key+":"+delta;
+        button.disabled=!next;button.onclick=()=>{if(next)saveAt(next,button)};line.append(button);
       }
       list.append(line);
     }
@@ -4856,6 +4890,9 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-skill-grid .solo-carry input { width:16px;height:16px;margin:0;accent-color:#09815b }
         .solo-skill-grid.solo-support { grid-template-columns:3.2rem minmax(0,1fr) 4.5rem }
         .solo-support.solo-skill-heading span:empty {display:none}
+        #cp-trees{overflow-anchor:none}
+        #cp-trees .skill-refund{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 12px;margin-bottom:8px;color:#38578c}
+        #cp-trees .skill-refund button{white-space:nowrap}
         #cp-trees .ore-row[data-skill-key] {height:auto;white-space:normal}
         #cp-trees .survivor-tree-effect {display:block;margin:4px 0;color:#344d72;font-size:12px;font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
         .solo-cast-settings {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;padding:5px 8px;background:#edf4ff;border-radius:6px;color:#23457c}

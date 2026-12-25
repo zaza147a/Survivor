@@ -186,6 +186,48 @@ export function remainingJobPoints(tree,job,progress){
   return result;
 }
 
+// Reset one point pool. Other tiers share the same saved skill map, and
+// parked jobs can still require ranks from a shared first job.
+export function resetJobSkills(tree,character,pool){
+  const job=progressionJob(character),progress=saveCurrentJob(character);
+  const owners=availableJobs(tree,job);
+  const source=owners.find(id=>tree.jobs[id].skills.some(row=>(row.tier>2?row.owner:id)===pool));
+  if(!source||!progress[source])return null;
+  const rows=tree.jobs[source].skills.filter(row=>!row.automatic&&(row.tier>2?row.owner:source)===pool);
+  const selected=new Set(rows.map(row=>row.key)),required=new Map();
+  for(const target of Object.keys(progress)){
+    const route=availableJobs(tree,target);
+    if(!route.includes(source))continue;
+    const catalog=new Map();
+    for(const owner of route)for(const row of tree.jobs[owner].skills)catalog.set(row.key,row);
+    const visited=new Set();
+    function keep(row){
+      if(!row||visited.has(row.key))return;
+      visited.add(row.key);
+      for(const [key,rank] of Object.entries(row.requires)){
+        if(selected.has(key))required.set(key,Math.max(required.get(key)??0,rank));
+        keep(catalog.get(key));
+      }
+    }
+    for(const owner of route)for(const row of tree.jobs[owner].skills){
+      if(!row.automatic&&!(owner===source&&selected.has(row.key))&&progress[owner]?.skills?.[row.id]>0)keep(row);
+    }
+  }
+  const skills={...progress[source].skills};
+  let refunded=0,retained=0;
+  for(const row of rows){
+    const paid=skills[row.id]??0,minimum=Math.min(paid,required.get(row.key)??0);
+    retained+=minimum;
+    if(paid<=minimum)continue;
+    refunded+=paid-minimum;
+    if(minimum)skills[row.id]=minimum;else delete skills[row.id];
+  }
+  if(!refunded&&!retained)return null;
+  progress[source]={...progress[source],skills};
+  const next={...character,roSkills:{...progress[job].skills},[character.advanced?"highProgress":"jobProgress"]:progress};
+  return {next,refunded,retained};
+}
+
 /** Validate a permanent skill rank change using canonical tree keys, persist runtime IDs. */
 export function learnJobSkill(tree,character,key,rank,auto=false) {
   const job=progressionJob(character);

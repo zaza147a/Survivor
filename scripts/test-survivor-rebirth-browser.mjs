@@ -1215,6 +1215,10 @@ try{
        sd([c]);Yo({inventory:[],cards:{},materials:{},raidMaterials:{1001253:15},zeny:123,capsuleState:{shadowStock:{"1270095-10":1},bag:{clear:1,dawn:1,master:1,23436:10,23926:1}}});
        capsuleTown();
      },
+     skillInit(){
+       const c={...survivorPreviewCharacter("knight"),id,job:"knight",level:99,jobLevel:50,advanced:false,rebirths:0,upperJob:undefined,jobProgress:{swordsman:{level:50,exp:0,skills:{}}},roSkills:{},starterGiven:true,record:{runs:0,wins:0,totalKills:0},inventory:[],equipped:{}};
+       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:123});LG(id,{});
+     },
      shadowOpen(){LG(id,{})},
      bossBars(){
        const make=hp=>({hp,maxHp:10000,def:{boss:"mvp",name:"MVP"}});
@@ -1791,7 +1795,54 @@ try{
      await click("#costume-dialog [data-close]");
      await p.locator(".equip-center #cp-avatar").waitFor({timeout:3000});
  }
- if(process.argv.includes("--town-ui")){
+ if(process.argv.includes("--skill-ui")){
+   p.setDefaultTimeout(6000);
+   await p.setViewportSize({width:1280,height:810});
+   await p.goto("http://localhost/wiki.html#cards/4593");
+   const query=p.locator("#query"),results=p.locator("#results");
+   await p.waitForSelector("#results a");
+   await query.fill("屬性");
+   const card=results.locator('a[href="#cards/300202"]');
+   await card.evaluate(el=>el.scrollIntoView({block:"center"}));
+   const position=()=>results.evaluate(el=>[el.scrollTop,window.scrollY]);
+   const before=await position();
+   assert.ok(before[0]>0);
+   await card.click();
+   await p.waitForSelector('#results .active[href="#cards/300202"]');
+   assert.deepEqual(await position(),before);
+   await card.click();
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+   assert.deepEqual(await position(),before);
+   assert.equal(await query.inputValue(),"屬性");
+   await query.fill("波利");
+   assert.equal((await position())[0],0);
+   console.log("WIKI_SCROLL_OK",before);
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:810});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     await p.evaluate(()=>qa.skillInit());
+     await p.locator('#charpanel [data-tab="talents"]').click();
+     const action=key=>p.locator('[data-skill-action="'+key+'"]');
+     const plus=action("knight:KN_BOWLINGBASH:1");
+     await plus.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+     await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect.getTiming().iterations)).map(a=>a.finished.catch(()=>{}))));
+     for(const button of [plus,plus,action("knight:KN_BOWLINGBASH:-1")]){
+       const top=()=>button.evaluate(el=>el.getBoundingClientRect().top),y=await top();
+       await button.click();
+       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+       const after=await top();
+       assert.ok(Math.abs(after-y)<=1,JSON.stringify({width,y,after}));
+     }
+     await action("reset:knight").click();
+     assert.ok(await action("reset:knight").isDisabled());
+     assert.ok(await action("reset:swordsman").isEnabled());
+     await action("reset:swordsman").click();
+     assert.ok(await action("reset:swordsman").isDisabled());
+     console.log("SKILL_SCROLL_RESET_OK",width);
+   }
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--town-ui")){
    const init=async page=>{
      await page.goto("http://localhost/index.html");
      await page.waitForFunction(()=>!!window.qa);
