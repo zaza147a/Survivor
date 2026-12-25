@@ -1372,3 +1372,62 @@ for(const [effect,cast,key,required] of [
  }
  helpers.ge=roll;
 }
+
+// Verify both dimension weapon triggers independently of enchants.
+{
+ const k="SOA_TALISMAN_OF_BLACK_TORTOISE",g=setup(k,false),e={x:8,y:0},hits=[];
+ Object.assign(g.stats,{atk:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n,h)=>hits.push([n,h.src])});
+ helpers.survivorRenewal[rows[k].id]=rows[k];
+ const ctx=g.stats.ext.renewalLoadout;
+ ctx.capsuleProcs={dimension:{id:550195,refine:12}};
+ ctx.upperRanks={ro_soa_talisman_of_white_tiger:4};
+ frontierAfterCast(g,"SOA_TALISMAN_OF_WHITE_TIGER",e);
+ assert.equal(hits.length,0);
+ ctx.upperRanks.ro_soa_talisman_of_white_tiger=5;
+ frontierAfterCast(g,"SOA_TALISMAN_OF_WHITE_TIGER",e);
+ assert.ok(hits.some(([n,id])=>n>0&&id===rows[k].id));
+}
+{
+ const g=setup("SH_HOWLING_OF_CHUL_HO",false);
+ g.stats.ext.renewalLoadout.capsuleProcs={dimension:{id:550196,refine:12}};
+ g.recomputeStats=()=>{};
+ frontierAfterCast(g,"SH_CHUL_HO_SONIC_CLAW",{});
+ assert.equal(g.capsuleUntil?.dimension,undefined);
+ frontierAfterCast(g,"SH_HOWLING_OF_CHUL_HO",{});
+ assert.equal(g.capsuleUntil.dimension,g.time+30);
+}
+{
+ const catalog=JSON.parse(read("../client/assets/advanced/catalog.json"));
+ const art=runInNewContext("("+read("survivor-upper.js").match(/function survivorUpperArt[\s\S]*?\n\}/)[0]+")",{re:{manifest:{advancedJobs:catalog.jobs}}});
+ const checked=new Set();
+ for(const row of Object.values(rows)){
+  const effects=catalog.jobs[row.owner]?.skills[row.key.toLowerCase()]?.effects;
+  if(!effects?.length)continue;
+  const id=art(row);
+  assert.equal(id,row.key==="WL_CHAINLIGHTNING"?"str_wl_chainlightning_1":effects[0].id,row.key);
+  checked.add(id);
+ }
+ assert.ok(checked.has("str_sh_chul_ho_battering_0")&&checked.has("str_soa_talisman_of_white_tiger_0"));
+ const textures=new Set();
+ for(const [animation,file] of Object.entries(catalog.str)){
+  const fx=JSON.parse(read("../client/assets/"+file));
+  assert.ok(fx.fps>0&&fx.maxKey>0&&fx.layers.length,file);
+  for(const layer of fx.layers){
+   assert.ok(layer.keys.length&&layer.tex.length,file);
+   for(const png of layer.tex){
+    // Existing optional Effligo hit segment has an unresolved texture, never use it as the cast effect.
+    if(animation==="str_cd_effligo_1"&&png==="a79246fb5dcd05b249389b79.png"){
+     assert.ok(!checked.has(animation));
+     continue;
+    }
+    textures.add(png);
+   }
+  }
+ }
+ for(const file of textures){
+  const png=readFileSync(new URL("../client/assets/advanced/effects/"+file,import.meta.url));
+  assert.ok(png.readUInt32BE(0)===0x89504e47&&png.readUInt32BE(16)>1&&png.readUInt32BE(20)>1,file);
+ }
+ console.log("Upper FX",checked.size,"selected",Object.keys(catalog.str).length,"animations",textures.size,"textures");
+}

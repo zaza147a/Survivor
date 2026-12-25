@@ -2356,3 +2356,85 @@ test("黯淡冰晶的獵靈士與杜蘭族附魔按職階分槽，精煉門檻�
   }
  }
 });
+
+// TW itemInfo 440c8d5. Verify the equipped result, including multi-skill stones.
+test("雪花魔力各職業技能逐級檢查雙槽、冷卻及精煉門檻",()=>{
+ const cases=[
+  [311204,["NC_BOOSTKNUCKLE"],0],
+  [311205,["NC_ARMSCANNON"],0],
+  [311206,["NC_AXETORNADO"],-1000],
+  [311207,["NC_POWERSWING"],0],
+  [311208,["NC_VULCANARM"],0],
+  [311209,["NC_AXEBOOMERANG"],0],
+  [311225,["SO_PSYCHIC_WAVE"],-1500],
+  [311227,["SO_VARETYR_SPEAR"],-2000],
+  [311229,["SO_POISON_BUSTER"],-1000],
+  [311230,["AB_ADORAMUS"],0],
+  [311232,["AB_DUPLELIGHT"],0],
+  [311241,["WM_SEVERE_RAINSTORM"],-2000],
+  [311242,["WM_METALICSOUND"],-2000],
+  [311243,["WM_REVERBERATION"],0],
+  [311250,["RL_FIREDANCE"],0],
+  [311251,["RL_HAMMER_OF_GOD"],-8000],
+  [311252,["RL_D_TAIL"],-2000],
+  [311253,["RL_S_STORM","RL_BANISHING_BUSTER"],-1000],
+  [311254,["RL_R_TRIP"],0],
+  [311255,["KO_JYUMONJIKIRI"],-2000],
+  [311258,["KO_HAPPOKUNAI","KO_BAKURETSU"],0],
+  [311259,["KO_HUUMARANKA"],-2000],
+  [311279,["MT_AXE_STOMP"],0],
+  [311295,["EM_DIAMOND_STORM"],0],
+  [311296,["EM_CONFLAGRATION"],0],
+  [311298,["EM_TERRA_DRIVE"],0],
+  [311299,["EM_VENOM_SWAMP"],0],
+  [311300,["CD_FRAMEN"],0],
+  [311301,["CD_ARBITRIUM"],0],
+  [311302,["CD_PETITIO"],0],
+  [311310,["TR_METALIC_FURY"],0],
+  [311311,["TR_RHYTHMSHOOTING"],0],
+  [311312,["TR_ROSEBLOSSOM"],0],
+  [311321,["SS_KAGENOMAI","SS_KAGEGISSEN"],0],
+  [311322,["SS_FUUMASHOUAKU","SS_FUUMAKOUCHIKU"],0],
+  [311323,["SS_KUNAIWAIKYOKU","SS_KUNAIKUSSETSU"],0],
+  [311324,["SS_SEKIENHOU","SS_REIKETSUHOU","SS_RAIDENPOU","SS_KINRYUUHOU","SS_ANTENPOU"],0],
+  [311325,["NW_THE_VIGILANTE_AT_NIGHT"],0],
+  [311326,["NW_ONLY_ONE_BULLET"],0],
+  [311327,["NW_SPIRAL_SHOOTING"],0],
+  [311328,["NW_MAGAZINE_FOR_ONE"],0],
+  [311329,["NW_WILD_FIRE"],0],
+  [311330,["NW_BASIC_GRENADE","NW_HASTY_FIRE_IN_THE_HOLE","NW_GRENADES_DROPPING"],0],
+  [311335,["HN_DOUBLEBOWLINGBASH"],0],
+  [311336,["HN_MEGA_SONIC_BLOW"],0],
+  [311337,["HN_SHIELD_CHAIN_RUSH"],0],
+  [311338,["HN_SPIRAL_PIERCE_MAX"],0],
+  [311339,["HN_METEOR_STORM_BUSTER","HN_JUPITEL_THUNDER_STORM"],0],
+  [311341,["HN_NAPALM_VULCAN_STRIKE","HN_GROUND_GRAVITATION"],0],
+  [311444,["MT_SPARK_BLASTER"],0],
+  [311445,["MT_TRIPLE_LASER"],0],
+  [311446,["MT_MIGHTY_SMASH"],0],
+  [313802,["MT_RUSH_STRIKE"],0],
+  [313803,["MT_POWERFUL_SWING"],0],
+  [313804,["MT_ENERGY_CANNONADE"],0],
+  [313812,["CD_DIVINUS_FLOS"],0],
+  [313814,["TR_RHYTHMICAL_WAVE"],0],
+  [313815,["NW_WILD_SHOT"],0],
+  [313816,["NW_MIDNIGHT_FALLEN"],0]
+ ];
+ assert.equal(cases.length,59);
+ for(const [id,keys,cd] of cases){
+  const both=id>=311279;
+  const apply=(w,slot)=>enchantChange(w,"ice",new Set(),slot,id,()=>0);
+  const one=apply({inventory:[{uid:"ice",itemId:550089,refine:12,cards:[]}],raidMaterials:{6752:2}},0);
+  if(!both)assert.throws(()=>apply(one,1),/無法套用/);
+  const gear=both?apply(one,1):one;
+  for(let r=0;r<=20;r++){
+   const fx=depthEffect(["weapon",550089,r,"A",gear.inventory[0].enchantments]).extra;
+   for(const key of keys){
+    const cooldown=key==="RL_BANISHING_BUSTER"?0:cd;
+    const damage=both?2*(10+5*Math.floor(r/4)+(r>=9?10:0)):20+10*Math.floor(r/3)+(r>=9&&!cooldown?20:0)+(r>=11?(id===311205?10:20):0);
+    assert.equal(fx.skills[key],damage,key+" +"+r);
+    assert.equal(fx.cooldowns?.[key]??0,r>=9?cooldown:0,key+" +"+r);
+   }
+  }
+ }
+});

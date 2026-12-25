@@ -163,6 +163,7 @@
     "weight": 2700,
     "note": "精煉達 +10 可免材料改造為邊界生命棒槌，保留精煉、階級、卡片與詞條。",
     "jobs": [
+      "super_novice",
       "swordsman",
       "knight",
       "crusader",
@@ -299,6 +300,7 @@
     "weight": 2000,
     "note": "精煉達 +10 可免材料改造為邊界深淵匕首，保留精煉、階級、卡片與詞條。",
     "jobs": [
+      "super_novice",
       "swordsman",
       "knight",
       "crusader",
@@ -380,6 +382,7 @@
     "weight": 2300,
     "note": "精煉達 +10 可免材料改造為邊界雙手魔杖、烏普奧特之杖，保留精煉、階級、卡片與詞條。",
     "jobs": [
+      "super_novice",
       "mage",
       "wizard",
       "sage",
@@ -627,6 +630,7 @@
     "weight": 2000,
     "note": "精煉達 +10 可免材料改造為法爾克斯劍，保留精煉、階級、卡片與詞條。",
     "jobs": [
+      "super_novice",
       "novice",
       "swordsman",
       "knight",

@@ -786,9 +786,9 @@ function survivorUpperDescription(s,r){
 // TW calculator's per-target hit count, including 12 Astral aftershocks.
 const archFields={
  AG_RAIN_OF_CRYSTAL:"str_ag_rain_of_crystal_0",AG_MYSTERY_ILLUSION:"str_ag_mystery_illusion_0",
- AG_TORNADO_STORM:"str_ag_destructive_hurricane_0",AG_STRANTUM_TREMOR:"str_new_earthgrave",
+ AG_TORNADO_STORM:"str_ag_tornado_storm_0",AG_STRANTUM_TREMOR:"str_ag_strantum_tremor_0",
  AG_FLORAL_FLARE_ROAD:"str_firewall1",AG_ASTRAL_STRIKE:"str_ag_astral_strike_0",
- AG_VIOLENT_QUAKE:"str_ag_rock_down_0",AG_ALL_BLOOM:"str_ag_all_bloom_0"
+ AG_VIOLENT_QUAKE:"str_ag_violent_quake_0",AG_ALL_BLOOM:"str_ag_all_bloom_0"
 };
 function archFieldSeconds(s,r,climax){
  if(!archFields[s.key])return 0;
@@ -855,16 +855,15 @@ function archFieldEffect(g,point,s,r,fx,scale=1){
   s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow,scale);
 }
 function survivorUpperArt(s){
+ const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
+ if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
+ if(art?.effects?.[0]?.id)return art.effects[0].id;
  if(s.kro&&upperAttack[s.key])return ({Ghost:"str_abc_abyss_square_0",Fire:"str_wl_comet_1",Wind:"str_thunderstorm",Dark:"str_abc_abyss_square_0"})[s.element]??"str_dust";
  if(archFields[s.key])return archFields[s.key];
  const shared={ABC_ABYSS_SQUARE:"str_abc_abyss_square_0",GN_HELLS_PLANT:"str_invenom",GN_CRAZYWEED:"str_dust",
   WL_FROSTMISTY:"str_new_diamonddust",SR_RIDEINLIGHTNING:"str_thunderstorm"};
  if(shared[s.key])return shared[s.key];
- if(s.key==="AG_CRYSTAL_IMPACT")return "str_new_diamonddust";
- if(s.key==="AG_STORM_CANNON")return "str_thunderstorm";
- if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
  if(s.key==="WL_COMET")return "str_wl_comet_0";
- const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  return art?survivorVisualOptions(key,art)[0]?.id:null;
 }
 function upperDuration(s,r){

@@ -104,7 +104,7 @@ try{
   await p.waitForSelector('.recipe');
   assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);
   await p.locator('#stone-search').fill('');
-  assert.equal(await p.locator('.recipe').count(),120);
+  assert.equal(await p.locator('.recipe').count(),179);
   for(const skill of ['貓薄荷隕石','艾斯核','青龍符','玄鹿葉風']){
    await p.locator('#stone-search').fill(skill);
    assert.equal(await p.locator('.recipe').count(),1);
