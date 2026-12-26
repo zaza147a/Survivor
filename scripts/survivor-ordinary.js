@@ -117,6 +117,11 @@ function survivorMobStrike(game,enemy,row,random,area=false,edge=false){
 }
 // Owner coordinates are fixed when a trap is laid. Use the hunter trap
 // registry so Remove Trap and Spring Trap can disarm it before a pulse.
+function survivorMobFieldFx(game,enemy,point,fx,seconds,active,scale=1){
+  if(!game.world3d?.scene||!game.addFx||!game.fxRoom?.())return;
+  survivorFieldLoop(game,point,fx,seconds,()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&
+    game.state!=="over"&&(!active||active()),false,scale);
+}
 function survivorMobTrap(game,enemy,row,random){
   const ox=enemy.x,oy=enemy.y;
   const x=ox+32*(Math.floor(random()*5)-2),y=oy+32*(Math.floor(random()*5)-2);
@@ -125,6 +130,9 @@ function survivorMobTrap(game,enemy,row,random){
   if(traps.some(t=>t.end>game.time&&Math.hypot(t.x-x,t.y-y)<16))return;
   const trap={x,y,end:game.time+row.duration/1000,hostile:true};
   traps.push(trap);
+  const pillar=row.key==="WZ_FIREPILLAR";
+  survivorMobFieldFx(game,enemy,trap,pillar?"str_firehit":"str_dust",trap.end-game.time,
+    ()=>!game.bossArena&&!trap.survivorDisarmed&&(pillar?game.mobFirePillars:game.survivorHunterTraps)?.includes(trap),.45);
   const pulse=()=>{
     const list=row.key==="WZ_FIREPILLAR"?game.mobFirePillars:game.survivorHunterTraps,index=list?.indexOf(trap)??-1;
     if(index<0)return;
@@ -283,8 +291,8 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     }
     case "MG_FIREWALL":case "WZ_WATERBALL":{
       const wall=key==="MG_FIREWALL";
-      if(wall)survivorMobCue(game,key,point);
       const count=wall?level+2:Math.min(5,1+2*Math.floor((level+1)/2))**2;
+      if(wall)survivorMobFieldFx(game,enemy,point,survivorMobImpactFx[key],count*.15);
       for(let i=0;i<count;i++)game.schedule(.15*i,()=>{
         if(alive()&&(!wall||inside(point.x,point.y,48)))survivorMobStrike(game,enemy,row,random,wall);
       });

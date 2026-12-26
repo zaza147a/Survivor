@@ -2642,6 +2642,7 @@ function survivorOriginalMvpBrain(enemy){
         if(pillars.length>=5||pillars.some(p=>p.x===px&&p.y===py))return;
         const pillar={x:px,y:py,until:game.time+30};
         pillars.push(pillar);
+        survivorMobFieldFx(game,enemy,pillar,"str_firehit",pillar.until-game.time,()=>pillars.includes(pillar),.45);
         const check=()=>{
           if(!alive(game)||game.time>=pillar.until){pillars.splice(pillars.indexOf(pillar),1);return;}
           if(game.player.x<px-48||game.player.x>=px+48||game.player.y<py-48||game.player.y>=py+48){game.schedule(.1,check);return;}
@@ -2660,8 +2661,10 @@ function survivorOriginalMvpBrain(enemy){
     }else if(fixedMvpAttack(key,level)){
       const attack=fixedMvpAttack(key,level);
       if(attack.fieldDuration){
-        for(let pulse=0;pulse<mvpFieldPulses(attack.fieldDuration*1000,attack.fieldInterval*1000);pulse++)schedulePulse(pulse*attack.fieldInterval,()=>{
-          if(alive(game))warn(x,y,attack.radius,warning,"fire",()=>strike(attack.rate/100,attack.element,attack.kind,{area:true}));
+        const pulses=mvpFieldPulses(attack.fieldDuration*1000,attack.fieldInterval*1000);
+        for(let pulse=0;pulse<pulses;pulse++)schedulePulse(pulse*attack.fieldInterval,()=>{
+          if(alive(game))warn(x,y,attack.radius,warning,"fire",()=>strike(attack.rate/100,attack.element,attack.kind,{area:true}),
+            pulse===0&&key==="AM_DEMONSTRATION"?()=>survivorMobFieldFx(game,enemy,{x,y},"str_firewall1",pulses*attack.fieldInterval):null);
         });
         return;
       }

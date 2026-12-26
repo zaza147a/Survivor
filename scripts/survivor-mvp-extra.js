@@ -31,7 +31,6 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,sc
   const {x,y}=p.self||cross||p.length||k==="WL_EARTHSTRAIN"?enemy:pos;
   const radius=Math.max(48,p.area*32);
   const element=p.element==="Random"?["neutral","water","earth","fire","wind","poison","holy","dark","ghost","undead"][Math.floor(ge()*10)]:p.element==="Weapon"?"neutral":p.element.toLowerCase();
-  if(k==="MG_FIREWALL")survivorMobCue(game,k,{x,y});
   const hit=i=>{
     if(k==="NPC_MAGMA_ERUPTION"&&i>0)return strike(1,"fire","magic",{area:true,damageForRoll:()=>1000*n,ignoreMdef:true});
     if(k==="NPC_DARKBREATH"&&ge()>=.5)return;
@@ -78,6 +77,7 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,sc
     NPC_CLOUD_KILL:[mvpFieldPulses(p.duration,500),.5],NPC_MAGMA_ERUPTION:[6,.5],NPC_STORMGUST2:[10,.45],NPC_PSYCHIC_WAVE:[mvpFieldPulses(p.duration,500),.5],
     NPC_VENOMFOG:[3,1],WL_TETRAVORTEX:[4,.2]
   }[k]??(cross?[3,.3]:ground?[mvpFieldPulses(p.duration,1000),1]:k==="MG_FIREWALL"?[n+4,.02]:[1,0]);
+  if(k==="MG_FIREWALL")survivorMobFieldFx(game,enemy,{x,y},survivorMobImpactFx[k],warning/1000+pulses*interval);
   // Earth Strain advances one 15-cell strip every 140 ms. Lock direction at cast.
   if(k==="WL_EARTHSTRAIN"){
     const dx=pos.x-x,dy=pos.y-y,horizontal=Math.abs(dx)>3*Math.abs(dy);

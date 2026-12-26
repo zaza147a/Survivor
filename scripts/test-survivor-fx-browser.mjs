@@ -71,6 +71,7 @@ try{
    assert.ok(shot.finished&&shot.visibleFrames>0&&(!["MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"].includes(key)||shot.crystalScales>1),key+JSON.stringify(shot));
  }
  assert.ok(!report.native.MG_FIREWALL.error,report.native.MG_FIREWALL.error);
+ assert.equal(Object.keys(report.fields).length,6,report.native.MG_FIREWALL.error);
  assert.equal(Object.keys(report.projectiles).length,14);
  assert.equal(report.projectiles.AC_DOUBLE.count,2);
  for(const id of ["str_cross","fx_blast","fx_grounddrift","str_freeze","str_dust"])assert.ok(report.frames[id]?.visible&&report.frames[id]?.monster,id);
@@ -192,7 +193,7 @@ async function probe(){
  };
  const fireballSheet=re.sheet("fx_fireball"),arrowSheet=re.sheet("fx_arrow");
  const textureIds=new Map([...re.fxTextures].map(([id,tex])=>[tex,id]));
- const native={},projectiles={};
+ const native={},projectiles={},fields={};
  const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
    mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver","coldbolt","firebolt","soul_strike"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["earth_spike","heavens_drive","storm_gust","frost_nova","ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
    archer:["double_strafe","arrow_repel","arrow_shower"],dancer:["ro_dc_throwarrow"],
@@ -277,6 +278,37 @@ async function probe(){
        g.tick(1/30);info.distinct=seen.size;
      }
      if(id==="fire_wall"){
+       // Sample markers after the one-shot STR would have ended and before cleanup.
+       for(const [label,key,art,seconds] of [
+         ["disarm","HT_FREEZINGTRAP","str_dust",30],["remove","WZ_FIREPILLAR","str_firehit",30],
+         ["expire","MG_FIREWALL","str_firewall1",1.8],["mvpWall","MG_FIREWALL","str_firewall1",.78],
+         ["death","WZ_FIREPILLAR","str_firehit",30],["bottle","AM_DEMONSTRATION","str_firewall1",5]
+       ]){
+         views.clear();
+         const caster={x:256,y:256},point={x:352,y:256},effects=[];
+         const battle={world3d:{scene:new window.frostTest.Scene()},player:{x:0,y:0},time:0,
+           schedule(){},fxRoom:()=>true,addFx:fx=>{effects.push(fx);views.add(fx.view)}};
+         const row={key,level:10,duration:30000};
+         if(label==="mvpWall")survivorMvpExtra(battle,caster,{...row,extra:{element:"Fire",area:1}},point,null,()=>{},null,()=>true,500,()=>{});
+         else if(label==="bottle")survivorMobFieldFx(battle,caster,point,art,seconds);
+         else survivorMobResolve(battle,caster,row,null,point,()=>.5);
+         const fx=effects[0];
+         if(effects.length!==1||names.get(fx.data)!==art)throw Error(label+" marker "+effects.length);
+         fields[label]=[];
+         for(const time of [.01,seconds/2,seconds-.03]){
+           battle.time=time;seen.clear();
+           if(fx.update(16))throw Error(label+" ended early");
+           sample();
+           if(!seen.size)throw Error(label+" invisible at "+time);
+           fields[label].push(time);
+         }
+         if(label==="disarm")battle.survivorHunterTraps[0].survivorDisarmed=true;
+         else if(label==="remove")battle.mobFirePillars.pop();
+         else if(label==="death")caster.dead=true;
+         else battle.time=seconds+.001;
+         if(!fx.update(16))throw Error(label+" marker leaked");
+         fx.view.destroy({children:true});
+       }
        for(const skill of ["TF_THROWSTONE","KN_SPEARBOOMERANG","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2","MG_FIREBALL","MG_SOULSTRIKE","AC_DOUBLE","DC_THROWARROW","AC_CHARGEARROW","AC_SHOWER"]){
          const launched=[];
          views.clear();seen.clear();
@@ -348,5 +380,5 @@ async function probe(){
    }},key,{x:0,y:0});
    if(mobCasts[key]!==id)throw Error("missing monster effect "+key);
  }
- return {frames,bySkill,native,mobCasts,projectiles};
+ return {frames,bySkill,native,mobCasts,projectiles,fields};
 }

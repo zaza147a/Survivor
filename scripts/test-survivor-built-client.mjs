@@ -161,6 +161,9 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
   const cue="function survivorMobCue(game,key,target,element){";
   assert.ok(source.includes(cue));
   source=source.replace(cue,cue+"game.auditMobCues?.add(survivorMobImpactId(key,element));");
+  const fieldCue="function survivorMobFieldFx(game,enemy,point,fx,seconds,active,scale=1){";
+  assert.ok(source.includes(fieldCue));
+  source=source.replace(fieldCue,fieldCue+"game.auditFields?.push([fx,seconds]);");
 }
 if(process.env.SURVIVOR_MVP_AUDIT){
   // Deterministic rolls only for the boss impact tests.
@@ -4731,6 +4734,7 @@ function verifyRunPaceAndEnemySwings(){
      const cues=new Set();
      for(const stationary of [false,true,"wall"]){
      const game=make(),queue=[],hits=[];
+     game.auditFields=[];
      if(stationary!=="wall")game.auditMobCues=cues;
      let selected=false,stateOK=false,rangeOK=false;
      try{
@@ -4802,7 +4806,10 @@ function verifyRunPaceAndEnemySwings(){
                assert.equal(game.hp,10000,r.key+" changed HP outside normal damage");
                for(const field of ["mobWoundUntil","mobUndeadUntil","mobSlowUntil","mobLexUntil","mobRootUntil","mobSlowCastUntil","mobProvokeUntil"])
                  assert.ok(!(game[field]>game.time),r.key+" "+field);
+               if(r.key==="AM_DEMONSTRATION")assert.deepEqual(game.auditFields,[["str_firewall1",5]]);
+               if(r.key==="MG_FIREWALL")assert.deepEqual(game.auditFields,[["str_firewall1",3+(r.level+4)*.02]]);
                if(r.key==="WZ_FIREPILLAR"){
+                 assert.deepEqual(game.auditFields,[["str_firehit",30]]);
                  assert.equal(hits.length,0);
                  for(const task of queue.splice(0))task.go();
                  assert.equal(warnings.size,1);
@@ -5152,6 +5159,7 @@ function verifyOrdinaryActions(){
         if(key==="NPC_CHEAL")friend.def={...def,id:"poring"};
         const sim=Object.create(game);
         sim.auditMobCues=new Set();
+        sim.auditFields=[];
         sim.enemies=[e,friend];
         sim.player=Object.create(game.player);
         const origin=[sim.player.x,sim.player.y];
@@ -5181,6 +5189,12 @@ function verifyOrdinaryActions(){
           assert.ok(statuses.every(([name])=>["poison","bleeding","blind"].includes(name)),key);
           assert.notEqual(kind,"control");
           assert.notEqual(key,"HT_SKIDTRAP");
+          if(key==="WZ_FIREPILLAR"||key==="HT_FREEZINGTRAP"){
+            assert.equal(sim.auditFields.length,1,key);
+            assert.equal(sim.auditFields[0][0],key==="WZ_FIREPILLAR"?"str_firehit":"str_dust");
+            assert.ok(Math.abs(sim.auditFields[0][1]-row.duration/1000)<1e-6,key);
+          }
+          if(key==="MG_FIREWALL")assert.deepEqual(sim.auditFields,[["str_firewall1",(row.level+2)*.15]]);
           const fx=[...sim.auditMobCues].filter(Boolean);
           if(key==="AL_HEAL")assert.ok(fx.includes("str_holyhit"));
           if(key==="AL_INCAGI")assert.ok(fx.includes("fx_blessing"));
