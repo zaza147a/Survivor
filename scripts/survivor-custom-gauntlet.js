@@ -10,7 +10,7 @@ function gauntletRaid(){
   const bosses=survivorRankedMvpIds().filter(id=>Xe[id]?.boss==="mvp"&&
     survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp).slice(-15);
   if(!base||new Set(bosses).size!==15)throw Error("極限連戰的 MVP 資料不完整");
-  return {sourceId:base.sourceId,bossOnly:true,custom:true,name:"極限連戰",material:gauntletMedal,bosses};
+  return {sourceId:base.sourceId,bossOnly:true,custom:true,routeId:"gauntlet",name:"極限連戰",material:gauntletMedal,bosses};
 }
 function gauntletMedals(wallet){
   const n=wallet.raidMaterials?.[gauntletMedal];
@@ -52,11 +52,27 @@ function gauntletSkills(loadout){
   }
   return [...skills];
 }
+// Test the live route on every use. The throne shares the source map, and
+// both world boards share the weekly boss, so neither ID identifies a mode.
+function gauntletMode(game){
+  const run=game.towerRun,raid=game.script?.survivorRaid;
+  if(run)return !raid&&run.world===true&&run.worldB===true?"worldB":null;
+  return raid?.routeId==="gauntlet"&&raid.custom===true&&
+    game.script.survivorExpedition?.customRaid===true?"gauntlet":null;
+}
+function gauntletActive(game){
+  const p=game.survivorCustomPerks;
+  return p?.mode&&p.mode===gauntletMode(game)?p:null;
+}
 function gauntletApply(game,id){
-  if(!game.script?.survivorRaid?.custom&&!game.towerRun?.worldB)return;
+  const mode=gauntletMode(game);
+  if(!mode){delete game.survivorCustomPerks;return}
   const p=gauntletPerks(Pt(),id);
   if(!gauntletSkills(game.loadout).includes(p.skill))p.skill="";
-  game.survivorCustomPerks=p;
+  game.survivorCustomPerks={...p,mode};
+}
+function gauntletSeconds(seconds,level){
+  return seconds*(100-level)/100;
 }
 function gauntletPurchase(wallet,id,skills,change){
   const p=gauntletPerks(wallet,id);
@@ -96,20 +112,55 @@ function gauntletLobby(id,valid){
     '<p><b>世界首領 B</b>　挑戰 60 秒，以最高 DPS 競逐獨立週榜。</p>'+gauntletStatus(id),[
     {label:"離開"},{label:"勳章強化",run:open(()=>gauntletUpgrades(id,valid))},
     {label:"世界首領 B",run:open(c=>worldLobby(c,true))},
-    {label:"極限連戰",primary:true,run:open(c=>{
-      const raid=gauntletRaid(),region=survivorRegionCandidates.find(m=>m.id===raid.sourceId).region;
-      const source=survivorReadyMaps(region).find(m=>m.id===raid.sourceId);
-      const map={...source,name:raid.name,bosses:[],mvps:raid.bosses,raid};
-      survivorDeparturePool={stage:region,maps:[map],finalId:raid.bosses.at(-1)};
-      Hg(c,region);
-    })}]);
+    {label:"極限連戰",primary:true,run:open(c=>survivorOpenRaidPicker(c,(hero,stage)=>{
+      if(valid())Hg(hero,stage);
+    },gauntletRaid()))}]);
 }
 function gauntletUpgrades(id,valid){
-  const w=Pt(),p=gauntletPerks(w,id),balance=gauntletMedals(w),skills=gauntletSkills(yg(st(id)));
-  const panel=towerPanel(),status=coffeeElement("div"),message=coffeeElement("p");
-  panel.id="gauntlet-upgrades";
-  status.innerHTML=gauntletStatus(id);
-  message.setAttribute("role","status");
+  const w=Pt(),p=gauntletPerks(w,id),balance=gauntletMedals(w),c=st(id);
+  const loadout=yg(c),skills=gauntletSkills(loadout);
+  const panel=document.createElement("dialog");
+  panel.id="gauntlet-upgrades";panel.setAttribute("aria-labelledby","gm-title");
+  const icon=key=>{
+    const src=re.icons.get(we[key]?.icon);
+    return src?'<img src="'+jo(src)+'" alt="">':shadowMaterialIcon(gauntletMedal);
+  };
+  const medal=shadowMaterialIcon(gauntletMedal);
+  panel.innerHTML=`
+    <header><b id="gm-title">勳章強化</b><button type="button" aria-label="關閉" class="gm-close">×</button></header>
+    <div class="gm-body">
+      <div class="gm-account"><strong>${jo(c.name)}</strong><span>${medal} 極限勳章 <b>${balance.toLocaleString()}</b></span></div>
+      <div class="gm-scope">僅限此角色在極限連戰、世界首領 B 使用</div>
+      <section class="gm-auto">
+        <span class="gm-icon">${icon("mild_wind")}</span>
+        <div><h3>自動轉屬</h3><small>結算傷害時自動套用剋屬倍率</small></div>
+        <button type="button" class="gm-buy"></button>
+      </section>
+      <section class="gm-skill">
+        <div class="gm-line"><h3>單招獨立延遲</h3><small>免費換招，保留強化等級</small></div>
+        ${skills.length?`<div class="gm-pick"><span class="gm-icon"></span><select aria-label="指定技能"></select></div>
+        <div class="gm-time">
+          <div><small>目前</small><strong class="gm-before"></strong></div>
+          <span aria-hidden="true">→</span>
+          <div><small>套用後</small><strong class="gm-after"></strong></div>
+        </div>
+        <div class="gm-line gm-progress"><b>目標減幅</b><output></output><button type="button" class="gm-max">最大</button></div>
+        <div class="gm-slider">
+          <button type="button" aria-label="降低 1%">−</button>
+          <input type="range" min="${p.level}" max="${gauntletLimit}" step="1" value="${p.level}" aria-label="目標減幅">
+          <button type="button" aria-label="提高 1%">＋</button>
+        </div>
+        <div class="gm-rates"></div>
+        <div class="gm-line gm-bill"><div><div class="gm-price"></div><small class="gm-left"></small></div><button type="button" class="gm-apply"></button></div>`:
+        '<p>請先在進場配置中選用有獨立延遲的技能。</p>'}
+      </section>
+      <footer><span role="status"></span><button type="button" class="gm-back">返回</button></footer>
+    </div>`;
+  const el=selector=>panel.querySelector(selector);
+  const message=el('[role="status"]'),auto=el(".gm-buy");
+  el(".gm-close").onclick=()=>panel.close();
+  el(".gm-back").onclick=()=>{panel.close();panel.remove();gauntletLobby(id,valid)};
+  panel.onclose=()=>panel.remove();
   const save=async change=>{
     if(!valid()||!panel.open||panel.dataset.busy)return;
     panel.dataset.busy="1";message.textContent="儲存中…";
@@ -127,40 +178,59 @@ function gauntletUpgrades(id,valid){
       gauntletUpgrades(id,valid);
     }catch(e){message.textContent=e.message;delete panel.dataset.busy}
   };
-  const auto=coffeeButton(p.autoElement?"已永久開啟":"消耗 "+gauntletAutoCost+" 枚開啟",()=>save({autoElement:true}));
+  auto.textContent=p.autoElement?"已永久開啟":gauntletAutoCost+" 枚開啟";
   auto.disabled=p.autoElement||balance<gauntletAutoCost;
-  panel.append(coffeeElement("h3","勳章強化 · "+st(id).name),status,
-    coffeeElement("p","勳章由帳號共用，強化只套用於此角色的極限連戰與世界首領 B。"),
-    coffeeElement("h3","自動轉屬"),coffeeElement("div","結算傷害時取對目標最有利的屬性倍率，保留原攻擊屬性。"),auto,
-    coffeeElement("h3","單招獨立延遲"),coffeeElement("div","戰鬥外可免費換招，強化等級保留。以裝備調整後的獨立延遲計算。"),
-    coffeeElement("small","每 1% 費用依序為 1–70% 每級 1 枚、71–80% 2 枚、81–90% 3 枚、91–95% 5 枚。"));
+  auto.classList.toggle("gm-owned",p.autoElement);
+  auto.onclick=()=>save({autoElement:true});
   if(skills.length){
-    const select=(label,items)=>{
-      const wrap=coffeeElement("label",label),el=coffeeElement("select");
-      el.setAttribute("aria-label",label);
-      for(const [value,text] of items)el.add(new Option(text,value));
-      wrap.append(el);panel.append(wrap);return el;
-    };
-    const skill=select("指定技能",skills.map(key=>[key,survivorRenewal[key].name]));
-    if(skills.includes(p.skill))skill.value=p.skill;
-    const levels=[];
-    for(let n=p.level;n<=gauntletLimit;n++){
-      const cost=gauntletCost(n)-gauntletCost(p.level);
-      levels.push([n,(n?"−"+n+"%":"0%")+"　"+(cost?cost+" 枚":"不消耗")]);
+    const select=el("select"),level=el("input"),max=el(".gm-max"),apply=el(".gm-apply");
+    const less=el(".gm-slider button:first-child"),more=el(".gm-slider button:last-child");
+    // Use the same equipped skill stats as battle. Temporary procs are not active in town.
+    const preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
+    for(const key of skills){
+      const rank=loadout.survivorAttackRanks?.[key]??loadout.survivorSupportRanks[key];
+      select.add(new Option(survivorRenewal[key].name+"　Lv."+rank,key));
     }
-    const level=select("目標減幅",levels);
-    for(const row of level.options)row.disabled=gauntletCost(+row.value)-gauntletCost(p.level)>balance;
-    const apply=coffeeButton("",()=>save({level:+level.value,skill:skill.value}));
-    const refresh=()=>{
-      const cost=gauntletCost(+level.value)-gauntletCost(p.level);
-      apply.disabled=cost>balance||(!cost&&skill.value===p.skill);
-      apply.textContent=cost?"消耗 "+cost+" 枚強化":"免費指定技能";
-    };
-    skill.onchange=level.onchange=refresh;refresh();panel.append(apply);
-  }else panel.append(coffeeElement("p","請先在進場配置中選用有獨立延遲的技能。"));
-  panel.append(message,coffeeButton("返回",event=>{
-    event.stopPropagation();
-    panel.close();panel.remove();
-    gauntletLobby(id,valid);
-  }));
+    if(skills.includes(p.skill))select.value=p.skill;
+    const cost=n=>gauntletCost(n)-gauntletCost(p.level);
+    let affordable=p.level;
+    while(affordable<gauntletLimit&&cost(affordable+1)<=balance)affordable++;
+    const adjust=n=>{level.value=String(Math.max(p.level,Math.min(n,gauntletLimit)));refresh()};
+    const rates=gauntletRates.map(([end,price],i)=>{
+      const start=(gauntletRates[i-1]?.[0]??0)+1;
+      const btn=coffeeButton("",()=>adjust(end));
+      btn.innerHTML="<b>"+start+"–"+end+"%</b><small>"+price+" 枚 / 1%</small>";
+      btn.setAttribute("aria-label","選擇 "+end+"%");btn.disabled=end<p.level;
+      el(".gm-rates").append(btn);
+      return {start,end,btn};
+    });
+    const format=n=>Number(n.toFixed(4))+" 秒";
+    function refresh(){
+      const n=+level.value,price=cost(n),key=select.value;
+      const seconds=survivorIndependentCooldown(preview,{id:key});
+      el(".gm-pick .gm-icon").innerHTML=icon(key);
+      el(".gm-before").textContent=format(gauntletSeconds(seconds,key===p.skill?p.level:0));
+      el(".gm-after").textContent=format(gauntletSeconds(seconds,n));
+      el("output").textContent=p.level+"% → "+n+"%";
+      level.setAttribute("aria-valuetext","降低 "+n+"%");
+      level.style.setProperty("--fill",(gauntletLimit===p.level?100:100*(n-p.level)/(gauntletLimit-p.level))+"%");
+      level.disabled=p.level===gauntletLimit;
+      less.disabled=n<=p.level;more.disabled=n>=gauntletLimit;
+      max.disabled=n===affordable;
+      for(const {start,end,btn} of rates)btn.classList.toggle("gm-active",n>=start&&n<=end);
+      el(".gm-price").innerHTML=medal+" 消耗 <b>"+price+"</b> 枚";
+      const short=price>balance;
+      el(".gm-left").textContent=short?"還差 "+(price-balance)+" 枚":"強化後剩餘 "+(balance-price).toLocaleString()+" 枚";
+      el(".gm-left").classList.toggle("gm-short",short);
+      apply.disabled=short||(!price&&key===p.skill);
+      apply.textContent=short?"勳章不足":price?"確認強化":key!==p.skill?"免費指定技能":p.level===gauntletLimit?"已達上限":"已指定";
+      message.textContent=p.skill&&p.skill!==key?"目前指定「"+(survivorRenewal[p.skill]?.name??"未配置技能")+"」":"僅縮短獨立延遲，共通延遲不變。";
+    }
+    apply.onclick=()=>save({level:+level.value,skill:select.value});
+    max.onclick=()=>adjust(affordable);
+    less.onclick=()=>adjust(+level.value-1);more.onclick=()=>adjust(+level.value+1);
+    select.onchange=level.oninput=refresh;
+    refresh();
+  }
+  document.body.append(panel);panel.showModal();
 }

@@ -1429,17 +1429,19 @@ function survivorRegisterHardGuide(town,current,depart){
 function survivorRegisterRaidGuide(town,current,depart){
   town.addNpc("raidGuide","npc_bishop","副本引導員","挑戰副本連戰",-652,408,7,()=>{
     const character=current();
-    if(!character)return;
-    EG(character,stage=>depart(character,stage));
-    const select=va("stg-level");
-    select.value="raid";
-    select.closest("label").style.display="none";
-    document.querySelector("#stages .ro-title").textContent="副本連戰";
-    if(!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
-    select.onchange();
+    if(character)survivorOpenRaidPicker(character,depart);
   });
 }
-function survivorMapPicker(character,onChange){
+function survivorOpenRaidPicker(character,depart,privateRaid){
+  EG(character,stage=>depart(character,stage),undefined,privateRaid);
+  const select=va("stg-level");
+  select.value="raid";
+  select.closest("label").style.display="none";
+  document.querySelector("#stages .ro-title").textContent="副本連戰";
+  if(privateRaid||!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
+  select.onchange();
+}
+function survivorMapPicker(character,onChange,privateRaid){
   const title=document.querySelector("#stages .ro-title");
   document.getElementById("stg-hard-tabs")?.remove();
   title.dataset.defaultTitle??=title.textContent;
@@ -1490,12 +1492,12 @@ function survivorMapPicker(character,onChange){
       list.replaceChildren();
       const needle=survivorSearchKey(input.value);
       let selected;
-      for(const raid of survivorRaids){
+      for(const raid of privateRaid?[privateRaid]:survivorRaids){
         const stage=all.findIndex(rows=>rows.some(m=>m.id===raid.sourceId));
         if(stage<0)continue;
         const map={...all[stage].find(m=>m.id===raid.sourceId),raid,name:raid.name,bosses:[],mvps:raid.bosses};
         const material=survivorRaidMaterials[raid.material];
-        const loot=survivorDropIcons(raid.bosses);
+        const loot=raid.custom?"":survivorDropIcons(raid.bosses);
         if(needle&&![raid.name,material,loot,...raid.bosses.map(id=>d(Xe[id].name))].some(s=>survivorSearchKey(s).includes(needle)))continue;
         const button=document.createElement("button"),title=document.createElement("b"),line=document.createElement("small");
         button.type="button";
@@ -1669,10 +1671,10 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const frontier=maps[0].id!=="shadow_only"&&survivorAreas[maps[0]?.id]?.reduction===99&&!survivorAreas[maps[0].id].previewRegularDrops;
   const showRegular=maps.length===1&&survivorAreas[maps[0].id]?.previewRegularDrops;
   const namedIds=info.named.map(row=>row.id);
-  const loot=survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
-  const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
+  const loot=raid?.custom?shadowMaterialIcon(raid.material)+" "+jo(survivorRaidMaterials[raid.material])+" × 1":survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
+  const bosses=info.named.map(({id,kind,map},i)=>`<div class="stg-boss ${kind}" data-mob="${id}"${raid?.custom?' data-loot-map="gauntlet"':""}>
     <span class="stg-boss-face">${survivorMapFace(id)}</span><b>${jo(d(Xe[id].name))}</b>
-    <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
+    <small>${raid?.custom?"第 "+(i+1)+" 波":kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?.custom?"減傷 99.999%":raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
   const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${survivorMapFace(id,40)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
@@ -1681,9 +1683,9 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，"+shadowPool.length+" 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?.custom?"無小怪、無局內強化。依序擊倒 15 隻 MVP 即通關，勳章強化在此生效。":raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
-    ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物固定 0.1% 隨機一把，不受掉寶加成影響":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
+    ${loot.length?`<div class="stg-sec"><div class="box-title">${raid?.custom?"通關獎勵":maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物固定 0.1% 隨機一把，不受掉寶加成影響":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
 // Preview and actual entry use the same monster set, including the chosen final.
 function survivorFixedRewards(mapId,monsters,raid,finalId){

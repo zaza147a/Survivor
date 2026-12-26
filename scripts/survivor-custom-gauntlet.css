@@ -1,0 +1,73 @@
+/* Match the town windows and keep local controls out of the battle HUD. */
+#gauntlet-upgrades {
+  position:fixed; inset:0; margin:auto; padding:0; overflow:auto;
+  width:min(488px,95vw); max-height:94dvh; max-width:95vw;
+  background:linear-gradient(#fbfcff,#e9effc); color:#28385d;
+  font:inherit; font-size:14px; line-height:1.45; border-radius:14px;
+  border:3px solid #a0afd0; box-shadow:0 0 0 1px #314672,0 14px 48px #0d1a4066;
+  font-variant-numeric:tabular-nums;
+}
+#gauntlet-upgrades::backdrop {background:#0f1b3d80}
+#gauntlet-upgrades *,#gauntlet-upgrades {box-sizing:border-box}
+#gauntlet-upgrades :is(button,select,input) {font:inherit; color:inherit; cursor:pointer; margin:0; touch-action:manipulation}
+#gauntlet-upgrades :is(button,select,input):focus-visible {outline:3px solid #ffbd49;outline-offset:1px}
+#gauntlet-upgrades :is(header,footer,.gm-line,.gm-account,.gm-auto,.gm-pick,.gm-time,.gm-slider,.gm-price,.gm-account span) {display:flex;align-items:center;gap:9px}
+#gauntlet-upgrades :is(header,footer,.gm-line,.gm-account) {justify-content:space-between}
+#gauntlet-upgrades header {background:linear-gradient(#a8c2f0,#5879bd 55%,#38569e);padding:5px 10px 6px 14px;color:white;text-shadow:0 1px 2px #20386f;border-bottom:1px solid #294783;box-shadow:inset 0 1px #fff7;font-size:16px}
+#gauntlet-upgrades header b::before {content:"◆";font-size:12px;color:#f4fcff;margin-right:8px;text-shadow:0 0 6px white}
+#gauntlet-upgrades button {border:1px solid #9bb1de;background:linear-gradient(white,#e5edff);border-radius:8px;color:#314f88;font-weight:bold;min-height:32px;padding:5px 12px;box-shadow:0 2px #b9c9eb;white-space:nowrap}
+#gauntlet-upgrades button:hover:enabled {filter:brightness(1.06);border-color:#6587c9}
+#gauntlet-upgrades button:active:enabled {transform:translateY(1px);box-shadow:none}
+#gauntlet-upgrades button:disabled {cursor:default;box-shadow:none;color:#7787a5;background:#edf1f8;border-color:#d1dbec}
+#gauntlet-upgrades .gm-close {padding:0;min-height:26px;width:27px;font-size:19px;line-height:1;background:#284a896e;border-color:#ffffff9e;color:white;box-shadow:none}
+#gauntlet-upgrades .gm-body {padding:12px 16px}
+#gauntlet-upgrades .gm-account {padding:0 2px}
+#gauntlet-upgrades .gm-account strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#gauntlet-upgrades .gm-account span {white-space:nowrap;color:#815010;background:#fff6db;border:1px solid #e6c477;border-radius:8px;padding:2px 9px;gap:5px}
+#gauntlet-upgrades .gm-account b {font-size:18px}
+#gauntlet-upgrades :is(.gm-scope,small,footer) {font-size:12px;color:#536589}
+#gauntlet-upgrades .gm-scope {margin:3px 2px 10px}
+#gauntlet-upgrades section {background:#fff;border:1px solid #c4d2ed;border-radius:11px;padding:13px;box-shadow:0 2px 3px #34569a14}
+#gauntlet-upgrades section+section {margin-top:10px}
+#gauntlet-upgrades h3 {font-size:15px;margin:0;color:#254d9d}
+#gauntlet-upgrades .gm-icon {flex:none;display:grid;place-items:center;width:40px;height:40px;background:linear-gradient(#dfeaff,#f5fbff);border:1px solid #b1c7f0;border-radius:9px;box-shadow:inset 0 1px 2px #7996c836}
+#gauntlet-upgrades img {image-rendering:pixelated;object-fit:contain}
+#gauntlet-upgrades .gm-icon img {width:30px;height:30px}
+#gauntlet-upgrades .gm-buy {margin-left:auto;font-size:13px}
+#gauntlet-upgrades .gm-owned:disabled {background:#e9f8f3;color:#137454;border-color:#a8dac8}
+#gauntlet-upgrades .gm-owned::before {content:"✓ ";font-weight:bold}
+#gauntlet-upgrades .gm-pick {margin:10px 0}
+#gauntlet-upgrades select {flex:1;min-width:0;font-weight:bold;font-size:15px;height:40px;padding:0 10px;border:1px solid #a8bce3;border-radius:8px;background:#f9fbff}
+#gauntlet-upgrades .gm-time {padding:9px;background:linear-gradient(110deg,#f4f7fd,#e6efff);border-radius:8px;text-align:center}
+#gauntlet-upgrades .gm-time div {flex:1}
+#gauntlet-upgrades .gm-time strong {display:block;font-size:21px;line-height:1.3}
+#gauntlet-upgrades .gm-time span {color:#7597d3;font-size:22px}
+#gauntlet-upgrades .gm-time .gm-after {color:#2153bc}
+#gauntlet-upgrades .gm-progress {margin-top:11px}
+#gauntlet-upgrades output {margin-left:auto;color:#2352ad;font-size:16px;font-weight:bold}
+#gauntlet-upgrades .gm-max {padding:1px 10px;min-height:27px;font-size:12px}
+#gauntlet-upgrades .gm-slider {margin:8px 0 11px}
+#gauntlet-upgrades .gm-slider button {width:34px;padding:0;font-size:18px}
+#gauntlet-upgrades .gm-slider input {flex:1;min-width:0;appearance:none;height:9px;border-radius:10px;border:1px solid #adc0e0;background:linear-gradient(90deg,#4683df var(--fill),#dfe7f6 var(--fill))}
+#gauntlet-upgrades .gm-slider input::-webkit-slider-thumb {appearance:none;width:21px;height:21px;border-radius:50%;background:linear-gradient(#699be8,#244fa7);border:3px solid white;box-shadow:0 0 0 1px #5579bd,0 2px 4px #2c446055}
+#gauntlet-upgrades .gm-rates {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#gauntlet-upgrades .gm-rates button {background:#f6f9ff;border-color:#d4dff3;box-shadow:none;min-width:0;padding:5px 0;font-size:13px}
+#gauntlet-upgrades .gm-rates .gm-active {background:#e5efff;color:#164fb0;border-color:#6796e6}
+#gauntlet-upgrades .gm-rates small {display:block;font-weight:normal}
+#gauntlet-upgrades .gm-bill {border-top:1px solid #dce4f4;margin-top:12px;padding-top:10px}
+#gauntlet-upgrades .gm-price {gap:4px;font-size:13px}
+#gauntlet-upgrades .gm-price b {font-size:17px;color:#925a0a}
+#gauntlet-upgrades .gm-short {color:#a63a2d}
+#gauntlet-upgrades .gm-apply {padding:8px 20px;font-size:15px}
+#gauntlet-upgrades :is(.gm-apply,.gm-buy):enabled {color:white;background:linear-gradient(#668ee2,#3054ac);box-shadow:0 2px #203d88,inset 0 1px #b3d4ff;border-color:#3d64bf;text-shadow:0 1px #304e99}
+#gauntlet-upgrades footer {margin-top:10px}
+#gauntlet-upgrades .gm-back {font-size:13px;min-width:72px}
+@media(max-width:470px),(max-height:690px){
+  #gauntlet-upgrades .gm-body {padding:9px}
+  #gauntlet-upgrades section {padding:10px}
+  #gauntlet-upgrades .gm-buy {padding:5px 7px}
+  #gauntlet-upgrades .gm-auto {gap:6px}
+  #gauntlet-upgrades .gm-rates button {font-size:12px}
+  #gauntlet-upgrades .gm-rates small {font-size:11px}
+  #gauntlet-upgrades .gm-apply {padding:8px 12px}
+}

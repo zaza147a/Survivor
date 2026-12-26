@@ -2256,7 +2256,8 @@ function survivorOutgoingRate(game,attack,target,enemy){
   const rate=renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel);
   if(rate==null)return null;
   const weakness=enemy?.upperEffects?.GC_VENOMIMPRESS;
-  const base=game.towerRun?.autoElement||game.survivorCustomPerks?.autoElement?towerMaxRate(target.Element,target.ElementLevel):rate;
+  const auto=game.towerRun?.autoElement||(game.survivorCustomPerks&&gauntletActive(game)?.autoElement);
+  const base=auto?towerMaxRate(target.Element,target.ElementLevel):rate;
   return attack==="Poison"&&weakness?.until>game.time?base+10*weakness.r:base;
 }
 function survivorEnemyElementOverride(game,enemy,original){
@@ -5002,8 +5003,8 @@ function survivorIndependentCooldown(game,weapon){
   const reduction=frontier?.job==="windhawk"&&skill?.key==="WH_GALESTORM"?150:
     frontier?.job==="inquisitor"?({IQ_EXPOSION_BLASTER:200,IQ_BLAZING_FLAME_BLAST:300}[skill?.key]??0):0;
   const seconds=Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))-reduction+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
-  const perk=game.survivorCustomPerks;
-  return perk?.skill===weapon.id&&perk.level?seconds*(100-perk.level)/100:seconds;
+  const perk=game.survivorCustomPerks&&gauntletActive(game);
+  return perk?.skill===weapon.id&&perk.level?gauntletSeconds(seconds,perk.level):seconds;
 }
 function survivorDelayRate(game,weapon,delta=0){
   const ext=game.stats?.ext;

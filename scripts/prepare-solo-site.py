@@ -583,7 +583,7 @@ function survivorChooseWaveMonster(game,pool){
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
-    source = replace_once(source, 's=Tt(a),n=(qi[a]??[]).slice().sort((h,m)=>m.rate-h.rate),o=dg[a]', 's=Tt(a),pool=survivorDropPreview(a,mapId),n=pool.equipment.map(id=>({id})),o=pool.cards[0]')
+    source = replace_once(source, 's=Tt(a),n=(qi[a]??[]).slice().sort((h,m)=>m.rate-h.rate),o=dg[a]', 's=Tt(a),pool=mapId==="gauntlet"?{equipment:[],cards:[]}:survivorDropPreview(a,mapId),n=pool.equipment.map(id=>({id})),o=pool.cards[0]')
     source = replace_once(source, 'SG(b.dataset.mob)', 'SG(b.dataset.mob,b.dataset.lootMap)')
     source = replace_once(source, 'function SG(a){const e=Xe[a],', 'function SG(a,mapId){const db=survivorMonsterCatalog[survivorMonsterMapping[a]],e=db?{...Xe[a],hp:db.Hp,level:db.Level,ranged:db.AttackRange>3,speed:db.WalkSpeed}:Xe[a],')
     source = replace_once(source, 'r=jr[a],l=r?n8(r.element)', 'r=db?{race:db.Race.toLowerCase(),element:db.Element==="Dark"?"shadow":db.Element.toLowerCase(),size:db.Size.toLowerCase()}:jr[a],l=r?n8(r.element)')
@@ -4014,10 +4014,10 @@ function bV(){
         (',m=We.findIndex(y=>y.id===r.stageId),f=a&&m>=0', '}async function sW(', ';h();survivorSettle(r,i,e,a)'),
         ('function P3(a,e){', 'function Pc(a,e=!1)', ''),
         ('function OV(a){', 'function FV(a){', 'function OV(a){const c=st(a);if(c){EG(c,id=>K1(c,id));ce?.setNpcAlert("captain",false)}}'),
-        (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||!b.unlocked;C.textContent=d("Partir");C.classList.add("primary")'),
+        (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||(!picker.raid?.custom&&!b.unlocked);C.textContent=d("Partir");C.classList.add("primary")'),
         (',va("stg-skip").onclick=', ';const g=()=>document.querySelector("#stg-list .stg-card.sel")', ''),
         ('const v=i(b),x=Tt(p.mvp.id);', 'return`<button class="stg-card', 'if(!picker.maps[b].length)return"";const v=i(b),info=survivorStageInfo(p.id,picker.maps[b]),x=Tt(info.face);'),
-        ('const p=We[o],b=Ym(a,o,s),v=i(o),x=new URL', 'const C=va("stg-go");', 'const p=We[o],b=Ym(a,o,s),v=i(o);va("stg-detail").innerHTML=survivorStageDetail(p,v,picker.maps[o]);'),
+        ('const p=We[o],b=Ym(a,o,s),v=i(o),x=new URL', 'const C=va("stg-go");', 'const p=We[o],b=Ym(a,o,s),v=picker.raid?.custom?{cls:"open",text:"可挑戰"}:i(o);va("stg-detail").innerHTML=survivorStageDetail(p,v,picker.maps[o]);'),
     ]:
         start = source.index(left)
         end = source.index(right,start)
@@ -4027,7 +4027,8 @@ function bV(){
     source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
     source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
     source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
-    source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(a,(groups,detailOnly)=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);if(detailOnly)c();else u()});const available=Ff(a,s),last=')
+    source = replace_once(source, 'function EG(a,e,t){', 'function EG(a,e,t,privateRaid){')
+    source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(a,(groups,detailOnly)=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);if(detailOnly)c();else u()},privateRaid);const available=Ff(a,s),last=')
     source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o],finalId:picker.finalId},ve("stages"),e(We[o].id)')
     # Reuse the live progression, gear creation and pity path in a detached batch.
     source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){if(e.customRaid)return gauntletSettle(e);')
@@ -5173,6 +5174,7 @@ for (const [id, node] of Object.entries(Js)) {
     pet_style = (ROOT / "scripts/survivor-pets.css").read_text(encoding="utf-8")
     html = replace_once(html, "</head>", "<style>" + pet_style + "</style></head>")
     town_style = (ROOT / "scripts/survivor-town-minimap.css").read_text(encoding="utf-8")
+    town_style += "\n" + (ROOT / "scripts/survivor-custom-gauntlet.css").read_text(encoding="utf-8")
     html = replace_once(html, "</head>", "<style>" + town_style + "</style></head>")
     entry.write_text(html, encoding="utf-8")
 

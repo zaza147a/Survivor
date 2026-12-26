@@ -53,6 +53,23 @@ window.qaFinishRaid=()=>{
  if(g.state!=="over")throw Error("連戰未結束");
  return [order,g.survivorCustomPerks,Pt().mvpCapsules];
 };
+window.qaTalkNpc=id=>ce.npcs.find(n=>n.id===id).onTalk();
+window.qaThrone=()=>W?.script?.survivorRaid?.sourceId==="thor_v03"&&W.state==="playing";
+window.qaCheckPerks=world=>{
+ const g=world?svCoreTraining.game:W;
+ const target={Element:"Fire",ElementLevel:2},normal=survivorOutgoingRate({},"Fire",target);
+ const rate=survivorOutgoingRate(g,"Fire",target);
+ const value=[gauntletMode(g),survivorIndependentCooldown(g,{id:"endure"}),rate===normal,rate===towerMaxRate("Fire",2)];
+ const before=g.survivorCustomPerks;
+ g.survivorCustomPerks={mode:world?"worldB":"gauntlet",level:95,skill:"endure",autoElement:true};
+ value.push(survivorIndependentCooldown(g,{id:"endure"}),survivorOutgoingRate(g,"Fire",target)===normal);
+ if(before)g.survivorCustomPerks=before;else delete g.survivorCustomPerks;
+ return value;
+};
+window.qaReturn=world=>{
+ if(!world){Pc(false,true);return}
+ const g=svCoreTraining.game;g.god=true;g.logDamage("qa","qa",1000);g.tick(g.towerRun.deadline-g.time);
+};
 window.qaWorldB=()=>{
  const g=svCoreTraining.game,run=g.towerRun;
  const target={Element:"Fire",ElementLevel:2},neutral=survivorOutgoingRate({},"Fire",target);
@@ -119,8 +136,8 @@ try{
         if(/survivor_(world_b|week)_/.test(method)){
           const body=JSON.parse(opts.body);
           window.qaBoardCalls.push([method,body]);
-          if(method==="survivor_world_b_board")return Response.json({boss:"golden_thief_bug",week:"2026-12-21",best:0,leaders:[]});
-          if(method==="survivor_world_b_score")return Response.json({best:body.points,mailed:false});
+          if(method==="survivor_world_b_board"||method==="survivor_week_board")return Response.json({boss:"golden_thief_bug",week:"2026-12-21",best:0,leaders:[]});
+          if(method==="survivor_world_b_score"||method==="survivor_week_score")return Response.json({best:body.points,mailed:false});
         }
         return Response.json([]);
       };
@@ -298,9 +315,26 @@ try{
   await visit("勳章強化");
   const upgrades=page.locator("#gauntlet-upgrades");
   await upgrades.waitFor();
-  assert.ok(await upgrades.getByText("消耗 100 枚開啟").isDisabled());
+  assert.ok(await upgrades.locator(".gm-buy").isDisabled());
+  assert.ok(await upgrades.getByText("最大").isDisabled());
+  await upgrades.getByLabel("選擇 95%").click();
+  assert.equal(await upgrades.locator(".gm-left").innerText(),"還差 145 枚");
+  assert.ok(await upgrades.locator(".gm-apply").isDisabled());
   await upgrades.getByText("返回").click();
   await option("極限連戰").click({timeout:4000}).catch(async e=>{console.log("GATE",await page.evaluate(()=>window.qaTrace()));throw e});
+  const stage=page.locator("#stages"),bossCards=stage.locator(".stg-bosses .stg-boss");
+  await stage.waitFor({timeout:7000});
+  assert.equal(await stage.locator(".stg-card").count(),1);
+  assert.equal(await bossCards.count(),15);
+  assert.equal(await stage.locator(".stg-loots img").count(),1);
+  assert.match(await stage.locator("#stg-detail").innerText(),/99\.999%/);
+  assert.doesNotMatch(await stage.locator("#stg-detail").innerText(),/轉蛋|黑炎龍|22%/);
+  assert.ok(!await page.locator("#stg-offline").isVisible());
+  if(process.env.GATE_DIALOG){
+    await page.mouse.move(10,10);
+    await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","chain-stage"),animations:"disabled"});
+  }
+  await page.locator("#stg-go").click();
   await page.locator("#solo-expedition-source[data-custom-raid]").waitFor({state:"attached",timeout:6000});
   assert.match(await page.locator("#npc-text").innerText(),/通關獲得極限勳章/);
   assert.doesNotMatch(await page.locator("#npc-text").innerText(),/MVP 轉蛋|怪物數量|事件數量|135–138/);
@@ -324,13 +358,23 @@ try{
   await page.evaluate(()=>window.qaCredit());
   await visit("勳章強化");
   console.log("UPGRADE");
-  await upgrades.getByText("消耗 100 枚開啟").click({timeout:4000});
+  await upgrades.locator(".gm-buy").click({timeout:4000});
   await upgrades.getByText("已永久開啟").waitFor();
   await upgrades.getByLabel("指定技能").selectOption("endure",{timeout:5000});
-  await upgrades.getByLabel("目標減幅").selectOption("95");
+  await upgrades.getByLabel("選擇 80%").click();
+  assert.equal(await upgrades.locator(".gm-price b").innerText(),"90");
+  await upgrades.getByLabel("提高 1%").click();
+  assert.equal(await upgrades.locator(".gm-price b").innerText(),"93");
+  await upgrades.getByLabel("降低 1%").click();
+  await upgrades.getByText("最大").click();
+  assert.equal(await upgrades.locator(".gm-price b").innerText(),"145");
+  assert.equal(await upgrades.locator(".gm-before").innerText(),"10 秒");
+  assert.equal(await upgrades.locator(".gm-after").innerText(),"0.5 秒");
+  assert.ok(await upgrades.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await upgrades.locator(".gm-icon img").count(),2);
   if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","upgrades"),animations:"disabled"});
-  await upgrades.getByText("消耗 145 枚強化").click();
-  await upgrades.getByText(/獨立延遲 −95%/).first().waitFor();
+  await upgrades.getByText("確認強化").click();
+  await upgrades.getByText("已達上限").waitFor({timeout:6000});
   assert.equal(await page.evaluate(()=>window.qaMedals()),0);
   await upgrades.getByText("返回").click();
   if(cloud){
@@ -340,6 +384,7 @@ try{
     await page.getByRole("button",{name:"入場設定",exact:true}).click();
     await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
     await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
+    assert.deepEqual(await page.evaluate(()=>window.qaCheckPerks(true)),["worldB",0.5,false,true,0.5,false]);
     assert.deepEqual(await page.evaluate(()=>window.qaWorldB()),[true,60,true,"endure",0.5,true]);
     await page.waitForFunction(()=>window.qaBoardCalls.length>=2);
     const calls=await page.evaluate(()=>window.qaBoardCalls);
@@ -349,7 +394,39 @@ try{
     assert.equal(calls[1][1].week_key,"2026-12-21");
     await page.locator(".infinite-tower button").filter({hasText:"返回主城"}).click();
     await pin("customGate").waitFor();
-  }
+
+    // Same hero, both purchases active, same weekly MVP and same source map.
+    await page.evaluate(()=>window.qaTalkNpc("worldGuide"));
+    await page.getByRole("button",{name:"入場設定",exact:true}).click();
+    await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
+    await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
+    assert.deepEqual(await page.evaluate(()=>window.qaCheckPerks(true)),[null,10,true,false,10,true]);
+    await page.evaluate(()=>window.qaReturn(true));
+    await page.waitForFunction(()=>window.qaBoardCalls.length>=4);
+    assert.deepEqual(await page.evaluate(()=>window.qaBoardCalls.slice(2).map(x=>x[0])),["survivor_week_board","survivor_week_score"]);
+    await page.locator(".infinite-tower button").filter({hasText:"返回主城"}).click();
+    await pin("customGate").waitFor();
+    console.log("WORLD_AND_B_ISOLATED");
+  }else await option("離開").click();
+  await visit("極限連戰");
+  await page.locator("#stg-go").click();
+  await page.locator("#npc-options .primary").click();
+  await page.waitForFunction(()=>window.qaInRaid());
+  assert.deepEqual(await page.evaluate(()=>window.qaCheckPerks(false)),["gauntlet",0.5,false,true,0.5,false]);
+  await page.evaluate(()=>window.qaReturn(false));
+  await page.locator("#btn-restart").click();
+  await pin("customGate").waitFor();
+  await page.evaluate(()=>window.qaTalkNpc("raidGuide"));
+  await stage.locator(".stg-card").filter({hasText:"黑炎王座"}).click();
+  assert.equal(await stage.locator(".stg-card").filter({hasText:"極限連戰"}).count(),0);
+  assert.equal(await bossCards.count(),7);
+  assert.match(await stage.locator("#stg-detail").innerText(),/黑炎龍/);
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","throne-stage"),animations:"disabled"});
+  await page.locator("#stg-go").click();
+  await page.locator("#npc-options .primary").click();
+  await page.waitForFunction(()=>window.qaThrone());
+  assert.deepEqual(await page.evaluate(()=>window.qaCheckPerks(false)),[null,10,true,false,10,true]);
+  console.log("THRONE_AND_CHAIN_ISOLATED");
   assert.ok(requests>=4);
   assert.equal(requestedVillageMap,false);
   assert.deepEqual(errors,[]);

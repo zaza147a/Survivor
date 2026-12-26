@@ -8,7 +8,7 @@ function fixture(){
   let wallet={raidMaterials:{980099:5,980200:245},zeny:1234};
   const env=vm.createContext({Pt:()=>wallet,Yo:w=>wallet=w,
     survivorRenewal:{a:{key:"A",cd:6000},b:{key:"B",cd:[0,3000]},c:{key:"C",cd:0}},
-    survivorBaseSkillRank:()=>1,survivorAttributeTable:{},renewalAttributeRate:()=>25,towerMaxRate:()=>200});
+    survivorBaseSkillRank:(_game,w)=>w.id==="b"?2:1,survivorAttributeTable:{},renewalAttributeRate:()=>25,towerMaxRate:()=>200});
   vm.runInContext(source("survivor-custom-gauntlet.js"),env);
   const script=source("survivor-renewal-skills.js");
   for(const key of ["survivorRenewalValue","survivorIndependentCooldown","survivorOutgoingRate"]){
@@ -46,19 +46,42 @@ test("僅兩種自創模式套用單招裝備後剩餘延遲及剋屬，不更�
   assert.deepEqual([...q.gauntletSkills(loadout)],["a","b"]);
   q.Yo(q.gauntletPurchase(q.Pt(),"hero",["a"],{autoElement:true}));
   q.Yo(q.gauntletPurchase(q.Pt(),"hero",["a"],{skill:"a",level:95}));
-  for(const mode of [{},{script:{survivorRaid:{bossOnly:true}}},{towerRun:{}},{towerRun:{world:true}},
-       {script:{survivorRaid:{custom:true}}},{towerRun:{world:true,worldB:true}}]){
-    const custom=!!(mode.script?.survivorRaid?.custom||mode.towerRun?.worldB);
+  const chain={script:{survivorRaid:{routeId:"gauntlet",custom:true},survivorExpedition:{customRaid:true}}};
+  const worldB={towerRun:{world:true,worldB:true}};
+  const ordinary=[{},{script:{survivorRaid:{sourceId:"thor_v03",bossOnly:true}}},{towerRun:{}},{towerRun:{world:true}},
+    {towerRun:{worldB:true}},{script:{survivorRaid:{custom:true},survivorExpedition:{customRaid:true}}},
+    {script:{survivorRaid:{custom:true,routeId:"gauntlet"}}}];
+  for(const mode of [...ordinary,chain,worldB]){
+    const custom=mode===chain||mode===worldB;
     const game={...mode,loadout,survivorConverterElement:"dark",
       stats:{ext:{renewalLoadout:{skillWeapons:{cooldowns:{A:-2000}}}}}};
     q.gauntletApply(game,"hero");
-    assert.equal(q.survivorIndependentCooldown(game,{id:"a"}),custom?.2:4);
+    assert.equal(q.survivorIndependentCooldown(game,{id:"a"}),custom?0.2:4);
+    assert.equal(q.survivorIndependentCooldown(game,{id:"b"}),3);
     assert.equal(q.survivorIndependentCooldown(game,{id:"c"}),0);
     assert.equal(q.survivorOutgoingRate(game,"Dark",{Element:"Dark",ElementLevel:4}),custom?200:25);
     assert.equal(game.survivorConverterElement,"dark");
+    if(custom){
+      const stale=game.survivorCustomPerks;
+      for(const next of ordinary){
+        const leftover={...next,stats:game.stats,survivorCustomPerks:stale};
+        assert.equal(q.survivorIndependentCooldown(leftover,{id:"a"}),4);
+        assert.equal(q.survivorOutgoingRate(leftover,"Dark",{Element:"Dark",ElementLevel:4}),25);
+        q.gauntletApply(leftover,"hero");
+        assert.equal(leftover.survivorCustomPerks,undefined);
+      }
+    }
     q.gauntletApply(game,"other");
     assert.equal(q.survivorIndependentCooldown(game,{id:"a"}),4);
   }
+});
+test("無盡塔自身的自動轉屬獨立於勳章強化",()=>{
+  const q=fixture(),game={towerRun:{autoElement:true},survivorCustomPerks:{mode:"worldB",skill:"a",level:95,autoElement:true}};
+  const rate=()=>q.survivorOutgoingRate(game,"Fire",{Element:"Fire",ElementLevel:2});
+  assert.equal(rate(),200);
+  assert.equal(q.survivorIndependentCooldown(game,{id:"a"}),6);
+  game.towerRun.autoElement=false;
+  assert.equal(rate(),25);
 });
 test("第 15 波才發一枚，離場、跳關、缺波與失敗皆不發",()=>{
   const q=fixture(),bosses=Array.from({length:15},(_,i)=>String(i+1));
