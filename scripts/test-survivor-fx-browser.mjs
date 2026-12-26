@@ -24,6 +24,8 @@ try{
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
    // Breath STRs exist on diagonals only. Aim both player variants southeast.
    const upper=readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8")
+     // Keep ticking after the first successful hit to observe scheduled follow-ups.
+     .replace('if(key==="GC_DARKCROW"&&done){','if(done&&["ABC_CHAIN_REACTION_SHOT","ABC_CHASING_SHOT"].includes(key))for(let i=0;i<7;i++)g.tick(1/30);if(key==="GC_DARKCROW"&&done){')
      .replaceAll("e.y=g.player.y;g.tick(1/30);",'e.y=g.player.y+(key==="RK_DRAGONBREATH"||key==="RK_DRAGONBREATH_WATER"||key==="RA_AIMEDBOLT"?26:0);g.tick(1/30);');
    const client=(src.slice(0,a)+"Promise.resolve()"+src.slice(b))
      // Force a successful deep sleep roll in this isolated fixture.
@@ -63,6 +65,8 @@ try{
  for(const [key,ids] of Object.entries({GC_ROLLINGCUTTER:[1],SHC_ETERNAL_SLASH:[2],GN_CARTCANNON:[1,2,5,6],
    RA_AIMEDBOLT:[2,5],GC_CROSSRIPPERSLASHER:[3],SC_TRIANGLESHOT:[1],WH_GALESTORM:[2],
    LG_CANNONSPEAR:[1,8],LG_BANISHINGPOINT:[1,4],RK_WINDCUTTER:[3],RA_ARROWSTORM:[0,1],
+   ABC_CHAIN_REACTION_SHOT:[2],ABC_CHASING_SHOT:[1],ABC_ABYSS_STRIKE:[2,6],ABC_ABYSS_SQUARE:[1],
+   IG_RADIANT_SPEAR:[1,4],SHC_DANCING_KNIFE:[3,4,11,12],
    WL_COMET:[1,6],WL_HELLINFERNO:[1,3],LG_OVERBRAND:[2],RK_DRAGONBREATH:[2],RK_DRAGONBREATH_WATER:[2]})){
    for(const index of ids)assert.ok(report.emitted[key]?.["str_"+key.toLowerCase()+"_"+index],key+" variant "+index);
  }
@@ -122,7 +126,13 @@ try{
  }
  for(const [skill,cues] of Object.entries(report.emitted))for(const id of Object.keys(cues)){
    const layer=report.bottoms[id];
-   if(layer)assert.ok(cues[layer]&&report.frames[layer]?.distinct>1,skill+" missing "+layer);
+   // Both crack textures hold the same pose and opacity at frames 0 and 59.
+   // The smoke above them moves. Verify the full hold and the animated overlay.
+   if(layer==="str_abc_abyss_strike_6"){
+     assert.ok(cues[layer]&&report.frames[layer]?.visible>=30&&report.frames[id]?.distinct>1);
+     assert.equal(report.frames[layer].distinct,1);
+     if(process.env.SURVIVOR_ALPHA==="1")assert.equal(report.alpha[layer].visible,60);
+   }else if(layer)assert.ok(cues[layer]&&report.frames[layer]?.distinct>1,skill+" missing "+layer);
  }
  for(const key of ["NPC_COMET","NPC_DRAGONBREATH","NPC_IGNITIONBREAK","NPC_FATALMENACE"])
    assert.ok(report.mobCasts[key+"_BOTTOM"]&&report.mobCasts[key+"_BOTTOM"]===report.bottoms[report.mobCasts[key]],key);
@@ -177,8 +187,11 @@ async function probe(checkAlpha){
    "str_sj_solarburst_0","str_ko_jyumonjikiri_0","str_rl_heat_barrel_0","str_rl_richs_coin_0",
    "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
  for(const id of Object.values(hitSegments))alphaIds.add(id);
+ for(const id of ["str_ab_judex_7","str_abc_abyss_strike_6","str_ig_radiant_spear_4"])alphaIds.add(id);
  for(const c of Object.values(castChecks))alphaIds.add(c.cast);
  for(const [key,count] of Object.entries({GC_ROLLINGCUTTER:10,SHC_ETERNAL_SLASH:5,LG_CANNONSPEAR:9,
+   ABC_CHAIN_REACTION_SHOT:1,ABC_CHASING_SHOT:1,ABC_ABYSS_STRIKE:1,ABC_ABYSS_SQUARE:1,
+   IG_RADIANT_SPEAR:2,SHC_DANCING_KNIFE:4,AB_JUDEX:1,
    LG_BANISHINGPOINT:4,RK_WINDCUTTER:2,WL_CHAINLIGHTNING:1,WL_COMET:2,WL_HELLINFERNO:2,
    LG_OVERBRAND:8,RK_DRAGONBREATH:4,RK_DRAGONBREATH_WATER:4,GN_CARTCANNON:2,
    RA_AIMEDBOLT:7,GC_CROSSRIPPERSLASHER:8,SC_TRIANGLESHOT:1,WH_GALESTORM:1})){
@@ -327,6 +340,8 @@ async function probe(checkAlpha){
      if(pending.seen.has(target))throw Error("duplicate target effect "+id);
      pending.seen.add(target);
    }
+   if((id==="str_abc_chain_reaction_shot_2"||id==="str_abc_chasing_shot_1")&&
+      scheduledDelay!==.09&&scheduledDelay!==.18)throw Error("secondary hit "+id+" "+scheduledDelay);
    if(id==="str_wl_comet_1"&&scheduledDelay!==.5)throw Error("comet explosion timing "+scheduledDelay);
    if(id==="str_wl_hellinferno_1"&&scheduledDelay!==.09)throw Error("inferno second hit "+scheduledDelay);
    const before=g.fx?.length;
@@ -398,7 +413,38 @@ async function probe(checkAlpha){
    if(!sample.fx.at(-1).update(17))throw Error("stack expired "+key);
    clearSample();
  }
+ for(const side of [-1,1]){
+   const id=survivorRadiantArt(sample,{x:0,y:-side});
+   if(id!=="str_ig_radiant_spear_"+(side>0?1:0))throw Error("spear side");
+ }
+ let orbit=true;
+ const began=sample.time;
+ survivorKnifeOrbit(sample,()=>orbit);
+ if(sample.fx.length!==4)throw Error("orbit layers");
+ for(const elapsed of [0,.3,.7,1.7,301]){
+   sample.time=began+elapsed;
+   for(const [i,a] of sample.fx.entries()){
+     const expired=a.update(16);
+     if(a.anchor!==origin||expired!==(i%2===0&&elapsed>=.7)||a.view.visible!==(i%2===0?elapsed<.7:elapsed>=.7))
+       throw Error("orbit phase "+elapsed+" "+i);
+   }
+ }
+ orbit=false;
+ if(!sample.fx.every(a=>a.update(0)))throw Error("stale orbit");
+ clearSample();
  const startCast=survivorStartCastArt;
+ const judex={id:survivorUpperData.AB_JUDEX.id,casting:{st:{progress:0},total:2,left:2}};
+ if(!startCast(sample,judex)||sample.fx.length!==4)throw Error("Judex phases");
+ for(const elapsed of [0,.5,.7,1,1.9]){
+   judex.casting.st.progress=elapsed/2;
+   judex.casting.left=2-elapsed;
+   for(const [i,a] of sample.fx.entries()){
+     if(a.update(0)||a.view.visible!==(i<2?elapsed<.7:elapsed>=.7))throw Error("Judex phase "+elapsed);
+   }
+ }
+ judex.casting=null;
+ if(!sample.fx.every(a=>a.update(0)))throw Error("Judex cancelled");
+ clearSample();
  survivorStartCastArt=function(g,w){
    const c=castChecks[survivorRenewal[w.id]?.key];
    if(!c)return startCast(g,w);

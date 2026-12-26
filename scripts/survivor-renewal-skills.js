@@ -1601,9 +1601,9 @@ function survivorPrepareArt(id){
       const url="assets/"+file, dir=url.slice(0,url.lastIndexOf("/")+1);
       const response=await fetch(url);
       if(!response.ok)throw Error("特效載入失敗 "+id);
-      const {fps,layers}=await response.json();
+      const {fps,maxKey,layers}=await response.json();
       re.strs.set(id,{
-        data:{fps,ready:false,layers:layers.map(l=>({keys:l.keys,frames:l.tex.length,tex:[]}))},
+        data:{fps,maxKey,ready:false,layers:layers.map(l=>({keys:l.keys,frames:l.tex.length,tex:[]}))},
         urls:layers.map(l=>l.tex.map(name=>dir+name)),loading:null
       });
     };

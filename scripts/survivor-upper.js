@@ -842,6 +842,13 @@ function survivorUpperImpact(g,target,id,ground){
 }
 // Direction and counter variants are authored STRs from the same skill row.
 const survivorVariantPatterns={
+ ABC_CHAIN_REACTION_SHOT:/_(hitsub)\.str$/,
+ ABC_CHASING_SHOT:/_(hitsub)\.str$/,
+ ABC_ABYSS_STRIKE:/_(ground)\.str$/,
+ ABC_ABYSS_SQUARE:/_(hit)\.str$/,
+ IG_RADIANT_SPEAR:/_(rightdown|leftdown)\.str$/,
+ AB_JUDEX:/_(cast_loop)\.str$/,
+ SHC_DANCING_KNIFE:/_skill_(begin|loop|bottom_begin|bottom_loop)\.str$/,
  RK_WINDCUTTER:/_bottom_(01|05)clock\.str$/,
  LG_BANISHINGPOINT:/_banishingpoint_(01|05|07|11)\.str$/,
  WL_COMET:/_(cast_magicrune|sub_explosion)\.str$/,
@@ -871,6 +878,12 @@ function survivorVariantArt(key){
   survivorVariants.set(effects,byName);
  }
  return survivorVariants.get(effects);
+}
+function survivorRadiantArt(g,target){
+ const p=g.player,a=g.world3d?.project?.(p.x,p.y),b=g.world3d?.project?.(target.x,target.y);
+ const dx=b?.x-a?.x||target.x-p.x;
+ const art=survivorVariantArt("IG_RADIANT_SPEAR");
+ return dx<0?art?.leftdown:art?.rightdown;
 }
 function survivorClockArt(g,key,from,to){
  if(!from||!to)return;
@@ -965,7 +978,10 @@ function survivorStartCastArt(g,w){
  const aimed=skill?.key==="RA_AIMEDBOLT"&&survivorVariantArt(skill.key);
  const art=aimed?.target_loop??survivorCastArt(skill);
  if(!art)return false;
- const layer=(id,lock=false)=>{
+ const loop=skill.key==="AB_JUDEX"&&survivorVariantArt(skill.key)?.cast_loop;
+ const opening=loop&&re.strs?.get(art)?.data,repeat=loop&&re.strs?.get(loop)?.data;
+ let split=opening?.ready&&repeat?.ready&&cast.total>opening.maxKey/opening.fps?opening.maxKey/opening.fps:0;
+ const layer=(id,lock=false,tail=false)=>{
   if(!id||!g.fxRoom(true)||!re.strs?.get(id)?.data.ready)return;
   const fx=xt(id,g.player.x,g.player.y,1);
   if(!fx)return;
@@ -982,7 +998,11 @@ function survivorStartCastArt(g,w){
     fx.anchor=e??g.player;
     fx.view.alpha=e&&!e.dead&&!e.removed?1:0;
    }
-   const index=lock?Math.floor(cast.st.progress*cast.total*fx.data.fps)%frames.length:
+   const elapsed=cast.st.progress*cast.total;
+   if(split)fx.view.visible=tail?elapsed>=split:elapsed<split;
+   const index=tail?Math.floor(Math.max(0,elapsed-split)*fx.data.fps)%frames.length:
+    split?Math.min(frames.length-1,Math.floor(elapsed/split*frames.length)):
+    lock?Math.floor(elapsed*fx.data.fps)%frames.length:
     Math.min(frames.length-1,Math.floor(cast.st.progress*frames.length));
    fx.t=(frames[index]+.001)*1000/fx.data.fps;
    return pose(0);
@@ -994,6 +1014,11 @@ function survivorStartCastArt(g,w){
  const main=layer(art,!!aimed);
  if(!main)return false;
  survivorPlaceBottom(main,layer(aimed?.cast_bottom??survivorBottomArt(art)));
+ if(split){
+  const next=layer(loop,false,true);
+  if(next)survivorPlaceBottom(next,layer(survivorBottomArt(loop),false,true));
+  else split=0;
+ }
  if(skill.key==="WL_HELLINFERNO")main.upright=false;
  if(skill.key==="WL_COMET")layer(survivorVariantArt(skill.key)?.cast_magicrune);
  if(skill.key==="WL_CHAINLIGHTNING")layer(survivorVariantArt(skill.key)?.lockon,true);
@@ -2336,6 +2361,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(index>0&&(chain||k==="ABC_CHASING_SHOT")&&g.fxLayer&&g.fxRoom?.(true)&&
+      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+    const sub=survivorVariantArt(k)?.hitsub;
+    if(sub&&re.strs.get(sub)?.data.ready)survivorUpperImpact(g,e,sub);
+   }
    if(k==="WL_HELLINFERNO"&&index===1&&g.fxLayer&&g.fxRoom?.(true)&&
       (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
     const sub=survivorVariantArt(k)?.sub;
@@ -2688,12 +2718,44 @@ function frontierAfterCast(g,k,e){
    break;
  }
 }
+// The orbit belongs to the buff, not the 300 ms damage pulse.
+function survivorKnifeOrbit(g,active){
+ if(!g.fxLayer||!g.fxRoom?.(true))return;
+ const art=survivorVariantArt("SHC_DANCING_KNIFE");
+ const start=g.time,player=g.player;
+ const intro=re.strs?.get(art?.begin)?.data;
+ if(!intro?.ready)return;
+ const split=intro.maxKey/intro.fps;
+ if(!(split>0))return;
+ function phase(id,loop){
+  if(!g.fxRoom(true)||!re.strs.get(id)?.data.ready)return;
+  const fx=xt(id,player.x,player.y,1);
+  if(!fx)return;
+  const pose=fx.update.bind(fx);
+  fx.anchor=player;
+  fx.update=()=>{
+   if(!active())return true;
+   const elapsed=Math.max(0,g.time-start);
+   fx.view.visible=(elapsed>=split)===loop;
+   if(!fx.view.visible)return !loop;
+   fx.t=1000*(loop?(elapsed-split)%(fx.end/fx.data.fps):elapsed);
+   return pose(0);
+  };
+  fx.update();
+  g.addFx(fx);
+  return fx;
+ }
+ const head=phase(art.begin,false),tail=phase(art.loop,true);
+ if(head)survivorPlaceBottom(head,phase(art.bottom_begin,false));
+ if(tail)survivorPlaceBottom(tail,phase(art.bottom_loop,true));
+}
 function upperStartDancingKnife(g,w,s,r){
  const dagger=()=>g.stats.ext?.renewalLoadout?.weaponType==="Dagger";
  if(!dagger()||g.player.dead||upperActive(g,s.key))return false;
  // The buff owns its pulse chain. A replaced or cancelled entry cannot tick again.
  survivorSetRenewalBuff(g,s.id,Infinity,()=>{});
  const entry=g.survivorRenewalBuffs.get(s.id);
+ survivorKnifeOrbit(g,()=>!g.player.dead&&dagger()&&g.survivorRenewalBuffs.get(s.id)===entry);
  const pulse=()=>{
   if(g.survivorRenewalBuffs.get(s.id)!==entry)return;
   if(!dagger()||g.player.dead){
@@ -2990,10 +3052,15 @@ function survivorUpperResolve(g,w,s,aim){
  const direction=directed&&g.fxLayer&&survivorClockArt(g,k,g.player,aim?.e);
  const spear=(k==="LG_CANNONSPEAR"||k==="LG_BANISHINGPOINT")&&direction;
  const ground=k==="RK_WINDCUTTER"?direction||undefined:k==="LG_CANNONSPEAR"?survivorVariantArt(k)?.bottom:undefined;
- const fx=spear||(k==="RA_AIMEDBOLT"&&survivorVariantArt(k)?.end)||survivorUpperArt(s,g,r);
+ const radiant=k==="IG_RADIANT_SPEAR"&&g.fxLayer&&survivorRadiantArt(g,focus);
+ const fx=spear||radiant||(k==="RA_AIMEDBOLT"&&survivorVariantArt(k)?.end)||survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
  else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,spear?g.player:focus,fx,ground);
  if(g.fxLayer&&g.fxRoom?.(true)){
+  if(k==="ABC_ABYSS_STRIKE"){
+   const groundArt=survivorVariantArt(k)?.ground;
+   if(groundArt&&re.strs.get(groundArt)?.data.ready)survivorUpperImpact(g,focus,groundArt);
+  }
   if(k==="SC_TRIANGLESHOT")survivorTriangleArrow(g,focus,survivorVariantArt(k)?.arrow);
   if(k==="WH_GALESTORM"){
    const arrow=survivorVariantArt(k)?.arrow;
