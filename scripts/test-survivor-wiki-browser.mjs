@@ -16,6 +16,15 @@ try{
     await p.locator('.release-meta').filter({hasText:date}).waitFor();
     assert.ok((await p.locator('article h3').allTextContents()).includes(section));
   }
+  for(const [key,small,large]of [["raptorial",5,10],["wolf",10,5]]){
+    await p.goto(url+'#skills/ro_kr_'+key+'_instinct');
+    const level=p.locator('#skillLv'),effect=p.locator('#effect');
+    await level.selectOption("10");
+    assert.ok((await effect.innerText()).includes("小型敵人的物理傷害 +"+small+"%，中型 +8%，大型 +"+large+"%"));
+    await level.selectOption("1");
+    assert.ok((await effect.innerText()).includes("小型敵人的物理傷害 +1%，中型 +1%，大型 +1%"));
+    assert.ok(await effect.evaluate(node=>node.scrollWidth<=node.clientWidth+2));
+  }
   await p.goto(url+'#cards');
   const rows=p.locator('#results a');
   const facet=name=>p.locator('#facets').getByRole('button',{name,exact:true}).click();

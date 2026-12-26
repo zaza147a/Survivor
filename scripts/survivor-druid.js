@@ -157,10 +157,19 @@ function drSetup(rows){
   if(s.crit)s.critical=true;
  }
 }
+// Only the equipped form contributes. Combat and the per-rank tooltips share the size curve.
+function drInstinctBonuses(wolf,raptor){
+ const rank=wolf||raptor,half=Math.ceil(rank/2);
+ return {small:wolf?rank:half,medium:Math.min(8,2*half-1),large:raptor?rank:half};
+}
 function drDescription(s,r){
  const n=s.druid;
  const tag=drNames[s.form]+" · ";
  if(drHold[n])return tag+drHold[n];
+ if(n===6554||n===6560){
+  const {small,medium,large}=drInstinctBonuses(n===6554?r:0,n===6560?r:0);
+  return tag+"被動 · 對小型敵人的物理傷害 +"+small+"%，中型 +"+medium+"%，大型 +"+large+"%。";
+ }
  if(s.base){
   const val=([base,step])=>base+step*r;
   const motion=n===6534?"。後退 "+(r<=5?3:5)+" 格":n===6557?"。命中擊退 "+(r>=8?4:r>=5?3:2)+" 格":
@@ -168,7 +177,9 @@ function drDescription(s,r){
    n===6561?"。原地每秒冰霧 "+(400+r*50)+"%，共 7 次，範圍 "+(r<5?"7×7":"9×9")+"。自身位於冰霧內時，冰圖騰、冰雲、冰柱與冰霜飛濺的技能傷害 +15%":"";
   const stacks=s.growth?"。成長 +"+s.growth+" 層，維持 10 秒"+(n===6604?"。不觸發綻放，回復 "+r+"% 最大 HP，10 秒內受到物理傷害 −"+3*r+"%、地屬性魔法傷害 +15%":"。已有 12 層時觸發綻放並清空"):
     (s.charge||n===6599)?"。充電 +"+(n===6599?r+1:s.charge)+" 層，維持 10 秒，已有 6 層時消耗全部並過充電":"";
-  const boosted=s.boost?"，"+(n<6561?"狂怒":n>=6578&&n<=6582?"狂亂":"過充電")+"時 "+val(s.boost)+"%"+(s.magic?" × "+(s.hits+(n===6567?0:1))+" 段":""):"";
+  const boostName=s.magic?"過充電":s.form==="raptor"?"鷹之狂怒":n>=6578?"狂亂至少 1 層":"狼之狂怒";
+  const boosted=s.boost?"，"+boostName+"時每段 "+val(s.boost)+"%"+(s.magic?" × "+(s.hits+(n===6567?0:1))+" 段":""):
+   n===6542||n===6543?"，風之真理時增至 "+(s.hits+2)+" 段":"";
   const stat=s.magic?(n>=6592?"SPL":"INT"):s.ranged?"CON":"POW";
   const scale=n>=6578||s.magic?"。"+(s.magic&&![6596,6601,6604,6605].includes(n)?"對應真理下":"")+"加 "+stat+" × "+(n===6581?10:n===6540?3:5)+" 後按 Base Lv ÷ 100 換算":"";
   const area=n===6590?2*s.area[r-1]+1:0;
@@ -176,19 +187,19 @@ function drDescription(s,r){
   return tag+(s.magic?s.element==="Water"?"水屬性魔法":s.element==="Wind"?"風屬性魔法":s.element==="Earth"?"地屬性魔法":"無屬性魔法":s.ranged?"遠距離物理":"近距離物理")+" · 每段 "+val(s.base)+"% × "+s.hits+" 段"+boosted+scale+extra+motion+stacks+(s.note?"。"+s.note:"")+"。";
  }
  return tag+({
-  6524:"局外選擇狼形，最大 HP +10%",6525:"近距離物理傷害 +"+2*r+"%，強化狼形攻擊",
+  6524:"局外選擇狼形，最大 HP +10%",6525:"近距離物理傷害 +"+2*r+"%。無情利爪、殘暴撕咬、飢餓、凶狠斬擊、雙重斬擊、爪波、迴旋碎斬改用各技能所列的狼之狂怒倍率",
   6529:"STR、LUK +"+2*r+"，HIT +"+10*r,6530:"攻擊後延遲 −"+r+"%",
-  6531:"局外選擇鷹形，移動速度 +25%",6532:"遠距離物理傷害 +"+2*r+"%，強化鷹形攻擊",
+  6531:"局外選擇鷹形，移動速度 +25%",6532:"遠距離物理傷害 +"+2*r+"%。羽毛射擊、彈指旋風、低空飛行、銳羽疾風、銳羽冰雹、颱風之翼、漫天飛羽改用各技能所列的鷹之狂怒倍率",
   6536:"AGI、DEX +"+2*r+"，FLEE +"+10*r,6537:"HIT +"+5*r,
-  6538:"局外選擇冰之真理，水屬性魔法傷害 +10%",6541:"局外選擇風之真理，風屬性魔法傷害 +10%",6544:"局外選擇地之真理，地屬性魔法傷害 +10%",
+  6538:"局外選擇冰之真理，水屬性魔法傷害 +10%",6541:"局外選擇風之真理，風屬性魔法傷害 +10%。切割之風由 2 段增至 4 段，風爆彈由 4 段增至 6 段",6544:"局外選擇地之真理，地屬性魔法傷害 +10%",
   6547:"DEF +"+10*r+"，INT、VIT、MDEF +"+r,6548:"MATK +"+(20+5*r),
   6553:"減傷 "+(20+5*r)+"%，持續 "+s.duration?.[r-1]/1000+" 秒",
-  6554:"依體型增加物理傷害",6559:"減傷 "+[0,10,14,18,24,30][r]+"%，移速 +50%，持續 "+s.duration?.[r-1]/1000+" 秒",
-  6560:"依體型增加物理傷害",6571:"最大 HP +"+2*r+"%。成長滿 12 層後再施放可觸發的地系攻擊，自動綻放 11×11 格，每段 "+(4000+2000*r)+"% × 3，回復 "+3*r+"% 最大 HP",
+  6559:"減傷 "+[0,10,14,18,24,30][r]+"%，移速 +50%，持續 "+s.duration?.[r-1]/1000+" 秒",
+  6571:"最大 HP +"+2*r+"%。成長滿 12 層後再施放可觸發的地系攻擊，自動綻放 11×11 格，每段 "+(4000+2000*r)+"% × 3，回復 "+3*r+"% 最大 HP",
   6573:"HP 低於 70% 時化為世界樹 2 秒，減傷 "+Math.min(99,50+10*r)+"%，回復最大 HP 的 "+r*5+"%",
   6575:"P.ATK、CRI +"+2*r,6576:"狼形攻擊技能有 "+(10+10*r)+"% 機率累積狂亂，最多 3 層",
-  6577:"維持狂亂 3 層",6583:"遠距離物理傷害 +"+6*r+"%，CRI +"+3*r,
-  6585:"強化飛羽射擊、羽翎長矛與風暴振翅，可暴擊",6606:"S.MATK +"+4*r,
+  6577:"維持狂亂 3 層。原始之爪、野性之爪、狼王之爪、狂野突襲及狂亂獠牙可暴擊，狂亂獠牙增至 7 段",6583:"遠距離物理傷害 +"+6*r+"%，CRI +"+3*r,
+  6585:"飛羽射擊、羽翎長矛與風暴振翅的傷害 +30%，且可暴擊。羽翎長矛範圍由 3×7 擴大為 5×7，風暴振翅由 1 段增至 3 段",6606:"S.MATK +"+4*r,
   6607:"水、風、地屬性魔法傷害 +"+30*r+"%，受到這三種屬性的傷害 +30%"
  })[n]+"。";
 }
@@ -217,9 +228,8 @@ function drDerived(stats,d,load,dr){
  rates.rangedDamage=(rates.rangedDamage??0)+2*val(6532)+6*val(6583)+gale;
  const aff=load.affinityRates={...load.affinityRates};
  if(dr[6554]||dr[6560]){
-   const rank=dr[6554]||dr[6560],small=dr[6554]?rank:Math.ceil(rank/2),large=dr[6560]?rank:Math.ceil(rank/2);
    const size=aff.damageSize={...aff.damageSize};
-   for(const [name,bonus]of [["small",small],["medium",Math.min(8,rank-(rank%2===0?1:0))],["large",large]])size[name]=(size[name]??0)+bonus;
+   for(const [name,bonus]of Object.entries(drInstinctBonuses(dr[6554],dr[6560])))size[name]=(size[name]??0)+bonus;
  }
  if(gale||dr[6607]||dr[6538]||dr[6541]||dr[6544]){
   const magic=aff.magicAttackElement={...aff.magicAttackElement};

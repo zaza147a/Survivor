@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');
 
  if(file.endsWith('soul_linker-JI7_ZzFw.js'))return res.end(fs.readFileSync(file,'utf8')+'\nwindow.drPd=Pd;');
- if(file.endsWith('main-B5fPZH1M.js'))return res.end(fs.readFileSync(file,'utf8')+'\n;window.qa={ig,gauntletCooldownPreview,upperProfile,survivorUsesSupportChannel,survivorIndependentCooldown,survivorUpperCast,survivorRenewal,xt,drEffect,drProfile,drIceSkillBonus,drStacks,observeMagic:fn=>{const orig=survivorTaiwanMagicDamage;survivorTaiwanMagicDamage=(g,e,hit,rate)=>{fn(hit,rate);return orig(g,e,hit,rate)};return ()=>{survivorTaiwanMagicDamage=orig}},survivorPreloadCombatEffects,survivorRenderSkillTree,Ao,Pd:window.drPd,drPanel,survivorWeaponRecords,re,Ta,Es:()=>Es,Cn,Oc,Is,yg,drRows,survivorPreviewCharacter,survivorConfiguredAttackRanks,Iw,svCorePlaceTargets,svCoreTrainingId,svCoreTrainingScript,activate:r=>{svCoreTraining=r},eW,Ae,survivorJobCanEquip};');
+ if(file.endsWith('main-B5fPZH1M.js'))return res.end(fs.readFileSync(file,'utf8')+'\n;window.qa={ig,gauntletCooldownPreview,upperProfile,survivorUsesSupportChannel,survivorIndependentCooldown,survivorUpperCast,survivorRenewal,xt,drEffect,drProfile,capsulePierce,drIceSkillBonus,drStacks,observeMagic:fn=>{const orig=survivorTaiwanMagicDamage;survivorTaiwanMagicDamage=(g,e,hit,rate)=>{fn(hit,rate);return orig(g,e,hit,rate)};return ()=>{survivorTaiwanMagicDamage=orig}},survivorPreloadCombatEffects,survivorRenderSkillTree,Ao,Pd:window.drPd,drPanel,survivorWeaponRecords,re,Ta,Es:()=>Es,Cn,Oc,Is,yg,drRows,survivorPreviewCharacter,survivorConfiguredAttackRanks,Iw,svCorePlaceTargets,svCoreTrainingId,svCoreTrainingScript,activate:r=>{svCoreTraining=r},eW,Ae,survivorJobCanEquip};');
  fs.createReadStream(file).pipe(res);
 });
 const start=async()=>{
@@ -109,13 +109,20 @@ const equippedChecks=await p.evaluate(async()=>{
   const w=g.weapons.find(w=>w.id===skill.id),hits=new Set(),remove=q.observeMagic(hit=>hits.add(hit.src));
   const ctx=()=>g.stats.ext.renewalLoadout;
   const boost=()=>ctx().skillWeapons?.skills?.[({520055:'AT_ALPHA_CLAW',520072:'AT_FRENZY_FANG',510205:'AT_PINION_SHOT'})[item]]??0;
-  const before=boost();
+  const bonuses=()=>[ctx().capsuleCri,ctx().traits.crate,ctx().damageRates.meleeDamage,ctx().damageRates.rangedDamage,ctx().damageRates.criticalDamage,q.capsulePierce(ctx(),false,g.stats.ext),boost()].map(x=>x??0);
+  const startStats=bonuses(),before=boost();
   check(w&&q.survivorUpperCast(g,w,q.survivorRenewal[skill.id],{e,kind:"enemy"}),"cast");
   remove();
   if(timer){
    check(g.capsuleUntil?.[timer]===g.time+seconds,"timer "+JSON.stringify(g.capsuleUntil));
    check(boost()===before+(item===520055?15:30),"bonus "+[before,boost()]);
+   const expected={520072:[10,7,25,0,30,0,30],510205:[24,5,0,12,0,15,30]}[item];
+   if(expected){
+    const delta=bonuses().map((x,i)=>x-startStats[i]);
+    check(delta.every((x,i)=>x===expected[i]),"active bonuses "+item+" "+delta);
+   }
    g.time+=seconds;g.recomputeStats();check(boost()===before,"expiration");
+   if(expected)check(bonuses().every((x,i)=>x===startStats[i]),"expired bonuses "+item+" "+bonuses());
   }else{
    check(ctx().skillWeapons.cooldowns.AT_GLACIER_MONOLITH===-1000,"cooldown");
    check(hits.has("ro_at_glacier_stomp")&&hits.has("ro_at_glacier_nova"),"linked hits "+[...hits]);

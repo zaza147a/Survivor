@@ -470,15 +470,14 @@ const manifest=json('manifest.json');
  const rings=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='ring');
  assert.equal(rings.length,18);
  for(const t of [...items,...rings]){
-  const entry=manifest.items[t.id],source=catalog[t.sharedArt??t.id];
+  const entry=manifest.items[t.id],source=catalog[t.id];
   assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
   assert.equal(wiki.gear[t.id].image,'assets/'+entry.art);
-  const fullIcon=t.series==='sky'?![550187,590116].includes(t.id):[550235,550228].includes(t.id);
+  const fullIcon=t.series==='sky'?t.id!==550187:[550235,550228,520060].includes(t.id);
   for(const [path,kind,w,h] of [[entry.icon,'item',fullIcon?75:24,fullIcon?100:24],[entry.art,'collection',75,100]]){
    const png=readFileSync(new URL(path,prefix));
    assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
-   if(t.sharedArt)assert.deepEqual(png,readFileSync(new URL(manifest.items[t.sharedArt][kind==='item'?'icon':'art'],prefix)),t.name);
-   else assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
+   assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
    if(t.slot==='頭上')assert.equal(source[kind],catalog[t.series==='sky'?401058:401339][kind]);
   }
  }

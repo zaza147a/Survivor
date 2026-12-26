@@ -348,6 +348,7 @@ function survivorSkillCanCrit(id){
 function survivorCriticalText(id,rank){
  const s=survivorRenewal[id],key=s?.key;
  if(!s)return "";
+ if(s.druid===6554||s.druid===6560)return "是否暴擊由該次攻擊判定";
  if(survivorPrerequisiteOnly[id]||s.kind==="highUtility")return "不判定暴擊";
  if(key==="RK_RUNEMASTERY")return "風暴衝擊倍率為（10 + STR ÷ 5.7 向下取整）× Base 等級%，可暴擊，額外暴傷加成減半";
  if(key==="RA_FEARBREEZE")return "連射沿用普攻傷害，普攻可暴擊，追加箭不另判定";
@@ -360,7 +361,7 @@ function survivorCriticalText(id,rank){
  if(s.kind==="hindsight"||key==="SC_AUTOSHADOWSPELL")return "依觸發的技能判定暴擊";
  if(/^(SKE|SJ|SG|TK)_/.test(key)&&survivorAttackCard(id)&&!survivorSkillCanCrit(id))return "一般不可暴擊，融合期間必定暴擊";
  if(!survivorSkillCanCrit(id))return survivorAttackCard(id)||s.ratio?"不可暴擊":"不單獨判定暴擊";
- const condition={SHC_IMPACT_CRATER:"僅裝備拳刃時",WH_GALESTORM:"僅憤怒暴風期間",
+ const condition=s.druid?(s.form==="wolf"?"僅狂亂達 3 層時":"僅蒼穹霸主生效時"):{SHC_IMPACT_CRATER:"僅裝備拳刃時",WH_GALESTORM:"僅憤怒暴風期間",
    SKE_NOON_BLAST:"僅正午或天氣地神期間",SKE_SUNSET_BLAST:"僅日落或天氣地神期間"}[key];
  const terms=[(condition??"")+"可暴擊"];
  if(key==="LG_CANNONSPEAR")terms.push("末日審判期間暴擊率減半");
@@ -373,7 +374,7 @@ function survivorCriticalText(id,rank){
 function survivorRenewalDescription(id,rank=1){
  const details=survivorSkillDetails(id,rank);
  const crit=survivorCriticalText(id,rank);
- const text=crit?details+" · "+crit:details;
+ const text=crit?(survivorRenewal[id]?.druid&&details.endsWith("。")?details+crit+"。":details+" · "+crit):details;
  return survivorPersistentBuff(id)?"進場後整場有效 · "+text.replace(/(?: · |，)?(?:持續|獨立冷卻|冷卻|共通延遲|固定詠唱) *[0-9.]+ *秒(?:（倖存者適配）)?/g,"").replace(/10 *秒內|短時間內|暫時/g,"").replace(/^，/,""):text;
 }
 function survivorSkillDetails(id, rank = 1) {

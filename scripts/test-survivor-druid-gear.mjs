@@ -51,6 +51,45 @@ test('Alitea gear, solo eligibility and rank gates',()=>{
  assert.equal(glow.flat.aspdRate,10);
  assert.equal(gear(520060,401340,12,'A',{...ranks,ro_at_savage_lunge:9}).affinity.damageRace,undefined);
 });
+test('Bloody Slasher and Kopis refinement, grades and activation gates',()=>{
+ const get=(itemId,refine,equipmentGrade)=>capsuleGearEffects({},[{slot:'weapon',inst:{itemId,refine,equipmentGrade,cards:[]}}],{});
+ for(const [id,from,subtype,atk,weight]of [[520072,620038,'1hAxe',300,2800],[510205,510140,'Dagger',260,2000]]){
+  const gear=items.find(t=>t.id===id);
+  assert.deepEqual([gear.fromId,gear.subtype,gear.atk,gear.weight,gear.level,gear.sockets],[from,subtype,atk,weight,265,2]);
+  const character={cards:{},inventory:[{itemId:from,refine:9,uid:'test',cards:[]}]};
+  assert.throws(()=>capsuleUpgrade(character,'test',new Set(),id));
+  character.inventory[0].refine=10;
+  assert.equal(capsuleUpgrade(character,'test',new Set(),id).inventory[0].itemId,id);
+ }
+ for(const [gradeIndex,grade]of ['', 'D','C','B','A'].entries())for(let r=0;r<=15;r++){
+  const d=gradeIndex>=1,c=gradeIndex>=2,b=gradeIndex>=3,a=gradeIndex===4,active=a&&r>=12;
+  const axe=get(520072,r,grade),third=Math.floor(r/3);
+  const claws=(r>=7?15:0)+(r>=9?20:0)+(r>=12?25:0)+(b?10:0);
+  assert.equal(axe.flat.critical,5+third*2+(r>=7?7:0)+(d?7:0));
+  assert.equal(axe.extra.atk??0,third*25);
+  assert.equal(axe.extra.skills.AT_ALPHA_CLAW,15+third*5+(r>=12?25:0)+(c?15:0));
+  assert.equal(axe.extra.skills.AT_PRIMAL_CLAW??0,claws);
+  assert.equal(axe.extra.skills.AT_FERAL_CLAW??0,claws);
+  assert.equal(axe.rates.meleeDamage??0,r>=9?10:0);
+  assert.equal(axe.extra.delay??0,d?10:0);
+  assert.equal(axe.extra.hpRate??0,(c?5:0)+(active?10:0));
+  assert.equal(axe.special.patk??0,a?10:0);
+  assert.equal(axe.affinity.damageElement?.all??0,a?10:0);
+  assert.equal(axe.extra.procs?.bio?.id,active?520072:undefined);
+  const knife=get(510205,r,grade),half=Math.floor(r/2);
+  assert.equal(knife.flat.critical,5+(r>=9?10:0)+(d?5:0));
+  assert.equal(knife.extra.atk??0,half*20);
+  assert.equal(knife.rates.atkRate??0,half);
+  assert.equal(knife.rates.criticalDamage??0,(r>=7?15:0)+(d?15:0));
+  assert.equal(knife.extra.skills.AT_PINION_SHOT,15+(r>=9?15:0)+(r>=12?15:0));
+  assert.equal(knife.extra.skills.AT_QUILL_SPEAR??0,half*4+(r>=7?15:0)+(r>=12?15:0)+(c?15:0));
+  assert.equal(knife.special.crate??0,b?5:0);
+  assert.equal(knife.extra.delay??0,b?10:0);
+  assert.equal(knife.special.patk??0,a?15:0);
+  assert.equal(knife.extra.cast??0,active?15:0);
+  assert.equal(knife.extra.procs?.dimension?.id,active?510205:undefined);
+ }
+});
 test('Only a third card from a narrowing conversion goes back into the book',()=>{
  const c={cards:{4001:1},inventory:[{uid:'a',itemId:620038,cards:[4001,4002,4001],refine:10,safe:true}]};
  for(const id of [520055,520072,620058]){

@@ -5364,13 +5364,6 @@ for (const [id, node] of Object.entries(Js)) {
     asset_catalog["items"]["2153"] = dict(name="帝國黃金盾", slots=1, icon="capsule/2153.png", art="capsule/2153_art.png")
     for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
-        # Keep the public prize paths stable while using our existing family art.
-        if "sharedArt" in prize and key not in capsule_art:
-            src = str(prize["sharedArt"])
-            capsule_art[key] = {"sharedArt": src, **{s: capsule_art[src][s] for s in ("m","f") if s in capsule_art[src]}}
-            for ending in (".png", "_art.png"):
-                folder = client / "assets/capsule"
-                shutil.copyfile(folder / (src + ending), folder / (key + ending))
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})
         entry.update(name=prize["name"], slots=prize["sockets"], icon=f"capsule/{key}.png",
@@ -5434,9 +5427,7 @@ for (const [id, node] of Object.entries(Js)) {
         if item_id==2347:
             description.append("搭配封印甦醒水晶龍卡片，受到物理攻擊時有 1% 機率自詠水球術 Lv.3。")
         if str(item_id) in capsule_info:
-            if "sharedArt" in capsule_art[str(item_id)]:
-                description.append("專屬圖片待補，目前使用共用圖示。")
-            elif "item" not in capsule_art[str(item_id)]:
+            if "item" not in capsule_art[str(item_id)]:
                 description.append("台服原圖待補，目前使用暫代圖示。")
             gear = next((t for t in frontier if t["id"] == item_id), None)
             note = capsule_info[str(item_id)][0]

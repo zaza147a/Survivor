@@ -4,24 +4,24 @@
 
 ## 14 件 Alitea 專裝
 
-每個 ID 連到 D 站的道具頁，可核對專屬圖片。目前 4 頂冠冕與 10 把武器沿用本機同系列或同部位圖。最後一欄是借用圖示的道具 ID，不影響能力。
+每個 ID 連到 D 站的道具頁，可核對專屬圖片。玩家提供 14 張 75×100 裝備圖。4 頂冠冕與同系列原圖的像素完全相同，沿用對應圖示與穿戴外觀。10 把武器的背包圖示和介紹圖均使用各自的原圖。
 
-| D 站 | 裝備 | 部位 | 等級 | 洞數 | 取得或改造來源 | 附魔欄數 | 共用圖 |
+| D 站 | 裝備 | 部位 | 等級 | 洞數 | 取得或改造來源 | 附魔欄數 | 介紹圖 |
 |---|---|---|---:|---:|---|---:|---:|
-| [510189](https://www.divine-pride.net/database/item/510189) | 堅韌自然短劍 | 短劍 | 220 | 2 | 哥布靈王堅韌短劍池 | 2 | 510075 |
-| [510191](https://www.divine-pride.net/database/item/510191) | 黯淡冰晶自然短劍 | 短劍 | 230 | 1 | 黯淡冰晶池 | 3 | 510075 |
-| [620057](https://www.divine-pride.net/database/item/620057) | 黯淡冰晶自然雙手斧 | 雙手斧 | 230 | 1 | 黯淡冰晶池 | 3 | 620019 |
-| [400999](https://www.divine-pride.net/database/item/400999) | 時間次元符文冠冕(Alitea) | 頭上 | 250 | 1 | MVP 轉蛋 | 3 | 400546 |
-| [510193](https://www.divine-pride.net/database/item/510193) | 次元自然短劍 | 短劍 | 250 | 2 | 次元武器池 | 2 | 510139 |
-| [620059](https://www.divine-pride.net/database/item/620059) | 次元自然雙手斧 | 雙手斧 | 250 | 2 | 次元武器池 | 2 | 620037 |
-| [401175](https://www.divine-pride.net/database/item/401175) | 天空符文冠冕(Alitea) | 頭上 | 240 | 1 | MVP 轉蛋 | 1 | 401060 |
-| [590116](https://www.divine-pride.net/database/item/590116) | 天空冰河權杖 | 鈍器 | 240 | 2 | MVP 轉蛋 | 0 | 590124 |
-| [401340](https://www.divine-pride.net/database/item/401340) | 光輝符文頭冠(Alitea) | 頭上 | 240 | 1 | MVP 轉蛋 | 1 | 401447 |
-| [520060](https://www.divine-pride.net/database/item/520060) | 光輝之斧 | 單手斧 | 240 | 2 | MVP 轉蛋 | 0 | 520021 |
-| [401195](https://www.divine-pride.net/database/item/401195) | 邊界符文冠冕(Alitea) | 頭上 | 265 | 1 | MVP 轉蛋 | 3 | 400975 |
-| [520055](https://www.divine-pride.net/database/item/520055) | 邊界利爪斧 | 單手斧 | 265 | 2 | 被侵蝕的雙手斧 +10 | 3 | 520021 |
-| [520072](https://www.divine-pride.net/database/item/520072) | 血腥斬斧 | 單手斧 | 265 | 2 | 被侵蝕的雙手斧 +10 | 3 | 520021 |
-| [510205](https://www.divine-pride.net/database/item/510205) | 科佩什彎刀 | 短劍 | 265 | 2 | 被侵蝕的短劍 +10 | 3 | 510140 |
+| [510189](https://www.divine-pride.net/database/item/510189) | 堅韌自然短劍 | 短劍 | 220 | 2 | 哥布靈王堅韌短劍池 | 2 | [原圖](../client/assets/capsule/510189_art.png) |
+| [510191](https://www.divine-pride.net/database/item/510191) | 黯淡冰晶自然短劍 | 短劍 | 230 | 1 | 黯淡冰晶池 | 3 | [原圖](../client/assets/capsule/510191_art.png) |
+| [620057](https://www.divine-pride.net/database/item/620057) | 黯淡冰晶自然雙手斧 | 雙手斧 | 230 | 1 | 黯淡冰晶池 | 3 | [原圖](../client/assets/capsule/620057_art.png) |
+| [400999](https://www.divine-pride.net/database/item/400999) | 時間次元符文冠冕(Alitea) | 頭上 | 250 | 1 | MVP 轉蛋 | 3 | [原圖](../client/assets/capsule/400999_art.png) |
+| [510193](https://www.divine-pride.net/database/item/510193) | 次元自然短劍 | 短劍 | 250 | 2 | 次元武器池 | 2 | [原圖](../client/assets/capsule/510193_art.png) |
+| [620059](https://www.divine-pride.net/database/item/620059) | 次元自然雙手斧 | 雙手斧 | 250 | 2 | 次元武器池 | 2 | [原圖](../client/assets/capsule/620059_art.png) |
+| [401175](https://www.divine-pride.net/database/item/401175) | 天空符文冠冕(Alitea) | 頭上 | 240 | 1 | MVP 轉蛋 | 1 | [原圖](../client/assets/capsule/401175_art.png) |
+| [590116](https://www.divine-pride.net/database/item/590116) | 天空冰河權杖 | 鈍器 | 240 | 2 | MVP 轉蛋 | 0 | [原圖](../client/assets/capsule/590116_art.png) |
+| [401340](https://www.divine-pride.net/database/item/401340) | 光輝符文頭冠(Alitea) | 頭上 | 240 | 1 | MVP 轉蛋 | 1 | [原圖](../client/assets/capsule/401340_art.png) |
+| [520060](https://www.divine-pride.net/database/item/520060) | 光輝之斧 | 單手斧 | 240 | 2 | MVP 轉蛋 | 0 | [原圖](../client/assets/capsule/520060_art.png) |
+| [401195](https://www.divine-pride.net/database/item/401195) | 邊界符文冠冕(Alitea) | 頭上 | 265 | 1 | MVP 轉蛋 | 3 | [原圖](../client/assets/capsule/401195_art.png) |
+| [520055](https://www.divine-pride.net/database/item/520055) | 邊界利爪斧 | 單手斧 | 265 | 2 | 被侵蝕的雙手斧 +10 | 3 | [原圖](../client/assets/capsule/520055_art.png) |
+| [520072](https://www.divine-pride.net/database/item/520072) | 血腥斬斧 | 單手斧 | 265 | 2 | 被侵蝕的雙手斧 +10 | 3 | [原圖](../client/assets/capsule/520072_art.png) |
+| [510205](https://www.divine-pride.net/database/item/510205) | 科佩什彎刀 | 短劍 | 265 | 2 | 被侵蝕的短劍 +10 | 3 | [原圖](../client/assets/capsule/510205_art.png) |
 
 ### 取得與限制
 

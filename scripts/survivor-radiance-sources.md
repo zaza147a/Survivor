@@ -34,7 +34,7 @@
 | 光輝符文頭冠(樞機主教) | 401524 | [401524](https://www.divine-pride.net/database/item/401524) | [小圖](https://www.divine-pride.net/img/items/item/kROM/401524) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/401524) |
 | 光輝之書 | 540147 | [540147](https://www.divine-pride.net/database/item/540147) | [小圖](https://www.divine-pride.net/img/items/item/kROM/540147) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/540147) |
 
-## Alitea 已開放，頭冠沿用同系列，斧使用共用圖示
+## Alitea 已開放，頭冠與光輝之斧已核對玩家提供的圖片
 
 | 裝備 | 遊戲編號 | D 站編號 | 小圖 | 介紹圖 |
 |---|---:|---:|---|---|

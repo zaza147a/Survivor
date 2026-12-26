@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {switchJob, upperPromotion, promoteUpper, upperSkillTree, learnJobSkill, remainingJobPoints, saveCurrentJob, resetJobSkills, renewalJobGrowth} from "./survivor-ro-job-progress.mjs";
@@ -109,6 +110,16 @@ player.y=225;assert.equal(api.drAtMonolith(g),false);
 const load={traits:{patk:0,smatk:0},affinityRates:{magicAttackElement:{water:3}}};
 api.drDerived({ext:{}},{hit:0,flee:0,hardDef:0,hardMdef:0,criticalTenths:0},load,{6538:1,6607:1});
 assert.deepEqual({...load.affinityRates.magicAttackElement},{water:43,earth:30,wind:30});
+// Pin the live size curves independently of the tooltip helper, including the medium cap.
+const mediumBonus=[1,1,3,3,5,5,7,7,8,8],weakBonus=[1,1,2,2,3,3,4,4,5,5];
+for(const id of [6554,6560])for(let r=1;r<=10;r++){
+ const small=id===6554?r:weakBonus[r-1],medium=mediumBonus[r-1],large=id===6560?r:weakBonus[r-1];
+ const build={traits:{patk:0,smatk:0},affinityRates:{damageSize:{small:4,medium:7,large:11}}};
+ api.drDerived({ext:{}},{hit:0,flee:0,hardDef:0,hardMdef:0,criticalTenths:0},build,{[id]:r});
+ assert.deepEqual({...build.affinityRates.damageSize},{small:4+small,medium:7+medium,large:11+large});
+ const form=id===6554?"狼形":"鷹形";
+ assert.equal(api.drDescription(byId(id),r),form+" · 被動 · 對小型敵人的物理傷害 +"+small+"%，中型 +"+medium+"%，大型 +"+large+"%。");
+}
 console.log("Druid stack thresholds, triggered spells, area boundaries, healing and elemental bonuses passed");
 
 // Snapshot independently checked against the per-rank guide and ROCalc skill version 10.
@@ -303,6 +314,15 @@ if(process.argv[2]){
  }
  assert.equal(count,550);
  const descriptions=id=>data.skills[byId(id).id].descriptions;
+ for(const id of [6554,6560])for(const [index,text]of descriptions(id).entries())
+   assert.equal(text,api.drDescription(byId(id),index+1)+"是否暴擊由該次攻擊判定。");
+ for(const {druid:id,crit,form,boost,magic}of Object.values(rows)){
+   if(crit)assert.ok(descriptions(id).every(text=>text.includes(form==="wolf"?"僅狂亂達 3 層時可暴擊":"僅蒼穹霸主生效時可暴擊")),String(id));
+   if(boost&&!magic&&id<6578)assert.ok(descriptions(id).every(text=>text.includes(form==="wolf"?"狼之狂怒時每段":"鷹之狂怒時每段")),String(id));
+ }
+ for(const [id,hits]of [[6542,4],[6543,6]])
+   assert.ok(descriptions(id).every(text=>text.includes("風之真理時增至 "+hits+" 段")));
+ assert.ok(descriptions(6585).every(text=>text.includes("+30%")&&text.includes("5×7")&&text.includes("增至 3 段")));
  assert.ok(descriptions(6571).every(x=>x.includes("綻放")));
  assert.ok(descriptions(6592).every(x=>x.includes("新星")));
  for(const [id,token] of [[6561,"+15%"],[6586,"5 秒疾風加速"],[6599,"充電 +"],[6602,"暫未開放消除"]])
@@ -316,11 +336,19 @@ if(process.argv[2]){
  const loot=[510189,510191,620057,510193,620059];
  const defs=[...json("depth-gear"),...json("frontier")].filter(x=>x.upper==="alitea");
  assert.equal(defs.length,14);
+ const art=JSON.parse(readFileSync(join(root,"assets/capsule/catalog.json"),"utf8"));
+ const manifest=JSON.parse(readFileSync(join(root,"assets/manifest.json"),"utf8"));
  for(const {id,name} of defs){
   const d=data.gear[id];
   assert.equal(d.name,name);
   assert.ok(d.desc.includes("限 Alitea 裝備。"),name);
-  assert.ok(readFileSync(join(root,d.image)).length>0,name);
+  assert.equal(d.image,"assets/"+manifest.items[id].art);
+  assert.doesNotMatch(d.desc.join(""),/圖片待補|暫代圖示|共用圖示/);
+  for(const [key,kind] of [["art","collection"],["icon","item"]]){
+   const png=readFileSync(join(root,"assets",manifest.items[id][key]));
+   assert.equal(createHash("sha256").update(png).digest("hex"),art[id][kind],name);
+   if(key==="art")assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[75,100]);
+  }
   assert.equal(d.capsule,prizes.includes(id),name);
   assert.equal(d.frontierFrom,upgrades[id],name);
   const drops=Object.values(data.mobs).flatMap(m=>m.drops.filter(x=>x.type==="gear"&&x.key===id));
