@@ -202,9 +202,9 @@ assert.equal(news,["## "+latest.date+" — "+latest.name,...Object.entries(lates
 assert(readFileSync(resolve(root,"index.html"),"utf8").includes('href="./wiki.html#updates"'));
 const {routes,materials}=JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url)));
 const enchantBook=JSON.parse(readFileSync(new URL("./survivor-enchants.json",import.meta.url)));
-for(const [id,recipe] of Object.entries(enchantBook.targets)){
+for(const id of Object.keys(enchantBook.targets)){
   assert(gear[id],"Missing enchant target "+id);
-  const entries=enchantBook.recipes[recipe].map((paths,index)=>{
+  const entries=enchantSlots({itemId:id}).map((paths,index)=>{
     const options=paths.filter(([,first])=>enchantBook.items[first].effects.length);
     const groups=new Map();
     for(const [material,...ids] of options){
@@ -214,6 +214,8 @@ for(const [id,recipe] of Object.entries(enchantBook.targets)){
     }
     return "附魔 "+(index+1)+" · "+Array.from(groups,([material,names])=>materials[material]+" × 1（"+names.join("、")+"）").join(" / ");
   });
+  const hint=enchantFamilyHint({itemId:id});
+  if(hint)entries.unshift(hint);
   gear[id].desc=[...gear[id].desc,...entries];
 }
 import enchantDB from "./survivor-enchants.json" with {type:"json"};
@@ -221,7 +223,7 @@ for(const [itemId,record] of Object.entries(gear)){
  for(const slot of smithAffixSlots({itemId}))
   (record.affixSlots??=[]).push({material:materials[slot[0].material],options:slot.map(x=>x.name)});
 }
-import {smithAffixSlots,enchantChance,enchantText} from "./survivor-enchant.mjs";
+import {smithAffixSlots,enchantChance,enchantText,enchantSlots,enchantFamilyHint} from "./survivor-enchant.mjs";
 // Classify by the actual drop source, never by words in the card description.
 for(const [id,info] of Object.entries(manifest.cards))if(info.vtShop)
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,vtShop:true};
@@ -264,11 +266,13 @@ for(const [key,o] of Object.entries(shadowBook)){
     shadowMap:o.ball?null:Object.keys(maps).find(k=>maps[k].code==="shadow_only")};
 }
 const enchants={},recipes={},stones={};
-for(const [id,recipe] of Object.entries(enchantDB.targets)){
+for(const [id,baseRecipe] of Object.entries(enchantDB.targets)){
+  const hint=enchantFamilyHint({itemId:id});
+  const recipe=hint?"performerDual":baseRecipe;
   const item=gear[id];
   assert(item,'Missing Wiki equipment '+id);
-  enchants[id]={name:item.name,image:item.image,slot:item.slot,recipe};
-  recipes[recipe]??=enchantDB.recipes[recipe].map(slot=>slot.map(([material,...levels])=>{
+  enchants[id]={name:item.name,image:item.image,slot:item.slot,recipe,hint};
+  recipes[recipe]??=enchantSlots({itemId:id}).map(slot=>slot.map(([material,...levels])=>{
     assert(materials[material]);
     return [material,...levels.map((key,i)=>{
       const entry=enchantDB.items[key];

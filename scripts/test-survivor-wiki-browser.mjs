@@ -114,6 +114,17 @@ try{
   await p.locator('#stone-search').fill('');
   await check();
   assert.deepEqual(await p.evaluate(()=>Object.entries(db.enchants).filter(([key,item])=>!db.gear[key]||db.recipes[item.recipe].some(s=>s.some(([m,...levels])=>!db.materials[m]||levels.some(([k,c,n])=>!db.stones[k]?.text||n!==Math.ceil(100/c)))))),[]);
+  for(const id of [570087,580087,570090,580090]){
+    await p.goto(url+'#enchants/'+id);
+    await p.getByText(/三槽須同系/).first().waitFor();
+    for(let i=0;i<3;i++){
+      await p.locator('[data-slot="'+i+'"]').click();
+      const text=await p.locator('#paths').innerText();
+      assert.match(text,/遠距離物理傷害/);
+      assert.match(text,/無屬性魔法傷害/);
+    }
+    await check();
+  }
   await p.goto(url+'#enchants/400723');
   await p.waitForSelector('#stone-search');
   await p.locator('#stone-search').fill('聰慧');

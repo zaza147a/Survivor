@@ -109,6 +109,7 @@ function smithEnchantDetail(){
  if(!item)return;
  const uid=item.uid,snapshot=JSON.stringify(item);
  const available=smithAffixSlots(item),regular=enchantSlots(item);
+ if(enchantFamilyHint(item))box.querySelector(".smith-plan small").textContent=enchantFamilyHint(item)+" 每槽消耗 1 個材料，自選滿值。免費清除單槽，不退材料。";
  const affix=available.length>0&&(!regular.length||smithAffixUid===uid);
  if(available.length){
   const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("aria-label","裝備強化方式");

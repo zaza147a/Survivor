@@ -124,7 +124,24 @@ export function smithAffixChange(wallet,uid,worn,j,id){
 
 // Each slot contains independent [material, first ID, ...upgrades] paths in TW order.
 export function enchantSlots(item){
-  return enchantDB.recipes[enchantDB.targets[item?.itemId]]??[];
+  const physical=enchantDB.recipes[enchantDB.targets[item?.itemId]]??[];
+  if(!hasPerformerEnchantChoice(item))return physical;
+  const magic=enchantDB.recipes[38900];
+  // A cleared first slot must still respect any surviving second or third slot.
+  for(const [index,slot] of physical.entries()){
+    const id=item.enchantments?.[index];
+    if(id==null)continue;
+    if(slot.some(path=>path.indexOf(id)>0))return physical;
+    if(magic[index].some(path=>path.indexOf(id)>0))return magic;
+  }
+  return physical.map((slot,i)=>slot.concat(magic[i]));
+}
+function hasPerformerEnchantChoice(item){
+  return [570087,580087,570090,580090].includes(Number(item?.itemId));
+}
+export function enchantFamilyHint(item){
+  return hasPerformerEnchantChoice(item)
+    ?"首槽可選單手遠距物理或單手魔法，三槽須同系。清空全部附魔後可換系。":"";
 }
 export function enchantEntry(item,index){
   const id=item?.enchantments?.[index];

@@ -352,6 +352,7 @@ function itemPage(r){
 function enchantPage(r){
  return hero(r,'裝備附魔 · '+r.slot,'共 '+db.recipes[r.recipe].length+' 槽 · 至忽克連卸下裝備後依序附魔')+
  '<div class="line"><a href="#gear/'+id+'">查看裝備效果 →</a></div>'+
+ (r.hint?'<p><strong>'+esc(r.hint)+'</strong></p>':'')+
  '<p>每次消耗 1 個材料。失敗保留原等級，保底次數含成功那次。可免費清除單槽，不退材料，重選從第一級開始。</p>'+
  '<div class="slot-tabs" role="group" aria-label="附魔槽位">'+db.recipes[r.recipe].map((s,i)=>'<button type="button" data-slot="'+i+'">第 '+(i+1)+' 槽</button>').join('')+'</div>'+
  '<div id="mat"></div><input type="search" id="stone-search" placeholder="搜尋這件裝備的附魔或效果" aria-label="搜尋附魔效果"><div id="paths"></div>';

@@ -311,6 +311,33 @@ test("邊界武器依序消耗三個零件，第三槽可重選第二槽同一�
   assert.equal(w.raidMaterials[6752]??0,0);
  }
 });
+test("邊界與二次元樂器、鞭子三槽同系，清空才能換系",()=>{
+ for(const itemId of [570087,580087,570090,580090]){
+  const physical=enchantSlots({itemId:560081}),magic=enchantSlots({itemId:550176});
+  for(const [chosen,other] of [[physical,magic],[magic,physical]]){
+   let w={inventory:[{uid:"dual",itemId}],raidMaterials:{6752:5}};
+   const change=(slot,id)=>enchantChange(w,"dual",new Set(),slot,id);
+   for(let j=0;j<3;j++){
+    if(j){
+     assert.deepEqual(enchantSlots(w.inventory[0]),chosen);
+     assert.throws(()=>change(j,other[j][0][1]));
+    }
+    w=change(j,chosen[j][0][1]);
+   }
+   const result=enchantApply({},[{inst:JSON.parse(JSON.stringify(w.inventory[0]))}],{});
+   if(chosen===magic)assert.equal(result.affinity.magicAttackElement.neutral,65);
+   else assert.equal(result.rates.rangedDamage,40);
+   w=change(0,null);
+   assert.throws(()=>change(0,other[0][0][1]));
+   w=change(1,null);
+   assert.throws(()=>change(0,other[0][0][1]));
+   w=change(2,null);
+   w=change(0,other[0][0][1]);
+   assert.deepEqual(enchantSlots(w.inventory[0]),other);
+   assert.equal(w.raidMaterials[6752],1);
+  }
+ }
+});
 test("蛇神三件與單件十級連動",()=>{
  const build=sets=>enchantApply({},sets.map(([itemId,...enchantments])=>({inst:{itemId,enchantments}})),{});
  const armor=[450270,312105,312115,312126];
@@ -387,10 +414,10 @@ test("二次元武器沿用同持武方式及傷害類型的邊界三槽配方",
     let w={inventory:[{uid:"weapon",itemId}],raidMaterials:{6752:3}};
     const slots=enchantSlots({itemId});
     assert.equal(slots.length,3);
-    assert.deepEqual(slots,enchantSlots({itemId:reference}));
+    assert.deepEqual(slots,enchantSlots({itemId:itemId===570090?570087:itemId===580090?580087:reference}));
     for(const [i,slot] of slots.entries()){
       const options=enchantOptions(w.inventory[0],i);
-      assert.equal(options.length,slot.length);
+      assert.equal(options.length,i===0?slot.length:enchantSlots({itemId:reference})[i].length);
       assert.ok(options.every(o=>o.material===6752));
       w=enchantChange(w,"weapon",new Set(),i,options[0].id,()=>.999);
     }
