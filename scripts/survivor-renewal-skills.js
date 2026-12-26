@@ -1305,11 +1305,8 @@ function survivorRenewalTargets(game, weapon, skill) {
 function survivorFireCellEffects(game, cells, end, active, scale = 1) {
   for (const [index, cell] of cells.entries()) {
     if (!game.fxRoom?.()) break;
-    const effect = xt(index % 2 ? "str_firewall2" : "str_firewall1", cell.x, cell.y, .7 * scale, 0, Math.max(0, (end - game.time) * 1000));
-    if (!effect) continue;
-    const update = effect.update.bind(effect);
-    effect.update = ms => !active() || cell.charges <= 0 || update(ms);
-    game.addFx(effect);
+    survivorFieldLoop(game,cell,index % 2 ? "str_firewall2" : "str_firewall1",end-game.time,
+      ()=>active() && cell.charges>0,false,.7*scale);
   }
 }
 
@@ -2554,10 +2551,8 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
   const field={x,y,end:now+survivorRenewalValue(skill.duration,rank)/1000};
   const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, weapon);
   game.survivorQuagmires.push(field);
-  if (game.fxRoom?.()) {
-    const effect = xt("str_wz_quagmire_0", x, y, 1.4*survivorAreaScale(game,weapon), 0, (field.end - now) * 1000);
-    if (effect) game.addFx(effect);
-  }
+  survivorFieldLoop(game,field,"str_wz_quagmire_0",field.end-now,
+    ()=>game.survivorQuagmires?.includes(field),false,1.4*survivorAreaScale(game,weapon));
   function pulse(){
     const remaining=field.end-game.time;
     if(remaining<=0){
@@ -3924,10 +3919,8 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   const key=Symbol(id);
   const poisoned=poison?new WeakMap():null;
   const field={x,y,end};fields.set(key,field);
-  if(game.fxRoom?.()){
-    const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,survivorAreaScale(game,weapon),0,(end-game.time)*1000);
-    if(fx)game.addFx(fx);
-  }
+  survivorFieldLoop(game,field,poison?"str_venomsplasher":"str_firewall1",end-game.time,
+    ()=>game.survivorPoisonFireFields?.get(key)===field,false,survivorAreaScale(game,weapon));
   let nextPulseAt=game.time;
   const pulse=()=>{
     if(fields.get(key)!==field)return;

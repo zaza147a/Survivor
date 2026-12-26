@@ -71,7 +71,7 @@ try{
    assert.ok(shot.finished&&shot.visibleFrames>0&&(!["MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"].includes(key)||shot.crystalScales>1),key+JSON.stringify(shot));
  }
  assert.ok(!report.native.MG_FIREWALL.error,report.native.MG_FIREWALL.error);
- assert.equal(Object.keys(report.fields).length,6,report.native.MG_FIREWALL.error);
+ assert.equal(Object.keys(report.fields).length,11,report.native.MG_FIREWALL.error);
  assert.equal(Object.keys(report.projectiles).length,14);
  assert.equal(report.projectiles.AC_DOUBLE.count,2);
  for(const id of ["str_cross","fx_blast","fx_grounddrift","str_freeze","str_dust"])assert.ok(report.frames[id]?.visible&&report.frames[id]?.monster,id);
@@ -278,6 +278,37 @@ async function probe(){
        g.tick(1/30);info.distinct=seen.size;
      }
      if(id==="fire_wall"){
+       for(const [id,cast,count] of [
+         ["fire_wall",survivorRenewalFirewall,3],["ro_nj_kaensin",survivorCrimsonFireFormation,24],
+         ["ro_wz_quagmire",survivorQuagmireCast,1],["venom_dust",survivorPoisonFireField,1],
+         ["demonstration",survivorPoisonFireField,1]
+       ]){
+         const skill=survivorRenewal[id],rank=skill.rank,effects=[];
+         const weapon={id,rank,survivorBaseRank:rank,reach:()=>400,mod:()=>({dmg:0})};
+         const battle={time:0,player:{x:0,y:0},stats:{atk:100,matk:100},schedule(){},
+           enemiesInRadius:()=>[],fxRoom:()=>true,addFx:fx=>effects.push(fx)};
+         const target={x:96,y:0,def:{id:"lunatic"}};
+         if(!cast(battle,weapon,skill,id==="ro_nj_kaensin"?rank:target,rank)||effects.length!==count)
+           throw Error(id+" field count "+effects.length);
+         const seconds=survivorRenewalValue(skill.duration,rank)/1000;
+         fields[id]=[];
+         for(const time of [.01,seconds/2,seconds-.03]){
+           battle.time=time;
+           for(const fx of effects){
+             views.clear();views.add(fx.view);seen.clear();
+             // Wall-clock ticks must not fade the field while simulation is paused.
+             if(fx.update(seconds*1000)||fx.view.alpha<.99)throw Error(id+" early fade at "+time);
+             sample();
+             if(!seen.size)throw Error(id+" invisible at "+time);
+           }
+           fields[id].push(time);
+         }
+         battle.time=seconds;
+         for(const fx of effects){
+           if(!fx.update(0))throw Error(id+" field leaked");
+           fx.view.destroy({children:true});
+         }
+       }
        // Sample markers after the one-shot STR would have ended and before cleanup.
        for(const [label,key,art,seconds] of [
          ["disarm","HT_FREEZINGTRAP","str_dust",30],["remove","WZ_FIREPILLAR","str_firehit",30],

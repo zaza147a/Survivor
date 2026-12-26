@@ -42,6 +42,8 @@ const scope = {
   survivorNativeFrostFx: (_game,x,y) => ({key:"frost",x,y}),
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
+const fieldSource=readFileSync(new URL("./survivor-upper.js",import.meta.url),"utf8");
+runInNewContext(fieldSource.slice(fieldSource.indexOf("const survivorFieldFrames="),fieldSource.indexOf("function upperVisualSeconds(")),scope);
 const abilities = runInNewContext(
   ['survivor-weapon-rules.js', 'survivor-skill-hp.js', 'survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
@@ -5342,8 +5344,9 @@ test("Overlapping upper fields preserve both hit timelines",()=>{
 
 test("Crimson Fire Formation scales its flames without enlarging the safe tile or leaving seams",()=>{
  const id="ro_nj_kaensin", weapon={id,rank:10,mod:()=>({dmg:0,area:.5})};
- const original=scope.xt;
+ const {xt,re}=scope,old=re.strs;
  try{
+  re.strs=new Map(["str_firewall1","str_firewall2"].map(k=>[k,{data:{ready:true}}]));
   scope.xt=(key,x,y,scale)=>({x,y,scale,update:()=>false});
   for(const [global,local] of [[1,false],[2,false],[1.5,true]]){
    const scale=global*(local?1.5:1), edge=80*scale, lane=(edge-16)/2;
@@ -5358,7 +5361,24 @@ test("Crimson Fire Formation scales its flames without enlarging the safe tile o
    assert.ok(effects.every(fx=>Math.abs(fx.scale-.7*lane/32)<1e-8));
    assert.deepEqual(targets.map(t=>hits.filter(e=>e===t).length),[0,0,1,1,1,1,1,0,1]);
   }
- }finally{scope.xt=original}
+ }finally{scope.xt=xt;re.strs=old}
+});
+
+test("Fire cells retire independently when charges run out",()=>{
+ const {xt,re}=scope,old=re.strs,effects=[];
+ try{
+  re.strs=new Map(["str_firewall1","str_firewall2"].map(k=>[k,{data:{ready:true}}]));
+  scope.xt=()=>({update:()=>false});
+  const game={time:1,fxRoom:()=>true,addFx:fx=>effects.push(fx)};
+  const cells=[{x:0,y:0,charges:1},{x:32,y:0,charges:2}];
+  let active=true;
+  scope.survivorFireCellEffects(game,cells,10,()=>active);
+  assert.deepEqual(effects.map(fx=>fx.update(16)),[false,false]);
+  cells[0].charges--;
+  assert.deepEqual(effects.map(fx=>fx.update(16)),[true,false]);
+  active=false;
+  assert.equal(effects[1].update(16),true);
+ }finally{scope.xt=xt;re.strs=old}
 });
 
 test("Firewall and Suiton scale effects with global and weapon area",()=>{
