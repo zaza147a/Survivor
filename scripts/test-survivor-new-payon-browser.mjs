@@ -93,6 +93,10 @@ window.qaOldDestination=async()=>{
  return ce===original;
 };
 window.qaTown=()=>ce?.npcs.map(n=>n.id);
+window.qaNpcArt=()=>["npc_guard","npc_jeweler"].map(sprite=>{
+ const sheet=re.sheet(sprite);
+ return ce.npcs.filter(n=>sheet&&n.view.children.some(child=>child.sheet===sheet)).map(n=>n.id);
+});
 window.qaNear=()=>ce?.near&&[ce.near.id,ce.near.action];
 window.qaPositions=()=>{
  const {walk,player,npcs}=ce;
@@ -288,6 +292,7 @@ try{
   assert.ok(points.customGate.y<points.customWorld.y);
   assert.equal(points.customWorld.y,points.customMedals.y);
   assert.ok(points.customWorld.x<points.customMedals.x);
+  assert.deepEqual(await page.evaluate(()=>window.qaNpcArt()),[["customWorld"],["customMedals"]]);
   if(process.env.GATE_SHOT)await page.screenshot({path:process.env.GATE_SHOT,animations:"disabled"});
   if(touch)await prompt.tap();
   else await prompt.click();

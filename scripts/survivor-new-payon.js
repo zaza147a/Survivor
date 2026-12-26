@@ -70,8 +70,8 @@ function customTownRegister(id){
     ["customGate","npc_princess","渡橋使者","極限連戰",c=>survivorOpenRaidPicker(c,(hero,stage)=>{
       if(valid())Hg(hero,stage);
     },gauntletRaid())],
-    ["customWorld","npc_knight","世界首領 B 使者","挑戰世界首領 B",c=>worldLobby(c,true)],
-    ["customMedals","npc_bishop","勳章強化師","勳章強化",()=>gauntletUpgrades(id,valid)]
+    ["customWorld","npc_guard","世界首領 B 使者","挑戰世界首領 B",c=>worldLobby(c,true)],
+    ["customMedals","npc_jeweler","勳章強化師","勳章強化",()=>gauntletUpgrades(id,valid)]
   ];
   for(const [key,sprite,name,action,open] of portals){
     if(!owner||!valid()||town.customPlayerId!==owner)customRemoveGate(town,key);
