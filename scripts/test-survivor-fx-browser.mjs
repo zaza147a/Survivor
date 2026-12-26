@@ -14,6 +14,10 @@ try{
  await p.route("**/*",async route=>{
    const url=new URL(route.request().url()),path=resolve(root,"."+url.pathname);
    if(url.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
+   // Use the same bundled Three.js classes as the ice crystal renderer.
+   if(path.endsWith("soul_linker-JI7_ZzFw.js"))return route.fulfill({
+     contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.frostTest={Renderer:XH,Camera:bE,Scene:rE};"
+   });
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
    const src=readFileSync(path,"utf8"),a=src.lastIndexOf("LV().catch("),b=src.indexOf(";export{",a);
    assert.ok(a>0&&b>a);
@@ -51,6 +55,7 @@ try{
  }
  const expected={
    MG_FIREWALL:"str_firewall1",MG_FIREBALL:"fx_fireball",TF_THROWSTONE:"tex_stone",
+   MG_COLDBOLT:"tex_icearrow",MG_FIREBOLT:"tex_firebolt1",MG_SOULSTRIKE:"tex_pok3",
    NJ_SYURIKEN:"tex_shuriken",NJ_KUNAI:"tex_kunai",NJ_HUUMA:"tex_huuma",
    KN_SPEARBOOMERANG:"tex_goblin_spear",WZ_VERMILION:"str_wz_vermilion_0"
  };
@@ -59,6 +64,16 @@ try{
  assert.ok(report.emitted.TR_NIPELHEIM_REQUIEM?.str_tr_nipelheim_requiem_0,"missing requiem");
  for(const id of ["str_wz_vermilion_0","fx_firepillar","fx_fireball","str_firewall1"])
    assert.ok(report.frames[id]?.monster&&report.frames[id].distinct>1,"missing monster animation "+id);
+ for(const [key,shot] of Object.entries(report.projectiles)){
+   assert.ok(shot.finished&&shot.visibleFrames>0&&(key!=="MG_FROSTDIVER"||shot.crystalScales>1),key+JSON.stringify(shot));
+ }
+ assert.equal(Object.keys(report.projectiles).length,4);
+ const shared={su_purring:"su_grooming",su_meowmeow:"su_chattering",su_shrimparty:"su_freshshrimp"};
+ for(const key of ["SP_SOULFALCON","SP_SOULSHADOW","SP_SOULFAIRY","SP_CURSEEXPLOSION","SP_SOULREAPER",
+   "SU_LUNATICCARROTBEAT","SU_CN_METEOR","SU_SV_ROOTTWIST","SU_TUNAPARTY","SU_PURRING","SU_MEOWMEOW","SU_SHRIMPARTY"]){
+   const id="str_"+(shared[key.toLowerCase()]??key.toLowerCase())+"_0";
+   assert.ok(report.emitted[key]?.[id]&&report.frames[id]?.distinct>1,key+" "+id);
+ }
  assert.equal(failures.length,0);
  for(const [key,r] of Object.entries(report.native))
    assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
@@ -168,9 +183,9 @@ async function probe(){
  };
  const fireballSheet=re.sheet("fx_fireball");
  const textureIds=new Map([...re.fxTextures].map(([id,tex])=>[tex,id]));
- const native={};
+ const native={},projectiles={};
  const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
-   mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
+   mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver","coldbolt","firebolt","soul_strike"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
    hunter:["ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
    priest:["sanctuary"],monk:["call_spirits","ro_mo_bodyrelocation"],assassin:["venom_dust","ro_as_splasher"],
    alchemist:["summon_flora","call_homunculus"],soul_linker:["kaizel","kaahi","kaupe"]};
@@ -250,6 +265,45 @@ async function probe(){
        if(i<10||i%10===0)sample();
        g.tick(1/30);info.distinct=seen.size;
      }
+     if(id==="fire_wall"){
+       for(const skill of ["TF_THROWSTONE","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER"]){
+         const launched=[];
+         views.clear();seen.clear();
+         g.addFx=fx=>{launched.push(fx);views.add(fx.view)};
+         const previous=g.world3d.scene;
+         let ice,camera;
+         if(skill==="MG_FROSTDIVER"){
+           const {Renderer,Camera,Scene}=window.frostTest;
+           ice=new Renderer({alpha:true});ice.setSize(192,192);
+           camera=new Camera(-100,100,100,-100,1,600);
+           camera.position.set(g.player.x+48,100,g.player.y+200);
+           camera.lookAt(g.player.x+48,24,g.player.y);
+           g.world3d.scene=new Scene();
+         }
+         survivorMobProjectile(g,e,skill,g.player);
+         if(launched.length!==1)throw Error(skill+" projectile count "+launched.length);
+         const fx=launched[0],scales=new Set();
+         let finished=false;
+         for(let i=0;i<65&&!finished;i++){
+           finished=fx.update(30);
+           if(fx.crystals){
+             if(!finished&&fx.group.parent!==g.world3d.scene)throw Error(skill+" detached");
+             scales.add(fx.crystals[0].m.scale.x);
+             if(i%4===0||finished){
+               ice.render(g.world3d.scene,camera);
+               const ctx=ice.getContext();
+               ctx.readPixels(0,0,192,192,ctx.RGBA,ctx.UNSIGNED_BYTE,pixels);
+               const coverage=pixels.reduce((n,v,j)=>n+Number(j%4===3&&v>0),0);
+               if(finished&&coverage)throw Error("ice crystals left on screen");
+               if(coverage)seen.add(coverage);
+             }
+           }else sample();
+         }
+         if(ice){ice.dispose();g.world3d.scene=previous}
+         projectiles[skill]={visibleFrames:seen.size,crystalScales:scales.size,finished};
+         fx.view.destroy({children:true});
+       }
+     }
    }catch(e){info.error=String(e)}finally{g?.destroy()}
  }
  const mobCasts={};
@@ -260,5 +314,5 @@ async function probe(){
    }},key,{x:0,y:0});
    if(mobCasts[key]!==id)throw Error("missing monster effect "+key);
  }
- return {frames,bySkill,native,mobCasts};
+ return {frames,bySkill,native,mobCasts,projectiles};
 }

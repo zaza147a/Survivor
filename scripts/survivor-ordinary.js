@@ -175,7 +175,19 @@ function survivorMobCue(game,key,target,element){
   const fx=key==="MG_FIREWALL"&&element?"str_firehit":survivorMobImpactId(key,element);
   if(fx)coffeePlayImpact(game,target,fx);
 }
+// Use the player's projectile visuals, with the caster and target reversed.
+// Launch only once per cast. Strike resolution keeps its own timing and impact.
+function survivorMobProjectile(game,enemy,key,point){
+  if(!point||!game.world3d||!game.addFx||!game.fxRoom?.())return;
+  if(key==="TF_THROWSTONE")return survivorThrowFx(game,point,survivorThrownFx.throw_stone,enemy);
+  if(key==="MG_FROSTDIVER")return game.addFx(survivorNativeFrostFx(game,point.x,point.y,enemy));
+  if(key==="MG_FIREBOLT"||key==="MG_COLDBOLT"){
+    const bolt=survivorNativeBoltFx(key==="MG_FIREBOLT"?"fire":"water",point.x,point.y,false);
+    if(bolt)game.addFx(bolt);
+  }
+}
 function survivorMobResolve(game,enemy,row,target,point,random){
+  survivorMobProjectile(game,enemy,row.key,point);
   const {key,level,duration}=row,now=game.time;
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;

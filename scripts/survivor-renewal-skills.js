@@ -1628,11 +1628,11 @@ const survivorThrownFx = {
   huuma: ["tex_huuma",380,14,2.4],
   spear_boomerang: ["tex_goblin_spear",900,0,1],
 };
-function survivorThrowFx(game,target,profile) {
+function survivorThrowFx(game,target,profile,origin=game.player) {
   const [key,speed,spin,scale] = profile;
   const texture = re.fxTextures.get(key);
   if (!texture || !game.fxRoom?.()) return;
-  const x=game.player.x,y=game.player.y,dx=target.x-x,dy=target.y-y;
+  const x=origin.x,y=origin.y,dx=target.x-x,dy=target.y-y;
   const duration=Math.hypot(dx,dy)/speed*1000;
   if (!(duration>0)) return;
   const sprite=new ja(texture);
