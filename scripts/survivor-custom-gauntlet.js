@@ -90,6 +90,28 @@ function gauntletPurchase(wallet,id,change){
   return {...wallet,customPerks:{...wallet.customPerks,[id]:p},
     raidMaterials:{...wallet.raidMaterials,[gauntletMedal]:balance-cost}};
 }
+// Carry preferences decide what is cast, not which learned skills can be inspected.
+function gauntletCooldownPreview(c){
+  return coffeeReadJob(c.job,()=>{
+    const loadout=yg(c),type=loadout.weapon?.wtype,shield=loadout.shield;
+    const preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
+    const known=survivorKnownRanks(c,id=>survivorAttackCard(id)||survivorAutomaticSupport(id)||survivorEntrySupports.has(id));
+    const available={...survivorConfiguredAttackRanks(c,type,shield),...survivorConfiguredSupportRanks(c,type,shield)};
+    const carried={...loadout.survivorAttackRanks,...loadout.survivorSupportRanks};
+    const attacks=[],supports=[];
+    for(const [id,rank] of Object.entries({...known,...available,...carried})){
+      const skill=survivorRenewal[id];
+      if(!skill||!(rank>0))continue;
+      const seconds=survivorIndependentCooldown(preview,{id,survivorCastRank:rank});
+      const status=!available[id]?"裝備不符":survivorPersistentBuff(id)?"進場常駐":
+        seconds>0?"":survivorRenewalValue(skill.cd,rank)>0?"已降至 0 秒":"無獨立延遲";
+      const rows=survivorAttackCard(id)?attacks:supports;
+      rows.push({id,rank,name:skill.name,seconds,status,carried:!!carried[id],available:!!available[id]});
+    }
+    const order=r=>(r.carried?0:r.available?2:4)+Number(!!r.status);
+    return [attacks,supports].map(rows=>rows.sort((a,b)=>order(a)-order(b)));
+  });
+}
 function gauntletUpgrades(id,valid){
   const w=Pt(),p=gauntletPerks(w,id),balance=gauntletMedals(w),c=st(id);
   const panel=document.createElement("dialog");
@@ -119,9 +141,9 @@ function gauntletUpgrades(id,valid){
           <button type="button" aria-label="提高 1%">＋</button>
         </div>
         <div class="gm-rates"></div>
-        <details class="gm-preview" hidden>
-          <summary>目前配置的獨立延遲</summary>
-          <table><thead><tr><th>技能</th><th>目前</th><th>強化後</th></tr></thead><tbody></tbody></table>
+        <details class="gm-preview" open>
+          <summary>技能獨立延遲預覽</summary>
+          <div class="gm-table"><table><thead><tr><th>技能</th><th>目前</th><th>強化後</th></tr></thead></table></div>
         </details>
         <div class="gm-line gm-bill"><div><div class="gm-price"></div><small class="gm-left"></small></div><button type="button" class="gm-apply"></button></div>
       </section>
@@ -157,20 +179,32 @@ function gauntletUpgrades(id,valid){
     const level=el("input"),max=el(".gm-max"),apply=el(".gm-apply");
     const less=el(".gm-slider button:first-child"),more=el(".gm-slider button:last-child");
     // Preview only. A skill need not be equipped or learned at purchase time.
-    const loadout=yg(c),preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
     const format=n=>Number(n.toFixed(4))+" 秒";
-    const rows=[],details=el(".gm-preview");
-    for(const [key,rank] of Object.entries({...loadout.survivorSupportRanks,...loadout.survivorAttackRanks})){
-      if(!(rank>0)||!survivorRenewal[key])continue;
-      const seconds=survivorIndependentCooldown(preview,{id:key});
-      if(!(seconds>0))continue;
-      const row=el("tbody").insertRow();
-      row.insertCell().textContent=survivorRenewal[key].name+" Lv."+rank;
-      row.insertCell().textContent=format(gauntletSeconds(seconds,p.level));
-      rows.push({seconds,after:row.insertCell()});
+    const rows=[],table=el(".gm-preview table");
+    const [attacks,supports]=gauntletCooldownPreview(c);
+    el(".gm-preview").hidden=!attacks.length&&!supports.length;
+    for(const [title,skills] of [["攻擊技能",attacks],["輔助技能",supports]]){
+      if(!skills.length)continue;
+      const body=table.createTBody(),heading=document.createElement("th");
+      heading.colSpan=3;heading.scope="rowgroup";heading.textContent=title+" · "+skills.length;
+      body.insertRow().append(heading);
+      for(const {id,name,rank,seconds,status,carried,available} of skills){
+        const row=body.insertRow(),label=row.insertCell();
+        row.dataset.skill=id;
+        label.textContent=name+" Lv."+rank;
+        if(!carried&&available){
+          const tag=document.createElement("small");
+          tag.textContent="未攜帶";label.append(tag);
+        }
+        if(status){
+          const reason=row.insertCell();
+          reason.colSpan=2;reason.textContent=status;
+        }else{
+          row.insertCell().textContent=format(gauntletSeconds(seconds,p.level));
+          rows.push({seconds,after:row.insertCell()});
+        }
+      }
     }
-    details.hidden=!rows.length;
-    details.open=rows.length>0&&rows.length<=3;
     const cost=n=>gauntletCost(n)-gauntletCost(p.level);
     let affordable=p.level;
     while(affordable<gauntletLimit&&cost(affordable+1)<=balance)affordable++;

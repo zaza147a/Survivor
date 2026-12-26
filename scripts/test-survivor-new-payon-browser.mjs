@@ -33,6 +33,18 @@ window.qaPort=async()=>{
  sd([c,other]);ve("splash");await os(c.id);
 };
 window.qaSwitch=other=>os(other?"other-character":"port-test");
+window.qaChaser=()=>{
+ const weapon={itemId:510242,uid:"chaser-dagger",quality:2,refine:12,equipmentGrade:"A",cards:Array(ig(510242,2)).fill(null)};
+ const c={...survivorPreviewCharacter("rogue"),name:"深淵追跡者",id:"qa-chaser",slot:2,dev:false,starterGiven:true,
+  level:285,jobLevel:65,upperJob:"abyss_chaser",priorJobLevel:70,advanced:true,rebirthJob:"rogue",rebirths:1,
+  highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},equipped:{weapon:weapon.uid},
+  roSkills:{ro_abc_abyss_square:5,ro_abc_abyss_flame:5,ro_abc_from_the_abyss:5,ro_abc_abyss_slayer:10,ro_abc_unlucky_rush:5,ro_abc_frenzy_shot:5}};
+ const w=Pt();
+ Yo({...w,inventory:[...w.inventory,weapon]});
+ sd([...Tn(),c]);
+ survivorUi.update({attackDisabled:{...survivorUi.preferences.attackDisabled,[survivorSupportPreferenceKey(c)]:["ro_abc_unlucky_rush"]}});
+ gauntletUpgrades(c.id,()=>false);
+};
 window.qaMedals=()=>gauntletMedals(Pt());
 window.qaCredit=()=>{
  const w=Pt();
@@ -334,6 +346,22 @@ try{
   assert.equal(await upgrades.locator(".gm-left").innerText(),"還差 145 枚");
   assert.ok(await upgrades.locator(".gm-apply").isDisabled());
   await upgrades.getByText("返回").click();
+  await page.evaluate(()=>window.qaChaser());
+  const skillRow=id=>upgrades.locator('.gm-preview tr[data-skill="'+id+'"]');
+  const cells=id=>skillRow(id).locator("td").allTextContents();
+  assert.ok(await skillRow("ro_abc_abyss_square").isVisible());
+  assert.deepEqual(await cells("ro_abc_abyss_square"),["深淵墳場 Lv.5","2 秒","2 秒"]);
+  await upgrades.getByLabel("選擇 95%").click();
+  assert.deepEqual(await cells("ro_abc_abyss_square"),["深淵墳場 Lv.5","2 秒","0.1 秒"]);
+  assert.deepEqual(await cells("ro_abc_abyss_flame"),["深淵之焰 Lv.5","0.5 秒","0.025 秒"]);
+  assert.deepEqual(await cells("ro_abc_unlucky_rush"),["不幸衝擊 Lv.5未攜帶","0.25 秒","0.0125 秒"]);
+  assert.deepEqual(await cells("ro_abc_frenzy_shot"),["狂暴射擊 Lv.5","裝備不符"]);
+  assert.deepEqual(await cells("sand_attack"),["噴砂 Lv.1","無獨立延遲"]);
+  assert.deepEqual(await cells("ro_abc_from_the_abyss"),["萬丈深淵 Lv.5","進場常駐"]);
+  assert.deepEqual(await cells("ro_abc_abyss_slayer"),["深淵殺手 Lv.10","進場常駐"]);
+  assert.ok(await upgrades.locator(".gm-table").evaluate(el=>el.scrollWidth<=el.clientWidth));
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","chaser"),animations:"disabled"});
+  await upgrades.getByText("返回").click();
   await visit("極限連戰");
   const stage=page.locator("#stages"),bossCards=stage.locator(".stg-bosses .stg-boss");
   await stage.waitFor({timeout:7000});
@@ -349,7 +377,27 @@ try{
   }
   await page.locator("#stg-go").click();
   await page.locator("#solo-expedition-source[data-custom-raid]").waitFor({state:"attached",timeout:6000});
-  assert.match(await page.locator("#npc-text").innerText(),/全程減傷 99\.995%.*通關獲得極限勳章/);
+  const info=page.locator("#npc-text .gauntlet-info");
+  assert.match(await info.innerText(),/全程減傷 99\.995%\s*通關獲得極限勳章 × 1/);
+  assert.match(await info.locator("p").innerText(),/每隻 MVP 各計時 10 分鐘。\s*逾時技能預告逐漸縮短、範圍逐漸擴大。/);
+  // A <br> in the horizontal loot strip used to squeeze this note beside the reward.
+  const checkLayout=async()=>{
+    const layout=await info.evaluate(box=>{
+      const header=box.querySelector("strong").getBoundingClientRect();
+      const note=box.querySelector("p"),rect=note.getBoundingClientRect();
+      return {below:rect.top>=header.bottom,wide:rect.width>=header.width-1,
+        lines:Math.round(rect.height/parseFloat(getComputedStyle(note).lineHeight)),
+        fits:box.scrollWidth<=box.clientWidth&&box.closest(".solo-map-fields").scrollWidth<=box.closest(".solo-map-fields").clientWidth};
+    });
+    assert.ok(layout.below&&layout.wide&&layout.fits&&layout.lines<=3,JSON.stringify(layout));
+  };
+  await checkLayout();
+  if(touch){
+    const viewport=page.viewportSize();
+    await page.setViewportSize({width:320,height:640});
+    await checkLayout();
+    await page.setViewportSize(viewport);
+  }
   assert.doesNotMatch(await page.locator("#npc-text").innerText(),/MVP 轉蛋|怪物數量|事件數量|135–138/);
   assert.equal(await page.locator("#npc-text .diff-sliders,#npc-text [data-bank]").count(),0);
   assert.equal(await page.locator("#npc-options .primary").innerText(),"開始挑戰");

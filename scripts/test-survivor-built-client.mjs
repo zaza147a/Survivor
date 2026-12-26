@@ -6237,6 +6237,24 @@ function verifyExpeditionFinales() {
         assert.equal(new Set(route.bosses).size,15);
         assert.ok(!q.survivorRaids.some(r=>r.custom));
         const options={sourceId:route.sourceId,finalId:route.bosses.at(-1),raid:true,customRaid:true};
+        // Same 285 character and +12 grade A dagger as the medal preview browser test.
+        const chaser={...paceCharacter(q,"rogue","abyss_chaser"),level:285,jobLevel:65,priorJobLevel:70,
+          highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},
+          inventory:[{itemId:510242,uid:"chaser-dagger",quality:2,refine:12,equipmentGrade:"A",cards:Array(q.ig(510242,2)).fill(null)}],
+          equipped:{weapon:"chaser-dagger"},roSkills:{ro_abc_abyss_square:5,ro_abc_abyss_flame:5,ro_abc_from_the_abyss:5,ro_abc_abyss_slayer:10}};
+        const trial=new q.Is(app,q.Oc(chaser),{},{...q.yg(chaser),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
+        try{
+          for(const [id,before,after] of [["ro_abc_abyss_square",2,.1],["ro_abc_abyss_flame",.5,.025]]){
+            const weapon=trial.weapons.find(w=>w.id===id);
+            assert.ok(weapon,id);
+            trial.survivorCustomPerks={mode:"gauntlet",level:0};
+            assert.equal(weapon.finalCooldown(trial),before,id);
+            trial.survivorCustomPerks.level=95;
+            assert.equal(weapon.finalCooldown(trial),after,id);
+          }
+          for(const id of ["ro_abc_from_the_abyss","ro_abc_abyss_slayer"])assert.ok(trial.survivorPermanentSkills.has(id),id);
+          console.log("GAUNTLET_CHASER_COOLDOWNS_OK");
+        }finally{trial.destroy()}
         const start=()=>new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},Object.assign(Object.create(events),{onGameOver:won=>wins.push(won)}),stage);
         let g=start();
         try{

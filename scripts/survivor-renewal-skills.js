@@ -4737,6 +4737,10 @@ function survivorCombatCopyRank(character, id) {
 
 // Learned Renewal ranks, including inherited first-job skills, are independent of run upgrades.
 function survivorLearnedRanks(character,weaponType,shield,accept){
+  return survivorKnownRanks(character,id=>accept(id)&&survivorSkillGearFits(we[id],weaponType,shield,survivorMainHandId(character)));
+}
+// The medal preview also lists learned skills that the current weapon cannot use.
+function survivorKnownRanks(character,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
   const activeTree=character.advanced||character.emperor||character.upperJob?survivorHighTree(character):survivorSkillTree;
@@ -4749,8 +4753,7 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
     if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     // Shared skills such as Magic Crasher also belong to a non-rebirth expanded tree.
     if(survivorRenewal[id]?.advanced&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
-    if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
-    if(!survivorSkillGearFits(we[id],weaponType,shield,survivorMainHandId(character)))continue;
+    if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!we[id]||!accept(id))continue;
     ranks[id]=Math.min(survivorRenewal[id].rank,points);
   }
   return ranks;

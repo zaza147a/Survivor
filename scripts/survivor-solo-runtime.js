@@ -1748,8 +1748,9 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const atlas=document.createElement("div"),mapImage=document.createElement("img");
   atlas.className="solo-atlas";
   const dropRow=document.createElement("div");
-  dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
   const custom=!!sources[0].raid?.custom;
+  dropRow.className=custom?"gauntlet-info":"stg-loots";
+  dropRow.style.maxWidth="100%";
   if(custom){
     // This fixed boss sequence has no normal mobs, events or run upgrades.
     dialog.querySelector(".diff-sliders")?.remove();
@@ -1764,7 +1765,9 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     const source=sources.find(row=>row.id===maps.value);
     difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
     if(source.raid?.custom){
-      dropRow.innerHTML="<strong>全程減傷 "+gauntletReductionLabel+" · 通關獲得極限勳章 × 1</strong>"+shadowMaterialIcon(gauntletMedal)+"<br>每隻 MVP 各計時 10 分鐘，逾時技能預告逐漸縮短、範圍逐漸擴大。";
+      dropRow.innerHTML=`<strong><span>全程減傷 ${gauntletReductionLabel}</span>
+        <span>${shadowMaterialIcon(gauntletMedal)}通關獲得極限勳章 × 1</span></strong>
+        <p>每隻 MVP 各計時 10 分鐘。<br>逾時技能預告逐漸縮短、範圍逐漸擴大。</p>`;
       return;
     }
     if(source.raid){
