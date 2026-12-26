@@ -842,8 +842,19 @@ function survivorUpperImpact(g,target,id,ground){
 }
 // Direction and counter variants are authored STRs from the same skill row.
 const survivorVariantPatterns={
+ DK_STORMSLASH:/^dragon_knight\/.*\/stormslash_([1-5])\.str$/,
+ DK_DRAGONIC_AURA:/_ora_(buff)\.str$/,
+ DK_SERVANT_W_SIGN:/_sign_(down)\.str$/,
+ DK_SERVANTWEAPON:/^dragon_knight\/.*\/servantweapon_(hit)\.str$/,
+ IG_GRAND_JUDGEMENT:/\/grand_judgement_(buff)\.str$/,
+ IG_HOLY_SHIELD:/\/holy_shield_(loop)\.str$/,
+ WH_CALAMITYGALE:/calumitygale_(loop)\.str$/,
+ AG_FROZEN_SLASH:/_ice_(0[1-8])\.str$/,
+ AG_DESTRUCTIVE_HURRICANE:/^destructive_hurricane\/destructive_hurricane_climax\/destructive_hurricane_(climax)\.str$/,
+ SKE_TWINKLING_GALAXY:/_galaxy_(bottom)\.str$/,
+ ABC_FROM_THE_ABYSS:/_shadowball_(create|die)\.str$/,
  ABC_CHAIN_REACTION_SHOT:/_(hitsub)\.str$/,
- ABC_CHASING_SHOT:/_(hitsub)\.str$/,
+ ABC_CHASING_SHOT:/_(hitsub|single)\.str$/,
  ABC_ABYSS_STRIKE:/_(ground)\.str$/,
  ABC_ABYSS_SQUARE:/_(hit)\.str$/,
  IG_RADIANT_SPEAR:/_(rightdown|leftdown)\.str$/,
@@ -879,6 +890,21 @@ function survivorVariantArt(key){
  }
  return survivorVariants.get(effects);
 }
+// A loop follows one particular buff entry. Replacing the entry must
+// release the old effect even when the new buff has the same skill ID.
+function survivorBuffLoop(g,s,main,loop){
+ const entry=g.survivorRenewalBuffs?.get(s.id);
+ const data=main&&re.strs.get(main)?.data;
+ if(!entry||!loop||!data?.ready||!g.fxRoom?.(true))return;
+ const active=()=>!g.player.dead&&entry.until>g.time&&g.survivorRenewalBuffs?.get(s.id)===entry;
+ const start=()=>{
+  if(active()&&g.fxRoom(true))survivorFieldLoop(g,g.player,loop,entry.until-g.time,active,true);
+ };
+ if(data.maxKey>0)g.schedule(data.maxKey/data.fps,start);
+}
+function survivorOptionalImpact(g,point,id){
+ if(id&&g.fxLayer&&g.fxRoom?.(true)&&re.strs.get(id)?.data.ready)survivorUpperImpact(g,point,id);
+}
 function survivorRadiantArt(g,target){
  const p=g.player,a=g.world3d?.project?.(p.x,p.y),b=g.world3d?.project?.(target.x,target.y);
  const dx=b?.x-a?.x||target.x-p.x;
@@ -904,9 +930,9 @@ function survivorClockArt(g,key,from,to){
  const hour=[3,5,6,7,9,11,12,1][(Math.round(angle*4/Math.PI)+8)%8];
  return variants[hour];
 }
-// Triangle Shot is drawn pointing right. Follow the same flight clock as
+// Both arrow STRs are drawn pointing right. Follow the same flight clock as
 // ordinary arrows, sampling the STR across the flight even at close range.
-function survivorTriangleArrow(g,target,id){
+function survivorDirectedArrow(g,target,id){
  const p=g.player;
  if(!target||!id||!re.strs?.get(id)?.data.ready)return;
  const x=p.x,y=p.y,dx=target.x-x,dy=target.y-y,dist=Math.hypot(dx,dy);
@@ -1117,6 +1143,8 @@ function survivorUpperArt(s,g,rank){
    if(hit)return hit.id;
  }
  if(g&&art?.effects?.length){
+   // The matching series contains 4 layers per slash, from 4 to 20.
+   if(s.key==="DK_STORMSLASH"&&rank)return survivorVariantArt(s.key)?.[rank];
    let index;
    if(key==="sh_colors_of_hyun_rok")index=(rank??g.stats.ext.upper?.deerColor??1)-1;
    if(key==="nw_grenade_fragment")index=["water","wind","earth","fire","dark","holy","clear"].indexOf(g.survivorFragment??"water");
@@ -1760,15 +1788,17 @@ function upperSpendAbyssOrb(g,rank,random=ge){
  const pool=g.abyssPool??={count:5,next:g.time+interval};
  if(g.time>=pool.next){
   const ticks=1+Math.floor((g.time-pool.next)/interval);
+  if(pool.count<5&&g.fxLayer)survivorOptionalImpact(g,g.player,survivorVariantArt("ABC_FROM_THE_ABYSS")?.create);
   pool.count=Math.min(5,pool.count+ticks);
   pool.next+=ticks*interval;
  }
  if(!pool.count||random()>=.25)return false;
  pool.count--;
+ if(g.fxLayer)survivorOptionalImpact(g,g.player,survivorVariantArt("ABC_FROM_THE_ABYSS")?.die);
  return true;
 }
 function upperFrontierProc(g,e,gear,proc,random=ge){
- if(gear?.servantSword&&random()<.08)upperSummon(g,"DK_SERVANTWEAPON",5,proc);
+ if(gear?.servantSword&&random()<.08)upperSummon(g,"DK_SERVANTWEAPON",5,proc,e);
  if(gear?.frontierDagger&&random()<.08){
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
   upperSummon(g,"ABC_FROM_THE_ABYSS",5,proc);
@@ -1849,7 +1879,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   for(let i=0;i<extra;i++)g.schedule(.09*(i+1),()=>{if(!e.dead&&!e.removed)g.damageEnemy(e,beforeReduction,{src:upperId("RA_FEARBREEZE"),part:"連射",final:true,survivorSecondary:true})});
  }
  if(!ranged&&x.servant&&!(g.upperSwordAt>g.time)){
-  g.upperSwordAt=g.time+3-.5*x.servant;upperSummon(g,"DK_SERVANTWEAPON",x.servant,proc);
+  g.upperSwordAt=g.time+3-.5*x.servant;upperSummon(g,"DK_SERVANTWEAPON",x.servant,proc,e);
  }
  if(x.abyss&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra){
   const orb=upperSpendAbyssOrb(g,x.abyss);
@@ -1874,11 +1904,16 @@ function upperAutoSquare(g,e,random=ge){
  return true;
 }
 function upperLevel(g){return g.charExp?.level??g.stats.ext.renewalLoadout?.level??1}
-function upperSummon(g,key,r,proc){
+function upperSummon(g,key,r,proc,target){
  const ctx=g.stats.ext.renewalLoadout,magic=key==="ABC_FROM_THE_ABYSS";
  const ratio=((magic?150+650*r:600+850*r)+5*(ctx.traitValues?.[magic?"SPL":"POW"]??0))*upperLevel(g)/100;
  const numbers=new WeakMap();
- const strike=()=>proc(key,ratio,magic,magic?"neutral":survivorEndowedWeaponElement(g,"neutral"),numbers);
+ const strike=()=>{
+  const hp=target?.hp,dummy=target?.survivorDummyHits;
+  proc(key,ratio,magic,magic?"neutral":survivorEndowedWeaponElement(g,"neutral"),numbers);
+  if(target&&g.fxLayer&&(target.hp<hp||target.survivorDummyHits>(dummy??0)))
+   survivorOptionalImpact(g,target,survivorVariantArt(key)?.hit);
+ };
  strike();
  for(let i=1;i<survivorUpperData[key].hits;i++)g.schedule(.09*i,strike);
 }
@@ -2383,7 +2418,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
     survivorUpperImpact(g,e,hitArt);
    }
    if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
+   {
     (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
+    if(g.fxLayer)survivorOptionalImpact(g,e,survivorVariantArt(k)?.down);
+   }
    if(e.hp<hpBefore&&!e.dead&&!e.removed){
     if(k==="SP_SHA"&&!survivorEnemyStatusImmune(e))e.upperShaUntil=g.time+upperDuration(s,r);
     if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")survivorGunBleeding(g,e,r,108,ge,s.id,k==="SU_SCRATCH"?(70+10*r)/100:.1);
@@ -2598,7 +2636,7 @@ function frontierAfterCast(g,k,e){
  if(e&&((radiant===600088&&k==="DK_SERVANT_W_CLEAVE")||(b===600091&&learned("DK_SERVANTWEAPON")>=5&&["DK_HACKANDSLASHER","DK_STORMSLASH"].includes(k))))
   upperSummon(g,"DK_SERVANTWEAPON",b===600091?4:3,(key,ratio,magic,element,numbers)=>{
    if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
-  });
+  },e);
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){
@@ -2702,7 +2740,7 @@ function frontierAfterCast(g,k,e){
    if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)
     upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
      if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
-    });
+    },e);
    break;
   case "shadow_cross":if(k==="SHC_SAVAGE_IMPACT")strike("SHC_CROSS_SLASH",4);break;
   case "imperial_guard":if(k==="IG_IMPERIAL_CROSS")strike("IG_OVERSLASH",10);break;
@@ -3051,7 +3089,8 @@ function survivorUpperResolve(g,w,s,aim){
  const directed=k==="RK_WINDCUTTER"||k==="LG_BANISHINGPOINT"||k==="GC_CROSSRIPPERSLASHER"||k==="RA_AIMEDBOLT"||k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  const direction=directed&&g.fxLayer&&survivorClockArt(g,k,g.player,aim?.e);
  const spear=(k==="LG_CANNONSPEAR"||k==="LG_BANISHINGPOINT")&&direction;
- const ground=k==="RK_WINDCUTTER"?direction||undefined:k==="LG_CANNONSPEAR"?survivorVariantArt(k)?.bottom:undefined;
+ const ground=k==="RK_WINDCUTTER"?direction||undefined:
+  k==="LG_CANNONSPEAR"||k==="SKE_TWINKLING_GALAXY"?survivorVariantArt(k)?.bottom:undefined;
  const radiant=k==="IG_RADIANT_SPEAR"&&g.fxLayer&&survivorRadiantArt(g,focus);
  const fx=spear||radiant||(k==="RA_AIMEDBOLT"&&survivorVariantArt(k)?.end)||survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
@@ -3061,7 +3100,18 @@ function survivorUpperResolve(g,w,s,aim){
    const groundArt=survivorVariantArt(k)?.ground;
    if(groundArt&&re.strs.get(groundArt)?.data.ready)survivorUpperImpact(g,focus,groundArt);
   }
-  if(k==="SC_TRIANGLESHOT")survivorTriangleArrow(g,focus,survivorVariantArt(k)?.arrow);
+  if(k==="SC_TRIANGLESHOT"||k==="ABC_CHASING_SHOT")
+   survivorDirectedArrow(g,focus,survivorVariantArt(k)?.[k==="SC_TRIANGLESHOT"?"arrow":"single"]);
+  if(k==="IG_HOLY_SHIELD"||k==="WH_CALAMITYGALE")survivorBuffLoop(g,s,fx,survivorVariantArt(k)?.loop);
+  if((k==="DK_DRAGONIC_AURA"&&upperActive(g,k))||(k==="IG_GRAND_JUDGEMENT"&&upperStacks(g,k)>0))
+   survivorOptionalImpact(g,g.player,survivorVariantArt(k)?.buff);
+  if(k==="AG_DESTRUCTIVE_HURRICANE"&&g.stats.ext?.upper?.climax)
+   survivorOptionalImpact(g,focus,survivorVariantArt(k)?.climax);
+  if(k==="AG_FROZEN_SLASH"){
+   // Each STR already encodes its radial offset and stagger. Do not
+   // rotate the eight shards or add a second timer for their first keys.
+   for(const shard of Object.values(survivorVariantArt(k)??{}))survivorOptionalImpact(g,focus,shard);
+  }
   if(k==="WH_GALESTORM"){
    const arrow=survivorVariantArt(k)?.arrow;
    if(arrow)survivorUpperImpact(g,focus,arrow);

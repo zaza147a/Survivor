@@ -24,6 +24,7 @@ try{
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
    // Breath STRs exist on diagonals only. Aim both player variants southeast.
    const upper=readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8")
+     .replace('e.hp=e.maxHp=1e9;', 'e.hp=e.maxHp=1e9;window.extraVisualCases(g,e,key);')
      // Keep ticking after the first successful hit to observe scheduled follow-ups.
      .replace('if(key==="GC_DARKCROW"&&done){','if(done&&["ABC_CHAIN_REACTION_SHOT","ABC_CHASING_SHOT"].includes(key))for(let i=0;i<7;i++)g.tick(1/30);if(key==="GC_DARKCROW"&&done){')
      .replaceAll("e.y=g.player.y;g.tick(1/30);",'e.y=g.player.y+(key==="RK_DRAGONBREATH"||key==="RK_DRAGONBREATH_WATER"||key==="RA_AIMEDBOLT"?26:0);g.tick(1/30);');
@@ -65,7 +66,10 @@ try{
  for(const [key,ids] of Object.entries({GC_ROLLINGCUTTER:[1],SHC_ETERNAL_SLASH:[2],GN_CARTCANNON:[1,2,5,6],
    RA_AIMEDBOLT:[2,5],GC_CROSSRIPPERSLASHER:[3],SC_TRIANGLESHOT:[1],WH_GALESTORM:[2],
    LG_CANNONSPEAR:[1,8],LG_BANISHINGPOINT:[1,4],RK_WINDCUTTER:[3],RA_ARROWSTORM:[0,1],
-   ABC_CHAIN_REACTION_SHOT:[2],ABC_CHASING_SHOT:[1],ABC_ABYSS_STRIKE:[2,6],ABC_ABYSS_SQUARE:[1],
+   DK_STORMSLASH:[4],DK_SERVANTWEAPON:[2,13],DK_DRAGONIC_AURA:[2,5],DK_SERVANT_W_SIGN:[1,4],
+   IG_GRAND_JUDGEMENT:[2],IG_HOLY_SHIELD:[2],WH_CALAMITYGALE:[1],AG_FROZEN_SLASH:[2,3,4,5,6,7,8,9],
+   AG_DESTRUCTIVE_HURRICANE:[5],SKE_TWINKLING_GALAXY:[4],ABC_FROM_THE_ABYSS:[3,4],
+   ABC_CHAIN_REACTION_SHOT:[2],ABC_CHASING_SHOT:[1,2],ABC_ABYSS_STRIKE:[2,6],ABC_ABYSS_SQUARE:[1],
    IG_RADIANT_SPEAR:[1,4],SHC_DANCING_KNIFE:[3,4,11,12],
    WL_COMET:[1,6],WL_HELLINFERNO:[1,3],LG_OVERBRAND:[2],RK_DRAGONBREATH:[2],RK_DRAGONBREATH_WATER:[2]})){
    for(const index of ids)assert.ok(report.emitted[key]?.["str_"+key.toLowerCase()+"_"+index],key+" variant "+index);
@@ -190,7 +194,10 @@ async function probe(checkAlpha){
  for(const id of ["str_ab_judex_7","str_abc_abyss_strike_6","str_ig_radiant_spear_4"])alphaIds.add(id);
  for(const c of Object.values(castChecks))alphaIds.add(c.cast);
  for(const [key,count] of Object.entries({GC_ROLLINGCUTTER:10,SHC_ETERNAL_SLASH:5,LG_CANNONSPEAR:9,
-   ABC_CHAIN_REACTION_SHOT:1,ABC_CHASING_SHOT:1,ABC_ABYSS_STRIKE:1,ABC_ABYSS_SQUARE:1,
+   DK_STORMSLASH:5,DK_SERVANTWEAPON:1,DK_DRAGONIC_AURA:1,DK_SERVANT_W_SIGN:1,
+   IG_GRAND_JUDGEMENT:1,IG_HOLY_SHIELD:1,WH_CALAMITYGALE:1,AG_FROZEN_SLASH:8,
+   AG_DESTRUCTIVE_HURRICANE:1,SKE_TWINKLING_GALAXY:1,ABC_FROM_THE_ABYSS:2,
+   ABC_CHAIN_REACTION_SHOT:1,ABC_CHASING_SHOT:2,ABC_ABYSS_STRIKE:1,ABC_ABYSS_SQUARE:1,
    IG_RADIANT_SPEAR:2,SHC_DANCING_KNIFE:4,AB_JUDEX:1,
    LG_BANISHINGPOINT:4,RK_WINDCUTTER:2,WL_CHAINLIGHTNING:1,WL_COMET:2,WL_HELLINFERNO:2,
    LG_OVERBRAND:8,RK_DRAGONBREATH:4,RK_DRAGONBREATH_WATER:4,GN_CARTCANNON:2,
@@ -394,7 +401,7 @@ async function probe(checkAlpha){
    if(sample.fx.length!==(i%2?2:3)||!(i%2)&&names.get(sample.fx[2].data)!=="str_rk_dragonbreath_"+(i/2+1))
      throw Error("monster breath "+i);
    clearSample();
-   survivorTriangleArrow(sample,{x:y*260,y:-x*260},"str_sc_triangleshot_1");
+   survivorDirectedArrow(sample,{x:y*260,y:-x*260},"str_sc_triangleshot_1");
    const arrow=sample.fx[0];
    if(arrow.update(Math.hypot(x,y)*50)||Math.abs(arrow.anchor.x-y*130)>1e-5||
       Math.abs(arrow.anchor.y+x*130)>1e-5||Math.abs(arrow.view.rotation-Math.atan2(y,x))>1e-5||
@@ -432,6 +439,58 @@ async function probe(checkAlpha){
  orbit=false;
  if(!sample.fx.every(a=>a.update(0)))throw Error("stale orbit");
  clearSample();
+ for(let rank=1;rank<=5;rank++){
+   const id=survivorUpperArt(survivorRenewal.ro_dk_stormslash,sample,rank);
+   if(id!=="str_dk_stormslash_"+(rank-1)||re.strs.get(id).data.layers.length!==4*rank)throw Error("slash count "+rank);
+ }
+ for(const key of ["IG_HOLY_SHIELD","WH_CALAMITYGALE"]){
+   const s=survivorRenewal[survivorUpperData[key].id],id=survivorUpperArt(s),entry={until:Infinity};
+   sample.survivorRenewalBuffs=new Map([[s.id,entry]]);
+   let fire;
+   sample.schedule=(seconds,cb)=>{
+     const data=re.strs.get(id).data;
+     if(seconds!==data.maxKey/data.fps)throw Error("wrong loop time "+key);
+     fire=cb;
+   };
+   const loop=survivorVariantArt(key).loop;
+   survivorBuffLoop(sample,s,id,loop);
+   sample.survivorRenewalBuffs.clear();fire();
+   if(sample.fx.length)throw Error("cancelled loop "+key);
+   sample.survivorRenewalBuffs.set(s.id,entry);
+   survivorBuffLoop(sample,s,id,loop);fire();
+   const effect=sample.fx[0];
+   if(effect?.anchor!==origin||effect.update(16))throw Error("buff start "+key);
+   sample.time+=300;
+   if(effect.update(16))throw Error("expired permanent "+key);
+   sample.survivorRenewalBuffs.set(s.id,{until:Infinity});
+   if(!effect.update(16))throw Error("stale buff "+key);
+   clearSample();
+ }
+ window.extraVisualCases=(g,e,key)=>{
+   const previous=current;current=key;
+   try{
+     if(key==="IG_HOLY_SHIELD"||key==="WH_CALAMITYGALE"){
+       // Isolate this entry buff. Unrelated auto-casts could start just
+       // before the fixture is disposed, leaving their cast windows open.
+       const weapons=g.weapons.splice(0);
+       try{for(let i=0;i<65;i++)g.tick(1/30)}
+       finally{g.weapons.push(...weapons)}
+     }
+     if(key==="AG_DESTRUCTIVE_HURRICANE")(g.stats.ext.upper??={}).climax=1;
+     if(key==="DK_SERVANTWEAPON"){
+       g.rebuildGrid();
+       upperFollowUp(g,e,{src:g.basicAttack},1);
+       for(let i=0;i<7;i++)g.tick(1/30);
+     }
+     if(key==="ABC_FROM_THE_ABYSS"){
+       const count=g.fx.length;
+       if(upperSpendAbyssOrb(g,5,()=>1)||g.fx.length!==count)throw Error("failed orb roll");
+       if(!upperSpendAbyssOrb(g,5,()=>0))throw Error("orb spend");
+       g.abyssPool.next=g.time;
+       upperSpendAbyssOrb(g,5,()=>1);
+     }
+   }finally{current=previous}
+ };
  const startCast=survivorStartCastArt;
  const judex={id:survivorUpperData.AB_JUDEX.id,casting:{st:{progress:0},total:2,left:2}};
  if(!startCast(sample,judex)||sample.fx.length!==4)throw Error("Judex phases");
