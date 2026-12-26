@@ -854,6 +854,20 @@ function archFieldEffect(g,point,s,r,fx,scale=1){
  survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
   s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow,scale);
 }
+// Pair the main animation with the matching hit segment in the same job row.
+// Abyss Square has its own pulse cadence. Trap attack IDs already use the hit as main art.
+function survivorUpperHitArt(s){
+ if(s.kind!=="attack"||s.key==="ABC_ABYSS_SQUARE"||s.key.endsWith("_ATK"))return;
+ const effects=re.manifest?.advancedJobs?.[s.owner]?.skills?.[s.key.toLowerCase()]?.effects;
+ if(!effects?.length||effects[0].source.endsWith("_hit.str"))return;
+ const hits=effects.filter(f=>f.source.endsWith("_hit.str"));
+ if(hits.length===1)return hits[0].id;
+ if(hits.length>1){
+  const main=effects[0].source;
+  const hit=main.replace(/([^/]+)\/\1\.str$/,"$1_hit/$1_hit.str");
+  return hits.find(f=>f.source===hit)?.id;
+ }
+}
 function survivorUpperArt(s,g,rank){
  const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
@@ -2024,6 +2038,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(k==="AG_CRIMSON_ARROW"&&climax)ticks=3;
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
+ const hitArt=g.fxRoom?.()&&survivorUpperHitArt(s);
+ const shown=hitArt?new WeakSet():null;
  // Renewal skill.cpp WL_CHAINLIGHTNING_ATK. Consecutive hits on
  // the same target are allowed only while the chain has fewer than four hits.
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
@@ -2104,6 +2120,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   // One cue per target in this strike sequence, including training dummies.
+   if(shown&&!shown.has(e)&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&
+      g.fxRoom()&&re.strs?.get(hitArt)?.data.ready){
+    shown.add(e);
+    coffeePlayImpact(g,e,hitArt);
+   }
    if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
     (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
    if(e.hp<hpBefore&&!e.dead&&!e.removed){

@@ -475,6 +475,25 @@ for(const key of ["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","DK_DRAGONIC_BREATH"
   assert.deepEqual([old,now],reference[key],key);
  }
 }
+// A multi-hit cast must not create a stack of identical effects on one target.
+{
+ const key="ABC_ABYSS_FLAME",s={...rows[key],kind:"attack"},g=setup(key,false);
+ const targets=[40,80,120].map(x=>({x,y:0,hp:1000})),seen=[];
+ const art="str_abc_abyss_flame_1",old=helpers.re,impact=helpers.coffeePlayImpact;
+ try{
+  helpers.re={manifest:{advancedJobs:JSON.parse(read("../client/assets/advanced/catalog.json")).jobs},
+    strs:new Map([[art,{data:{ready:true}}]])};
+  helpers.coffeePlayImpact=(game,e,id)=>seen.push([e.x,id]);
+  Object.assign(g.stats,{atk:100,matk:100,atkRanged:100});
+  Object.assign(g,{player:{x:0,y:0},fxRoom:()=>true,enemiesInRadius:()=>targets,damageEnemy:e=>{
+   if(e===targets[0])e.hp--;
+   if(e===targets[1])e.survivorDummyHits=(e.survivorDummyHits??0)+1;
+   // Third target takes no damage.
+  }});
+  upperStrike(g,{mod:()=>({})},s,s.max,targets,targets[0],120,targets[0]);
+  assert.deepEqual(seen,[[40,art],[80,art]]);
+ }finally{helpers.re=old;helpers.coffeePlayImpact=impact}
+}
 function strike(key){
  const g=setup(key,false),s=rows[key];
  const targets=["Brute","Demon","DemiHuman"].map((Race,i)=>({Race,x:40+i*40,y:0,damage:[]}));
@@ -1445,7 +1464,7 @@ assert.equal(rows.SKE_ALL_IN_THE_SKY.cd,1000);
    });
  for(const [key,id] of Object.entries(mapping)){
    cue(game,key,target);assert.equal(effects.pop(),id);
-   cue(game,key,target,"fire");assert.equal(effects.pop(),key==="MG_FIREWALL"?"str_firehit":id);
+   cue(game,key,target,"fire");assert.equal(effects.pop(),key==="NPC_RAYOFGENESIS"?"str_lg_rayofgenesis_1":key==="MG_FIREWALL"?"str_firehit":id);
    cue({fxRoom:()=>false},key,target,"fire");assert.equal(effects.length,0);
  }
  cue(game,"NPC_FIREATTACK",target,"fire");assert.deepEqual(effects,["str_firehit"]);

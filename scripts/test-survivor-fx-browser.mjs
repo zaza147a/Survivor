@@ -53,6 +53,12 @@ try{
    const id="str_"+key.toLowerCase()+"_0";
    assert.ok(r.fx.includes(id)&&report.frames[id]?.visible,key+" "+JSON.stringify(r));
  }
+ for(const [key,id] of Object.entries(report.hitSegments)){
+   assert.ok(report.emitted[key]?.[id],key+" missing hit "+id);
+   assert.ok(report.frames[id]?.distinct>1,key+" invisible hit "+id);
+ }
+ assert.ok(Object.keys(report.hitSegments).length>=47);
+ assert.equal(report.mobCasts.NPC_RAYOFGENESIS_HIT,"str_lg_rayofgenesis_1");
  const expected={
    MG_FIREWALL:"str_firewall1",MG_FIREBALL:"fx_fireball",TF_THROWSTONE:"tex_stone",
    MG_COLDBOLT:"tex_icearrow",MG_FIREBOLT:"tex_firebolt1",MG_SOULSTRIKE:"tex_pok3",
@@ -98,9 +104,14 @@ async function probe(){
  survivorMount();
  const ids=Object.keys(survivorRenewal);
  const assets=survivorCombatEffectAssets(new Set(ids));
- const bySkill={};
+ const bySkill={},hitSegments={};
  for(const id of ids){
    const s=survivorRenewal[id];
+   const hit=s.upper&&survivorUpperHitArt(s);
+   if(hit){
+     if(!survivorCombatEffectAssets(new Set([id])).has(hit))throw Error(id+" missing isolated preload");
+     hitSegments[s.key]=hit;
+   }
    bySkill[id]=s.upper?survivorUpperArt(s):survivorRenewalImpactFx[id]??survivorSupportPreloadFx[id]??null;
  }
  const frames={};
@@ -411,5 +422,8 @@ async function probe(){
    }},key,{x:0,y:0});
    if(mobCasts[key]!==id)throw Error("missing monster effect "+key);
  }
- return {frames,bySkill,native,mobCasts,projectiles,fields};
+ survivorMobCue({fxRoom:()=>true,addFx:anim=>{
+   mobCasts.NPC_RAYOFGENESIS_HIT=names.get(anim.data);anim.view.destroy({children:true});
+ }}, "NPC_RAYOFGENESIS",{x:0,y:0},"holy");
+ return {frames,bySkill,hitSegments,native,mobCasts,projectiles,fields};
 }
