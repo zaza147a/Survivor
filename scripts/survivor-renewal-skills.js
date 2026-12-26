@@ -1548,7 +1548,8 @@ function survivorCombatEffectAssets(ids) {
     if(upper?.upper){
       const art=survivorUpperArt(upper);if(art)assets.add(art);
       const impact=survivorUpperHitArt(upper);if(impact)assets.add(impact);
-      if(upper.kind!=="highUtility")for(const id of [art,impact]){
+      const cast=survivorCastArt(upper);if(cast)assets.add(cast);
+      if(upper.kind!=="highUtility")for(const id of [art,impact,cast]){
         const layer=survivorBottomArt(id);
         if(layer)assets.add(layer);
       }

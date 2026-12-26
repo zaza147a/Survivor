@@ -45,6 +45,7 @@ try{
    report.casts.push(...batch);
  }
  report.emitted=await p.evaluate(()=>window.emitted);
+ report.casting=await p.evaluate(()=>window.castChecks);
  console.log("CASTS",report.casts.length,"emitted",Object.keys(report.emitted).length,JSON.stringify(report.casts.filter(r=>r[1]==="FAIL").slice(0,2)));
  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report));
  const failures=Object.entries(report.frames).filter(([,v])=>!v.visible);
@@ -105,6 +106,11 @@ try{
  }
  for(const key of ["NPC_COMET","NPC_DRAGONBREATH","NPC_IGNITIONBREAK","NPC_FATALMENACE"])
    assert.ok(report.mobCasts[key+"_BOTTOM"]&&report.mobCasts[key+"_BOTTOM"]===report.bottoms[report.mobCasts[key]],key);
+ assert.equal(Object.keys(report.casting).length,42);
+ for(const [key,c] of Object.entries(report.casting)){
+   assert.ok(c.timing&&c.pixels>0,key+" "+JSON.stringify(c));
+   assert.ok(c.starts>0&&c.starts===c.played&&c.played===c.ended,key+" "+JSON.stringify(c));
+ }
  assert.equal(failures.length,0);
  for(const [key,r] of Object.entries(report.native))
    assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
@@ -119,9 +125,15 @@ async function probe(checkAlpha){
  survivorMount();
  const ids=Object.keys(survivorRenewal);
  const assets=survivorCombatEffectAssets(new Set(ids));
- const bySkill={},hitSegments={};
+ const bySkill={},hitSegments={},castChecks=window.castChecks={};
  for(const id of ids){
    const s=survivorRenewal[id];
+   const cast=survivorCastArt(s);
+   if(cast){
+     const isolated=survivorCombatEffectAssets(new Set([id])),bottom=survivorBottomArt(cast);
+     if(!isolated.has(cast)||bottom&&!isolated.has(bottom))throw Error("cast preload "+id);
+     castChecks[s.key]={cast,bottom,pixels:0,starts:0,played:0,ended:0};
+   }
    const hit=s.upper&&survivorUpperHitArt(s);
    if(hit){
      if(!survivorCombatEffectAssets(new Set([id])).has(hit))throw Error(id+" missing isolated preload");
@@ -136,8 +148,9 @@ async function probe(checkAlpha){
    "str_sj_solarburst_0","str_ko_jyumonjikiri_0","str_rl_heat_barrel_0","str_rl_richs_coin_0",
    "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
  for(const id of Object.values(hitSegments))alphaIds.add(id);
- if(checkAlpha){
-   const path="assets/"+re.manifest.advancedEffects.str_wl_crimsonrock_3;
+ for(const c of Object.values(castChecks))alphaIds.add(c.cast);
+ if(checkAlpha)for(const id of ["str_wl_crimsonrock_3","str_abc_abyss_strike_5"]){
+   const path="assets/"+re.manifest.advancedEffects[id];
    const smoke=(await (await fetch(path)).json()).layers[0].tex[0];
    const image=new Image();
    image.src=new URL(smoke,new URL(path,location.href)).href;
@@ -148,10 +161,10 @@ async function probe(checkAlpha){
    let core=0;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
      const a=rgba[4*(y*w+x)+3];
-     if((!x||!y||x===w-1||y===h-1)&&a)throw Error("Crimson Rock smoke border alpha "+a);
+     if((!x||!y||x===w-1||y===h-1)&&a)throw Error(id+" border alpha "+a);
      core=Math.max(core,a);
    }
-   if(core<200)throw Error("missing Crimson Rock smoke");
+   if(core<200)throw Error("missing texture core "+id);
  }
  const renderer=Es.renderer,gl=renderer.gl,pixels=new Uint8Array(192*192*4);
  const stage=Es.stage;
@@ -291,6 +304,56 @@ async function probe(checkAlpha){
    try{return select(g,mode,element)}finally{current=previous}
  };
  const names=new Map([...re.strs].map(([k,v])=>[v.data,k]));
+ const startCast=survivorStartCastArt;
+ survivorStartCastArt=function(g,w){
+   const c=castChecks[survivorRenewal[w.id]?.key];
+   if(!c)return startCast(g,w);
+   c.starts++;
+   const count=g.fx.length,active=w.casting;
+   if(!active||active.st.done||active.left<=0)throw Error("cast outside window "+w.id);
+   if(!startCast(g,w))return false;
+   const fx=g.fx[count],update=fx.update;
+   if(names.get(fx.data)!==c.cast||fx.anchor!==g.player)throw Error("wrong cast "+w.id);
+   c.played++;
+   fx.update=ms=>{
+     const done=update(ms);
+     if(done!==(active.st.done||w.casting!==active||active.left<=0||!!g.player.dead))throw Error("cast end "+w.id);
+     if(done)c.ended++;
+     return done;
+   };
+   return true;
+ };
+ // Exercise short, interrupted and fully reduced casts even when the test
+ // loadout has instant cast, without mutating any combat timers.
+ for(const [key,c] of Object.entries(castChecks)){
+   const player={x:0,y:0},w={id:survivorUpperData[key].id},fx=[];
+   const game={player,fxRoom:()=>true,addFx:a=>{fx.push(a);stage.addChild(a.view)}};
+   if(startCast(game,w))throw Error("instant cast "+key);
+   w.casting={st:{progress:0},left:.1,total:.1};
+   if(startCast({...game,fxRoom:optional=>!optional},w))throw Error("low quality "+key);
+   if(!startCast(game,w)||fx.length!==(c.bottom?2:1))throw Error("cast layers "+key);
+   if(c.bottom&&(stage.children[0]!==fx[1].view||names.get(fx[1].data)!==c.bottom||fx[1].upright!==false))throw Error("cast order "+key);
+   const poses=new Set();
+   for(const progress of [0,.25,.5,.75,.99]){
+     w.casting.st.progress=progress;w.casting.left=.1*(1-progress);
+     if(fx.some(a=>a.update(33)||a.anchor!==player))throw Error("early cast end "+key);
+     poses.add(fx[0].t);
+     const t=fx[0].t;fx[0].update(999);
+     if(t!==fx[0].t)throw Error("cast advanced while paused "+key);
+     renderer.render(stage);
+     gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+     if(pixels.some((x,i)=>i%4===3&&x))c.pixels++;
+   }
+   if(poses.size<2)throw Error("static cast "+key);
+   for(const state of [{left:0},{st:{done:true}},{replaced:true}]){
+     const original=w.casting;Object.assign(original,{left:.1,st:{done:false}},state);
+     if(state.replaced)w.casting=null;
+     if(!fx.every(a=>a.update(0)))throw Error("stale cast "+key);
+     w.casting=original;
+   }
+   for(const a of fx)a.view.destroy({children:true});
+   c.timing=true;
+ }
  Is.prototype.addFx=function(anim){
    const fx=names.get(anim?.data);
    if(current&&fx&&fx!=="fx_crit")(emitted[current]??={})[fx]=true;

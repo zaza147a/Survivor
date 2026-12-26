@@ -840,6 +840,56 @@ function survivorUpperImpact(g,target,id){
  g.addFx(bottom);
  survivorPlaceBottom(main,bottom);
 }
+// Only verified attack rows. Entry buffs have no cast phase.
+const survivorCastSkills=new Set([
+ "ABC_ABYSS_FLAME","ABC_ABYSS_STRIKE","ABC_CHAIN_REACTION_SHOT","ABC_CHASING_SHOT",
+ "AB_JUDEX","AG_ALL_BLOOM","AG_ASTRAL_STRIKE","AG_CRIMSON_ARROW",
+ "AG_DEADLY_PROJECTION","AG_FROZEN_SLASH","AG_MYSTERY_ILLUSION","AG_RAIN_OF_CRYSTAL",
+ "AG_ROCK_DOWN","BO_ACIDIFIED_ZONE_FIRE","BO_ACIDIFIED_ZONE_GROUND","BO_ACIDIFIED_ZONE_WATER",
+ "BO_ACIDIFIED_ZONE_WIND","CD_ARBITRIUM","CD_DIVINUS_FLOS","CD_PNEUMATICUS_PROCELLA",
+ "DK_DRAGONIC_PIERCE","GN_CARTCANNON","IG_IMPERIAL_PRESSURE","IG_RADIANT_SPEAR",
+ "IG_SHIELD_SHOOTING","IQ_BLAZING_FLAME_BLAST","LG_RAYOFGENESIS","RK_IGNITIONBREAK",
+ "SKE_SKY_MOON","SR_GATEOFHELL","SR_HOWLINGOFLION","WH_DEEPBLINDTRAP",
+ "WH_FLAMETRAP","WH_GALESTORM","WH_HAWKBOOMERANG","WH_SOLIDTRAP",
+ "WH_SWIFTTRAP","WH_WILD_WALK","WL_CHAINLIGHTNING","WL_COMET",
+ "WL_JACKFROST","WL_SOULEXPANSION"
+]);
+function survivorCastArt(s){
+ if(!s?.upper||!survivorCastSkills.has(s.key))return;
+ const effects=re.manifest?.advancedJobs?.[s.owner]?.skills[s.key.toLowerCase()]?.effects??[];
+ const casts=effects.filter(f=>/_cast(ing)?[.]str$/.test(f.source));
+ if(casts.length===1)return casts[0].id;
+}
+function survivorStartCastArt(g,w){
+ const cast=w.casting;
+ if(!(cast?.left>0)||cast.st.done||!g.fxRoom?.(true))return false;
+ const art=survivorCastArt(survivorRenewal[w.id]);
+ if(!art)return false;
+ const layer=id=>{
+  if(!id||!g.fxRoom(true)||!re.strs?.get(id)?.data.ready)return;
+  const fx=xt(id,g.player.x,g.player.y,1);
+  if(!fx)return;
+  const frames=survivorVisibleFrames(fx.data,fx.end);
+  if(!frames.length)return;
+  fx.anchor=g.player;
+  const pose=fx.update.bind(fx);
+  // Cast progress already accounts for haste, pause and simulation speed.
+  // Sample the visible sequence once, even for a shortened cast.
+  fx.update=()=>{
+   if(w.casting!==cast||cast.st.done||cast.left<=0||g.player.dead)return true;
+   const index=Math.min(frames.length-1,Math.floor(cast.st.progress*frames.length));
+   fx.t=(frames[index]+.001)*1000/fx.data.fps;
+   return pose(0);
+  };
+  fx.update();
+  g.addFx(fx);
+  return fx;
+ };
+ const main=layer(art);
+ if(!main)return false;
+ survivorPlaceBottom(main,layer(survivorBottomArt(art)));
+ return true;
+}
 const survivorFieldFrames=new WeakMap();
 function survivorVisibleFrames(data,lastFrame){
  if(survivorFieldFrames.has(data))return survivorFieldFrames.get(data);

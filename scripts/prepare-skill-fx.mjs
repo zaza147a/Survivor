@@ -75,6 +75,16 @@ function cleanSmoke({raw,stride}){
   if(a<40)raw[i]=Math.round(a*Math.max(0,a-10)/30);
  }
 }
+// The 64px Abyss Strike cast halo is enlarged in-game. Its outermost
+// texels are darker than the next row, forming a square around the vortex.
+function featherCastHalo({w,h,stride,raw}){
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const distance=Math.min(x,y,w-1-x,h-1-y);
+  if(distance>=5)continue;
+  const i=y*stride+4*x+4;
+  raw[i]=Math.round(raw[i]*distance/5);
+ }
+}
 const root=process.argv[2],audit=process.argv.includes("--audit");
 const json=path=>JSON.parse(readFileSync(join(root,path)));
 const manifest=json("manifest.json"),textures=new Set(Object.values(manifest.fxTextures));
@@ -94,6 +104,7 @@ for(const path of textures){
  // Sprite sheets use authored transparency, never apply a color key to actors.
  if(path.startsWith("sprites/"))continue;
  if(path.replaceAll("\\","/")==="advanced/effects/884479488765d47fcae6ea9b.png")cleanSmoke(img);
+ else if(path.replaceAll("\\","/")==="advanced/effects/04a8ba6520b5c46dd04efecf.png")featherCastHalo(img);
  else if(!unmatte(img))continue;
  fixed++;
  if(!audit){
