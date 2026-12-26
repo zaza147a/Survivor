@@ -3911,6 +3911,31 @@ test("Mild Wind uses original seven elements and applies without a weapon",()=>{
  game.survivorMildWind=null;assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"neutral");
 });
 
+test("鞭子與樂器沿用弓的箭矢屬性，切換武器、還原及屬性優先序",()=>{
+ for(const [type,name] of [["Musical","악기"],["Whip","채찍"],["Bow","활"]]){
+  for(const byType of [true,false]){
+   const game={basicAttack:"basic",weaponBasic:"basic",loadout:{weapon:{wtype:byType?undefined:name}},stats:{ext:{renewalLoadout:{weaponType:byType?type:undefined}}}};
+   const basic={src:"basic",element:"neutral"};
+   for(const element of ["neutral","fire","water","wind","earth","holy","dark","ghost","poison"]){
+    assert.equal(abilities.survivorSelectAttackElement(game,"arrow",element),true);
+    assert.equal(abilities.survivorBasicElementOverride(game,basic).element,element);
+    assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),element);
+   }
+   assert.equal(abilities.survivorSelectAttackElement(game,"arrow","invalid"),false);
+   abilities.survivorRestoreAttackElements(game,{arrow:"ghost"});
+   assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"ghost");
+   assert.equal(abilities.survivorBasicElementOverride(game,{src:"spell",element:"fire"}).element,"fire");
+   game.survivorConverterElement="water";
+   assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"water");
+   game.survivorConverterElement=null;
+   game.stats.ext.renewalLoadout.weaponType="Dagger";
+   game.loadout.weapon.wtype="단검";
+   assert.equal(abilities.survivorSelectAttackElement(game,"arrow","fire"),false);
+   assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"neutral");
+  }
+ }
+});
+
 test("Battle elemental selectors validate learned wind and bow eligibility, restore choices",()=>{
  const game={survivorMildWindRank:3,loadout:{weapon:{wtype:"활"}},stats:{ext:{}}};
  assert.equal(abilities.survivorSelectAttackElement(game,"wind","holy"),false);

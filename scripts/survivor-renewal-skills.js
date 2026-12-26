@@ -2358,7 +2358,7 @@ function survivorElementOptions(game,kind){
   if(kind==="wind")return Array.from({length:game.survivorMildWindRank??0},(_,i)=>survivorMildWindElement(i+1));
   const type=game.stats?.ext?.renewalLoadout?.weaponType;
   const wtype=game.loadout?.weapon?.wtype;
-  if(kind==="arrow")return type==="Bow"||wtype==="활"?survivorArrowElements:[];
+  if(kind==="arrow")return ["Bow","Musical","Whip"].includes(type)||["활","악기","채찍"].includes(wtype)?survivorArrowElements:[];
   if(kind==="converter")return game.towerRun?.world||game.loadout?.weapon?["",...survivorConverterElements,...(game.towerRun?.world?["holy","dark"]:[])]:[];
   return [];
 }

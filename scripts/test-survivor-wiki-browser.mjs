@@ -11,6 +11,11 @@ try{
   p.setDefaultTimeout(5000);
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+  for(const [key,date,section] of [["performers-and-jobs","2026-12-26","箭矢屬性"],["gear-skins-cards","2026-12-25","黑硝煙披風"]]){
+    await p.goto(url+'#updates/'+key);
+    await p.locator('.release-meta').filter({hasText:date}).waitFor();
+    assert.ok((await p.locator('article h3').allTextContents()).includes(section));
+  }
   await p.goto(url+'#cards');
   const rows=p.locator('#results a');
   const facet=name=>p.locator('#facets').getByRole('button',{name,exact:true}).click();

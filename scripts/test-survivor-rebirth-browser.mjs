@@ -688,14 +688,14 @@ try{
        };
        return [game.survivorMildWind,restore(id,7),restore(id,3),restore(id,0),restore("test-other",7)];
      },
-     arrowProbe(){
-       const game={survivorSettingsId:id,stats:{ext:{renewalLoadout:{weaponType:"Bow"}}}};
+     arrowProbe(weaponType){
+       const game={survivorSettingsId:id,stats:{ext:{renewalLoadout:{weaponType}}}};
        survivorBindAttackElementSelectors(game,"solo-attack-element-",()=>true);
        const arrow=va("solo-attack-element-arrow");
        arrow.value="holy";arrow.onchange();
        const next={stats:game.stats};
        survivorRestoreAttackElements(next,survivorExpeditionSettings(id));
-       return [game.survivorArrowElement,next.survivorArrowElement];
+       return [arrow.hidden,arrow.options.length,game.survivorArrowElement,next.survivorArrowElement];
      },
      converterProbe(){
        const picker=va("solo-attack-element-converter");
@@ -1702,7 +1702,10 @@ try{
  async function verifyLootPanel(){
    await open();
    assert.deepEqual(await p.evaluate(()=>qa.windProbe()),["ghost","ghost","water",null,"holy"]);
-   assert.deepEqual(await p.evaluate(()=>qa.arrowProbe()),["holy","holy"]);
+   for(const type of ["Bow","Musical","Whip"]){
+     assert.deepEqual(await p.evaluate(t=>qa.arrowProbe(t),type),[false,10,"holy","holy"],type);
+   }
+   console.log("ARROW_SELECT_RESTORE_OK");
    const converter=await p.evaluate(()=>qa.converterProbe());
    console.log("CONVERTER_PROBE",JSON.stringify(converter));
    assert.deepEqual(converter,[[true,0],[true,0],[false,5],[false,5],[false,5]]);
