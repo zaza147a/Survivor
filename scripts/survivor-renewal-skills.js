@@ -1643,6 +1643,7 @@ const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_ar
 // Existing original texture assets; this is visual-only, not a second damage projectile.
 // Solo maps extend beyond the fixed arena rectangle used by fv.
 // Keep the original arrow sheet and speed, and let the scene clip the flight.
+const survivorArrowSpeed=2.6; // map units per millisecond
 function survivorArrowFlight(game,origin,target,delay=0){
   const dx=target.x-origin.x,dy=target.y-origin.y,distance=Math.hypot(dx,dy);
   if(!distance||!game.fxRoom(true))return;
@@ -1658,7 +1659,7 @@ function survivorArrowFlight(game,origin,target,delay=0){
     elapsed+=ms;
     if(elapsed<0)return false;
     sprite.visible=true;
-    const t=Math.min(1,elapsed*2.6/distance);
+    const t=Math.min(1,elapsed*survivorArrowSpeed/distance);
     anchor.x=x+t*dx;anchor.y=y+t*dy;
     return t>=1;
   }});

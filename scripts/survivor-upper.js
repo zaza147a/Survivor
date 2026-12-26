@@ -842,6 +842,9 @@ function survivorUpperImpact(g,target,id){
 }
 // Direction and counter variants are authored STRs from the same skill row.
 const survivorVariantPatterns={
+ GC_CROSSRIPPERSLASHER:/_clock_(\d\d)\.str$/,
+ RA_AIMEDBOLT:/_(?:(\d\d)clock|(target_loop|end|cast_bottom))\.str$/,
+ SC_TRIANGLESHOT:/_(arrow)\.str$/,WH_GALESTORM:/_(arrow)\.str$/,
  GC_ROLLINGCUTTER:/_count_(\d\d)\.str$/,SHC_ETERNAL_SLASH:/_count_(\d\d)\.str$/,
  LG_CANNONSPEAR:/_(\d\d)_clock\.str$/,LG_OVERBRAND:/_(\d\d)_clock\.str$/,
  RK_DRAGONBREATH:/_(\d\d)_clock\.str$/,RK_DRAGONBREATH_WATER:/_(\d\d)_clock\.str$/,
@@ -857,8 +860,8 @@ function survivorVariantArt(key){
  if(!survivorVariants.has(effects)){
   const byName={};
   for(const f of effects){
-   const suffix=f.source.match(pattern)?.[1];
-   if(suffix)byName[Number(suffix)||suffix]=f.id;
+   const match=f.source.match(pattern),suffix=match?.[1]??match?.[2];
+   if(suffix)byName[suffix==="00"?12:Number(suffix)||suffix]=f.id;
   }
   survivorVariants.set(effects,byName);
  }
@@ -875,6 +878,32 @@ function survivorClockArt(g,key,from,to){
  if(!dx&&!dy&&to.x===from.x&&to.y===from.y)return;
  const hour=[3,5,6,7,9,11,12,1][(Math.round(angle*4/Math.PI)+8)%8];
  return variants[hour];
+}
+// Triangle Shot is drawn pointing right. Follow the same flight clock as
+// ordinary arrows, sampling the STR across the flight even at close range.
+function survivorTriangleArrow(g,target,id){
+ const p=g.player;
+ if(!target||!id||!re.strs?.get(id)?.data.ready)return;
+ const x=p.x,y=p.y,dx=target.x-x,dy=target.y-y,dist=Math.hypot(dx,dy);
+ if(!dist)return;
+ const fx=xt(id,x,y,1);
+ if(!fx)return;
+ const start=g.world3d?.project?.(x,y),end=g.world3d?.project?.(target.x,target.y);
+ const sx=end?.x-start?.x,sy=end?.y-start?.y;
+ fx.view.rotation=sx||sy?Math.atan2(sy,sx):Math.atan2(dy,dx);
+ fx.anchor={x,y};
+ fx.lift=40;
+ const pose=fx.update.bind(fx);
+ let elapsed=0;
+ fx.update=ms=>{
+  elapsed+=ms;
+  const t=Math.min(1,elapsed*survivorArrowSpeed/dist);
+  fx.anchor.x=x+t*dx;fx.anchor.y=y+t*dy;
+  fx.t=t*fx.end*1000/fx.data.fps;
+  pose(0);
+  return t>=1;
+ };
+ g.addFx(fx);
 }
 function survivorStackCue(g,key,stack,value){
  if(!g.fxLayer||!g.fxRoom?.(true))return;
@@ -919,9 +948,11 @@ function survivorCastArt(s){
 function survivorStartCastArt(g,w){
  const cast=w.casting;
  if(!(cast?.left>0)||cast.st.done||!g.fxRoom?.(true))return false;
- const art=survivorCastArt(survivorRenewal[w.id]);
+ const skill=survivorRenewal[w.id];
+ const aimed=skill?.key==="RA_AIMEDBOLT"&&survivorVariantArt(skill.key);
+ const art=aimed?.target_loop??survivorCastArt(skill);
  if(!art)return false;
- const layer=id=>{
+ const layer=(id,lock=false)=>{
   if(!id||!g.fxRoom(true)||!re.strs?.get(id)?.data.ready)return;
   const fx=xt(id,g.player.x,g.player.y,1);
   if(!fx)return;
@@ -933,7 +964,13 @@ function survivorStartCastArt(g,w){
   // Sample the visible sequence once, even for a shortened cast.
   fx.update=()=>{
    if(w.casting!==cast||cast.st.done||cast.left<=0||g.player.dead)return true;
-   const index=Math.min(frames.length-1,Math.floor(cast.st.progress*frames.length));
+   if(lock){
+    const e=cast.st.aim?.e;
+    fx.anchor=e??g.player;
+    fx.view.alpha=e&&!e.dead&&!e.removed?1:0;
+   }
+   const index=lock?Math.floor(cast.st.progress*cast.total*fx.data.fps)%frames.length:
+    Math.min(frames.length-1,Math.floor(cast.st.progress*frames.length));
    fx.t=(frames[index]+.001)*1000/fx.data.fps;
    return pose(0);
   };
@@ -941,9 +978,9 @@ function survivorStartCastArt(g,w){
   g.addFx(fx);
   return fx;
  };
- const main=layer(art);
+ const main=layer(art,!!aimed);
  if(!main)return false;
- survivorPlaceBottom(main,layer(survivorBottomArt(art)));
+ survivorPlaceBottom(main,layer(aimed?.cast_bottom??survivorBottomArt(art)));
  return true;
 }
 const survivorFieldFrames=new WeakMap();
@@ -2926,13 +2963,18 @@ function survivorUpperResolve(g,w,s,aim){
  frontierAfterCast(g,k,aim?.e);
  if(k==="MT_RUSH_QUAKE"&&!upperActive(g,k))survivorSetRenewalBuff(g,s.id,Infinity,stats=>{(stats.ext.upper??={}).rushQuake=r});
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
- const directed=k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
+ const directed=k==="GC_CROSSRIPPERSLASHER"||k==="RA_AIMEDBOLT"||k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  const direction=directed&&g.fxLayer&&survivorClockArt(g,k,g.player,aim?.e);
  const spear=k==="LG_CANNONSPEAR"&&direction;
- const fx=spear||survivorUpperArt(s,g,r);
+ const fx=spear||(k==="RA_AIMEDBOLT"&&survivorVariantArt(k)?.end)||survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
  else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,spear?g.player:focus,fx);
  if(g.fxLayer&&g.fxRoom?.(true)){
+  if(k==="SC_TRIANGLESHOT")survivorTriangleArrow(g,focus,survivorVariantArt(k)?.arrow);
+  if(k==="WH_GALESTORM"){
+   const arrow=survivorVariantArt(k)?.arrow;
+   if(arrow)survivorUpperImpact(g,focus,arrow);
+  }
   const extra=k==="GN_CARTCANNON"?survivorVariantArt(k)?.fire:!spear&&direction;
   if(extra)survivorUpperImpact(g,g.player,extra);
  }
