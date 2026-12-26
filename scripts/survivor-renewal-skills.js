@@ -1564,9 +1564,9 @@ function survivorCombatEffectAssets(ids) {
   if(ids.has("thunderstorm"))assets.add("str_thunderstorm");
   if(ids.has("lord_of_vermilion"))assets.add("str_wz_vermilion_0");
   if(ids.has("ro_wz_icewall"))assets.add("fx_freeze");
-  if(ids.has("soul_strike"))assets.add("fx_particle1");
+  if(typeof survivorMobProjectile==="function"||ids.has("soul_strike"))assets.add("fx_particle1");
   if(ids.has("ro_mg_fireball"))assets.add("fx_fireball");
-  if(ids.has("arrow_shower")||[...ids].some(id=>survivorArrowIds.has(id)))assets.add("fx_arrow");
+  if(typeof survivorMobProjectile==="function"||ids.has("arrow_shower")||[...ids].some(id=>survivorArrowIds.has(id)))assets.add("fx_arrow");
   if(ids.has("fire_pillar"))for(const fx of ["fx_firepillar","str_firehit"])assets.add(fx);
   if(ids.has("meteor_storm"))for(const fx of ["str_meteor1","str_meteor2","str_meteor3","str_meteor4","str_firehit"])assets.add(fx);
   if(["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].some(id=>ids.has(id)))assets.add("str_dkhit");
@@ -1620,6 +1620,45 @@ async function survivorPreloadCombatEffects(loadout){
 // remains independent of the optional visual quality setting.
 const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_arrow", "ro_dc_throwarrow"]);
 // Existing original texture assets; this is visual-only, not a second damage projectile.
+// Solo maps extend beyond the fixed arena rectangle used by fv.
+// Keep the original arrow sheet and speed, and let the scene clip the flight.
+function survivorArrowFlight(game,origin,target,delay=0){
+  const dx=target.x-origin.x,dy=target.y-origin.y,distance=Math.hypot(dx,dy);
+  if(!distance||!game.fxRoom(true))return;
+  const start=game.world3d.project(origin.x,origin.y),end=game.world3d.project(target.x,target.y);
+  const sprite=new cs(re.sheet("fx_arrow"),"a2"),view=new be();
+  sprite.scale.set(1.1);
+  sprite.rotation=Math.atan2(end.y-start.y,end.x-start.x)+Math.PI;
+  sprite.visible=delay<=0;
+  view.addChild(sprite);
+  const x=origin.x,y=origin.y,anchor={x,y};
+  let elapsed=-delay;
+  game.addFx({view,anchor,upright:true,lift:40,update(ms){
+    elapsed+=ms;
+    if(elapsed<0)return false;
+    sprite.visible=true;
+    const t=Math.min(1,elapsed*2.6/distance);
+    anchor.x=x+t*dx;anchor.y=y+t*dy;
+    return t>=1;
+  }});
+}
+function survivorFireballFlight(game,caster,target){
+  const sprite = new cs(re.sheet("fx_fireball"), "a0");
+  const view = new be(); view.addChild(sprite);
+  const origin = {x:caster.x,y:caster.y};
+  const anchor = {x:origin.x,y:origin.y};
+  const duration = Math.max(1, Math.hypot(target.x-origin.x,target.y-origin.y)/800*1000);
+  const destination = {x:target.x,y:target.y};
+  let elapsed = 0;
+  game.addFx({view,anchor,upright:true,lift:40,update(ms){
+    elapsed += ms;
+    const t = Math.min(1,elapsed/duration);
+    anchor.x = origin.x+(destination.x-origin.x)*t;
+    anchor.y = origin.y+(destination.y-origin.y)*t;
+    sprite.update(ms);
+    return elapsed>=duration;
+  }});
+}
 const survivorThrownFx = {
   throw_stone: ["tex_stone",540,10,1],
   shuriken: ["tex_shuriken",540,18,1],
@@ -4212,7 +4251,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const flight = arrow ? distance / 2600 : 0;
   if (arrow && distance > 0 && game.fxRoom?.() && re.sheets?.has("fx_arrow")) {
     for (let i = 0; i < maxRepeats; i++)
-      fv(game, game.player.x, game.player.y, Math.atan2(dy, dx), distance, "arrow", i * interval * 1000);
+      survivorArrowFlight(game,game.player,target,i*interval*1000);
   }
   if (weapon.id === "arrow_shower" && game.fxRoom?.() && re.sheets?.has("fx_arrow")) {
     const cells = targets().filter(enemy => !enemy.dead && !enemy.removed).slice(0, 12);
@@ -4230,21 +4269,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if (i === 0 && fireball) H.play("ef_fireball", .35, 2);
     if (i === 0 && frost) H.play("ef_frostdiver2", .4, 2);
     if (fireball && re.sheets?.has("fx_fireball")) {
-      const sprite = new cs(re.sheet("fx_fireball"), "a0");
-      const view = new be(); view.addChild(sprite);
-      const origin = {x:game.player.x,y:game.player.y};
-      const anchor = {x:origin.x,y:origin.y};
-      const duration = Math.max(1, Math.hypot(target.x-origin.x,target.y-origin.y)/800*1000);
-      const destination = {x:target.x,y:target.y};
-      let elapsed = 0;
-      game.addFx({view,anchor,upright:true,lift:40,update(ms){
-        elapsed += ms;
-        const t = Math.min(1,elapsed/duration);
-        anchor.x = origin.x+(destination.x-origin.x)*t;
-        anchor.y = origin.y+(destination.y-origin.y)*t;
-        sprite.update(ms);
-        return elapsed>=duration;
-      }});
+      survivorFireballFlight(game,game.player,target);
     } else if (frost) {
       const effect = survivorNativeFrostFx(game,target.x,target.y);
       if (effect) game.addFx(effect);

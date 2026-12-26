@@ -67,7 +67,13 @@ try{
  for(const [key,shot] of Object.entries(report.projectiles)){
    assert.ok(shot.finished&&shot.visibleFrames>0&&(key!=="MG_FROSTDIVER"||shot.crystalScales>1),key+JSON.stringify(shot));
  }
- assert.equal(Object.keys(report.projectiles).length,4);
+ assert.ok(!report.native.MG_FIREWALL.error,report.native.MG_FIREWALL.error);
+ assert.equal(Object.keys(report.projectiles).length,10);
+ assert.equal(report.projectiles.AC_DOUBLE.count,2);
+ for(const id of ["str_cross","fx_blast"])assert.ok(report.frames[id]?.visible&&report.frames[id]?.monster,id);
+ for(const key of ["AC_CHARGEARROW","DC_THROWARROW","AC_DOUBLE","AC_SHOWER","HT_PHANTASMIC"])
+   assert.ok(report.native[key].fx.includes("fx_arrow"),key+" missing arrow");
+ for(const key of ["CR_HOLYCROSS","CR_GRANDCROSS"])assert.ok(report.native[key].fx.includes("str_cross"),key);
  const shared={su_purring:"su_grooming",su_meowmeow:"su_chattering",su_shrimparty:"su_freshshrimp"};
  for(const key of ["SP_SOULFALCON","SP_SOULSHADOW","SP_SOULFAIRY","SP_CURSEEXPLOSION","SP_SOULREAPER",
    "SU_LUNATICCARROTBEAT","SU_CN_METEOR","SU_SV_ROOTTWIST","SU_TUNAPARTY","SU_PURRING","SU_MEOWMEOW","SU_SHRIMPARTY"]){
@@ -181,12 +187,14 @@ async function probe(){
    if(current&&fx&&fx!=="fx_crit")(emitted[current]??={})[fx]=true;
    return add.call(this,anim);
  };
- const fireballSheet=re.sheet("fx_fireball");
+ const fireballSheet=re.sheet("fx_fireball"),arrowSheet=re.sheet("fx_arrow");
  const textureIds=new Map([...re.fxTextures].map(([id,tex])=>[tex,id]));
  const native={},projectiles={};
  const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
    mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver","coldbolt","firebolt","soul_strike"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
-   hunter:["ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
+   archer:["double_strafe","arrow_repel","arrow_shower"],dancer:["ro_dc_throwarrow"],
+   crusader:["holy_cross","grand_cross"],
+   hunter:["phantasmic_arrow","ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
    priest:["sanctuary"],monk:["call_spirits","ro_mo_bodyrelocation"],assassin:["venom_dust","ro_as_splasher"],
    alchemist:["summon_flora","call_homunculus"],soul_linker:["kaizel","kaahi","kaupe"]};
  for(const [job,skills] of Object.entries(cases))for(const id of skills){
@@ -226,7 +234,7 @@ async function probe(){
      const log=anim=>{
        if(anim.view)views.add(anim.view);
        const sprite=anim.view?.children?.[0];
-       const name=names.get(anim?.data)??textureIds.get(sprite?.texture)??(sprite&&fireballSheet&&Object.values(sprite).includes(fireballSheet)?"fx_fireball":null);
+       const name=names.get(anim?.data)??textureIds.get(sprite?.texture)??(sprite&&fireballSheet&&Object.values(sprite).includes(fireballSheet)?"fx_fireball":sprite&&arrowSheet&&Object.values(sprite).includes(arrowSheet)?"fx_arrow":null);
        if(name&&!info.fx.includes(name))info.fx.push(name);
        if(anim?.view&&!info.views.includes(anim.constructor.name))info.views.push(anim.constructor.name);
      };
@@ -266,7 +274,7 @@ async function probe(){
        g.tick(1/30);info.distinct=seen.size;
      }
      if(id==="fire_wall"){
-       for(const skill of ["TF_THROWSTONE","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER"]){
+       for(const skill of ["TF_THROWSTONE","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER","MG_FIREBALL","MG_SOULSTRIKE","AC_DOUBLE","DC_THROWARROW","AC_CHARGEARROW","AC_SHOWER"]){
          const launched=[];
          views.clear();seen.clear();
          g.addFx=fx=>{launched.push(fx);views.add(fx.view)};
@@ -280,12 +288,25 @@ async function probe(){
            camera.lookAt(g.player.x+48,24,g.player.y);
            g.world3d.scene=new Scene();
          }
-         survivorMobProjectile(g,e,skill,g.player);
-         if(launched.length!==1)throw Error(skill+" projectile count "+launched.length);
-         const fx=launched[0],scales=new Set();
+         const arrow=["AC_DOUBLE","AC_CHARGEARROW","DC_THROWARROW"].includes(skill);
+         // Both points lie outside the old arena bounds.
+         const fixedFlight=arrow||skill==="MG_FIREBALL";
+         const from=fixedFlight?{x:9200,y:8800}:e,to=fixedFlight?{x:8900,y:8900}:g.player;
+         survivorMobProjectile(g,from,skill,to);
+         if(skill==="MG_SOULSTRIKE"?launched.length<1:launched.length!==(skill==="AC_DOUBLE"?2:1))
+           throw Error(skill+" projectile count "+launched.length);
+         const scales=new Set(),starts=[];
          let finished=false;
+         for(const fx of launched){
+         seen.clear();finished=false;
+         const positions=new Set();
+         for(const view of views)view.visible=view===fx.view;
          for(let i=0;i<65&&!finished;i++){
            finished=fx.update(30);
+           if((arrow||skill==="MG_FIREBALL")&&!finished&&fx.view.children[0]?.visible){
+             if(!positions.size)starts.push(i*30);
+             positions.add(fx.anchor.x+","+fx.anchor.y);
+           }
            if(fx.crystals){
              if(!finished&&fx.group.parent!==g.world3d.scene)throw Error(skill+" detached");
              scales.add(fx.crystals[0].m.scale.x);
@@ -299,9 +320,14 @@ async function probe(){
              }
            }else sample();
          }
+         if(!finished||!seen.size)throw Error(skill+" did not render or finish");
+         if((arrow||skill==="MG_FIREBALL")&&(positions.size<2||Math.hypot(fx.anchor.x-to.x,fx.anchor.y-to.y)>.01))
+           throw Error(skill+" missing movement or incorrect endpoint");
+         projectiles[skill]={count:launched.length,visibleFrames:seen.size,crystalScales:scales.size,finished,starts};
+         }
+         if(skill==="AC_DOUBLE"&&!(starts[1]>starts[0]))throw Error("arrows launched together");
+         for(const fx of launched)fx.view.destroy({children:true});
          if(ice){ice.dispose();g.world3d.scene=previous}
-         projectiles[skill]={visibleFrames:seen.size,crystalScales:scales.size,finished};
-         fx.view.destroy({children:true});
        }
      }
    }catch(e){info.error=String(e)}finally{g?.destroy()}

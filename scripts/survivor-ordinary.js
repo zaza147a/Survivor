@@ -164,6 +164,7 @@ const survivorMobImpactFx=Object.freeze({
   MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",
   MG_FROSTDIVER:"str_freeze",HT_FREEZINGTRAP:"str_freeze",MG_STONECURSE:"str_stonecurse",
   MG_LIGHTNINGBOLT:"str_lightning",WZ_JUPITEL:"str_lightning",MG_THUNDERSTORM:"str_thunderstorm",
+  HT_CLAYMORETRAP:"fx_blast",CR_HOLYCROSS:"str_cross",CR_GRANDCROSS:"str_cross",
   MG_FIREBALL:"fx_fireball",MG_FIREWALL:"str_firewall1",SM_PROVOKE:"str_provoke",AL_ANGELUS:"str_angelus"
 });
 function survivorMobImpactId(key,element){
@@ -179,6 +180,14 @@ function survivorMobCue(game,key,target,element){
 // Launch only once per cast. Strike resolution keeps its own timing and impact.
 function survivorMobProjectile(game,enemy,key,point){
   if(!point||!game.world3d||!game.addFx||!game.fxRoom?.())return;
+  if(key==="MG_SOULSTRIKE"&&re.sheets?.has("fx_particle1"))return Qj(game,enemy,point,0,1,false);
+  if(key==="MG_FIREBALL"&&re.sheets?.has("fx_fireball"))return survivorFireballFlight(game,enemy,point);
+  if(key==="AC_SHOWER"&&re.sheets?.has("fx_arrow"))return tA(game,[point]);
+  if((key==="AC_DOUBLE"||key==="AC_CHARGEARROW"||key==="DC_THROWARROW")&&re.sheets?.has("fx_arrow")){
+    survivorArrowFlight(game,enemy,point);
+    if(key==="AC_DOUBLE")survivorArrowFlight(game,enemy,point,100);
+    return;
+  }
   if(key==="TF_THROWSTONE")return survivorThrowFx(game,point,survivorThrownFx.throw_stone,enemy);
   if(key==="MG_FROSTDIVER")return game.addFx(survivorNativeFrostFx(game,point.x,point.y,enemy));
   if(key==="MG_FIREBOLT"||key==="MG_COLDBOLT"){
