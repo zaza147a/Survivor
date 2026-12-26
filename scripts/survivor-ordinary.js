@@ -185,7 +185,8 @@ function survivorMobCue(game,key,target,element){
   // A wall has one ground animation, even when several damage pulses connect.
   const fx=key==="NPC_RAYOFGENESIS"&&element?"str_lg_rayofgenesis_1":
     key==="MG_FIREWALL"&&element?"str_firehit":survivorMobImpactId(key,element);
-  if(fx)coffeePlayImpact(game,target,fx);
+  if(fx&&game.fxLayer)survivorUpperImpact(game,target,fx);
+  else if(fx)coffeePlayImpact(game,target,fx);
 }
 // One crystal wave per ground pulse, independent of target movement or hits.
 function survivorMobFrostPulse(game,enemy,key,x,y){

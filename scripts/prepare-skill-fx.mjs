@@ -66,6 +66,15 @@ function unmatte({raw,w,h,stride}){
  }
  return true;
 }
+// Crimson Rock stacks four smoke quads. Their near-transparent padding
+// reaches 10/255 alpha and shows a rectangular seam against light ground.
+function cleanSmoke({raw,stride}){
+ for(let row=0;row<raw.length;row+=stride)for(let i=row+4;i<row+stride;i+=4){
+  const a=raw[i];
+  // Feather into the original alpha, leaving the smoke core intact.
+  if(a<40)raw[i]=Math.round(a*Math.max(0,a-10)/30);
+ }
+}
 const root=process.argv[2],audit=process.argv.includes("--audit");
 const json=path=>JSON.parse(readFileSync(join(root,path)));
 const manifest=json("manifest.json"),textures=new Set(Object.values(manifest.fxTextures));
@@ -84,7 +93,8 @@ for(const path of textures){
  const file=join(root,path),img=decode(file);
  // Sprite sheets use authored transparency, never apply a color key to actors.
  if(path.startsWith("sprites/"))continue;
- if(!unmatte(img))continue;
+ if(path.replaceAll("\\","/")==="advanced/effects/884479488765d47fcae6ea9b.png")cleanSmoke(img);
+ else if(!unmatte(img))continue;
  fixed++;
  if(!audit){
   save(file,img);

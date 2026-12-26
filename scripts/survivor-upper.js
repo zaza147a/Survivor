@@ -797,6 +797,49 @@ function archFieldSeconds(s,r,climax){
 }
 // Cache playable frames once per STR. For example, Abyss Square has no
 // layers until frame 33. Never loop through that empty lead-in or tail.
+// Resolve only companion layers from the same skill. Multiple client versions
+// may share a filename, so prefer the sibling folder of the selected STR.
+const survivorBottomCache=new WeakMap();
+function survivorBottomArt(id){
+ const jobs=re.manifest?.advancedJobs;
+ if(!jobs||!id)return;
+ let pairs=survivorBottomCache.get(jobs);
+ if(!pairs){
+  pairs=new Map();
+  for(const job of Object.values(jobs))for(const {effects=[]} of Object.values(job.skills)){
+   const bottoms=effects.filter(f=>f.source.endsWith("_bottom.str"));
+   if(!bottoms.length)continue;
+   for(const fx of effects){
+    const name=fx.source.split("/").pop().slice(0,-4);
+    const matches=bottoms.filter(f=>f.source.endsWith("/"+name+"_bottom.str"));
+    const path=fx.source.replace(/[^/]+\/[^/]+$/,name+"_bottom/"+name+"_bottom.str");
+    const bottom=matches.length===1?matches[0]:matches.find(f=>f.source===path);
+    if(bottom)pairs.set(fx.id,bottom.id);
+   }
+  }
+  survivorBottomCache.set(jobs,pairs);
+ }
+ return pairs.get(id);
+}
+function survivorPlaceBottom(main,bottom){
+ if(!bottom)return;
+ bottom.upright=false;
+ const parent=main.view.parent;
+ if(parent&&bottom.view.parent===parent)parent.setChildIndex(bottom.view,parent.getChildIndex(main.view));
+}
+function survivorUpperImpact(g,target,id){
+ const count=g.fx?.length;
+ coffeePlayImpact(g,target,id);
+ // Reserve the main animation first, including on low quality and at the FX cap.
+ if(count===undefined||g.fx.length!==count+1||!g.fxRoom(true))return;
+ const layer=survivorBottomArt(id);
+ if(!layer||!re.strs?.get(layer)?.data.ready)return;
+ const bottom=xt(layer,target.x,target.y,1);
+ if(!bottom)return;
+ const main=g.fx[count];
+ g.addFx(bottom);
+ survivorPlaceBottom(main,bottom);
+}
 const survivorFieldFrames=new WeakMap();
 function survivorVisibleFrames(data,lastFrame){
  if(survivorFieldFrames.has(data))return survivorFieldFrames.get(data);
@@ -837,6 +880,7 @@ function survivorFieldLoop(g,point,fx,seconds,active,follow=false,scale=1){
  };
  if(frames?.length)effect.update(0);
  g.addFx(effect);
+ return effect;
 }
 function upperVisualSeconds(g,s,r){
  const k=s.key;
@@ -851,8 +895,12 @@ function upperVisualSeconds(g,s,r){
 }
 function archFieldEffect(g,point,s,r,fx,scale=1){
  const follow=s.key==="SHC_DANCING_KNIFE"||s.key==="GN_HELLS_PLANT";
- survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
-  s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow,scale);
+ const at=follow?g.player:point,seconds=upperVisualSeconds(g,s,r);
+ const active=s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined;
+ const main=survivorFieldLoop(g,at,fx,seconds,active,follow,scale);
+ if(!main||!g.fxRoom(true))return;
+ const layer=survivorBottomArt(fx);
+ if(layer)survivorPlaceBottom(main,survivorFieldLoop(g,at,layer,seconds,active,follow,scale));
 }
 // Pair the main animation with the matching hit segment in the same job row.
 // Abyss Square has its own pulse cadence. Trap attack IDs already use the hit as main art.
@@ -2124,7 +2172,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(shown&&!shown.has(e)&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&
       g.fxRoom()&&re.strs?.get(hitArt)?.data.ready){
     shown.add(e);
-    coffeePlayImpact(g,e,hitArt);
+    survivorUpperImpact(g,e,hitArt);
    }
    if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
     (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
@@ -2475,7 +2523,7 @@ function upperStartDancingKnife(g,w,s,r){
   if(targets.length){
    upperStrike(g,w,s,r,targets,p,radius,targets[0]);
    const fx=survivorUpperArt(s);
-   if(fx&&re.strs?.get(fx)?.data.ready)coffeePlayImpact(g,p,fx);
+   if(fx&&re.strs?.get(fx)?.data.ready)survivorUpperImpact(g,p,fx);
   }
   g.schedule(.3,pulse);
  };
@@ -2489,7 +2537,7 @@ function survivorUpperCast(g,w,s,aim){
  if(ok===true&&count!==undefined&&g.fx?.length===count&&g.fxRoom?.()&&s.key!=="SHC_DANCING_KNIFE"&&
     !upperVisualSeconds(g,s,survivorBaseSkillRank(g,w))){
    const fx=survivorUpperArt(s,g,survivorBaseSkillRank(g,w));
-   if(fx&&re.strs?.get(fx)?.data.ready)coffeePlayImpact(g,s.target==="Self"?g.player:aim?.e??g.player,fx);
+   if(fx&&re.strs?.get(fx)?.data.ready)survivorUpperImpact(g,s.target==="Self"?g.player:aim?.e??g.player,fx);
  }
  return ok;
 }
@@ -2756,7 +2804,7 @@ function survivorUpperResolve(g,w,s,aim){
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  const fx=survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
- else if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
+ else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};
   g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));

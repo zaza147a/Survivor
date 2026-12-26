@@ -1548,6 +1548,10 @@ function survivorCombatEffectAssets(ids) {
     if(upper?.upper){
       const art=survivorUpperArt(upper);if(art)assets.add(art);
       const impact=survivorUpperHitArt(upper);if(impact)assets.add(impact);
+      if(upper.kind!=="highUtility")for(const id of [art,impact]){
+        const layer=survivorBottomArt(id);
+        if(layer)assets.add(layer);
+      }
       if(["NW_GRENADE_FRAGMENT","SH_COLORS_OF_HYUN_ROK","SO_SPELLFIST","SS_FOUR_CHARM"].includes(upper.key)){
         for(const fx of re.manifest?.advancedJobs?.[upper.owner]?.skills[upper.key.toLowerCase()]?.effects??[])assets.add(fx.id);
       }
@@ -1571,6 +1575,10 @@ function survivorCombatEffectAssets(ids) {
   if(ids.has("fire_pillar"))for(const fx of ["fx_firepillar","str_firehit"])assets.add(fx);
   if(ids.has("meteor_storm"))for(const fx of ["str_meteor1","str_meteor2","str_meteor3","str_meteor4","str_firehit"])assets.add(fx);
   if(["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].some(id=>ids.has(id)))assets.add("str_dkhit");
+  if(typeof survivorMobImpactFx!=="undefined")for(const id of Object.values(survivorMobImpactFx)){
+    const layer=survivorBottomArt(id);
+    if(layer)assets.add(layer);
+  }
   return assets;
 }
 
@@ -1605,7 +1613,11 @@ async function survivorPreloadCombatEffects(loadout){
   if(loadout.survivorShadowArt)for(const id of ["str_abc_from_the_abyss_0","str_abc_from_the_abyss_4","str_abc_abyss_flame_0"])assets.add(id);
   if(loadout.survivorCapeFx)for(const id of ["str_thunderstorm","fx_grounddrift","str_wl_hellinferno_0","str_wl_hellinferno_1","str_wl_chainlightning_1","str_new_earthgrave","str_new_diamonddust"])assets.add(id);
   if(loadout.survivorSupportRanks?.ro_abc_from_the_abyss)assets.add("str_abc_abyss_square_0");
-  if(assets.has("str_abc_abyss_square_0"))assets.add("str_abc_abyss_square_1");
+  if(assets.has("str_abc_abyss_square_0")){
+    assets.add("str_abc_abyss_square_1");
+    const layer=survivorBottomArt("str_abc_abyss_square_0");
+    if(layer)assets.add(layer);
+  }
   if(assets.has("str_wl_comet_0"))assets.add("str_wl_comet_1");
   await Promise.allSettled([...assets].map(survivorPrepareArt));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));

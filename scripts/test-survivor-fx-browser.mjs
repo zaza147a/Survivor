@@ -37,7 +37,7 @@ try{
  });
  await p.goto("http://localhost/index.html",{waitUntil:"domcontentloaded"});
  await p.waitForFunction(()=>window.probe!==undefined);
- const report=await p.evaluate(()=>window.probe());
+ const report=await p.evaluate(check=>window.probe(check),process.env.SURVIVOR_ALPHA==="1");
  report.casts=[];
  for(const [route,jobs] of Object.entries(upperRoutes)){
    const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
@@ -90,6 +90,17 @@ try{
    const id="str_"+(shared[key.toLowerCase()]??key.toLowerCase())+"_0";
    assert.ok(report.emitted[key]?.[id]&&report.frames[id]?.distinct>1,key+" "+id);
  }
+ if(process.env.SURVIVOR_ALPHA==="1"){
+   assert.ok(new Set(Object.values(report.bottoms)).size>=68);
+   for(const id of Object.values(report.bottoms))assert.ok(report.alpha[id]?.visible,id);
+   for(const [id,a] of Object.entries(report.alpha))assert.ok(a.visible>0,id);
+ }
+ for(const [skill,cues] of Object.entries(report.emitted))for(const id of Object.keys(cues)){
+   const layer=report.bottoms[id];
+   if(layer)assert.ok(cues[layer]&&report.frames[layer]?.distinct>1,skill+" missing "+layer);
+ }
+ for(const key of ["NPC_COMET","NPC_DRAGONBREATH","NPC_IGNITIONBREAK","NPC_FATALMENACE"])
+   assert.ok(report.mobCasts[key+"_BOTTOM"]&&report.mobCasts[key+"_BOTTOM"]===report.bottoms[report.mobCasts[key]],key);
  assert.equal(failures.length,0);
  for(const [key,r] of Object.entries(report.native))
    assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
@@ -97,7 +108,7 @@ try{
  for(const effects of Object.values(report.emitted))
    for(const key of Object.keys(effects))assert.ok(report.frames[key]?.visible,key);
 }finally{await browser.close()}
-async function probe(){
+async function probe(checkAlpha){
  await Es.init({width:192,height:192,backgroundAlpha:0,antialias:false,resolution:1,autoStart:false,preference:"webgl"});
  await re.load(()=>{});
  survivorRegisterSourceSkills();
@@ -114,13 +125,75 @@ async function probe(){
    }
    bySkill[id]=s.upper?survivorUpperArt(s):survivorRenewalImpactFx[id]??survivorSupportPreloadFx[id]??null;
  }
- const frames={};
+ const bottoms=Object.fromEntries([...assets].map(id=>[id,survivorBottomArt(id)]).filter(([,b])=>b&&assets.has(b)));
+ const frames={},alpha={};
+ // Include existing additive skills whose source images have opaque dark padding.
+ const alphaIds=new Set([...Object.values(bottoms),"str_sr_flashcombo_0","str_rl_hammer_of_god_0",
+   "str_sj_solarburst_0","str_ko_jyumonjikiri_0","str_rl_heat_barrel_0","str_rl_richs_coin_0",
+   "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
+ if(checkAlpha){
+   const path="assets/"+re.manifest.advancedEffects.str_wl_crimsonrock_3;
+   const smoke=(await (await fetch(path)).json()).layers[0].tex[0];
+   const image=new Image();
+   image.src=new URL(smoke,new URL(path,location.href)).href;
+   await image.decode();
+   const w=image.width,h=image.height,ctx=new OffscreenCanvas(w,h).getContext("2d");
+   ctx.drawImage(image,0,0);
+   const rgba=ctx.getImageData(0,0,w,h).data;
+   let core=0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const a=rgba[4*(y*w+x)+3];
+     if((!x||!y||x===w-1||y===h-1)&&a)throw Error("Crimson Rock smoke border alpha "+a);
+     core=Math.max(core,a);
+   }
+   if(core<200)throw Error("missing Crimson Rock smoke");
+ }
  const renderer=Es.renderer,gl=renderer.gl,pixels=new Uint8Array(192*192*4);
  const stage=Es.stage;
  stage.position.set(96,96);stage.scale.set(.46);
  renderer.render(stage);
  gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
  if(pixels.some(Boolean))throw Error("nontransparent empty frame");
+ // A black matte can be invisible over a transparent clear in additive blending.
+ // Test the actual WebGL composite over two opaque clears as well.
+ function drawClear(level){
+   const c=level/255;
+   renderer.render({container:stage,clear:true,clearColor:[c,c,c,level?1:0]});
+   gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+   if(pixels[0]!==level||pixels[3]!== (level?255:0))throw Error("unexpected clear "+level+" "+pixels.slice(0,4));
+ }
+ function inspectLayer(anim,id){
+   const stats=alpha[id]={frames:0,visible:0,black:0,fringe:0};
+   const base=new Uint8Array(pixels.length);
+   for(let f=0;f<=anim.end;f++){
+     anim.t=(f+.001)*1000/anim.data.fps;anim.update(0);
+     const b=anim.view.getLocalBounds();
+     const scale=Math.min(1,176/Math.max(1,b.width,b.height));
+     stage.scale.set(scale);
+     stage.position.set(96-(b.x+b.width/2)*scale,96-(b.y+b.height/2)*scale);
+     drawClear(0);base.set(pixels);stats.frames++;
+     let drawn=0;
+     for(let j=3;j<base.length;j+=4)if(base[j])drawn++;
+     if(drawn)stats.visible++;
+     for(const bg of [48,232]){
+       drawClear(bg);
+       let black=0,fringe=0;
+       for(let j=0;j<base.length;j+=4){
+         const a=base[j+3];
+         if(!a)continue;
+         const peak=Math.max(pixels[j],pixels[j+1],pixels[j+2]);
+         if(peak<=24)black++;
+         // Dark art is valid. Black covering the fitted viewport corners is not.
+         const x=(j/4)%192,y=Math.floor(j/768);
+         if(bg===232&&peak<=24&&(x<12||x>=180)&&(y<12||y>=180))throw Error(id+" dark corner frame "+f);
+         if(a>=24&&a<250&&peak<bg-8&&Math.max(base[j],base[j+1],base[j+2])<=a*.10)fringe++;
+       }
+       stats.black=Math.max(stats.black,black);
+       stats.fringe=Math.max(stats.fringe,fringe);
+     }
+   }
+   stage.position.set(96,96);stage.scale.set(.46);anim.t=0;anim.update(0);
+ }
  const monster=new Map();
  for(const key of Object.keys(survivorMobImpactFx))monster.set(survivorMobImpactId(key),[key]);
  for(const element of [...Object.keys(survivorSkillFx),"neutral"])monster.set(survivorMobImpactId("generic",element),["generic",element]);
@@ -142,6 +215,7 @@ async function probe(){
        }else svCorePlayImpact(game,target,id);
        if(!anim)throw Error("no animation");
        stage.addChild(anim.view);
+       if(checkAlpha&&alphaIds.has(id))inspectLayer(anim,id);
        const hashes=new Set();
        let visible=0;
        for(let n=0;n<90;n++){
@@ -421,9 +495,22 @@ async function probe(){
      mobCasts[key]=names.get(anim.data);anim.view.destroy({children:true});
    }},key,{x:0,y:0});
    if(mobCasts[key]!==id)throw Error("missing monster effect "+key);
+   const layer=bottoms[id];
+   if(!layer)continue;
+   for(const low of [false,true]){
+     const fx=[],fxLayer=new be;
+     survivorMobCue({fx,fxLayer,fxRoom:optional=>!(low&&optional),addFx:anim=>{
+       fx.push(anim);fxLayer.addChild(anim.view);
+     }},key,{x:0,y:0});
+     if(fx.length!==(low?1:2)||names.get(fx[0].data)!==id||!low&&(
+       names.get(fx[1].data)!==layer||fx[1].upright!==false||fxLayer.children[0]!==fx[1].view))
+       throw Error("monster ground layer "+key);
+     fxLayer.destroy({children:true});
+   }
+   mobCasts[key+"_BOTTOM"]=layer;
  }
  survivorMobCue({fxRoom:()=>true,addFx:anim=>{
    mobCasts.NPC_RAYOFGENESIS_HIT=names.get(anim.data);anim.view.destroy({children:true});
  }}, "NPC_RAYOFGENESIS",{x:0,y:0},"holy");
- return {frames,bySkill,hitSegments,native,mobCasts,projectiles,fields};
+ return {frames,bySkill,hitSegments,native,mobCasts,projectiles,fields,bottoms,alpha};
 }

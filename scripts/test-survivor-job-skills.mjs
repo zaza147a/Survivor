@@ -43,7 +43,7 @@ const scope = {
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
 const fieldSource=readFileSync(new URL("./survivor-upper.js",import.meta.url),"utf8");
-runInNewContext(fieldSource.slice(fieldSource.indexOf("const survivorFieldFrames="),fieldSource.indexOf("function upperVisualSeconds(")),scope);
+runInNewContext(fieldSource.slice(fieldSource.indexOf("const survivorBottomCache="),fieldSource.indexOf("function upperVisualSeconds(")),scope);
 const abilities = runInNewContext(
   ['survivor-weapon-rules.js', 'survivor-skill-hp.js', 'survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
