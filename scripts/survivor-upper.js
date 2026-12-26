@@ -840,6 +840,53 @@ function survivorUpperImpact(g,target,id){
  g.addFx(bottom);
  survivorPlaceBottom(main,bottom);
 }
+// Direction and counter variants are authored STRs from the same skill row.
+const survivorVariantPatterns={
+ GC_ROLLINGCUTTER:/_count_(\d\d)\.str$/,SHC_ETERNAL_SLASH:/_count_(\d\d)\.str$/,
+ LG_CANNONSPEAR:/_(\d\d)_clock\.str$/,LG_OVERBRAND:/_(\d\d)_clock\.str$/,
+ RK_DRAGONBREATH:/_(\d\d)_clock\.str$/,RK_DRAGONBREATH_WATER:/_(\d\d)_clock\.str$/,
+ GN_CARTCANNON:/_(fire|explosion)\.str$/
+};
+const survivorVariants=new WeakMap();
+function survivorVariantArt(key){
+ const pattern=survivorVariantPatterns[key];
+ if(!pattern)return;
+ const row=survivorUpperData[key];
+ const effects=re.manifest?.advancedJobs?.[row.owner]?.skills[key.toLowerCase()]?.effects;
+ if(!effects)return;
+ if(!survivorVariants.has(effects)){
+  const byName={};
+  for(const f of effects){
+   const suffix=f.source.match(pattern)?.[1];
+   if(suffix)byName[Number(suffix)||suffix]=f.id;
+  }
+  survivorVariants.set(effects,byName);
+ }
+ return survivorVariants.get(effects);
+}
+function survivorClockArt(g,key,from,to){
+ if(!from||!to)return;
+ const variants=survivorVariantArt(key);
+ if(!variants)return;
+ const a=g.world3d?.project?.(from.x,from.y),b=g.world3d?.project?.(to.x,to.y);
+ const dx=b?.x-a?.x,dy=b?.y-a?.y;
+ // No projected displacement (e.g. headless simulation): use map axes.
+ const angle=dx||dy?Math.atan2(dy,dx):Math.atan2(to.y-from.y,to.x-from.x);
+ if(!dx&&!dy&&to.x===from.x&&to.y===from.y)return;
+ const hour=[3,5,6,7,9,11,12,1][(Math.round(angle*4/Math.PI)+8)%8];
+ return variants[hour];
+}
+function survivorStackCue(g,key,stack,value){
+ if(!g.fxLayer||!g.fxRoom?.(true))return;
+ const id=survivorVariantArt(key)?.[value];
+ if(!id||!re.strs?.get(id)?.data.ready)return;
+ const state=g.upperStacks[stack],p=g.player,fx=xt(id,p.x,p.y,1);
+ if(!fx)return;
+ const update=fx.update.bind(fx);
+ fx.anchor=p;
+ fx.update=ms=>g.upperStacks[stack]!==state||g.time>=state.until||p.dead||update(ms);
+ g.addFx(fx);
+}
 // Only verified attack rows. Entry buffs have no cast phase.
 const survivorCastSkills=new Set([
  "AG_DESTRUCTIVE_HURRICANE","IG_CROSS_RAIN","IG_GRAND_JUDGEMENT","IG_JUDGEMENT_CROSS",
@@ -2153,6 +2200,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
  const hitArt=g.fxRoom?.()&&survivorUpperHitArt(s);
  const shown=hitArt?new WeakSet():null;
+ let cannonExploded=false;
  // Renewal skill.cpp WL_CHAINLIGHTNING_ATK. Consecutive hits on
  // the same target are allowed only while the chain has fewer than four hits.
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
@@ -2233,6 +2281,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(k==="GN_CARTCANNON"&&!cannonExploded&&g.fxLayer&&g.fxRoom?.(true)&&
+      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+    const explosion=survivorVariantArt(k)?.explosion;
+    if(explosion){cannonExploded=true;survivorUpperImpact(g,center,explosion)}
+   }
    // One cue per target in this strike sequence, including training dummies.
    if(shown&&!shown.has(e)&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&
       g.fxRoom()&&re.strs?.get(hitArt)?.data.ready){
@@ -2330,14 +2383,20 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   const phase=upperStacks(g,"sunPhase");
   if(phase<3)upperPush(g,"sunPhase",phase+1,upperDuration(s,r));
  }
- if(k==="GC_ROLLINGCUTTER")upperPush(g,"spin",Math.min(10,upperStacks(g,"spin")+1),5);
+ if(k==="GC_ROLLINGCUTTER"){
+  upperPush(g,"spin",Math.min(10,upperStacks(g,"spin")+1),5);
+  survivorStackCue(g,k,"spin",upperStacks(g,"spin"));
+ }
  if(k==="GC_CROSSRIPPERSLASHER"||k==="SHC_IMPACT_CRATER")upperPush(g,"spin",0,0);
  if(k==="WH_CRESCIVE_BOLT")upperPush(g,"bolt",Math.min(3,upperStacks(g,"bolt")+1),3);
  if(k==="SHC_CROSS_SLASH"||k==="SHC_IMPACT_CRATER"){
   upperPush(g,"weaponCounter",1,upperDuration(s,r));
   g.addBuff?.("ro_"+s.id,1,upperDuration(s,r),s.id);
  }
- if(k==="SHC_ETERNAL_SLASH")upperPush(g,"slash",Math.min(4,upperStacks(g,"slash")+1),3);
+ if(k==="SHC_ETERNAL_SLASH"){
+  upperPush(g,"slash",Math.min(4,upperStacks(g,"slash")+1),3);
+  survivorStackCue(g,k,"slash",normal.hits);
+ }
  if(k==="DK_DRAGONIC_AURA")survivorSetRenewalBuff(g,s.id,upperDuration(s,r),st=>{st.ext.highPhysical=(st.ext.highPhysical??1)*(1+.03*r)});
 }
 function geneticField(g,w,s,r,point,radius){
@@ -2867,9 +2926,16 @@ function survivorUpperResolve(g,w,s,aim){
  frontierAfterCast(g,k,aim?.e);
  if(k==="MT_RUSH_QUAKE"&&!upperActive(g,k))survivorSetRenewalBuff(g,s.id,Infinity,stats=>{(stats.ext.upper??={}).rushQuake=r});
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
- const fx=survivorUpperArt(s,g,r);
+ const directed=k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
+ const direction=directed&&g.fxLayer&&survivorClockArt(g,k,g.player,aim?.e);
+ const spear=k==="LG_CANNONSPEAR"&&direction;
+ const fx=spear||survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
- else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,focus,fx);
+ else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,spear?g.player:focus,fx);
+ if(g.fxLayer&&g.fxRoom?.(true)){
+  const extra=k==="GN_CARTCANNON"?survivorVariantArt(k)?.fire:!spear&&direction;
+  if(extra)survivorUpperImpact(g,g.player,extra);
+ }
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};
   g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));

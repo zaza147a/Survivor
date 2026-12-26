@@ -158,7 +158,7 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
 }
 {
   // Record requested cues separately from any headless renderer limitations.
-  const cue="function survivorMobCue(game,key,target,element){";
+  const cue="function survivorMobCue(game,key,target,element,source){";
   assert.ok(source.includes(cue));
   source=source.replace(cue,cue+"game.auditMobCues?.add(survivorMobImpactId(key,element));");
   const fieldCue="function survivorMobFieldFx(game,enemy,point,fx,seconds,active,scale=1){";

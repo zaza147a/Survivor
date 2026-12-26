@@ -2565,7 +2565,7 @@ function survivorOriginalMvpBrain(enemy){
         !renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());
       if(raw===null)return;
-      survivorMobCue(game,key,game.player,element);
+      survivorMobCue(game,key,game.player,element,enemy);
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       const ranged=weapon&&(fixedMvpAttack(key,level)?.forceRanged||Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32);
       for(let hit=0;hit<hits&&alive(game);hit++){

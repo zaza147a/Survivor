@@ -105,7 +105,7 @@ function survivorMobStrike(game,enemy,row,random,area=false,edge=false){
     if(!(amount>0))return;
     if(!applied){
       survivorMobStatus(game,enemy,row);
-      survivorMobCue(game,key,game.player,element);
+      survivorMobCue(game,key,game.player,element,enemy);
     }
     applied=true;
     if(key==="NPC_BLOODDRAIN"||key==="NPC_ENERGYDRAIN")enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);
@@ -180,13 +180,17 @@ const survivorMobImpactFx=Object.freeze({
 function survivorMobImpactId(key,element){
   return survivorMobImpactFx[key]??(element?(survivorSkillFx[element]??"str_dkhit"):null);
 }
-function survivorMobCue(game,key,target,element){
+function survivorMobCue(game,key,target,element,source){
   if(!target||!game.fxRoom?.()||typeof coffeePlayImpact!=="function")return;
   // A wall has one ground animation, even when several damage pulses connect.
   const fx=key==="NPC_RAYOFGENESIS"&&element?"str_lg_rayofgenesis_1":
     key==="MG_FIREWALL"&&element?"str_firehit":survivorMobImpactId(key,element);
   if(fx&&game.fxLayer)survivorUpperImpact(game,target,fx);
   else if(fx)coffeePlayImpact(game,target,fx);
+  if(key==="NPC_DRAGONBREATH"&&source&&game.fxLayer&&game.fxRoom(true)){
+    const direction=survivorClockArt(game,"RK_DRAGONBREATH",source,target);
+    if(direction)survivorUpperImpact(game,source,direction);
+  }
 }
 // One crystal wave per ground pulse, independent of target movement or hits.
 function survivorMobFrostPulse(game,enemy,key,x,y){

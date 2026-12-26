@@ -22,7 +22,9 @@ try{
    const src=readFileSync(path,"utf8"),a=src.lastIndexOf("LV().catch("),b=src.indexOf(";export{",a);
    assert.ok(a>0&&b>a);
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
-   const upper=readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8");
+   // Breath STRs exist on diagonals only. Aim both player variants southeast.
+   const upper=readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8")
+     .replaceAll("e.y=g.player.y;g.tick(1/30);",'e.y=g.player.y+(key==="RK_DRAGONBREATH"||key==="RK_DRAGONBREATH_WATER"?26:0);g.tick(1/30);');
    const client=(src.slice(0,a)+"Promise.resolve()"+src.slice(b))
      // Force a successful deep sleep roll in this isolated fixture.
      .replace("if(ge()*100<15+5*r+g.stats.int/5","if(0<15+5*r+g.stats.int/5")
@@ -57,6 +59,10 @@ try{
  for(const [key,id] of Object.entries(report.hitSegments)){
    assert.ok(report.emitted[key]?.[id],key+" missing hit "+id);
    assert.ok(report.frames[id]?.distinct>1,key+" invisible hit "+id);
+ }
+ for(const [key,ids] of Object.entries({GC_ROLLINGCUTTER:[1],SHC_ETERNAL_SLASH:[2],GN_CARTCANNON:[1,2,5,6],
+   LG_CANNONSPEAR:[1],LG_OVERBRAND:[2],RK_DRAGONBREATH:[2],RK_DRAGONBREATH_WATER:[2]})){
+   for(const index of ids)assert.ok(report.emitted[key]?.["str_"+key.toLowerCase()+"_"+index],key+" variant "+index);
  }
  assert.ok(Object.keys(report.hitSegments).length>=53);
  for(const [key,index] of Object.entries({RK_WINDCUTTER:1,LG_BANISHINGPOINT:4,LG_EARTHDRIVE:1,
@@ -157,9 +163,19 @@ async function probe(checkAlpha){
    "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
  for(const id of Object.values(hitSegments))alphaIds.add(id);
  for(const c of Object.values(castChecks))alphaIds.add(c.cast);
- if(checkAlpha)for(const id of ["str_wl_crimsonrock_3","str_abc_abyss_strike_5"]){
+ for(const [key,count] of Object.entries({GC_ROLLINGCUTTER:10,SHC_ETERNAL_SLASH:5,LG_CANNONSPEAR:8,
+   LG_OVERBRAND:8,RK_DRAGONBREATH:4,RK_DRAGONBREATH_WATER:4,GN_CARTCANNON:2})){
+   const isolated=survivorCombatEffectAssets(new Set([survivorUpperData[key].id]));
+   const variants=Object.values(survivorVariantArt(key));
+   if(variants.length!==count)throw Error("variant count "+key);
+   for(const id of variants){
+     if(!isolated.has(id))throw Error("variant preload "+id);
+     alphaIds.add(id);
+   }
+ }
+ if(checkAlpha)for(const [id,index] of [["str_wl_crimsonrock_3",0],["str_abc_abyss_strike_5",0],["str_gn_cartcannon_6",1]]){
    const path="assets/"+re.manifest.advancedEffects[id];
-   const smoke=(await (await fetch(path)).json()).layers[0].tex[0];
+   const smoke=(await (await fetch(path)).json()).layers[index].tex[0];
    const image=new Image();
    image.src=new URL(smoke,new URL(path,location.href)).href;
    await image.decode();
@@ -286,6 +302,10 @@ async function probe(checkAlpha){
    try{return strike(g,w,s,...args)}finally{pending=parent}
  };
  survivorUpperImpact=function(g,target,id){
+   if(pending&&id==="str_gn_cartcannon_2"){
+     if(pending.exploded)throw Error("duplicate cannon explosion");
+     pending.exploded=true;
+   }
    if(pending?.id===id&&id){
      if(pending.seen.has(target))throw Error("duplicate target effect "+id);
      pending.seen.add(target);
@@ -312,6 +332,36 @@ async function probe(checkAlpha){
    try{return select(g,mode,element)}finally{current=previous}
  };
  const names=new Map([...re.strs].map(([k,v])=>[v.data,k]));
+ // Verify authored clock directions with a rotated camera and both breath types.
+ const origin={x:0,y:0},camera={project:(x,y)=>({x:-y,y:x})};
+ const sample={player:origin,world3d:camera,fx:[],fxLayer:stage,time:0,fxRoom:()=>true,
+   addFx(a){this.fx.push(a);stage.addChild(a.view)}};
+ function clearSample(){for(const a of sample.fx.splice(0))a.view.destroy({children:true})}
+ for(const [i,[x,y]] of [[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]].entries()){
+   const target={x:y,y:-x};
+   for(const [key,index] of Object.entries({LG_CANNONSPEAR:i,LG_OVERBRAND:i+1,
+     RK_DRAGONBREATH:i%2?null:i/2+1,RK_DRAGONBREATH_WATER:i%2?null:i/2+1})){
+     const id=survivorClockArt(sample,key,origin,target);
+     if(id!==(index==null?undefined:"str_"+key.toLowerCase()+"_"+index)||id&&!frames[id]?.visible)
+       throw Error("wrong direction "+key+" "+i);
+   }
+   survivorMobCue(sample,"NPC_DRAGONBREATH",target,"fire",origin);
+   if(sample.fx.length!==(i%2?2:3)||!(i%2)&&names.get(sample.fx[2].data)!=="str_rk_dragonbreath_"+(i/2+1))
+     throw Error("monster breath "+i);
+   clearSample();
+ }
+ for(const [key,stack,max,offset] of [["GC_ROLLINGCUTTER","spin",10,0],["SHC_ETERNAL_SLASH","slash",5,1]]){
+   for(let n=1;n<=max;n++){
+     upperPush(sample,stack,Math.min(n,stack==="spin"?10:4),3);
+     survivorStackCue(sample,key,stack,n);
+     const a=sample.fx.at(-1),id="str_"+key.toLowerCase()+"_"+(n+offset);
+     if(names.get(a?.data)!==id||a.anchor!==origin||a.update(17)||!frames[id]?.visible||
+        n>1&&!sample.fx.at(-2).update(17))throw Error("stack "+id);
+   }
+   sample.time+=3;
+   if(!sample.fx.at(-1).update(17))throw Error("stack expired "+key);
+   clearSample();
+ }
  const startCast=survivorStartCastArt;
  survivorStartCastArt=function(g,w){
    const c=castChecks[survivorRenewal[w.id]?.key];

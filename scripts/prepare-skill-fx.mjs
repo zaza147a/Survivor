@@ -68,11 +68,11 @@ function unmatte({raw,w,h,stride}){
 }
 // Crimson Rock stacks four smoke quads. Their near-transparent padding
 // reaches 10/255 alpha and shows a rectangular seam against light ground.
-function cleanSmoke({raw,stride}){
+function cleanSmoke({raw,stride},floor=10){
  for(let row=0;row<raw.length;row+=stride)for(let i=row+4;i<row+stride;i+=4){
   const a=raw[i];
   // Feather into the original alpha, leaving the smoke core intact.
-  if(a<40)raw[i]=Math.round(a*Math.max(0,a-10)/30);
+  if(a<floor+30)raw[i]=Math.round(a*Math.max(0,a-floor)/30);
  }
 }
 // The 64px Abyss Strike cast halo is enlarged in-game. Its outermost
@@ -105,6 +105,8 @@ for(const path of textures){
  if(path.startsWith("sprites/"))continue;
  if(path.replaceAll("\\","/")==="advanced/effects/884479488765d47fcae6ea9b.png")cleanSmoke(img);
  else if(path.replaceAll("\\","/")==="advanced/effects/04a8ba6520b5c46dd04efecf.png")featherCastHalo(img);
+ // Cart Cannon explosion shadow has a gray 27–28 alpha pedestal.
+ else if(path.replaceAll("\\","/")==="advanced/effects/409d10e311ef516494f557a0.png")cleanSmoke(img,28);
  else if(!unmatte(img))continue;
  fixed++;
  if(!audit){

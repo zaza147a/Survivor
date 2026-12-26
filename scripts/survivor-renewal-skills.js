@@ -1548,6 +1548,11 @@ function survivorCombatEffectAssets(ids) {
     if(upper?.upper){
       const art=survivorUpperArt(upper);if(art)assets.add(art);
       const impact=survivorUpperHitArt(upper);if(impact)assets.add(impact);
+      for(const variant of Object.values(survivorVariantArt(upper.key)??{})){
+        assets.add(variant);
+        const bottom=survivorBottomArt(variant);
+        if(bottom)assets.add(bottom);
+      }
       const cast=survivorCastArt(upper);if(cast)assets.add(cast);
       if(upper.kind!=="highUtility")for(const id of [art,impact,cast]){
         const layer=survivorBottomArt(id);
@@ -1576,6 +1581,8 @@ function survivorCombatEffectAssets(ids) {
   if(ids.has("fire_pillar"))for(const fx of ["fx_firepillar","str_firehit"])assets.add(fx);
   if(ids.has("meteor_storm"))for(const fx of ["str_meteor1","str_meteor2","str_meteor3","str_meteor4","str_firehit"])assets.add(fx);
   if(["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].some(id=>ids.has(id)))assets.add("str_dkhit");
+  if(typeof survivorMobImpactFx!=="undefined"&&survivorMobImpactFx.NPC_DRAGONBREATH)
+    for(const variant of Object.values(survivorVariantArt("RK_DRAGONBREATH")??{}))assets.add(variant);
   if(typeof survivorMobImpactFx!=="undefined")for(const id of Object.values(survivorMobImpactFx)){
     const layer=survivorBottomArt(id);
     if(layer)assets.add(layer);
