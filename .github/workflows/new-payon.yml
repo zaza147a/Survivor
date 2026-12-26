@@ -1,0 +1,53 @@
+name: New Payon town checks
+
+on:
+  push:
+    branches: [feature/new-payon]
+  pull_request:
+    paths:
+      - "assets/custom_payon/**"
+      - "scripts/*payon*"
+      - "scripts/prepare-solo-site.py"
+      - "scripts/survivor-town.inc"
+      - "scripts/pack-lossless.py"
+      - "scripts/survivor-cloud.mjs"
+      - "scripts/test-survivor-town-browser.mjs"
+      - "scripts/test-survivor-gate.mjs"
+      - "gate/access.mjs"
+      - "wrangler.json"
+      - ".github/workflows/new-payon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  town:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Test owner access, map and original systems
+        run: node --test scripts/test-survivor-new-payon.mjs scripts/test-survivor-background-novice.mjs scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs scripts/test-survivor-shadow.mjs scripts/test-survivor-taiwan-renewal.mjs scripts/test-survivor-upper.mjs scripts/test-survivor-upper-damage.mjs scripts/test-survivor-expanded-effects.mjs
+      - name: Build with placeholder settings for the local login fixture
+        env:
+          SURVIVOR_SUPABASE_URL: https://qa.supabase.co
+          SURVIVOR_SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa
+        run: python -X utf8 scripts/prepare-solo-site.py --output dist
+      - name: Check the packaged client
+        run: node scripts/test-survivor-built-client.mjs dist
+      - name: Verify both towns with local, disposable characters
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node scripts/test-survivor-new-payon-browser.mjs dist
+          node scripts/test-survivor-town-browser.mjs dist

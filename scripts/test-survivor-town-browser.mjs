@@ -175,7 +175,8 @@ try{
   const hasCloud=await page.locator("#save-cloud").count();
   const sources=readFileSync(resolve(root,"build/main-B5fPZH1M.js"),"utf8")+
     (hasCloud?readFileSync(resolve(root,"build/survivor-cloud.mjs"),"utf8"):"");
-  for(const [,id] of sources.matchAll(/\.addNpc\("[^"]+","(npc_[^"]+)"/g)){
+  for(const [,npc,id] of sources.matchAll(/\.addNpc\("([^"]+)","(npc_[^"]+)"/g)){
+    if(["customGate","customReturn","payonGuide"].includes(npc))continue;
     const path=manifest.sprites[id];
     const file=JSON.parse(readFileSync(resolve(root,"assets",path),"utf8")).image;
     const pixels=readFileSync(resolve(root,"assets",path,"..",file)).toString("base64");

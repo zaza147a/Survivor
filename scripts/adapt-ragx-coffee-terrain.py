@@ -58,7 +58,7 @@ def surface_uv(surface, atlas, regions):
             for u, v in zip(surface.u, surface.v)]
 
 
-def export_models(scene, sources, textures, output):
+def export_models(scene, sources, textures, output, *, first_frame=False):
     model_names = list(dict.fromkeys(instance.model_name for instance in scene.models))
     model_ids = {name: index for index, name in enumerate(model_names)}
     texture_paths, texture_ids, models, geometry = [], {}, [], []
@@ -67,14 +67,16 @@ def export_models(scene, sources, textures, output):
     for name in model_names:
         source = sources[name.replace("\\", "/").casefold()]
         template = build_template(rsm.parse(source.read_bytes()), name)
-        if not template.is_static:
+        if not template.is_static and not first_frame:
             raise ValueError(f"Coffee static model export cannot represent animations: {name}")
         transforms = []
         meshes = []
         for node in template.nodes:
-            matrix = np.asarray(quat_to_matrix(node.rotation)).reshape(4, 4)
-            matrix[:3, :3] *= node.scale
-            matrix[:3, 3] = node.translation
+            # Town meshes are static. Opt in to baking animated props in their initial pose.
+            pose = {c.path: c.values[0] for c in node.channels} if first_frame else {}
+            matrix = np.asarray(quat_to_matrix(pose.get("rotation", node.rotation))).reshape(4, 4)
+            matrix[:3, :3] *= pose.get("scale", node.scale)
+            matrix[:3, 3] = pose.get("translation", node.translation)
             if node.parent >= 0:
                 matrix = transforms[node.parent] @ matrix
             transforms.append(matrix)
@@ -106,13 +108,13 @@ def export_models(scene, sources, textures, output):
     (output / "models.json").write_text(json.dumps(metadata, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def adapt(map_id, raw, textures, minimap, output, models=None):
+def adapt(map_id, raw, textures, minimap, output, models=None, *, first_frame=False):
     terrain = gnd.parse((raw / (map_id + ".gnd")).read_bytes())
     collision = gat.parse((raw / (map_id + ".gat")).read_bytes())
     width, height = terrain.width, terrain.height
     if (collision.width, collision.height) != (2 * width, 2 * height):
         raise ValueError("GAT and GND dimensions disagree")
-    texture_sources = source_files(textures)
+    texture_sources = textures if isinstance(textures, dict) else source_files(textures)
     atlas, regions = load_atlas(terrain, texture_sources)
     cells = np.full((height, width, 4, 2), np.nan, dtype="<f4")
     heights = np.empty((height, width, 4), dtype="<f4")
@@ -174,7 +176,8 @@ def adapt(map_id, raw, textures, minimap, output, models=None):
                     altitude=dict(file="altitude.bin", w=collision.width, h=collision.height))
     if models is not None:
         scene = rsw.parse((raw / (map_id + ".rsw")).read_bytes())
-        export_models(scene, source_files(models), texture_sources, output)
+        sources = models if isinstance(models, dict) else source_files(models)
+        export_models(scene, sources, texture_sources, output, first_frame=first_frame)
         metadata["models"] = "models.json"
     (output / "map.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{map_id}: {width}×{height} terrain, {walk.sum()} walkable cells, {len(walls)} wall faces")

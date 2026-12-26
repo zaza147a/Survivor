@@ -3904,7 +3904,7 @@ function survivorCreditRunZeny(character,result){
     rows = [
         (-142, 98, [("tablet",-446),("sealed",-284),("kafra",-122),("smith",122),("vendor",284)]),
         (87, 105, [("worldGuide",-405),("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
-        (279, 110, [("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
+        (279, 110, [("customGate",-372),("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
     ]
     source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}
@@ -3914,6 +3914,12 @@ function survivorCreditRunZeny(character,result){
                           '[e];if(spot){[o,i]=spot;r=o<0?7:1;}')
     source = replace_once(source, 'top:p,onTalk:l', 'top:spot?.[2]??p,onTalk:l')
     source = replace_once(source, 'this.spot(0,330)', 'this.spot(0,147)')
+    # Both full towns carry a walk grid. The old plaza diamond clipped streets
+    # well inside its edges. Keep native pathing, collision and pet movement.
+    source = replace_once(source, 'inPlaza(e,t){let s=Math.min(',
+        'inPlaza(e,t){if(this.walk&&this.map.center)return['
+        'Math.min(this.map.width*dt-1,Math.max(0,e)),Math.min(this.map.height*dt-1,Math.max(0,t))];'
+        'let s=Math.min(')
     source = replace_once(source, 've("mailbox"),t3(),o3()', 've("mailbox"),t3()')
     source = replace_section(source, 'function bV(){const a=c=>document.getElementById(c),e=a("news-btn")', 'const U0="survivor-solo.perf"', """
 function bV(){
@@ -5929,12 +5935,13 @@ def pack_startup(client: Path):
     entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
     entry = replace_once(entry, '!ce&&await PR(a))return;', '!ce&&await PR(a)||attempt!==survivorTownAttempt)return;')
     entry = replace_once(entry, 'const s=Zn(e),[n,o]=await Promise.all([re.loadMap(Hf),Ta(Cn(e),e.look,Qs(e)),re.loadSheets(s?[Wo(oo(s))]:[])]);',
-        'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入天津："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
-        'const [n,o]=await Promise.all([track("地圖",re.loadMap(Hf)),track("角色",Ta(Cn(e),e.look,Qs(e))),track("寵物",re.loadSheets(s?[Wo(oo(s))]:[]))]);'
-        'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備天津場景…";')
+        'const cityName=attempt.custom?customCity.name:"天津";t.textContent="正在載入"+cityName+"…";'
+        'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入"+cityName+"："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
+        'const [n,o]=await Promise.all([track("地圖",attempt.custom?re.loadMap(customCity.map):re.loadMap(Hf)),track("角色",Ta(Cn(e),e.look,Qs(e))),track("寵物",re.loadSheets(s?[Wo(oo(s))]:[]))]);'
+        'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備"+cityName+"場景…";')
     entry = replace_once(entry, 'const i=ce=new mU(n,Oc(e),o,e.name,Es);', 'const i=attempt.city=ce=new mU(n,Oc(e),o,e.name,Es);')
     entry = replace_once(entry, 'const r=ce.world3d.whenReady();if(r.then(()=>ce===i&&ve("loading")),e.dev||r.then(()=>ce===i&&localJoinCity(i,e)),',
-        'await i.world3d.whenReady();if(attempt!==survivorTownAttempt||ce!==i)return;await (e.dev||localJoinCity(i,e));if(attempt!==survivorTownAttempt||ce!==i)return;if(')
+        'await i.world3d.whenReady();if(attempt!==survivorTownAttempt||ce!==i)return;if(attempt.custom)return customInstallCity(i,a,attempt.owner);await (e.dev||localJoinCity(i,e));if(attempt!==survivorTownAttempt||ce!==i)return;if(')
     entry = replace_once(entry, 'document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()}}async function tc(a)',
         'document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};ve("loading")}async function tc(a)')
     main.write_text(entry, encoding="utf-8")
@@ -6061,6 +6068,13 @@ def main():
             shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
+    village = output / "assets/maps/custom_payon"
+    shutil.copytree(ROOT / "assets/custom_payon", village)
+    shutil.copytree(plaza / "water", village / "water")
+    catalog = output / "assets/manifest.json"
+    manifest = json.loads(catalog.read_bytes())
+    manifest["maps"]["custom_payon"] = "maps/custom_payon/map.json"
+    catalog.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     bundle = next((output / "build").glob("main-*.js"))
     source = bundle.read_text(encoding="utf-8")
     # Remove equipment score UI and checks without changing the legacy save format.
@@ -6116,6 +6130,9 @@ function survivorGearDetailImage(id){
     source = replace_once(source, '<div class="sock-cards">', '<input type="search" id="cp-sock-search" aria-label="搜尋卡片" placeholder="搜尋卡片名稱、編號或效果"><p hidden id="cp-sock-empty">沒有符合搜尋的卡片</p><div class="sock-cards">')
     source = replace_once(source, 'Z.scrollTop=ae,pe&&(Z.querySelector(".sock-cards")', 'survivorBindSocketSearch(Z,I),Z.scrollTop=ae,pe&&(Z.querySelector(".sock-cards")')
     source = install_solo_pets(source)
+    source += "\n" + (ROOT / "scripts/survivor-new-payon.js").read_text(encoding="utf-8")
+    source = replace_once(source, 'survivorRegisterInfiniteTower(ce,', 'customTownRegister(a),survivorRegisterInfiniteTower(ce,')
+    source = replace_once(source, 'function Df(a,e){xv=null,', 'function Df(a,e){customOpenOptions();xv=null,')
     bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the

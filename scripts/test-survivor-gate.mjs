@@ -35,6 +35,31 @@ function fixture(){
   return {env,call};
 }
 const post={Origin:origin,"X-Survivor":"1",Authorization:"Bearer valid"};
+test("新斐楊僅允許登入本人、有效伺服器工作階段及即時擁有者權限",async()=>{
+  const {call}=fixture(),map="/assets/maps/custom_payon/map.json";
+  const identity=(user,admin=true,exp=900)=>async()=>Response.json({user,admin,expires:Date.now()/1000+exp});
+  async function session(user,admin){
+    const login=await call("/gate/session",post,"POST",null,identity(user,admin));
+    return {...post,Cookie:login.headers.get("set-cookie").split(";")[0]};
+  }
+  const check=(headers,send)=>call("/gate/custom",headers,"POST",null,send);
+  assert.equal((await check(post,identity("owner"))).status,401);
+  const player=await session("player",false);
+  assert.equal((await check(player,identity("player",false))).status,403);
+  assert.equal((await check(player,identity("owner"))).status,403);
+  assert.equal((await call(map,player)).status,403);
+  const owner=await session("owner",true);
+  assert.equal((await check(owner,identity("owner",false))).status,403);
+  assert.equal((await check(owner,identity("other"))).status,403);
+  assert.equal((await check(owner,identity("owner",true,-1))).status,401);
+  const allowed=await check(owner,identity("owner"));
+  assert.deepEqual(await allowed.json(),{user:"owner"});
+  assert.equal(allowed.headers.get("Cache-Control"),"private, no-store");
+  assert.equal((await call(map,owner)).status,200);
+  await call("/gate/logout",owner,"POST");
+  assert.equal((await check(owner,identity("owner"))).status,401);
+  assert.equal((await call(map,owner)).status,403);
+});
 test("Login page and protected RPC endpoints never serve unauthenticated player data",async()=>{
   const {call}=fixture();
   for(const path of ["/gate/status","/gate/session","/gate/renew","/gate/logout","/admin","/api/save","/_fx/aa.json"]){
@@ -94,12 +119,12 @@ test("Registration requires a code and the Worker supplies only fixed Auth field
 test("Cloudflare serves public static content without running the session Worker",()=>{
   const config=JSON.parse(readFileSync(new URL("../wrangler.json",import.meta.url)));
   const rules=config.assets.run_worker_first;
-  assert.deepEqual(rules,["/", "/login", "/gate/*", "/_fx/*", "/assets/advanced/effects/*.webp"]);
+  assert.deepEqual(rules,["/", "/login", "/gate/*", "/_fx/*", "/assets/advanced/effects/*.webp", "/assets/maps/custom_payon/*"]);
   const first=path=>rules.some(rule=>rule.includes("*")?path.startsWith(rule.split("*")[0])&&path.endsWith(rule.split("*")[1]):path===rule);
   for(const path of ["/assets/cards/123.png","/assets/start-abc.pack","/assets/maps/a.bin.pack",
       "/assets/bgm/endless.mp3","/assets/manifest.json","/build-abc/main.js","/build/auth.mjs","/wiki.html","/sw.js"])
     assert.equal(first(path),false,path);
-  for(const path of ["/","/login","/gate/session","/gate/status","/gate/register","/_fx/ab.json","/assets/advanced/effects/a.webp"])
+  for(const path of ["/","/login","/gate/session","/gate/status","/gate/register","/gate/custom","/assets/maps/custom_payon/map.json","/_fx/ab.json","/assets/advanced/effects/a.webp"])
     assert.equal(first(path),true,path);
   assert.equal(config.assets.not_found_handling,undefined);
   assert.equal(config.observability.logs.enabled,true);

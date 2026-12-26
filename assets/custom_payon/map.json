@@ -1,0 +1,57 @@
+{
+  "name": "custom_payon",
+  "width": 150,
+  "height": 180,
+  "zoom": 10,
+  "lightmapCell": 6,
+  "atlas": "atlas.png",
+  "shadow": "shadow.png",
+  "light": "light.png",
+  "cells": "cells.bin",
+  "heights": "heights.bin",
+  "walls": "walls.bin",
+  "minimap": "minimap.png",
+  "textures": [
+    "BLACK.BMP",
+    "필드바닥\\prt_초원06.bmp",
+    "필드바닥\\숲속바닥-01.bmp",
+    "필드바닥\\숲속바닥-02.bmp",
+    "필드바닥\\pe-wall-001.bmp",
+    "필드바닥\\pe-wall-002.BMP",
+    "필드바닥\\prt_초원08.bmp",
+    "필드바닥\\숲속바닥-08.bmp",
+    "필드바닥\\pe-wall-006.bmp",
+    "필드바닥\\pe-wall-007.bmp",
+    "필드바닥\\pe-wall-003.bmp",
+    "필드바닥\\pe-wall-004.bmp",
+    "필드바닥\\숲속바닥-03.bmp",
+    "필드바닥\\숲속바닥-04.bmp",
+    "필드바닥\\숲속바닥-07.bmp",
+    "필드바닥\\숲속바닥-06.bmp",
+    "필드바닥\\숲속바닥-10.bmp",
+    "필드바닥\\숲속바닥-11.bmp",
+    "필드바닥\\숲속바닥-05.bmp",
+    "필드바닥\\숲속바닥-09.bmp",
+    "기타마을\\pe_outerwall.bmp",
+    "기타마을\\5 copy.bmp",
+    "기타마을\\pe_br01.bmp",
+    "필드바닥\\페이욘마을바닥-02.bmp",
+    "필드바닥\\페이욘마을바닥-03.bmp",
+    "기타마을\\PY_WS08.bmp"
+  ],
+  "collision": {
+    "file": "walk.bin",
+    "w": 300,
+    "h": 360
+  },
+  "altitude": {
+    "file": "altitude.bin",
+    "w": 300,
+    "h": 360
+  },
+  "models": "models.json",
+  "center": [
+    30,
+    308
+  ]
+}

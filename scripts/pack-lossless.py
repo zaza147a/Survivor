@@ -128,7 +128,8 @@ def pack_map_textures(root, catalog, pool):
     # Follow explicit references only. The plaza has a separate startup bundle.
     saved = 0
     shared = {}
-    for key, relative in sorted(catalog["maps"].items()):
+    # Public maps must never depend on textures in the owner-only village.
+    for key, relative in sorted(catalog["maps"].items(),key=lambda row:(row[0]=="custom_payon",row[0])):
         path = root / relative
         if key == "prontera_plaza" or path.parent.parent != root / "maps":
             continue

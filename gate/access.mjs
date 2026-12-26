@@ -54,16 +54,23 @@ async function register(req,env,send){
 
 async function route(req,env,login,send){
   const {pathname,origin}=new URL(req.url);
+  const village=pathname.startsWith("/assets/maps/custom_payon/");
   // Static files are served by the Assets router. Packed WebP URLs have
   // no uploaded file, so they fall through to this public decoder.
   if(req.method==="GET"||req.method==="HEAD"){
     const effect=pathname.match(/^\/assets\/advanced\/effects\/([a-f0-9]{24}-[a-f0-9]{16}\.webp)$/);
     if(effect)return effectImage(req,env,origin,effect[1]);
-    if(pathname!=="/"&&pathname!=="/login")return error(404);
+    if(!village&&pathname!=="/"&&pathname!=="/login")return error(404);
   }else if(req.method!=="POST")return error(405);
   const id=req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-survivor=([a-f0-9]{64})(?:;|$)/)?.[1];
   let current;
   if(id&&pathname!=="/login")try{current=env.SESSIONS.get(env.SESSIONS.idFromString(id))}catch{}
+  if(village){
+    if(!current||!["GET","HEAD"].includes(req.method))return error(403);
+    const status=await current.fetch("https://session/status");
+    if(!status.ok||(await status.json()).admin!==true)return error(403);
+    return env.ASSETS.fetch(req);
+  }
   if(req.method==="POST"){
     if(req.headers.get("Origin")!==origin||req.headers.get("X-Survivor")!=="1")return error(403);
     if(pathname==="/gate/logout"){
@@ -77,8 +84,9 @@ async function route(req,env,login,send){
       if(!status||status.status===401)return Response.json({reason:"cookie"},{status:401});
       return status;
     }
-    const renew=pathname==="/gate/renew";
-    if(!renew&&pathname!=="/gate/session")return error(404);
+    const renew=pathname==="/gate/renew",custom=pathname==="/gate/custom";
+    if(!renew&&!custom&&pathname!=="/gate/session")return error(404);
+    if(custom&&!current)return error(401);
     if(renew&&!current)return Response.json({reason:"cookie"},{status:401});
     const authorization=req.headers.get("Authorization");
     if(!authorization?.startsWith("Bearer "))return error(401);
@@ -97,6 +105,14 @@ async function route(req,env,login,send){
     const seconds=Math.floor(session?.expires-Date.now()/1000);
     if(!session?.user||!Number.isFinite(seconds))return error(503);
     if(seconds<=0)return Response.json({reason:"access"},{status:401});
+    // A live, single-owner RPC result must also belong to this browser session.
+    if(custom){
+      const status=await current.fetch("https://session/status");
+      if(!status.ok)return error(401);
+      const identity=await status.json();
+      if(identity.user!==session.user||identity.admin!==true||session.admin!==true)return error(403);
+      return json({user:session.user});
+    }
     const expires=Date.now()+sessionLifetime*1000;
     const next=renew?env.SESSIONS.idFromString(id):env.SESSIONS.newUniqueId();
     const saved=await env.SESSIONS.get(next).fetch("https://session/",{method:renew?"PATCH":"PUT",body:JSON.stringify({expires,user:session.user,admin:session.admin===true})});

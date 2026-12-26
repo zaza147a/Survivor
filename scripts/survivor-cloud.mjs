@@ -559,7 +559,13 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     location.replace("/login");
     render();
   }});
-  const gmAccess=mountGM(client,el("gm"));
+  let ownerId=null;
+  const showGM=mountGM(client,el("gm"));
+  const gmAccess=enabled=>{
+    ownerId=enabled===true?client.account?.id:null;
+    showGM(enabled);
+    window.dispatchEvent(new Event("survivor-owner-ready"));
+  };
   const sync=cloudSync(client,localStorage,saveApi);
   let loading=false,otherTab=false,recheckTimer;
   const tabWarning="另一個分頁或遊戲視窗已修改存檔。請只保留要繼續玩的視窗，再按「重新比對」。";
@@ -843,7 +849,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
       return await sync.claimMail(letter,()=>valid()&&!otherTab&&!inBattle(),parcel);
     }finally{loading=false;render();schedule.resume()}
   }
-  return {client,sync,render,open,flushOffline,collect,checking:()=>otherTab||loading||sync.busy,
+  return {client,sync,render,open,flushOffline,collect,owner:()=>ownerId&&client.account?.id===ownerId?ownerId:null,checking:()=>otherTab||loading||sync.busy,
     ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
 }
 
