@@ -319,7 +319,7 @@ const upperBuff={
  KO_LEFT:{ninjaLeft:1},KO_RIGHT:{ninjaRight:1},
  TR_KVASIR_SONATA:{kvasir:1},TR_MYSTIC_SYMPHONY:{mystic:1},TR_PRON_MARCH:{march:1},TR_MUSICAL_INTERLUDE:{interlude:1},TR_JAWAII_SERENADE:{jawaii:1},
  WM_FRIGG_SONG:{frigg:1},WM_DANCE_WITH_WUG:{wargDance:1},WM_LERADS_DEW:{lerad:1},
- HN_BREAKINGLIMIT:{breakingLimit:1},HN_RULEBREAK:{ruleBreak:1},
+ HN_OVERCOMING_CRISIS:{overcomingCrisis:1},HN_BREAKINGLIMIT:{breakingLimit:1},HN_RULEBREAK:{ruleBreak:1},
  NV_BREAKTHROUGH:{breakthrough:1},NV_TRANSCENDENCE:{transcendence:1},
  WM_LESSON:{lesson:1},WA_SWING_DANCE:{swingDance:1},WA_SYMPHONY_OF_LOVER:{symphony:1},WA_MOONLIT_SERENADE:{serenade:1},
  HN_SELFSTUDY_TATICS:{study:1},HN_SELFSTUDY_SOCERY:{study:1},TR_STAGE_MANNER:{study:1},
@@ -386,7 +386,7 @@ function upperEffectText(k,r){
   SU_SHRIMPARTY:"依已學活蝦等級回復自身，與活蝦不疊加。單人無 SP",
   SU_SPIRITOFSEA:"活蝦治療、鮪魚派對護盾加倍",
   SP_SOULUNITY:"每 3 秒回復 "+150*r+" HP",
-  SU_STOOP:"受到傷害 −90%。單人模式常駐，擊退解除尚未支援",
+  SU_STOOP:"受到傷害 −90%，擊退解除尚未支援",
   SU_SPIRITOFLIFE:"小雞啄擊、白鼠創傷、瘋兔胡蘿蔔重擊與野豬之魂依剩餘 HP 比例增傷，滿血 +100%",
   SU_SPIRITOFLAND:"喵喵草、獼猴桃根莖纏繞施放後 3 秒 MATK +Base 等級。其他植物招式連動尚未開放",
   SU_SOULATTACK:"普攻改為遠距離物理攻擊，射程增加 14 格",
@@ -481,6 +481,7 @@ function upperEffectText(k,r){
  WM_FRIGG_SONG:"最大 HP +"+5*r+"%，每秒回復 "+(80+20*r)+" HP",
  WM_DANCE_WITH_WUG:"攻速 +"+5*r+"%，固定詠唱時間 -"+(20+10*r)+"%",
  WM_LERADS_DEW:"最大 HP 增加 "+(2+3*r)+"%，另依課程每級 +3%，額外最多 +25%",
+ HN_OVERCOMING_CRISIS:"最大 HP +"+15000*r+"，P.ATK、S.MATK 各 +"+3*r+"。進場時補滿 HP 一次。",
  HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞、渦輪風刃 +120%，巨型音速投擲、高階怒爆 +100%，螺旋擊刺Max +100%。",
  HN_RULEBREAK:"隕石術猛擊與地面重力 +50%，雷鳴術風暴、新霜凍術與地獄毀滅 +70%，念力連擊攻擊 +40%。",
  NV_BREAKTHROUGH:"最大 HP +"+(350*r+(r>=5?250:0))+"，ATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
@@ -531,6 +532,7 @@ function survivorRegisterUpper(){
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
+ if(s.key==="HN_OVERCOMING_CRISIS")return upperEffectText(s.key,r);
  switch(s.key){
   case "NW_GRENADE_MASTERY":return "被動。CON +"+r+"。以下為基礎倍率增加的百分點，另計 CON 與 Base 等級。初階手榴彈 +"+50*r+"、洞中急火 +"+20*r+"、落空手榴彈 +"+30*r+"。任務轟炸機主炸彈 +"+100*r+"、小型炸彈 +"+30*r+"。";
   case "TR_STAGE_MANNER":return "被動。裝備樂器、鞭子或弓時，P.ATK、S.MATK 各 +"+3*r+"。基礎倍率另加下列百分點。玫瑰箭矢兩段各加 CON × "+3*r+"。節奏射擊加 CON × "+5*r+"，混聲烙印時改為 × "+7*r+"。節奏戰波加 SPL × "+4*r+"，神秘交響曲時改為 × "+7*r+"。箭矢賦格曲學會後固定加 CON × 5。";
@@ -688,6 +690,7 @@ function survivorUpperDescription(s,r){
   if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")parts.push("出血機率 "+(k==="SU_SCRATCH"?70+10*r:10)+"%");
   if(k==="SP_SHA")parts.push("移動速度減半 "+upperDuration(s,r)+" 秒");
   if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+survivorRenewalValue(s.pulses,r)+" 次");
+  if(k==="HN_MEGA_SONIC_BLOW")parts.push("近距離單體物理，自學策略每級另加 "+5*r+" 個百分點。目標 HP 低於 50% 時傷害加倍。基礎 "+(10+2*r)+"% 機率擊暈 "+s.duration2/1000+" 秒，機率與時間受目標抗性影響");
   if(k==="HN_SHIELD_CHAIN_RUSH")parts.push("自學策略每級另加 "+3*r+" 個百分點，再依 Base 等級調整");
   const grenadeBonus={NW_BASIC_GRENADE:50,NW_HASTY_FIRE_IN_THE_HOLE:20,NW_GRENADES_DROPPING:30,NW_MISSION_BOMBARD:100}[k];
   if(grenadeBonus)parts.push("榴彈精通每級另加 "+grenadeBonus+" 個百分點"+(k==="NW_MISSION_BOMBARD"?"（主炸彈）":""));
@@ -732,7 +735,7 @@ function survivorUpperDescription(s,r){
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(upperEffectText(k,r));
-  if(upperBuff[k]&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","LG_KINGS_GRACE","LG_EXEEDBREAK","SR_GENTLETOUCH_CURE","SR_CRESCENTELBOW","SR_LIGHTNINGWALK"].includes(k)&&s.expanded)parts.push("入場常駐");
+  if(upperBuff[k]&&!["SU_STOOP","KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","LG_KINGS_GRACE","LG_EXEEDBREAK","SR_GENTLETOUCH_CURE","SR_CRESCENTELBOW","SR_LIGHTNINGWALK"].includes(k)&&s.expanded)parts.push("入場常駐");
   else if(!["KO_HAPPOKUNAI","CG_TAROTCARD","KO_MUCHANAGE","SS_AKUMUKESU","KO_ZENKAI"].includes(k)&&s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
  }
  if(k==="KO_HUUMARANKA")parts.push("另加 STR 與投擲風魔飛鏢每級 100%");
@@ -1230,6 +1233,7 @@ function survivorUpperApply(stats,s,r){
  for(const [key,value] of Object.entries(upperBuff[s.key])){
   const n=key==="aimCount"?10:Array.isArray(value)?value[r]:value*r;
   x[key]=key==="assumptio"?Math.max(x[key]??0,n):(x[key]??0)+n;
+  if(key==="overcomingCrisis")survivorModifyHp(stats,hp=>hp+15000*n);
   if(key==="agnus")survivorModifyHp(stats,hp=>Math.floor(hp*(102+2*r)/100));
   if(key==="epiclesis")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
   if(key==="clementia")for(const field of ["str","dex","int"])stats[field]+=Math.floor((ext.renewalLoadout?.jobLevel??1)/10);
@@ -1282,8 +1286,8 @@ function survivorUpperDerived(stats,ctx){
  for(const name of ["POW","CRT","CON"])traitValues[name]=(values[name]??0)+(x.turtlePhysical??0);
  for(const name of ["SPL","WIS","STA"])traitValues[name]=(values[name]??0)+(x.turtleMagic??0);
  traitValues.SPL+=x.spiritSpl??0;
- ext.renewalLoadout={...ctx,traitValues,traits:{...traits,patk:(traits.patk??0)+(x.spiritPhysical??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+(x.spiritMagic??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ ext.renewalLoadout={...ctx,traitValues,traits:{...traits,patk:(traits.patk??0)+3*(x.overcomingCrisis??0)+(x.spiritPhysical??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
+  smatk:(traits.smatk??0)+3*(x.overcomingCrisis??0)+(x.spiritMagic??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  const spiritLoad=ext.renewalLoadout;
  if(x.turtlePhysical||x.turtleMagic||x.spiritSpl){
   const before=traitBonuses(null,values),after=traitBonuses(null,traitValues);
@@ -2240,6 +2244,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(["SHC_SHADOW_STAB","MT_ENERGY_CANNONADE","NW_MIDNIGHT_FALLEN"].includes(k))hit.ignoreDefense=true;
  // Elemental Integration attacks have no standalone entry in survivorRenewal.
  if(elementalBolts.includes(k))hit.survivorElementalBoltKey=k;
+ // Renewal 1c330583, skills/novice/megasonicblow.cpp. Keep the kRO 285 damage profile.
+ if(k==="HN_MEGA_SONIC_BLOW")Object.assign(hit,{stunChance:(10+2*r)/100,stun:s.duration2/1000});
  if(k==="WS_CARTTERMINATION")Object.assign(hit,{stunChance:.05*r,stun:4.5});
  if(k==="NC_MAGMA_ERUPTION")Object.assign(hit,{stunChance:.9,stun:4.5});
  if(k==="RL_SLUGSHOT")Object.assign(hit,{stunChance:1,stun:1.5,knock:192,slugRank:r});
@@ -2265,7 +2271,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL")p.ratio=upperRatio(g,s,r,[0,250,1]);
   }
   if(k==="SU_SCAROFTAROU"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"||survivorOriginalMonster(e)?.Modes?.Mvp))p.ratio*=2;
-  if(k==="SU_PICKYPECK"&&e.hp<e.maxHp/2)p.ratio*=2;
+  if((k==="SU_PICKYPECK"||k==="HN_MEGA_SONIC_BLOW")&&e.hp<e.maxHp/2)p.ratio*=2;
   if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
   if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
   if(k==="RL_QD_SHOT"&&s.quickDrawFiring)p.hits=1+Math.floor((g.charExp?.jobLevel??1)/20);
@@ -2942,6 +2948,7 @@ function survivorUpperResolve(g,w,s,aim){
     if(poison===12720)stats.regen+=stats.maxHp*.01;
    });
   }else survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>survivorUpperApply(stats,s,r));
+  if(k==="HN_OVERCOMING_CRISIS")g.hp=g.stats.maxHp;
   if(k==="NV_HELPANGEL"&&g.stats.ext.renewalLoadout?.angelMagic){
    const bonus=g.stats.ext.renewalLoadout.angelMagic;
    survivorSetRenewalBuff(g,"costume_angel_magic",300,stats=>{
@@ -2959,7 +2966,7 @@ function survivorUpperResolve(g,w,s,aim){
   const size=climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   const targets=k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
-   k==="DK_SERVANT_W_SIGN"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
+   k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
   if(k==="ABC_HIT_AND_SLIDING"&&!w.survivorExtraTarget){

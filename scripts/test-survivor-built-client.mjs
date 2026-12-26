@@ -4002,6 +4002,50 @@ verifyStartingCombatAndMonsterStats();
  assert.ok(active[0]>off[0]&&active[1]>off[1]&&active[2]>off[2],JSON.stringify({active,off}));
  console.log("ENTRY_SUPPORTS_OK",ids.length,active,off);
 }
+{
+ const c={...paceCharacter(q,"gunslinger"),id:"gun-movement",level:99,jobLevel:70,roSkills:{madness_canceller:1}};
+ const load=q.yg(c);
+ load.survivorSupportRanks={madness_canceller:1};
+ const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+ try{
+  assert.ok(g.stats.ext.survivorMadnessCancel);
+  g.spawnHold=true;
+  g.deterministic=true;g.moveTicks=0;g.replayMoves=[100,0];
+  g.walk.resolve=(_x,_y,x,y)=>[x,y];
+  const start=g.player.x;
+  g.tick(1/30);
+  assert.ok(g.player.x>start,"Madness Canceller blocked movement");
+  console.log("GUN_MOBILITY_OK");
+ }finally{g.destroy()}
+}
+{
+ const id="ro_hn_overcoming_crisis";
+ assert.equal(q.survivorSkillCanCrit("ro_hn_mega_sonic_blow"),true);
+ const sample=rank=>{
+  const c={...paceCharacter(q,"super_novice","hyper_novice"),id:"novice-crisis",level:250,jobLevel:65,
+   roSkills:{ro_hn_selfstudy_tatics:5,ro_hn_selfstudy_socery:5,[id]:rank}};
+  const load=q.yg(c);
+  assert.equal(load.survivorSupportRanks[id]??0,rank);
+  const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+  try{
+   const values=()=>[g.stats.maxHp,g.stats.ext.renewalLoadout.traits.patk,g.stats.ext.renewalLoadout.traits.smatk];
+   const result=values();
+   if(rank){
+    assert.equal(g.hp,g.stats.maxHp);
+    assert.equal(g.survivorRenewalBuffs.get(id)?.until,Infinity);
+    g.hp-=500;
+    g.time+=301;
+    g.recomputeStats();
+    assert.equal(g.hp,g.stats.maxHp-500);
+    assert.deepEqual(values(),result);
+   }
+   return result;
+  }finally{g.destroy()}
+ };
+ const baseline=sample(0);
+ for(let r=1;r<=5;r++)assert.deepEqual(sample(r).map((n,i)=>n-baseline[i]),[15000*r,3*r,3*r]);
+ console.log("NOVICE_CRISIS_OK");
+}
 // Use learned ranks through the native loadout on all three Novice stages.
 for(const upperJob of [undefined,...paceRoutes.super_novice]){
  const sample=(blessing,increase_agi,disabled=false)=>{
@@ -4142,11 +4186,11 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
   upperJob==="shinkiro"||upperJob==="shiranui"?["ko_hyouhu_hubuki","ss_four_charm"]:
   upperJob==="elemental_master"?["so_striking","so_firewalk","pf_fogwall","so_warmer","em_elemental_integration","em_spell_enchanting"]:
   upperJob==="meister"?["ws_cartboost","ws_overthrustmax","ws_meltdown","nc_acceleration","nc_hovering","nc_shapeshift","nc_neutralbarrier","mt_d_machine","mt_summon_abr_infinity","mt_summon_abr_battle_warior","mt_summon_abr_dual_cannon"]:
-  job==="summoner"?["su_arclousedash","su_bunchofshrimp","su_chattering",...(upperJob==="spirit_handler"?["sh_temporary_communion","sh_blessing_of_mystical_creatures"]:[])]:
+  job==="summoner"?["su_stoop","su_arclousedash","su_bunchofshrimp","su_chattering",...(upperJob==="spirit_handler"?["sh_temporary_communion","sh_blessing_of_mystical_creatures"]:[])]:
   upperJob==="soul_reaper"?["sp_soulcollect","sp_soulfairy"]:
   upperJob==="soul_ascetic"?["sp_soulcollect","soa_talisman_of_protection","soa_talisman_of_magician"]:
   upperJob==="night_watch"?["rl_e_chain","rl_heat_barrel","nw_hidden_card","nw_intensive_aim","nw_auto_firing_launcher","nw_grenade_fragment"]:
-  upperJob==="hyper_novice"?["hn_rulebreak","hn_breakinglimit","nv_helpangel"]:[];
+  upperJob==="hyper_novice"?["hn_rulebreak","hn_breakinglimit","nv_helpangel","hn_overcoming_crisis"]:[];
  for(const key of solo){
   const row=q.survivorRenewal["ro_"+key];
   assert.ok(q.survivorAutomaticSupport(row.id),key);ids.push(row);
@@ -4196,6 +4240,12 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
    assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
  }
  if(solo.length||job==="monk"||job==="wizard")for(const row of ids){
+   if(row.id==="ro_su_stoop"){
+     assert.equal(game.survivorPermanentSkills.has(row.id),false);
+     assert.equal(actions.some(([id])=>id===row.id),on,label);
+     assert.ok(!game.stats.ext.upper?.stoop,label+" stoop still active after 15s");
+     continue;
+   }
    if(["ro_ab_highnessheal","ro_pf_fogwall","ro_so_warmer"].includes(row.id)){
    assert.equal(actions.some(([id])=>id===row.id),on,label);
    assert.equal(game.survivorPermanentSkills.has(row.id),false);
@@ -7681,7 +7731,7 @@ if(process.env.SURVIVOR_EXPANDED_AUDIT){
  writeFileSync(process.env.SURVIVOR_EXPANDED_AUDIT,JSON.stringify(skills,null,2));
 }
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,740);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,741);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);

@@ -1125,6 +1125,30 @@ for(const [key,stat,amount] of [["TR_PRON_MARCH","patk",r=>6*r],["TR_JAWAII_SERE
   }
  }
 }
+for(let rank=1;rank<=10;rank++){
+ const s=rows.HN_MEGA_SONIC_BLOW,g=setup(s.key,false),e={x:20,y:0,maxHp:100},hits=[];
+ assert.equal(s.critical,true);
+ Object.assign(g.stats,{atk:100,atkRanged:100});
+ Object.assign(g,{player:{x:0,y:0},damageEnemy:(_,n,h)=>hits.push({n,h})});
+ for(const hp of [51,50,49]){
+  e.hp=hp;
+  upperStrike(g,{mod:()=>({})},s,rank,[e],e,0,e);
+ }
+ assert.equal(hits.length,3);
+ assert.equal(hits[0].n,hits[1].n);
+ assert.ok(Math.abs(hits[2].n-2*hits[1].n)<=1);
+ assert.equal(hits[0].h.stunChance,(10+2*rank)/100);
+ assert.equal(hits[0].h.stun,5);
+}
+for(let rank=1;rank<=5;rank++){
+ const s=rows.HN_OVERCOMING_CRISIS,stats={maxHp:20000,ext:{skillMaxHp:10000,renewalConditional:{baseAtk:0},renewalDerived:{hit:0,hardDef:0}}};
+ survivorUpperApply(stats,s,rank);
+ survivorUpperDerived(stats,{upperJob:"hyper_novice",traits:{patk:6,smatk:4}});
+ assert.equal(stats.maxHp,20000+15000*rank);
+ assert.equal(stats.ext.skillMaxHp,10000+15000*rank);
+ assert.equal(stats.ext.renewalLoadout.traits.patk,6+3*rank);
+ assert.equal(stats.ext.renewalLoadout.traits.smatk,4+3*rank);
+}
 for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2,HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})){
  const g=setup(key,false),s=rows[key],e={x:20,y:0},hits=[];
  Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});

@@ -468,7 +468,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "ro_gs_adjustment") return "常駐免扣硬幣，命中−30、迴避＋30，普通遠距物理傷害降低20％。與瘋狂凱斯樂互斥。";
   if (id === "ro_gs_piercingshot") return "無視物理防禦，手槍倍率 " + (200 + 20 * rank) + "％，來福槍倍率 " + (250 + 30 * rank) + "％，基礎出血率 " + 3 * rank + "％。";
   if (id === "ro_gs_bullseye") return "消耗1枚硬幣。對非Boss的動物與人形怪物造成500％傷害，並有0.1％基礎機率將其HP降至1。其他目標倍率100％。";
-  if (id === "madness_canceller") return "進場常駐，免扣硬幣，無法移動，物理ATK增加100並提高攻速。與終極閃躲互斥。";
+  if (id === "madness_canceller") return "免扣硬幣，物理 ATK +100 並提高攻速，可自由移動。與終極閃躲、加速子彈、白金祭壇互斥。";
   if (id === "ro_gs_magicalbullet") return "進場常駐，免扣硬幣。槍械物理攻擊加入扣除目標MDEF後的魔法攻擊成分。";
   if (id === "ro_gs_gatlingfever") return "格林槍限定，10秒內提高攻速、物理ATK增加 " + (20 + 10 * rank) + "、迴避降低 " + 5 * rank + "，移動速度減半。";
   if (id === "desperado") return "手槍攻擊周圍7×7格，1秒內每0.1秒依敵人距離判定一次命中。近距離命中機率較高。";
@@ -4886,7 +4886,7 @@ function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
  if(!s)return false;
  if(["SA_CASTCANCEL","PF_MEMORIZE","PF_FOGWALL","SO_WARMER","SO_ELEMENTAL_SHIELD","NC_REPAIR","NC_F_SIDESLIDE","NC_B_SIDESLIDE"].includes(s.key))return false;
- if(["SU_TUNAPARTY","SOA_TOTEM_OF_TUTELARY","SU_TUNABELLY","SOA_SOUL_GATHERING","SH_KI_SUL_WATER_SPRAYING","AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
+ if(["SU_STOOP","SU_TUNAPARTY","SOA_TOTEM_OF_TUTELARY","SU_TUNABELLY","SOA_SOUL_GATHERING","SH_KI_SUL_WATER_SPRAYING","AB_CHEAL","AB_HIGHNESSHEAL","AB_EPICLESIS","AB_PRAEFATIO","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(s.key))return false;
  if(s.key==="NW_TACTICAL_REPOSITIONING"||s.key==="RL_RICHS_COIN")return false;
  if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
  if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&(!s.key.endsWith("STANCE")||s.key==="IG_ATTACK_STANCE"||s.key==="IG_GUARD_STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);

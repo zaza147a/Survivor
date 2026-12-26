@@ -68,7 +68,7 @@ for code,label in jobs.items():
                 assert record['rank']==obj['max'], key
                 skills['renewal'][obj['id']]=dict(key=key,name=names[key],kind='highUtility',**record)
             continue
-        if key in ('ALL_FULL_THROTTLE','HN_OVERCOMING_CRISIS'):continue
+        if key=='ALL_FULL_THROTTLE':continue
         if key in upper:
             prev=upper[key]
             assert prev['requires']==req and prev['max']==obj['max'],key
@@ -83,6 +83,8 @@ for code,label in jobs.items():
         if key in pulses:
             unit=data['Unit']
             obj.update(pulses=pulses[key],tickMs=unit['Interval'],area=levels(unit['Range']))
+        if key=='HN_MEGA_SONIC_BLOW':obj.update(critical=True,duration2=data['Duration2'])
+        if key=='HN_OVERCOMING_CRISIS':obj['name']='征服危機'
         if data.get('Type')=='Magic':obj['magic']=True
         if data.get('Type')=='Weapon' and isinstance(obj.get('range'),int) and obj['range']>3:obj['ranged']=True
         weapons=data.get('Requires',{}).get('Weapon',{})

@@ -656,8 +656,11 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
       record={...record,autoByJob:{...(record.autoByJob??preferences.autoByJob),[activeJob]:record.autoCards}};
     preferences = soloSettings({...preferences, ...record});
     pace.setAttribute("aria-expanded",String(!preferences.panelCollapsed));
-    speed.value = String(preferences.speed);
-    mode.value = preferences.mode;
+    // Tower and world boss borrow both selectors while saving their own preferences.
+    if(!select("solo-battle-options")?.classList?.contains("tower-controls")){
+      speed.value = String(preferences.speed);
+      mode.value = preferences.mode;
+    }
     cards.checked = preferences.autoCards;
     quick.setAttribute("aria-checked",String(preferences.autoCards));
     quickRetry.setAttribute("aria-checked",String(preferences.retry));

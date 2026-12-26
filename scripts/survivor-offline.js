@@ -113,7 +113,7 @@ function survivorOfflineLock(action){
   return navigator.locks?navigator.locks.request("survivor-offline-"+xa(Ir),action):Promise.resolve().then(action);
 }
 async function survivorStartOffline(template){
-  clearTimeout(survivorRetryTimer);
+  survivorCancelRetryTimer();
   survivorRetryTarget=null;
   try{
     await survivorOfflineLock(()=>{

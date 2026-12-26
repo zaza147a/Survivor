@@ -4,6 +4,33 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const src=f=>readFileSync(new URL("./survivor-"+f,import.meta.url),"utf8");
 
+test("hidden raid retries without a page timer, stale worker replies cannot restart a run",async()=>{
+ const runtime=src("solo-runtime.js");
+ let worker,now=0,started=0;
+ const game={stageId:"thor_v03",script:{survivorExpedition:{sourceId:"thor_v03"}}};
+ const env={W:game,document:{hidden:true,getElementById:()=>({})},Blob,URL,Be:{autoPause:false},
+   survivorUi:{preferences:{retry:true}},performance:{now:()=>now},st:id=>({id}),gi:()=>true,cl(){},ve(){},
+   setTimeout:()=>1,clearTimeout(){},Worker:class{
+    constructor(){worker=this}
+    postMessage(delay){this.delay=delay}
+    terminate(){this.closed=true}
+   },Zi(c,_,options){started++;assert.equal(options.survivorExpedition.sourceId,"thor_v03")}};
+ runInNewContext("let survivorRetryTarget={game:W,characterId:'hero'},survivorRetryTimer=0;const survivorRetryTotals=new WeakMap();"+
+    runtime.slice(runtime.indexOf("const survivorRetrySeconds="),runtime.indexOf("// Captain, map picker")),env);
+ env.survivorScheduleRetry();
+ const old=worker;
+ env.survivorScheduleRetry();
+ assert.ok(old.closed);
+ old.onmessage();
+ assert.equal(started,0);
+ assert.equal(worker.delay,3000);
+ now=3000;
+ worker.onmessage();
+ worker.onmessage();
+ assert.equal(started,1);
+ assert.ok(worker.closed);
+});
+
 test("hidden 3x throttled to one wake per second settles and retries before foreground",async()=>{
  const runtime=src("solo-runtime.js");
  let now=0,next=0,ticks=0,retries=0,settled=0;

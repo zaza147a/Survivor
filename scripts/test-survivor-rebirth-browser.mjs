@@ -627,14 +627,20 @@ try{
    if(path.endsWith("soul_linker-JI7_ZzFw.js")&&(process.argv.includes("--shadow")||process.argv.includes("--wardrobe")||process.argv.includes("--skill-ui"))){
      return route.fulfill({contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.testActor=pV;"});
    }
+   // These local fixtures supply their own users and never sign into a real account.
+   if(path.endsWith("survivor-cloud.mjs")&&(process.argv.includes("--town-ui")||process.argv.includes("--loot"))){
+     return route.fulfill({contentType:"text/javascript",body:"export function registerPostman(){} export function mountCloud(){return {client:{},sync:{},ready:()=>false}}"});
+   }
    if(path.endsWith("survivor-room.mjs")&&process.argv.includes("--town-ui")){
      const mock=readFileSync(path,"utf8").replace(/function connectRoom\(/,"function unusedRoom(");
      return route.fulfill({contentType:"text/javascript",body:mock+`
-       export function connectRoom(config,token,id,receive,status){
+       export function connectRoom(config,token,id,receive,status,inbox){
          const channel=new BroadcastChannel(id);
+         const direct=inbox&&new BroadcastChannel("inbox:"+inbox.user);
+         if(direct)direct.onmessage=e=>inbox.receive(e.data);
          channel.onmessage=e=>receive(e.data);
          queueMicrotask(()=>status(true));
-         return {send:m=>channel.postMessage(m),close:()=>channel.close()};
+         return {send:m=>channel.postMessage(m),close(){channel.close();direct?.close()}};
        }`});
    }
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
@@ -1308,7 +1314,15 @@ try{
      towerSpeed(){
        const room={id,speed:survivorExpeditionSettings(id).towerSpeed??survivorUi.preferences.speed};
        const close=towerControls(room,{mode:"smart"},()=>{});
-       const input=va("solo-speed");input.value="3";input.onchange();close();
+       const input=va("solo-speed");
+       for(const speed of [3,1,3,2,1,3]){
+         if(input.value!==String(speed)){
+           input.value=String(speed);
+           input.dispatchEvent(new Event("change"));
+         }
+         if(room.speed!==speed||input.value!==String(speed)||survivorExpeditionSettings(id).towerSpeed!==speed)throw Error("tower speed "+speed);
+       }
+       close();
        return survivorExpeditionSettings(id).towerSpeed;
      },
      cardPanel(){

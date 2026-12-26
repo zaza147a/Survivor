@@ -1045,7 +1045,9 @@ function survivorContinue(clock){
   }
   clock.channel.port2.postMessage(1);
 }
-function survivorWake(clock,delay){
+// A hidden page timer can be batched for a minute, including the retry countdown.
+function survivorWake(clock,delay,resume=survivorPump){
+  const current=()=>resume===survivorPump?clock===survivorClock:clock===survivorRetryWake;
   if(document.hidden&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
     try{
       if(!clock.worker){
@@ -1056,29 +1058,29 @@ function survivorWake(clock,delay){
         try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
         clock.worker=worker;
         worker.onmessage=()=>{
-          if(clock===survivorClock&&worker===clock.worker)survivorPump(clock);
+          if(current()&&worker===clock.worker)resume(clock);
         };
         worker.onerror=()=>{
-          if(clock!==survivorClock||worker!==clock.worker)return;
+          if(!current()||worker!==clock.worker)return;
           survivorEndWake(clock);
           clock.failed=true;
-          survivorPump(clock);
+          if(resume===survivorPump)resume(clock);
         };
       }
       clock.worker.postMessage(delay);
       // If the worker is suspended independently, fall back to the page timer.
       clock.timer=setTimeout(()=>{
-        if(clock!==survivorClock)return;
+        if(!current())return;
         survivorEndWake(clock);
-        survivorPump(clock);
-      },1500);
+        resume(clock);
+      },resume===survivorPump?1500:delay);
       return;
     }catch{
       survivorEndWake(clock);
       clock.failed=true;
     }
   }
-  clock.timer=setTimeout(()=>survivorPump(clock),delay);
+  clock.timer=setTimeout(()=>resume(clock),delay);
 }
 function survivorStopClock(){
   survivorEndWake(survivorClock);
@@ -1200,24 +1202,32 @@ function survivorSettle(game, characterId, abandoned, won) {
 // A closed battle no longer owns a retry, background worker or loot refresh.
 // The retry callback captures its own target before it closes the old run.
 function survivorReleaseRun(){
-  clearTimeout(survivorRetryTimer);
-  survivorRetryTimer=0;
+  survivorCancelRetryTimer();
   survivorRetryTarget=null;
   survivorStopClock();
   document.getElementById("solo-loot")?.hidePopover?.();
 }
 
+let survivorRetryWake=null;
+function survivorCancelRetryTimer(){
+  survivorEndWake(survivorRetryWake);
+  survivorRetryWake=null;
+  clearTimeout(survivorRetryTimer);
+  survivorRetryTimer=0;
+}
 function survivorScheduleRetry() {
   document.getElementById("solo-pace-list")?.hidePopover?.();
-  clearTimeout(survivorRetryTimer);
-  survivorRetryTimer = 0;
+  survivorCancelRetryTimer();
   const message = document.getElementById("solo-retry-status");
   message.textContent = "";
   const target = survivorRetryTarget;
   if (!target || !survivorUi.preferences.retry || W !== target.game) return;
   const credit=target.remaining??0,delay=Math.max(0,3-credit),start=performance.now();
   message.textContent = "結算完成，"+Math.ceil(delay)+" 秒後自動再戰。";
-  survivorRetryTimer = setTimeout(async () => {
+  const wake=survivorRetryWake={};
+  survivorWake(wake,delay*1000,async ()=>{
+    if(wake!==survivorRetryWake)return;
+    survivorCancelRetryTimer();
     if (W !== target.game || !survivorUi.preferences.retry || !gi("gameover")) return;
     survivorRetryTarget = null;
     const character = st(target.characterId);
@@ -1238,7 +1248,8 @@ function survivorScheduleRetry() {
       ve("loading");
       await os(character.id);
     }
-  }, delay*1000);
+  });
+  survivorRetryTimer=wake.timer;
 }
 
 // Captain, map picker and combat all use the same verified source-map pool.
