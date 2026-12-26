@@ -37,7 +37,7 @@
 ## 世界首領 B
 
 - 沿用原世界首領當週 MVP 及 99.99% 減傷。首領出現起計時 60 秒，取滾動一秒最高總傷害。提早離場或死亡不登榜。顯示當週前 100 名，台灣時間週一 00:00 換週。未新增參加或名次獎勵。
-- `scripts/survivor-world-b.sql` 依賴既有 `survivor-weekly.sql`、`survivor-gate.sql` 及存檔表。正式環境尚未套用。日後獲授權後先在隔離資料庫依序確認依賴及套用 SQL，再驗證 RPC。資料表 `survivor_private.world_b_scores` 使用 RLS。讀寫函式 `survivor_world_b_board`、`survivor_world_b_score` 驗證擁有者，寫入時核對當週及角色。每帳號每週保留最高分，同分先達成者優先。與原版相同，分數來自用戶端，伺服器未重播戰鬥。
+- `scripts/survivor-world-b.sql` 依賴既有 `survivor-weekly.sql`、`survivor-gate.sql` 及存檔表。發布順序為隔離資料庫驗證、確認主站依賴、安裝新榜及核對權限，最後更新網站。既有週榜的 authenticated 私有 schema 使用權限必須存在。公用 RPC 使用呼叫者權限，讀寫實作位於私有 schema。資料表 `survivor_private.world_b_scores` 使用 RLS。讀寫函式 `survivor_world_b_board`、`survivor_world_b_score` 驗證擁有者，寫入時核對當週及角色。每帳號每週保留最高分，同分先達成者優先。與原版相同，分數來自用戶端，伺服器未重播戰鬥。
 - 開關只影響入口。一般遊戲清單和舊週榜仍走既有 API。新榜尚未安裝時 B 會提示無法讀取，不會改送舊榜。
 
 ## 城鎮小地圖
@@ -49,7 +49,7 @@
 ## 權限與接入
 
 - 一般帳號及離線建置預設看不到入口。沿用原版的遊戲擁有者判定，不硬編帳號，也不修改伺服器名單。保留舊存檔的 `newPayonEnabled` 欄位作為角色自創模式開關，不授予新斐楊入城權。
-- `gate/access.mjs` 與 `wrangler.json` 以工作階段的擁有者身分保護新村素材。整合測試站須同時使用此路由、Worker 及登入建置。若只啟動靜態伺服器，沒有伺服器授權。沒有部署或修改資料庫。
+- `gate/access.mjs` 與 `wrangler.json` 以工作階段的擁有者身分保護新村素材。整合測試站須同時使用此路由、Worker 及登入建置。若只啟動靜態伺服器，沒有伺服器授權。主站的發布狀態以對應提交的 Deploy protected Survivor 工作流程及 Worker 版本為準。
 - `scripts/survivor-new-payon.js` 的 `customTownRegister` 註冊入口。入場、續戰及強化都會向 `POST /gate/custom` 確認擁有者。戰鬥和勳章沿用本機遊戲存檔，沒有額外的伺服器戰鬥驗證。
 - 新斐楊獨立設定為 `customCity.enabled = false`。`scripts/survivor-town.inc` 在載入流程開始前就擋下舊目的地。渡橋使者不載入新斐楊素材。
 
@@ -105,4 +105,4 @@ node scripts/test-survivor-built-client.mjs dist
 | 世界首領 B | 最佳倍率 | 0.5 秒 |
 | 原世界首領 | 原倍率 | 10 秒 |
 
-單元測試另覆蓋一般地圖、無盡塔自動轉屬開關、未知自創路線、缺少標記及非指定技能。測試版略過美術素材重新壓縮。GitHub Actions 尚未執行，未連線至正式帳號或正式資料庫，未部署。
+單元測試另覆蓋一般地圖、無盡塔自動轉屬開關、未知自創路線、缺少標記及非指定技能。測試版略過美術素材重新壓縮。本段記錄本機驗收。遠端驗收可由 GitHub Actions 依相同提交查詢開發分支及主站各自的結果。

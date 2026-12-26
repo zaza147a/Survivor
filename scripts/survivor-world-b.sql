@@ -13,7 +13,7 @@ create index if not exists world_b_order on survivor_private.world_b_scores(week
 alter table survivor_private.world_b_scores enable row level security;
 revoke all on survivor_private.world_b_scores from public,anon,authenticated;
 
-create or replace function public.survivor_world_b_board() returns jsonb
+create or replace function survivor_private.world_b_board() returns jsonb
  language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); w date:=survivor_private.arena_week(); result jsonb;
 begin
@@ -31,7 +31,7 @@ begin
  return result;
 end $$;
 
-create or replace function public.survivor_world_b_score(week_key date,hero_id text,hero_name text,hero_job text,points numeric)
+create or replace function survivor_private.world_b_score(week_key date,hero_id text,hero_name text,hero_job text,points numeric)
  returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); w date:=survivor_private.arena_week(); best bigint;
 begin
@@ -54,6 +54,18 @@ begin
  return jsonb_build_object('best',best,'mailed',false);
 end $$;
 
+-- Only the invoker wrappers are exposed through the Data API. Schema USAGE
+-- for authenticated is already provided by survivor-weekly.sql.
+revoke all on function survivor_private.world_b_board(),survivor_private.world_b_score(date,text,text,text,numeric) from public,anon,authenticated;
+grant execute on function survivor_private.world_b_board(),survivor_private.world_b_score(date,text,text,text,numeric) to authenticated;
+create or replace function public.survivor_world_b_board() returns jsonb
+ language sql security invoker set search_path='' as $$
+ select survivor_private.world_b_board()
+$$;
+create or replace function public.survivor_world_b_score(week_key date,hero_id text,hero_name text,hero_job text,points numeric)
+ returns jsonb language sql security invoker set search_path='' as $$
+ select survivor_private.world_b_score($1,$2,$3,$4,$5)
+$$;
 revoke all on function public.survivor_world_b_board(),public.survivor_world_b_score(date,text,text,text,numeric) from public,anon,authenticated;
 grant execute on function public.survivor_world_b_board(),public.survivor_world_b_score(date,text,text,text,numeric) to authenticated;
 commit;

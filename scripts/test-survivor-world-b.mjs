@@ -23,14 +23,17 @@ test("世界 B 伺服器權限、共用週首領、分榜與只記最高分",asy
     `);
     const weekly=sql("survivor-weekly.sql");
     await db.exec(weekly.slice(0,weekly.indexOf("create function survivor_private.week_score(")));
+    await db.exec("grant usage on schema survivor_private to authenticated");
     await db.exec(sql("survivor-world-b.sql"));
     const query=async text=>(await db.query("select "+text+" as value")).rows[0].value;
+    assert.equal(await query("(select count(*)::int from pg_proc where pronamespace='public'::regnamespace and proname like 'survivor_world_b_%' and not prosecdef)"),2);
     const board=()=>query("public.survivor_world_b_board()");
     const score=(week,n,id="c1")=>query("public.survivor_world_b_score('"+week+"','"+id+"','測試','劍士',"+n+")");
     const original=await query("survivor_private.week_board('world')");
     const {week}=original;
     await db.exec("set role anon;set test.admin='no'");
     await assert.rejects(board);
+    await assert.rejects(score(week,300));
     await db.exec("set role authenticated");
     await assert.rejects(board);
     await assert.rejects(score(week,300));
