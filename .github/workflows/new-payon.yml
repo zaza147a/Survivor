@@ -7,6 +7,14 @@ on:
     paths:
       - "assets/custom_payon/**"
       - "scripts/*payon*"
+      - "scripts/*gauntlet*"
+      - "scripts/*world-b*"
+      - "scripts/survivor-infinite-tower.js"
+      - "scripts/survivor-solo-runtime.js"
+      - "scripts/survivor-renewal-skills.js"
+      - "scripts/survivor-offline.js"
+      - "scripts/survivor-shadow.mjs"
+      - "scripts/test-survivor-built-client.mjs"
       - "scripts/prepare-solo-site.py"
       - "scripts/survivor-town.inc"
       - "scripts/survivor-town-minimap.*"
@@ -38,6 +46,11 @@ jobs:
           node-version: "24"
       - name: Test owner access, map and original systems
         run: node --test scripts/test-survivor-new-payon.mjs scripts/test-survivor-background-novice.mjs scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs scripts/test-survivor-shadow.mjs scripts/test-survivor-taiwan-renewal.mjs scripts/test-survivor-upper.mjs scripts/test-survivor-upper-damage.mjs scripts/test-survivor-expanded-effects.mjs
+      - name: Check the gauntlet, personal skills and isolated weekly standings
+        run: |
+          node --test scripts/test-survivor-custom-gauntlet.mjs scripts/test-survivor-infinite-tower.mjs
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.14
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node --test scripts/test-survivor-world-b.mjs
       - name: Build with placeholder settings for the local login fixture
         env:
           SURVIVOR_SUPABASE_URL: https://qa.supabase.co

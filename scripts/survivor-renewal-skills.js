@@ -2,6 +2,7 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
+  if(game?.script?.survivorRaid?.custom)return amount>0?Math.max(1,Math.floor(amount/100000)):amount;
   if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;
@@ -890,6 +891,7 @@ function survivorMugTarget(game,enemy){
   return !!monster&&monster.Level>0&&!monster.Modes?.Mvp&&!monster.Modes?.StatusImmune;
 }
 function survivorEarnZeny(game,amount){
+  if(game.script?.survivorRaid?.custom)return;
   if(!Number.isFinite(amount)||amount<=0)return;
   const balance=game.zeny??0;
   game.survivorEarnedZeny=(game.survivorEarnedZeny??balance)+amount;
@@ -2254,7 +2256,7 @@ function survivorOutgoingRate(game,attack,target,enemy){
   const rate=renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel);
   if(rate==null)return null;
   const weakness=enemy?.upperEffects?.GC_VENOMIMPRESS;
-  const base=game.towerRun?.autoElement?towerMaxRate(target.Element,target.ElementLevel):rate;
+  const base=game.towerRun?.autoElement||game.survivorCustomPerks?.autoElement?towerMaxRate(target.Element,target.ElementLevel):rate;
   return attack==="Poison"&&weakness?.until>game.time?base+10*weakness.r:base;
 }
 function survivorEnemyElementOverride(game,enemy,original){
@@ -4999,7 +5001,9 @@ function survivorIndependentCooldown(game,weapon){
   const frontier=game.capsuleUntil?.frontierSet>game.time&&game.stats?.ext?.renewalLoadout?.capsuleProcs?.frontierSet;
   const reduction=frontier?.job==="windhawk"&&skill?.key==="WH_GALESTORM"?150:
     frontier?.job==="inquisitor"?({IQ_EXPOSION_BLASTER:200,IQ_BLAZING_FLAME_BLAST:300}[skill?.key]??0):0;
-  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))-reduction+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
+  const seconds=Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))-reduction+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
+  const perk=game.survivorCustomPerks;
+  return perk?.skill===weapon.id&&perk.level?seconds*(100-perk.level)/100:seconds;
 }
 function survivorDelayRate(game,weapon,delta=0){
   const ext=game.stats?.ext;

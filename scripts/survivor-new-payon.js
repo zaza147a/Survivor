@@ -20,7 +20,7 @@ async function customAuthorize(id){
   }catch{return null}
 }
 function customDenied(){
-  qe("渡橋使者","目前僅開放遊戲擁有者進入新斐楊，請確認登入及連線狀態。",[{label:"確定"}]);
+  qe("渡橋使者","目前僅開放遊戲擁有者使用自創模式，請確認登入及連線狀態。",[{label:"確定"}]);
 }
 window.addEventListener("survivor-owner-ready",()=>{
   if(!customOwner())document.getElementById("custom-setting")?.remove();
@@ -70,7 +70,7 @@ function customTownRegister(id){
   const valid=()=>town===ce&&pc===id&&owner===customOwner()&&st(id)?.newPayonEnabled===true;
   town.addNpc("customGate","npc_princess","渡橋使者","新關卡入場",-372,279,7,()=>{
     if(!valid())return;
-    qe("渡橋使者","這裡是新關卡的入口。關卡尚未開放，請稍後再來。",[{label:"離開"}]);
+    gauntletLobby(id,valid);
   });
 }
 function customInstallCity(town,id,owner){

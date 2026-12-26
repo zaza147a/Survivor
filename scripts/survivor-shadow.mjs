@@ -430,6 +430,7 @@ function shadowMaterialName(id){
   return key?capsuleBalls[key][0]+"號碼球":capsuleMaterials[id]??survivorRaidMaterials[id];
 }
 function shadowMaterialIcon(id){
+  if(+id===980200)return '<img width="24" height="24" alt="" src="'+Ee(22847)+'">';
   if(typeof tabletNotes!=="undefined"&&tabletNotes[id])return '<img alt="" src="assets/shadow/980099.png">';
   if(shadowBallView[id])return capsuleBall(shadowBallView[id]).outerHTML;
   if(capsuleMaterials[id])return capsuleIcon(id).outerHTML;
@@ -439,7 +440,7 @@ function shadowMaterialIcon(id){
 function shadowMaterialDetail(box,id,count){
   const name=shadowMaterialName(id);
   if(!name)return false;
-  const info={980099:"深層・黑炎王座通關取得。黑炎防具與黑龍戒指每次附魔消耗 1 個。",23436:"忽克連 → 影子精煉。每把必定 +1，最高 +10。",23926:"忽克連 → 影子精煉。每把直升 +9，限 +8 以下。",1001253:"影子專屬地圖掉落。至忽克連 → 影子附魔，指定詞條。",1001256:"忽克連 → LT 改造。每次消耗 1 顆。"};
+  const info={980200:"極限連戰通關取得。向天津的渡橋使者開啟自動轉屬或強化單招獨立延遲。",980099:"深層・黑炎王座通關取得。黑炎防具與黑龍戒指每次附魔消耗 1 個。",23436:"忽克連 → 影子精煉。每把必定 +1，最高 +10。",23926:"忽克連 → 影子精煉。每把直升 +9，限 +8 以下。",1001253:"影子專屬地圖掉落。至忽克連 → 影子附魔，指定詞條。",1001256:"忽克連 → LT 改造。每次消耗 1 顆。"};
   const key=shadowBallView[id];
   const note=key?"MVP 轉蛋機 → 材料與兌換。每顆可換 "+Object.values(shadowBook).filter(o=>o.ball===key).map(o=>o.name).join(" 或 "):info[id]??(typeof tabletNotes!=="undefined"?tabletNotes[id]:null)??(name.startsWith("增幅設計圖")?"忽克連 → 礦山改造，選擇對應武器。":"副本材料");
   box.innerHTML='<div class="box-title">材料詳情</div><div class="eq-item">'+shadowMaterialIcon(id)+'<div class="eq-info"><b>'+name+'</b> × '+count.toLocaleString()+'<p>'+note+'</p></div></div>';

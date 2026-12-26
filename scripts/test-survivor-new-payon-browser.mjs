@@ -28,11 +28,40 @@ window.qaOwner=()=>{
  window.dispatchEvent(new Event("survivor-owner-ready"));
 };
 window.qaPort=async()=>{
- const c=survivorPreviewCharacter("swordsman");c.dev=false;c.id="port-test";
+ const c=survivorPreviewCharacter("swordsman");c.dev=false;c.id="port-test";c.jobLevel=30;c.roSkills={provoke:5,endure:5};
  const other=structuredClone(c);other.id="other-character";other.slot=1;
  sd([c,other]);ve("splash");await os(c.id);
 };
 window.qaSwitch=other=>os(other?"other-character":"port-test");
+window.qaMedals=()=>gauntletMedals(Pt());
+window.qaCredit=()=>{
+ const w=Pt();
+ Yo({...w,raidMaterials:{...w.raidMaterials,980200:245}});
+};
+window.qaInRaid=()=>W?.script?.survivorRaid?.custom&&W.state==="playing";
+window.qaTrace=()=>[W?.stageId,W?.state,W?.script?.survivorExpedition,document.body.innerText.slice(-380)];
+window.qaFinishRaid=()=>{
+ const g=W;
+ g.god=true;
+ const order=[];
+ for(let i=0;i<15;i++){
+   g.spawn(0);
+   const target=g.bosses[0];
+   order.push(target.def.id);
+   g.killEnemy(target);g.tick(1/30);
+ }
+ if(g.state!=="over")throw Error("連戰未結束");
+ return [order,g.survivorCustomPerks,Pt().mvpCapsules];
+};
+window.qaWorldB=()=>{
+ const g=svCoreTraining.game,run=g.towerRun;
+ const target={Element:"Fire",ElementLevel:2},neutral=survivorOutgoingRate({},"Fire",target);
+ const rate=survivorOutgoingRate(g,"Fire",target);
+ const info=[run.worldB,run.deadline-run.started,g.survivorCustomPerks.autoElement,g.survivorCustomPerks.skill,
+  survivorIndependentCooldown(g,{id:"endure"}),rate>neutral&&rate===towerMaxRate("Fire",2)];
+ g.god=true;g.logDamage("qa","qa",1000);g.tick(run.deadline-g.time);
+ return info;
+};
 window.qaApproachGate=()=>{
  const gate=ce.npcs.find(n=>n.id==="customGate");
  ce.moveTo(gate.x+40,gate.y+122);
@@ -83,13 +112,25 @@ try{
     await page.addInitScript(({host,id})=>{
       localStorage.setItem("survivor-cloud.session."+host,JSON.stringify({id,login:"qa",email:"tester@players.survivor.invalid",access:"qa",refresh:"qa",expires:Date.now()+3600000}));
       const original=window.fetch;
-      window.fetch=(url,opts)=>String(url).includes(".supabase.co/")?Promise.resolve(Response.json([])):original(url,opts);
+      window.qaBoardCalls=[];
+      window.fetch=async(url,opts)=>{
+        if(!String(url).includes(".supabase.co/"))return original(url,opts);
+        const method=String(url).split("/").at(-1);
+        if(/survivor_(world_b|week)_/.test(method)){
+          const body=JSON.parse(opts.body);
+          window.qaBoardCalls.push([method,body]);
+          if(method==="survivor_world_b_board")return Response.json({boss:"golden_thief_bug",week:"2026-12-21",best:0,leaders:[]});
+          if(method==="survivor_world_b_score")return Response.json({best:body.points,mailed:false});
+        }
+        return Response.json([]);
+      };
     },{host:new URL(config.url).host,id:owner});
     await page.route(origin+"/gate/status",r=>r.fulfill({json:{user:owner,admin:true,expires:Date.now()+30*86400000}}));
   }
-  let requests=0;
+  let requests=0,denied=false;
   await page.route(origin+"/gate/custom",route=>{
     requests++;
+    if(denied)return route.fulfill({status:403,json:{}});
     return route.fulfill({json:{user:owner}});
   });
   await page.routeWebSocket("**/*",ws=>ws.close());
@@ -224,8 +265,9 @@ try{
   if(touch)await prompt.tap();
   else await prompt.click();
   await option("離開").waitFor();
-  assert.match(await page.locator("#npc-text").innerText(),/新關卡.*尚未開放/);
-  assert.equal(await page.locator("#npc-options button").count(),1);
+  assert.match(await page.locator("#npc-text").innerText(),/15 隻 MVP.*99\.999%/);
+  assert.equal(await page.locator("#npc-options button").count(),4);
+  await page.waitForFunction(()=>document.querySelector("#npc-text img")?.naturalWidth>0);
   if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG,animations:"disabled"});
   await option("離開").click();
   assert.ok(await page.evaluate(()=>window.qaOldDestination()),"舊傳送指令不應切換或重建主城");
@@ -241,7 +283,75 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.qaMoney()),money);
   await checkRoster();
   assert.equal(requests,0);
+  await setMode(true);
+  const visit=async name=>{
+    assert.ok(await page.evaluate(()=>window.qaApproachGate()));
+    await prompt.click();await option(name).click();
+  };
+  denied=true;
+  await visit("極限連戰");
+  await option("確定").waitFor();
+  assert.match(await page.locator("#npc-text").innerText(),/遊戲擁有者/);
+  assert.equal(await page.locator("#solo-expedition-source").count(),0);
+  await option("確定").click();
+  denied=false;
+  await visit("勳章強化");
+  const upgrades=page.locator("#gauntlet-upgrades");
+  await upgrades.waitFor();
+  assert.ok(await upgrades.getByText("消耗 100 枚開啟").isDisabled());
+  await upgrades.getByText("返回").click();
+  await option("極限連戰").click({timeout:4000}).catch(async e=>{console.log("GATE",await page.evaluate(()=>window.qaTrace()));throw e});
+  await page.locator("#solo-expedition-source[data-custom-raid]").waitFor({state:"attached",timeout:6000});
+  assert.match(await page.locator("#npc-text").innerText(),/通關獲得極限勳章/);
+  assert.doesNotMatch(await page.locator("#npc-text").innerText(),/MVP 轉蛋|怪物數量|事件數量|135–138/);
+  assert.equal(await page.locator("#npc-text .diff-sliders,#npc-text [data-bank]").count(),0);
+  assert.equal(await page.locator("#npc-options .primary").innerText(),"開始挑戰");
+  console.log("RAID_SETUP");
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","gauntlet"),animations:"disabled"});
+  await page.locator("#npc-options .primary").click({timeout:5000});
+  await page.waitForFunction(()=>window.qaInRaid(),null,{timeout:25000}).catch(async e=>{console.log(await page.evaluate(()=>window.qaTrace()));throw e});
+  console.log("RAID_START");
+  const [order,perks,capsules]=await page.evaluate(()=>window.qaFinishRaid());
+  assert.equal(new Set(order).size,15);
+  assert.equal(perks.autoElement,false);assert.equal(capsules,0);
+  console.log("RAID_RESULT",order.join(" → "));
+  await page.locator("#go-title").waitFor({timeout:5000});
+  assert.match(await page.locator("#go-title").innerText(),/極限勳章 × 1/);
+  assert.equal(await page.evaluate(()=>window.qaMedals()),1);
+  await page.locator("#btn-restart").click({timeout:5000});
+  console.log("RAID_RETURN");
+  await pin("customGate").waitFor();
+  await page.evaluate(()=>window.qaCredit());
+  await visit("勳章強化");
+  console.log("UPGRADE");
+  await upgrades.getByText("消耗 100 枚開啟").click({timeout:4000});
+  await upgrades.getByText("已永久開啟").waitFor();
+  await upgrades.getByLabel("指定技能").selectOption("endure",{timeout:5000});
+  await upgrades.getByLabel("目標減幅").selectOption("95");
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","upgrades"),animations:"disabled"});
+  await upgrades.getByText("消耗 145 枚強化").click();
+  await upgrades.getByText(/獨立延遲 −95%/).first().waitFor();
+  assert.equal(await page.evaluate(()=>window.qaMedals()),0);
+  await upgrades.getByText("返回").click();
+  if(cloud){
+    await option("世界首領 B").click({timeout:5000});
+    await page.getByRole("button",{name:"入場設定",exact:true}).waitFor({timeout:7000});
+    if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","world-b"),animations:"disabled"});
+    await page.getByRole("button",{name:"入場設定",exact:true}).click();
+    await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
+    await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
+    assert.deepEqual(await page.evaluate(()=>window.qaWorldB()),[true,60,true,"endure",0.5,true]);
+    await page.waitForFunction(()=>window.qaBoardCalls.length>=2);
+    const calls=await page.evaluate(()=>window.qaBoardCalls);
+    assert.deepEqual(calls.map(r=>r[0]),["survivor_world_b_board","survivor_world_b_score"]);
+    assert.ok(calls[1][1].points>=1000);
+    assert.equal(calls[1][1].hero_id,"port-test");
+    assert.equal(calls[1][1].week_key,"2026-12-21");
+    await page.locator(".infinite-tower button").filter({hasText:"返回主城"}).click();
+    await pin("customGate").waitFor();
+  }
+  assert.ok(requests>=4);
   assert.equal(requestedVillageMap,false);
   assert.deepEqual(errors,[]);
-  console.log("PASS 天津小地圖、渡橋使者入場提示、角色開關、關閉入口、保留新斐楊資料且不傳送或載入");
+  console.log("PASS 天津小地圖、角色開關、新斐楊停用、極限連戰 15 波、勳章結算與強化、世界 B 週榜分流");
 }finally{await browser?.close();server.closeAllConnections();server.close()}

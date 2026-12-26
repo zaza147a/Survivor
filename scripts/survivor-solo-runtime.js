@@ -287,9 +287,12 @@ function survivorBindCrowControls(game,active=()=>W===game,remember=null){
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
   game.survivorNoticePending=survivorBerserkBlocks(game);
   const character=st(characterId)??Ht;
+  const lootButton=document.querySelector('.solo-view[popovertarget="solo-loot"]');
+  if(lootButton)lootButton.hidden=!!game.script?.survivorRaid?.custom;
   if(character)game.survivorCardJob=survivorSelectCardJob(character,game.classDef.id);
   if(survivorNormalRun(game)){
-    game.survivorLoot={previous};
+    if(game.script?.survivorRaid?.custom)gauntletApply(game,characterId);
+    else game.survivorLoot={previous};
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
@@ -1183,6 +1186,9 @@ function survivorSettle(game, characterId, abandoned, won) {
   survivorStopClock();
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
   survivorOfferOffline(game,characterId,canRetry&&won);
+  if(game.script?.survivorRaid?.custom){
+    va("go-title").textContent=won&&!abandoned?"極限連戰通關 · 極限勳章 × 1":"極限連戰 · 擊倒 "+game.mvpsKilled.length+" / 15";
+  }
   const log=game.survivorLoot;
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
   if(log&&!log.settled){
@@ -1681,6 +1687,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
 }
 // Preview and actual entry use the same monster set, including the chosen final.
 function survivorFixedRewards(mapId,monsters,raid,finalId){
+  if(raid?.custom)return true;
   const ids=raid?.bossOnly?[]:monsters.map(row=>row.id);
   ids.push(...(raid?.bosses??[finalId]));
   // Zeny-only maps still scale. Hide controls only when a fixed reward
@@ -1740,10 +1747,24 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   atlas.className="solo-atlas";
   const dropRow=document.createElement("div");
   dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
+  const custom=!!sources[0].raid?.custom;
+  if(custom){
+    // This fixed boss sequence has no normal mobs, events or run upgrades.
+    dialog.querySelector(".diff-sliders")?.remove();
+    dialog.querySelector("[data-bank]")?.closest(".diff-bank")?.remove();
+    dialog.querySelector('[data-out="bank"]')?.remove();
+    document.getElementById("npc-name").textContent="極限連戰 · 入場設定";
+    document.querySelector("#npc-options .primary").textContent="開始挑戰";
+    maps.disabled=true;
+  }
   const difficultyPanel=survivorDifficultyPanel(dialog);
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
     difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
+    if(source.raid?.custom){
+      dropRow.innerHTML="<strong>全程減傷 99.999% · 通關獲得極限勳章 × 1</strong>"+shadowMaterialIcon(gauntletMedal);
+      return;
+    }
     if(source.raid){
       dropRow.innerHTML="<strong>"+(source.raid.material===980099?"每層擊敗 MVP 獲得 1 顆 MVP 轉蛋":"每 3 隻王獲得 1 顆轉蛋，王卡無保底")+" · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons(source.raid.bossOnly?source.mvps:[...source.monsters.map(r=>r.id),...source.mvps]);
       return;
@@ -1753,7 +1774,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   atlas.append(mapImage,preview);
   const pity=document.createElement("div");
   pity.className="solo-mvp-pity";
-  const refreshPity=()=>survivorShowPity(pity,boss.value);
+  const refreshPity=()=>sources[0].raid?.custom?pity.hidden=true:survivorShowPity(pity,boss.value);
   const saved=survivorExpeditionSettings(characterId).maps?.[stageId];
   const remember=()=>!sources[0].raid&&survivorRememberExpedition(characterId,{stage:stageId,
     maps:{...survivorExpeditionSettings(characterId).maps,[stageId]:{sourceId:maps.value,finalId:boss.value}}});
@@ -1771,7 +1792,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   for(const source of sources){
     const range=[...new Set(source.range)].join("–");
     const mvps=source.mvps.map(id=>d(Xe[id].name)).join("、");
-    maps.append(new Option(source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
+    maps.append(new Option(custom?"極限連戰 · 15 波 MVP":source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
   }
   if(sources.some(row=>row.id===saved?.sourceId))maps.value=saved.sourceId;
   const update=()=>{
@@ -1787,6 +1808,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     else if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
     if(source.raid){
       maps.dataset.raid="1";
+      if(source.raid.custom)maps.dataset.customRaid="1";
       boss.value=source.mvps.at(-1);
       boss.disabled=true;
     }
@@ -1801,7 +1823,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   };
   maps.addEventListener("change",update);
   update();
-  fields.append(field("來源地圖",maps),atlas,field("終局首領",boss),pity,dropRow);
+  fields.append(field(custom?"挑戰內容":"來源地圖",maps),atlas,field("終局首領",boss),pity,dropRow);
   const configure=document.createElement("button");
   configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
   configure.textContent="進場配置";
@@ -1823,7 +1845,7 @@ function survivorReadExpeditionOptions(){
   const source=document.getElementById("solo-expedition-source");
   if(!source)return undefined;
   const finalId=document.getElementById("solo-expedition-final").value;
-  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{})};
+  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{}),...(source.dataset.customRaid?{customRaid:true}:{})};
 }
 
 function survivorShowMonsterInfo(game,info){
@@ -1855,7 +1877,8 @@ function survivorShowMonsterInfo(game,info){
     row.append(key,val);panel.append(row);return val;
   };
   const monster=survivorMonsterCatalog[info.id];
-  if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
+  if(game?.script?.survivorRaid?.custom)fields.push(["極限連戰減傷","99.999%"]);
+  else if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
     fields.push(["高難地圖減傷",(survivorAreas[game.script.survivorExpedition.sourceId].reduction??90)+"%"]);
     const area=survivorAreas[game.script.survivorExpedition.sourceId];
     if(monster?.Modes?.Mvp&&(area.mvpExtraReduction??(area.reduction!==99)))

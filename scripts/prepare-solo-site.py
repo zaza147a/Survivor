@@ -319,7 +319,8 @@ function survivorRaidReductionLabel(m){
 }
 function survivorRaidFor(options){
   if(!options?.raid)return;
-  const raid=survivorRaids.find(r=>r.sourceId===options.sourceId);
+  const raid=options.customRaid?gauntletRaid():survivorRaids.find(r=>r.sourceId===options.sourceId);
+  if(raid?.custom&&options.sourceId!==raid.sourceId)throw Error("無效的極限連戰地圖");
   if(raid&&raid.bosses.at(-1)===options.finalId)return raid;
   // Checkpoints from the first release use the old last boss as their route key.
   if(raid?.previousCount&&options.finalId===raid.bosses[raid.previousCount-1])
@@ -395,6 +396,7 @@ function survivorAdaptExpedition(base,region,options){
     if(route){
       next.survivorRaid=route;
       next.survivorExpedition.raid=true;
+      if(route.custom)next.survivorExpedition.customRaid=true;
       next.bosses=route.bosses.map(id=>({id,t:route.bossOnly?0:600}));
     }
     next.fixedRewards=survivorFixedRewards(options.sourceId,next.survivorSourcePlan.monsters,route,options.finalId);
@@ -429,12 +431,13 @@ function survivorChooseWaveMonster(game,pool){
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
             "資料庫明列，台服未核實" if original != 100 else "暫定，台服未核實")
 
-    source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
-    source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
+    source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,customRaid:!!W.script?.survivorRaid?.custom,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
+    source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,customRaid:!!(a.survivorExpedition?.customRaid||a.script?.survivorRaid?.custom),raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.survivorZenyClock=e.survivorZenyClock,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
     shadow = json.loads((ROOT / "scripts/survivor-shadow.json").read_text(encoding="utf8"))
     raid["materials"].update({k:v["name"] for k,v in shadow.items()})
     raid["materials"]["1001253"]="影子附魔能源石"
+    raid["materials"]["980200"]="極限勳章"
     raid["materials"].update({str(t["plan"]):t["material"] for t in MINE_WEAPONS.values() if "plan" in t})
     source = "const survivorMineWeapons="+json.dumps(MINE_WEAPONS,ensure_ascii=False,separators=(",",":"))+";\n"+source
     source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
@@ -1767,6 +1770,7 @@ function survivorApplyMonsterSpawnStats(game,enemy){
   if(original.WalkSpeed>0)enemy.survivorWalkSpeed=32000/original.WalkSpeed;
 }
 function survivorMonsterExperience(game,enemy){
+  if(game.script?.survivorRaid?.custom)return;
   const original=expMonster(enemy.def.id,survivorMonsterCatalog,survivorMonsterMapping);
   const multiplier=(enemy.elite?5:1)*survivorCelestialExp(game,enemy)*Math.max(0,1+(game.stats?.ext?.renewalLoadout?.petEffects?.exp??0)/100+(game.stats?.ext?.renewalLoadout?.raceUtility?.exp?.[original?.Race]??0)/100);
   // Only custom enemies outside the official expedition pools need native fallback.
@@ -1789,6 +1793,7 @@ const survivorSpecialDrops=[
   [4376,null,513,200],[4389,null,12120,50],["scrap",null,7317,10],["scrap",null,7319,3],["scrap",null,7095,3]
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
+  if(game.script?.survivorRaid?.custom)return;
   if(monster.BlackFlame){
     if(rng()<throneDrops.length/100)game.runLoot.push({id:throneDrops[Math.floor(rng()*throneDrops.length)],src:enemy.def.id,refine:0});
     return;
@@ -2168,7 +2173,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
-                          'const retrySeconds=survivorRetrySeconds.get(t),retryTotals=survivorRetryTotals.get(t),survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
+                          'const retrySeconds=survivorRetrySeconds.get(t),retryTotals=survivorRetryTotals.get(t),survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);if(survivorExpedition?.customRaid&&(n||i||!await customAuthorize(a.id))){await os(a.id);customDenied();return}t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
     source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
                           'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
@@ -2221,6 +2226,11 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'onSkillCast(e){var s;', 'onSkillCast(e){var s;if(["heal","potion_pitcher","sanctuary"].includes(e.id)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2743)&&ge()<.10)this.angelicUntil=this.time+3;')
     source = replace_once(source, 'r.upgradeSummary(a.skillMod(e,!1))', 'survivorUpgradeSummary(a,r,a.skillMod(e,!1))')
     source = replace_once(source, 'so.itemText(o,s,n).split(" · ")', 'survivorChestText(a,o,s,n)')
+    # Custom clears have no ground drops. Do not ask players to wait for pickup.
+    source = replace_once(source, 'this.closeAt=this.lootUntil=this.time+ny,H.music(this.script.bgm),this.events.onAnnounce(',
+                          'this.closeAt=this.lootUntil=this.time+(this.script.survivorRaid?.custom?0:ny),H.music(this.script.bgm),this.script.survivorRaid?.custom||this.events.onAnnounce(')
+    source = replace_once(source, 'Te("kills").textContent=`☠ ${e.kills}`',
+                          'Te("kills").textContent=e.script?.survivorRaid?.custom?`MVP ${e.mvpsKilled.length}/15`:`☠ ${e.kills}`')
     source = replace_once(source, 'gainExp(e){this.exp+=', 'gainExp(e){if(this.script.survivorRaid?.bossOnly)return;this.exp+=')
     source = replace_once(source, 'tryOpenChest(e){', 'tryOpenChest(e){if(this.script.survivorRaid?.bossOnly){e.dead=true;return}')
     source = replace_once(source, 'get noSummons(){return this.isStory', 'get noSummons(){return this.script.survivorRaid?.bossOnly||this.isStory')
@@ -2238,7 +2248,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'const f=!!e.def.boss;if(renewalLoot&&!l){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+                          'const f=!!e.def.boss;if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -3562,7 +3572,7 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function Yo(a){KI(a.inventory)', 'function Yo(a){bankSurplusZeny(a);KI(a.inventory)')
     # Keep the counter in the same account write as cards, including recovered runs.
     source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
-                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.raidMaterials?{raidMaterials:a.raidMaterials}:{}),...(a.capsuleState?{capsuleState:a.capsuleState}:{}),...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.raidMaterials?{raidMaterials:a.raidMaterials}:{}),...(a.customPerks?{customPerks:a.customPerks}:{}),...(a.capsuleState?{capsuleState:a.capsuleState}:{}),...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
     source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
                           'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...runPity})')
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
@@ -3788,7 +3798,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "isSpecialDrop(e.ref)?[]:Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
@@ -4020,7 +4030,7 @@ function bV(){
     source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(a,(groups,detailOnly)=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);if(detailOnly)c();else u()});const available=Ff(a,s),last=')
     source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o],finalId:picker.finalId},ve("stages"),e(We[o].id)')
     # Reuse the live progression, gear creation and pity path in a detached batch.
-    source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){')
+    source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){if(e.customRaid)return gauntletSettle(e);')
     source = replace_once(source, 'YI(a);for(const c of survivorAutoSellLoot(a,e))',
                           'draft||YI(a);for(const c of survivorAutoSellLoot(a,e,draft))')
     source = replace_once(source, 'const runPity=survivorSettleMvpCards(a,e);',

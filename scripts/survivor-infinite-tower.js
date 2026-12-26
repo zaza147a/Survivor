@@ -15,7 +15,8 @@ function towerReduction(floor){
   const decimal=("9".repeat(places-3)+(10-units)).replace(/0$/,"");
   return "99"+(decimal?"."+decimal:"")+"%";
 }
-function towerPool(){
+function towerPool(){return survivorRankedMvpIds()}
+function survivorRankedMvpIds(){
   const ids=new Set(survivorRaids.flatMap(route=>route.bosses));
   for(const region of new Set(survivorRegionCandidates.map(row=>row.region)))
     for(const map of survivorReadyMaps(region))
@@ -28,7 +29,7 @@ function towerPool(){
     const physical=(4000+10*d)/(4000+d)*resistance(m.Res??0);
     const magic=(1000+10*md)/(1000+md)*resistance(m.Mres??0);
     const score=m.Hp*(physical+magic)/2*Math.sqrt(1+m.Attack);
-    if(!Number.isFinite(score)||score<=0)throw Error("缺少無盡塔首領資料 "+id);
+    if(!Number.isFinite(score)||score<=0)throw Error("缺少首領資料 "+id);
     return {id,score};
   });
   return ranked.sort((a,b)=>a.score-b.score||(a.id<b.id?-1:a.id>b.id?1:0)).map(entry=>entry.id);
@@ -237,7 +238,7 @@ const weeklyParticipation=new Set();
 async function towerReport(client,account,hero,cleared,job,heroId,session){
   if(!client||client.account?.id!==account)return "未登入原帳號，本次不列入排行榜。";
   if(!session||!heroId)throw Error("缺少挑戰資料");
-  const world=session.arena==="world";
+  const world=session.arena==="world"||session.arena==="worldB";
   const points=world?Math.trunc(cleared):cleared;
   const best=Math.trunc(Number(session.best??0));
   const key=JSON.stringify([account,session.arena,session.week]);
@@ -247,7 +248,7 @@ async function towerReport(client,account,hero,cleared,job,heroId,session){
   const result=await client.towerSubmit(hero,points,job,heroId,session.arena,session.week);
   session.best=result.best;
   weeklyParticipation.add(key);
-  return "本週最佳 "+(session.arena==="world"?worldNumber(result.best)+" DPS":result.best+" 層")+
+  return "本週最佳 "+(world?worldNumber(result.best)+" DPS":result.best+" 層")+
     (result.mailed?" · 參加獎已寄至主城郵箱":"");
 }
 function towerPanel(){
@@ -278,12 +279,13 @@ function worldBossProfile(id){
   row.append(portrait,details);
   return row;
 }
-function worldLobby(c){
+function worldLobby(c,worldB=false){
   if(coffeeTraining||document.querySelector(".infinite-tower"))return;
   const panel=towerPanel(),client=towerClient(),content=coffeeElement("div","讀取本週首領…");
-  panel.append(coffeeElement("h3","世界首領 · 單人挑戰"),coffeeElement("p","全服每週隨機一隻 MVP。無限 HP、減傷 99.99%，沒有寶箱。倒數 60 秒，每次命中統計最近 1 秒的總傷害，取全場最高值。提前離開或死亡不計成績。"),coffeeElement("p",weeklyPrizes),content,coffeeButton("返回",()=>panel.close()));
+  panel.append(coffeeElement("h3",worldB?"世界首領 B · 單人挑戰":"世界首領 · 單人挑戰"),coffeeElement("p","全服每週隨機一隻 MVP。無限 HP、減傷 99.99%，沒有寶箱。倒數 60 秒，每次命中統計最近 1 秒的總傷害，取全場最高值。提前離開或死亡不計成績。"),coffeeElement("p",worldB?"獨立週榜 · 勳章強化生效，暫無排行獎勵。":weeklyPrizes),content,coffeeButton("返回",()=>panel.close()));
   if(!client){content.textContent="請先登入。";return}
-  client.towerBoard("world").then(board=>{
+  client.towerBoard(worldB?"worldB":"world").then(board=>{
+    if(worldB)board.arena="worldB";
     if(!towerPool().includes(board.boss))throw Error();
     const list=document.createElement("ol");
     content.replaceChildren(worldBossProfile(board.boss),
@@ -297,7 +299,7 @@ function worldSetup(game,c,begin,cancel,room){
   const panel=towerPanel();
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
-  panel.append(coffeeElement("h3","世界首領 · 入場設定"),worldBossProfile(game.towerRun.pool[0]),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
+  panel.append(coffeeElement("h3",game.towerRun.worldB?"世界首領 B · 入場設定":"世界首領 · 入場設定"),worldBossProfile(game.towerRun.pool[0]),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
   const settings=survivorExpeditionSettings(c.id);
   function choice(label,source,value){
     const wrap=coffeeElement("label",label),select=va(source).cloneNode(true);
@@ -514,6 +516,7 @@ function towerRelease(cache){
 }
 async function towerEnter(character,world=null){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
+  if(world?.arena==="worldB"&&!await customAuthorize(character.id))return customDenied();
   const c=structuredClone(character),recordJob=Ju(c),client=towerClient(),account=client?.account?.id;
   const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:survivorExpeditionSettings(c.id).towerSpeed??survivorUi.preferences.speed};
   const cache=[];
@@ -562,7 +565,7 @@ async function towerEnter(character,world=null){
     const loading=world?"準備世界首領…":"準備無盡之塔…";
     document.querySelector("#loading .loading-text").textContent=loading;gt("loading");
     session=world||await client.towerBoard();
-    session.arena=world?"world":"tower";
+    session.arena=world?(world.arena==="worldB"?"worldB":"world"):"tower";
     Ws();Gt.hide();prepareTrainingAssets(re,Hf,survivorCompactArena);
     const load=world?yg(c):towerEquip(c),pet=Zn(c);
     const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
@@ -587,6 +590,7 @@ async function towerEnter(character,world=null){
         throw Error("獎勵儲存失敗，請檢查瀏覽器儲存空間。");
     });
     run.world=!!world;
+    if(session.arena==="worldB"){run.worldB=true;gauntletApply(game,c.id)}
     await game.world3d.whenReady();
     let nextFloor=1;
     const prepare=()=>{

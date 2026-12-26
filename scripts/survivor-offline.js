@@ -60,6 +60,7 @@ function survivorValidClearTime(time,source,mvps){
   return raid.bossOnly?raid.bosses.every(id=>mvps?.includes(id)):time>=600;
 }
 function survivorOfflineTemplate(g,id){
+  if(g.script?.survivorRaid?.custom)return;
   const c=st(id),source=g.script?.survivorExpedition;
   if(!c||c.dev||!source||!g.survivorRolls?.length||!survivorValidClearTime(g.time,source,g.mvpsKilled)||g.serverDrops||g.coop||
     (typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
