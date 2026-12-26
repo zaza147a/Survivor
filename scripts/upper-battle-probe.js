@@ -71,6 +71,8 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(["SR_TIGERCANNON","SR_RAMPAGEBLASTER"].includes(key))load.survivorSupportRanks.fury=5;
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
+   if(key==="SS_FOUR_CHARM")load.survivorSupportRanks={ro_ko_kahu_enten:1,[id]:max};
+   if(key==="SO_SPELLFIST")load.survivorAttackRanks={firebolt:1,coldbolt:1,lightning:1};
    // Keep competing heals, barriers and coin generation from consuming the condition first.
    if(["SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","AB_CHEAL","AB_PRAEFATIO","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL","RL_RICHS_COIN"].includes(key))
      load.survivorSupportRanks={[id]:max};
@@ -93,6 +95,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","SHC_DANCING_KNIFE","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
    if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
    if(g.survivorPermanentSkills.has(id)){
+     if(key==="SO_SPELLFIST"||key==="NW_GRENADE_FRAGMENT"){
+       const mode=key==="SO_SPELLFIST"?"fist":"fragment";
+       for(const option of survivorElementOptions(g,mode))if(!survivorSelectAttackElement(g,mode,option))throw Error("element "+option);
+     }
      if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");
      if(key==="SHC_DANCING_KNIFE"){
        g.rebuildGrid();

@@ -45,6 +45,10 @@ try{
  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report));
  const failures=Object.entries(report.frames).filter(([,v])=>!v.visible);
  console.log("FX",Object.keys(report.frames).length,"missing",failures.length,JSON.stringify(failures.slice(0,20)));
+ for(const [key,r] of Object.entries(report.native))if(key.startsWith("SJ_")){
+   const id="str_"+key.toLowerCase()+"_0";
+   assert.ok(r.fx.includes(id)&&report.frames[id]?.visible,key+" "+JSON.stringify(r));
+ }
  assert.equal(failures.length,0);
  for(const [key,r] of Object.entries(report.native))
    assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
@@ -112,7 +116,8 @@ async function probe(){
    }
  }
  const map=await (await fetch("assets/"+re.manifest.maps.endless)).json();
- const mask=new Uint8Array(await (await re.readMapFile("assets/maps/endless/"+map.collision.file)).arrayBuffer());
+ const collision="assets/maps/endless/"+map.collision.file;
+ const mask=new Uint8Array(await (await (re.readMapFile?re.readMapFile(collision):fetch(collision))).arrayBuffer());
  re.maps.set(pt.prontera.map,{...map,walk:{...map.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
  const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
  const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
@@ -139,6 +144,12 @@ async function probe(){
    const previous=current;current=s.key;
    try{return attack(g,w,s,...args)}finally{current=previous}
  };
+ const select=survivorSelectAttackElement;
+ survivorSelectAttackElement=function(g,mode,element){
+   const previous=current;
+   if(mode==="fist"||mode==="fragment")current=mode==="fist"?"SO_SPELLFIST":"NW_GRENADE_FRAGMENT";
+   try{return select(g,mode,element)}finally{current=previous}
+ };
  const names=new Map([...re.strs].map(([k,v])=>[v.data,k]));
  Is.prototype.addFx=function(anim){
    const fx=names.get(anim?.data);
@@ -146,7 +157,8 @@ async function probe(){
    return add.call(this,anim);
  };
  const native={};
- const cases={mage:["safety_wall"],taekwon:["sprint"],knight:["auto_counter"],wizard:["ro_wz_icewall"],
+ const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
+   mage:["safety_wall"],taekwon:["sprint"],knight:["auto_counter"],wizard:["ro_wz_icewall","ro_wz_quagmire"],
    hunter:["ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
    priest:["sanctuary"],monk:["call_spirits","ro_mo_bodyrelocation"],assassin:["venom_dust","ro_as_splasher"],
    alchemist:["summon_flora","call_homunculus"],soul_linker:["kaizel","kaahi","kaupe"]};
@@ -155,12 +167,13 @@ async function probe(){
    let g;
    try{
      const c={...OI(job,true),job,level:99,jobLevel:50,roSkills:{[id]:rank}};
+     if(job==="star_gladiator"){c.emperor=true;c.level=200;c.jobLevel=70}
      survivorEquipPreviewWeapons(c,[id]);
      const load=yg(c),app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
      g=new Is(app,Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
      g.charExp=new Iw(c);g.spawnHold=true;g.god=true;g.walk.walkable=g.walk.lineClear=()=>true;
      g.hp=Math.max(1,g.stats.maxHp*.25);
-     const e=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+96,y:g.player.y});
+     const e=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+(job==="star_gladiator"?20:96),y:g.player.y});
      e.hp=e.maxHp=1e7;g.rebuildGrid();
      const w=id==="ro_mo_bodyrelocation"?{}:g.weapons.find(w=>w.id===id)??we[id].create();
      w.survivorBaseRank=rank;w.survivorCastRank=rank;w.timer=0;
@@ -199,6 +212,18 @@ async function probe(){
      },...args):later(delay,fn,...args);
      g.addFx=anim=>{if(recording)log(anim);return add.call(g,anim)};
      if(id==="ro_mo_bodyrelocation"){g.weapons=[];g.loadout.survivorRelocation=true;g.player.facingX=1;g.player.facingY=0;info.ok=survivorManualRelocation(g)}
+     else if(job==="star_gladiator"){
+       const aim={kind:"enemy",e,all:[e]};
+       if(key==="SJ_FALLINGSTAR"){
+         if(!g.stats.ext.sjFalling)w.fire(g,aim);
+         const flash=we.ro_sj_flashkick.create();
+         flash.survivorBaseRank=flash.survivorCastRank=5;
+         flash.fire(g,aim);
+         if(!(e.sjStarUntil>g.time))throw Error("unmarked target");
+         survivorFallingStar(g,e,{src:g.basicAttack},100,()=>0);
+         info.ok=info.fx.includes("str_sj_fallingstar_0");
+       }else info.ok=w.fire(g,aim);
+     }
      else if(id==="auto_counter"){w.onPlayerHit(g,e);info.ok=true}
      else if(["ro_ht_landmine","ro_ht_blastmine","claymore_trap"].includes(id)){
        const point={x:g.player.x+64,y:g.player.y};
@@ -214,5 +239,13 @@ async function probe(){
      }
    }catch(e){info.error=String(e)}finally{g?.destroy()}
  }
- return {frames,bySkill,native};
+ const mobCasts={};
+ for(const [key,id] of Object.entries(survivorMobImpactFx)){
+   if(!re.manifest.advancedEffects[id])continue;
+   survivorMobCue({fxRoom:()=>true,addFx:anim=>{
+     mobCasts[key]=names.get(anim.data);anim.view.destroy({children:true});
+   }},key,{x:0,y:0});
+   if(mobCasts[key]!==id)throw Error("missing monster effect "+key);
+ }
+ return {frames,bySkill,native,mobCasts};
 }

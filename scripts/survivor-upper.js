@@ -854,9 +854,25 @@ function archFieldEffect(g,point,s,r,fx,scale=1){
  survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
   s.key==="GN_HELLS_PLANT"?()=>!g.player.dead:undefined,follow,scale);
 }
-function survivorUpperArt(s){
+function survivorUpperArt(s,g,rank){
  const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
+ // Attack IDs share the placed trap's catalog, but use its hit segment.
+ if(/^wh_(deepblind|flame|solid|swift)trap_atk$/.test(key)){
+   const hit=re.manifest?.advancedJobs?.windhawk?.skills[key.slice(0,-4)]?.effects.find(f=>f.source.endsWith("_hit.str"));
+   if(hit)return hit.id;
+ }
+ if(g&&art?.effects?.length){
+   let index;
+   if(key==="sh_colors_of_hyun_rok")index=(rank??g.stats.ext.upper?.deerColor??1)-1;
+   if(key==="nw_grenade_fragment")index=["water","wind","earth","fire","dark","holy","clear"].indexOf(g.survivorFragment??"water");
+   if(key==="so_spellfist"){
+     const choices=survivorElementOptions(g,"fist");
+     index=["firebolt","coldbolt","lightning"].indexOf(choices.includes(g.survivorFist)?g.survivorFist:choices[0]);
+   }
+   if(key==="ss_four_charm")index=["fire","water","earth","wind"].indexOf(upperCharm(g.stats.ext.upper));
+   if(index!==undefined)return art.effects[index]?.id??"str_concentration";
+ }
  if(art?.effects?.[0]?.id)return art.effects[0].id;
  if(s.kro&&upperAttack[s.key])return ({Ghost:"str_abc_abyss_square_0",Fire:"str_wl_comet_1",Wind:"str_thunderstorm",Dark:"str_abc_abyss_square_0"})[s.element]??"str_dust";
  if(archFields[s.key])return archFields[s.key];
@@ -2450,7 +2466,7 @@ function survivorUpperCast(g,w,s,aim){
  const ok=survivorUpperResolve(g,w,s,aim);
  if(ok===true&&count!==undefined&&g.fx?.length===count&&g.fxRoom?.()&&s.key!=="SHC_DANCING_KNIFE"&&
     !upperVisualSeconds(g,s,survivorBaseSkillRank(g,w))){
-   const fx=survivorUpperArt(s);
+   const fx=survivorUpperArt(s,g,survivorBaseSkillRank(g,w));
    if(fx&&re.strs?.get(fx)?.data.ready)coffeePlayImpact(g,s.target==="Self"?g.player:aim?.e??g.player,fx);
  }
  return ok;
@@ -2716,7 +2732,7 @@ function survivorUpperResolve(g,w,s,aim){
  frontierAfterCast(g,k,aim?.e);
  if(k==="MT_RUSH_QUAKE"&&!upperActive(g,k))survivorSetRenewalBuff(g,s.id,Infinity,stats=>{(stats.ext.upper??={}).rushQuake=r});
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
- const fx=survivorUpperArt(s);
+ const fx=survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
  else if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){

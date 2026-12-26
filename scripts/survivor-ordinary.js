@@ -148,6 +148,12 @@ function survivorMobInterrupt(enemy){
   }
 }
 const survivorMobImpactFx=Object.freeze({
+  NPC_ARROWSTORM:"str_ra_arrowstorm_0",NPC_COMET:"str_wl_comet_0",
+  NPC_DRAGONBREATH:"str_rk_dragonbreath_0",NPC_FATALMENACE:"str_sc_fatalmenace_0",
+  NPC_IGNITIONBREAK:"str_rk_ignitionbreak_0",NPC_JACKFROST:"str_wl_jackfrost_0",
+  NPC_MAGMA_ERUPTION:"str_nc_magma_eruption_0",NPC_PSYCHIC_WAVE:"str_so_psychic_wave_0",
+  NPC_RAYOFGENESIS:"str_lg_rayofgenesis_0",WL_TETRAVORTEX:"str_wl_tetravortex_0",
+  WZ_METEOR:"str_wz_meteor_0",
   MG_SIGHT:"fx_sight",NPC_WIDESIGHT:"fx_sight",NPC_AGIUP:"fx_blessing",
   BS_ADRENALINE:"str_concentration",BS_MAXIMIZE:"str_concentration",KN_TWOHANDQUICKEN:"str_concentration",
   NPC_POWERUP:"str_concentration",NPC_PROVOCATION:"str_provoke",NPC_ATTRICHANGE:"str_concentration",

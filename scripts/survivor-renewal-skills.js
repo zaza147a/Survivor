@@ -1537,7 +1537,7 @@ const survivorRenewalImpactFx = Object.freeze({
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
 });
 const survivorSupportCastFx=Object.freeze({"blessing":"fx_blessing","angelus":"str_angelus","concentrate":"str_concentration","heal":"str_holyhit","increaseAgi":"fx_blessing","decreaseAgi":"str_dust","provoke":"str_provoke","hide":"fx_smoke","coin":"fx_coin","increasing":"fx_blessing","relocate":"fx_smoke"});
-const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
+const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_wz_quagmire_0"});
 function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
   if(typeof survivorMobImpactFx!=="undefined")for(const fx of Object.values(survivorMobImpactFx))assets.add(fx);
@@ -1545,7 +1545,12 @@ function survivorCombatEffectAssets(ids) {
   for(const id of ids){
     const key=id.startsWith("ro_sj_")?id.slice(3):"";
     const upper=survivorRenewal[id];
-    if(upper?.upper){const art=survivorUpperArt(upper);if(art)assets.add(art)}
+    if(upper?.upper){
+      const art=survivorUpperArt(upper);if(art)assets.add(art);
+      if(["NW_GRENADE_FRAGMENT","SH_COLORS_OF_HYUN_ROK","SO_SPELLFIST","SS_FOUR_CHARM"].includes(upper.key)){
+        for(const fx of re.manifest?.advancedJobs?.[upper.owner]?.skills[upper.key.toLowerCase()]?.effects??[])assets.add(fx.id);
+      }
+    }
     const fx=key&&re.manifest?.advancedJobs?.star_emperor?.skills[key]?.effects[0]?.id;
     if(fx)assets.add(fx);
   }
@@ -2312,6 +2317,11 @@ function survivorSelectAttackElement(game,kind,element){
   if(kind==="mado"){game.survivorMado=element;game.recomputeStats?.()}
   if(kind==="fist")game.survivorFist=element;
   if(kind==="fragment")game.survivorFragment=element;
+  if((kind==="fragment"||kind==="fist")&&game.fxRoom?.()){
+    const skill=survivorRenewal[kind==="fragment"?"ro_nw_grenade_fragment":"ro_so_spellfist"];
+    const fx=skill&&survivorUpperArt(skill,game);
+    if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(game,game.player,fx);
+  }
   if(kind==="integration")game.survivorIntegration=element;
   if(kind==="spirit"){game.survivorElementalSpirit=element;game.recomputeStats?.()}
   if(kind==="wind")game.survivorMildWind=element;
@@ -2505,7 +2515,7 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
   const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, weapon);
   game.survivorQuagmires.push(field);
   if (game.fxRoom?.()) {
-    const effect = xt("str_dust", x, y, 1.4*survivorAreaScale(game,weapon), 0, (field.end - now) * 1000);
+    const effect = xt("str_wz_quagmire_0", x, y, 1.4*survivorAreaScale(game,weapon), 0, (field.end - now) * 1000);
     if (effect) game.addFx(effect);
   }
   function pulse(){

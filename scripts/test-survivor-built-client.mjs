@@ -7730,12 +7730,12 @@ const assets=combatSkills.map(({id,route,ranks,supportFx=[]})=>{
   const preloads = [...q.survivorCombatEffectAssets(new Set([id]))].sort();
   const impactRequests = [...new Set([...supportFx,...ranks.flatMap(rank=>rank.observation?.observedImpactRequests??[])])].sort();
   return {id,route,listed:!!entry,candidates,preloads,impactRequests,
-    unmappedImpactRequests:impactRequests.filter(key=>!manifest.str[key]&&!manifest.sprites[key]&&!manifest.fxTextures[key])};
+    unmappedImpactRequests:impactRequests.filter(key=>!manifest.str[key]&&!manifest.advancedEffects?.[key]&&!manifest.sprites[key]&&!manifest.fxTextures[key])};
 });
 const missingFxRows=assets.filter(row=>!row.listed).map(row=>row.id);
 const missingFxFiles=assets.flatMap(row=>row.candidates.filter(asset=>!asset.fileExists).map(asset=>({id:row.id,...asset})));
 const missingFxPreloads=assets.flatMap(({id,preloads})=>preloads.filter(key=>{
-  const path=manifest.str[key]??manifest.sprites[key];
+  const path=manifest.str[key]??manifest.advancedEffects?.[key]??manifest.sprites[key];
   return !path||!existsSync(new URL(path,prefix));
 }).map(key=>({id,key})));
 const attackImpactRoutes=assets.filter(row=>row.route==="attack"&&row.impactRequests.length>0);
