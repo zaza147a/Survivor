@@ -77,7 +77,7 @@ function customTownRegister(id){
     if(!owner||!valid()||town.customPlayerId!==owner)customRemoveGate(town,key);
     if(!owner||!valid()||town.npcs.some(n=>n.id===key))continue;
     town.addNpc(key,sprite,name,action,0,0,7,async()=>{
-      if(!valid()||coffeeTraining||town.customBusy||document.querySelector("#gauntlet-upgrades,dialog.infinite-tower[open]"))return;
+      if(!valid()||svCoreTraining||town.customBusy||document.querySelector("#gauntlet-upgrades,dialog.infinite-tower[open]"))return;
       if(ce.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))
         return qe(name,"請先離開隊伍。",[{label:"確定"}]);
       town.customBusy=true;

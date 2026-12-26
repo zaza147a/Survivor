@@ -81,9 +81,11 @@ window.qaWorldB=()=>{
 };
 window.qaApproachGate=(key="customGate")=>{
  const gate=ce.npcs.find(n=>n.id===key);
- ce.moveTo(gate.x+32,gate.y+48);
+ // Stay outside the 60-unit auto-talk radius so we can test the prompt itself.
+ ce.moveTo(gate.x+20,gate.y+76);
  for(let step=0;step<360&&ce.movePath;step++)ce.tick(1/60);
- return ce.near===gate;
+ if(ce.near!==gate)throw Error(JSON.stringify({key,near:ce.near?.id,player:[ce.player.x,ce.player.y],npcs:ce.npcs.filter(n=>n.id.startsWith("custom")).map(n=>[n.id,n.x,n.y])}));
+ return true;
 };
 window.qaOldDestination=async()=>{
  const original=ce;
