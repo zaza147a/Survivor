@@ -557,7 +557,7 @@ function survivorUpperDescription(s,r){
   EM_SPELL_ENCHANTING:"S.MATK +"+4*r+"。",
   EM_ELEMENTAL_INTEGRATION:"普攻命中時有 25% 機會追加 3 段魔法。可在場內切換已學屬性，對應高階精靈每段另加 700%。",
   NW_P_F_I:"使用槍械時 P.ATK +"+(r+2)+"。",
-  NW_INTENSIVE_AIM:"進場 10 層。瞄準增傷技一次消耗全部層數，每 0.5 秒恢復 1 層，最多 10 層。戰術重定位成功後立即補滿。",
+  NW_INTENSIVE_AIM:"進場常駐 10 層。受瞄準加成的技能每次都以滿層計算，施放不消耗層數。",
   NC_SELFDESTRUCTION:"僅限手動。解除魔導機甲，造成當前 HP 加上（技能等級 + 1）×（主體改造等級 + 8）×（VIT + SP）的範圍傷害。後項於 Base 100 以上依等級調整，估算 SP "+survivorDamageSp.meister+"。",
   RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
   RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
@@ -566,7 +566,7 @@ function survivorUpperDescription(s,r){
   NW_GRENADE_FRAGMENT:"場內可選已學等級對應的榴彈屬性，依序為水、風、地、火、暗、聖，第 7 級可解除。",
   NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。基本榴彈 "+(5+r)+"%"+(r>=3?"、快速投擲 "+(2*r-3)+"%":"")+(r===5?"、榴彈雨 3%":"")+"。",
   NW_HIDDEN_CARD:"P.ATK +"+3*r+"、遠距離物理傷害 +"+10*r+"%，強化狂野射擊和午夜殞落。",
-  NW_TACTICAL_REPOSITIONING:"需專注瞄準。向目標方向移動最多 9 格，立即補滿瞄準計數。",
+  NW_TACTICAL_REPOSITIONING:"需專注瞄準。向目標方向移動最多 9 格，瞄準維持 10 層。",
   CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
   CD_LEX_EXPIATRIX:"每段另加靈魂忠誠等級 × 50%，神聖權能期間每級倍率改為 1350%。",
   BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
@@ -1932,8 +1932,7 @@ function upperBreath(g,r){
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
 const nightAimSkills=new Set(["NW_MAGAZINE_FOR_ONE","NW_THE_VIGILANTE_AT_NIGHT","NW_ONLY_ONE_BULLET","NW_SPIRAL_SHOOTING","NW_WILD_FIRE"]);
 function nightAimCount(g){
- if(!upperActive(g,"NW_INTENSIVE_AIM"))return 0;
- return g.nightAimSpentAt==null?10:Math.min(10,Math.max(0,Math.floor((g.time-g.nightAimSpentAt)*2+1e-9)));
+ return upperActive(g,"NW_INTENSIVE_AIM")?10:0;
 }
 function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const ctx=g.stats.ext.renewalLoadout,wp=ctx.weaponType,k=s.key;
@@ -2282,7 +2281,6 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
  // All targets and delayed hits use the same pre-consumption damage snapshot.
- if(nightAimSkills.has(k)&&nightAimCount(g)>0)g.nightAimSpentAt=g.time;
  const direction=directionTalismans.indexOf(k);
  if(k==="SOA_TALISMAN_OF_BLACK_TORTOISE")upperPush(g,"northBlessing",1,Infinity);
  if(direction>=0&&(direction===0||upperStacks(g,"directions")===direction))upperPush(g,"directions",direction+1,Infinity);
@@ -2853,7 +2851,7 @@ function survivorUpperResolve(g,w,s,aim){
   for(let distance=Math.min(288,len-32);distance>0;distance-=32){
    const x=p.x+dx*distance/len,y=p.y+dy*distance/len;
    if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,x,y)||g.walk?.walkable&&!g.walk.walkable(x,y)||!survivorSkillLandingSafe(g,x,y))continue;
-   Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;else g.nightAimSpentAt=null;return true;
+   Object.assign(p,{x,y});if(k==="RL_FALLEN_ANGEL")g.fallenUntil=g.time+2;return true;
   }
   return false;
  }

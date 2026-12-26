@@ -1215,11 +1215,8 @@ for(const [radiance,cast,key] of [
  g.damageEnemy=()=>{};g.enemiesInRadius=()=>[target];g.weapons=[];g.stats.atk=g.stats.atkRanged=100;
  const fire=()=>upperStrike(g,{mod:()=>({})},rows.NW_ONLY_ONE_BULLET,5,[target],target,0,target);
  fire();
- const empty=ratio();
- assert.ok(empty<before);
- g.time=10.4;fire();g.time=10.5;
- assert.ok(ratio()>empty&&ratio()<before);
- g.time=15;assert.equal(ratio(),before);fire();assert.equal(ratio(),empty);
+ assert.equal(ratio(),before);
+ g.time=10.4;fire();assert.equal(ratio(),before);
  assert.ok(survivorUpperCast(g,w,t,aim));
  assert.equal(ratio(),before);
  g.time=3600;
@@ -1229,10 +1226,14 @@ for(const [radiance,cast,key] of [
    g.time+=5;
    const charged=upperProfile(g,rows[key],5).ratio;
    upperStrike(g,{mod:()=>({})},rows[key],5,[target,{x:32,y:0}],target,64,target);
-   assert.equal(ratio(),empty,key);
+   for(const dt of [0,.499,.001,4.5]){
+     g.time+=dt;
+     assert.equal(upperProfile(g,rows[key],5).ratio,charged,key);
+     assert.equal(ratio(),before);
+   }
+   g.survivorRenewalBuffs.delete(rows.NW_INTENSIVE_AIM.id);
    assert.ok(upperProfile(g,rows[key],5).ratio<charged,key);
-   g.time+=.499;assert.equal(ratio(),empty);
-   g.time+=.001;assert.ok(ratio()>empty);
+   g.survivorRenewalBuffs.set(rows.NW_INTENSIVE_AIM.id,{until:Infinity});
  }
  g.time+=5;assert.equal(ratio(),before);
  g.survivorRenewalBuffs.clear();
