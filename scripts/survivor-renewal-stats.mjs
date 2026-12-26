@@ -25,6 +25,10 @@ export function renewalJobBaseHp(level, job) {
   if (!Number.isInteger(level) || level<1 || !job) return null;
   const exact=job.hp?.[level-job.start];
   if(exact>0)return exact;
+  // Base level is shared between routes. Use the final row of a capped job on a higher-level save.
+  if(job.tableOnly&&!(level>=job.estimatedFrom)){
+    return level>=job.start+job.hp.length?job.hp.at(-1):null;
+  }
   let hp=35+Math.floor(level*job.increase/100);
   for(let current=2;current<=level;current++)hp+=Math.floor(job.factor*current/100+.5);
   return hp;
@@ -238,6 +242,14 @@ export function renewalWeaponCatalog(items){
     const original=records.get(Id)??{Id,AegisName,Type:"Weapon",SubType,Attack,MagicAttack,Slots,Range,WeaponLevel:1,EquipLevelMin,
       Jobs:Object.fromEntries(starterJobs[Id].split(" ").map(key=>[key,true])),Locations:{[SubType==="Revolver"||SubType==="Bow"?"Both_Hand":"Right_Hand"]:true}};
     records.set(Id,{...original,originalEquipLevelMin:original.EquipLevelMin??EquipLevelMin,EquipLevelMin:1,starter:true});
+  }
+  // Solo Druid eligibility for shared weapons only. The locked db/re predates this job.
+  for(const row of records.values()){
+    const jobs=row.Jobs;
+    if(!jobs||Object.hasOwn(jobs,"Druid"))continue;
+    const shared=row.SubType==="Dagger"?jobs.Thief&&jobs.Swordman:
+      ["1hAxe","2hAxe","Mace"].includes(row.SubType)&&jobs.Knight&&jobs.Blacksmith;
+    if(shared)row.Jobs={...jobs,Druid:true};
   }
   return records;
 }

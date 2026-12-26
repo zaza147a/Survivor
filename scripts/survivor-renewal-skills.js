@@ -1549,6 +1549,10 @@ function survivorCombatEffectAssets(ids) {
     const upper=survivorRenewal[id];
     if(upper?.upper){
       const art=survivorUpperArt(upper);if(art)assets.add(art);
+      if(upper.druid)for(const extra of drExtraFx(upper)){
+        assets.add(extra);
+        const bottom=survivorBottomArt(extra);if(bottom)assets.add(bottom);
+      }
       const impact=survivorUpperHitArt(upper);if(impact)assets.add(impact);
       for(const variant of Object.values(survivorVariantArt(upper.key)??{})){
         assets.add(variant);
@@ -1619,6 +1623,7 @@ async function survivorPreloadCombatEffects(loadout){
     ...(loadout.survivorShadowSpell?[loadout.survivorShadowSpell.id]:[]),
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
+    ...Object.keys(loadout.survivorPassiveRanks??{}).filter(id=>drEntryVisual(survivorRenewal[id])),
   ]));
   if(loadout.survivorShadowArt)for(const id of ["str_abc_from_the_abyss_0","str_abc_from_the_abyss_4","str_abc_abyss_flame_0"])assets.add(id);
   if(loadout.survivorCapeFx)for(const id of ["str_thunderstorm","fx_grounddrift","str_wl_hellinferno_0","str_wl_hellinferno_1","str_wl_chainlightning_1","str_new_earthgrave","str_new_diamonddust"])assets.add(id);
@@ -4743,13 +4748,14 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
 function survivorKnownRanks(character,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const activeTree=character.advanced||character.emperor||character.upperJob?survivorHighTree(character):survivorSkillTree;
+  const activeTree=character.advanced||character.emperor||character.upperJob||character.job==="druid"?survivorHighTree(character):survivorSkillTree;
   const learned=inheritedSkills(character,activeTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
   const second=character.reproduceSkill,secondRank=survivorReproduceRank(character,second);
   if(secondRank)learned[second]=secondRank;
   for(const [id,points] of Object.entries(learned)){
+    if(survivorRenewal[id]?.druid&&!drFits(character,survivorRenewal[id]))continue;
     if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     // Shared skills such as Magic Crasher also belong to a non-rebirth expanded tree.
     if(survivorRenewal[id]?.advanced&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
@@ -4888,6 +4894,7 @@ function survivorSupportSelection(character,ranks){
   return survivorResolveSongs(selected).active;
 }
 function survivorPersistentBuff(id){
+ if(survivorRenewal[id]?.druid&&drLimited.includes(survivorRenewal[id].druid))return false;
  if(survivorEntrySupports.has(id))return true;
  const s=survivorRenewal[id];
  if(!s)return false;
@@ -4899,6 +4906,14 @@ function survivorPersistentBuff(id){
  return ["spear_quicken","fury","madness_canceller","ro_gs_adjustment","ro_gs_increasing"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
 }
 function survivorStartBuffs(game){
+ if(!game.drEntryPlayed){
+  for(const [id,rank] of Object.entries(game.loadout.survivorPassiveRanks??{})){
+   const s=survivorRenewal[id];
+   if(rank&&drEntryVisual(s)&&game.stats.ext?.upper?.druid?.[s.druid]){
+    drImpact(game,game.player,drEffect(s));game.drEntryPlayed=true;
+   }
+  }
+ }
  const active=game.survivorPermanentSkills=new Set();
  for(const id of survivorEntrySupports){
   if(game.passives?.get(id)>0){active.add(id);game.addBuff("ro_"+id,1,Infinity,id);}

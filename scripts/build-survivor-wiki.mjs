@@ -83,7 +83,9 @@ function monster(id){
       assert(weaponTypes[subtype], 'Missing Wiki weapon type for '+key+' / '+subtype);
       collection[key].weaponType=weaponTypes[subtype];
     }
-    row.drops.push({type,key,rate:card?cardDropRate(m,drop):equipmentDropRate(drop.Rate)});
+    const pool=drop.EquipmentPool??[key];
+    const rate=card?cardDropRate(m,drop):equipmentDropRate(drop.Rate);
+    for(const id of pool)row.drops.push({type,key:id,rate:rate/pool.length});
   }
 }
 for(const {record:{Id:id}} of JSON.parse(readFileSync(new URL("./survivor-sealed-active.json",import.meta.url)))){
@@ -139,7 +141,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
 for(const route of JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url))).routes)for(const id of route.bosses)monster(id);
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterHigh();
-const upperRows=Object.values(q.survivorUpperData);
+const upperRows=Object.values(q.survivorUpperData).filter(r=>!r.triggerOnly);
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
  if(route==="summoner"||route==="soul_linker"){
@@ -152,7 +154,7 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
    const base=route==="ninja_f"?"ninja":route;
    const belongs=id=>upperRows.filter(s=>s.owner===id||s.owners?.includes(id));
    if(base===route)jobs[base].skills.push(...belongs(base));
-   jobs[third]={name:upperNames[third],parent:base,gate:base==="gunslinger"?"Base 99／Job 70":base==="ninja"?"Base 99／Job 70 · "+(route==="ninja"?"男":"女"):"Base 99／Job 99",curve:third,
+   jobs[third]={name:upperNames[third],parent:base,gate:["gunslinger","druid"].includes(base)?"Base 99／Job 70":base==="ninja"?"Base 99／Job 70 · "+(route==="ninja"?"男":"女"):"Base 99／Job 99",curve:third,
      inherits:[base],skills:[...(jobs[base].advancedSkills??[]),...belongs(third)]};
    jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:fourth,inherits:[base,third],skills:belongs(fourth)};
    continue;

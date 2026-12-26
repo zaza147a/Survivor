@@ -630,6 +630,30 @@
       "Fist": 154,
       "Staff": -20,
       "Shield": -7
+    },
+    "druid": {
+      "Fist": 156,
+      "Dagger": 0,
+      "1hAxe": -5,
+      "2hAxe": -8,
+      "Mace": -4,
+      "Shield": -5
+    },
+    "karnos": {
+      "Fist": 156,
+      "Dagger": 0,
+      "1hAxe": -5,
+      "2hAxe": -8,
+      "Mace": -4,
+      "Shield": -5
+    },
+    "alitea": {
+      "Fist": 156,
+      "Dagger": 0,
+      "1hAxe": -5,
+      "2hAxe": -8,
+      "Mace": -4,
+      "Shield": -5
     }
   }
 }

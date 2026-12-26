@@ -122,7 +122,7 @@ function jobTable(job){
   if(job==="highFirst")return highFirst;
   if(job==="highSecond")return highSecond;
   if(job==="star_gladiator")return star;
-  if(job==="ninja"||job==="gunslinger")return extended;
+  if(job==="ninja"||job==="gunslinger"||job==="druid")return extended;
   return Object.hasOwn(secondParents,job)?second:first;
 }
 export const baseCost = (level,c)=>level>=99&&baseCap(c)>99?upperBase[level-99]:level<99&&advancedActive(c)?highBase[level]:base[level];

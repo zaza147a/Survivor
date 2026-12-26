@@ -39,6 +39,15 @@ function survivorMountArtPreview(){
     ]))};
   }
   Object.assign(jobs,re.manifest.advancedJobs);
+  for(const id of ["druid","karnos","alitea"]){
+    const skills={};
+    for(const row of Object.values(survivorUpperData)){
+      if(!row.druid||row.owner!==id)continue;
+      const icon=row.key.toLowerCase();
+      skills[icon]={name:row.name,target:row.target,effects:row.target||row.triggerOnly?[{id:drEffect(row)}]:[],icon,passive:!row.target&&!row.triggerOnly,form:row.form};
+    }
+    jobs[id]={label:upperNames[id],skills};
+  }
   // The two performers share TR skills, but have distinct bodies and labels.
   const songs={...jobs.trouvere.skills};
   for(const row of Object.values(survivorUpperData)){
@@ -50,7 +59,7 @@ function survivorMountArtPreview(){
   const get=survivorPreviewElement, art=get("art"), job=get("body"), sex=get("sex");
   const skill=get("visual"), part=get("part"), launch=get("play-art");
   const status=get("art-status");
-  for(const [label,ids] of [["進階二轉",Object.values(survivorHighBodies)],
+  for(const [label,ids] of [["德魯伊",["druid"]],["進階二轉",Object.values(survivorHighBodies)],
     ["三轉與拳皇",Object.values(upperRoutes).map(pair=>pair[0])],
     ["四轉與天帝",Object.values(upperRoutes).map(pair=>pair[1])]]){
     const section=document.createElement("optgroup");
@@ -90,7 +99,7 @@ function survivorMountArtPreview(){
     launch.disabled=true;
     status.textContent="載入角色與特效中…";
     const row=current(), fx=survivorVisualOptions(skill.value,row)[Number(part.value)]?.id;
-    const visual={body:job.value,sex:sex.value,fx,self:row.target==="Self",key:skill.value,
+    const visual={body:job.value+(row.form==="wolf"?"_werewolf":row.form==="raptor"?"_wereraptor":""),sex:sex.value,fx,self:row.target==="Self",key:skill.value,
       label:jobs[job.value].label+" · "+row.name};
     try{
       await survivorStartPreview("swordsman",[],()=>{get("panel").hidden=false;refresh()},visual);

@@ -7,8 +7,8 @@ import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepa
 import {rollRenewalDrops,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";
 const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
 const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
-test("all eleven switchable base jobs have ten unspent skill points",()=>{
- assert.equal(firstJobs.length,11);
+test("all twelve switchable base jobs have ten unspent skill points",()=>{
+ assert.equal(firstJobs.length,12);
  for(const job of firstJobs){assert.ok(canSwitchJob(job));assert.equal(initialJobProgress(job).level,11);assert.equal(skillPoints(initialJobProgress(job)),10);}
 });
 test("all second jobs require their own first job at level 50",()=>{

@@ -1074,9 +1074,9 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
     }
   }
 });
-test("Nineteen selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
+test("Selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
   const weapons=frontierItems.filter(w=>w.hat);
-  assert.equal(weapons.length,19);
+  assert.equal(weapons.length,20);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
     assert.equal(result.wallet.inventory[0].itemId,hat);
@@ -1261,7 +1261,7 @@ test("Temple cards: individual refine, stat and damage category thresholds",()=>
 });
 test("Dimension conversions preserve gear and reject other weapon categories",()=>{
  const choices=frontierItems.filter(w=>w.dimension);
- assert.equal(choices.length,19);
+ assert.equal(choices.length,20);
  for(const w of choices){
   const item={uid:"w",itemId:w.fromId,refine:10,equipmentGrade:"A",cards:[4001],affixes:[{stat:"agi",value:5}]};
   const convert=id=>capsuleUpgrade({inventory:[item],zeny:0},"w",new Set(),id);
@@ -1422,7 +1422,7 @@ test("深層深淵單抽與黯淡冰晶固定千分之一單抽",()=>{
  for(let i=22252;i<=22261;i++){
   const m=depthMobs.monsters[i];
   assert.deepEqual([...m.DepthWeapons].sort(),depthItems.filter(t=>t.series==="depth").map(t=>t.id).sort());
-  assert.equal(m.DepthWeapons.length,38);
+  assert.equal(m.DepthWeapons.length,40);
   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
   for(const [j,id] of m.DepthWeapons.entries()){
    let n=0;
@@ -1432,7 +1432,7 @@ test("深層深淵單抽與黯淡冰晶固定千分之一單抽",()=>{
  for(const id of [21531,21981]){
   const m=depthRaids.monsters[id],pool=m.GlacierGear;
   assert.deepEqual(pool,depthItems.filter(x=>x.series==="glacier"&&!!x.subtype===(id===21531)).map(t=>t.id));
-  assert.equal(pool.length,id===21531?26:6);
+  assert.equal(pool.length,id===21531?28:6);
   for(const bonus of [0,2]){
    const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3};
    assert.deepEqual(rollRenewalDrops(m,{},{...opts,rng:()=>.001}).equipment,[]);
@@ -1747,7 +1747,7 @@ test("ultimate tactical cloak thresholds and conditional A-grade bonus",()=>{
 import pendingRadiance from "./survivor-radiance-pending.json" with {type:"json"};
 test("光輝裝備全目錄與職業開放範圍",()=>{
  const open=depthItems.filter(t=>t.series==="radiance"),all=[...open,...pendingRadiance];
- assert.equal(open.length,38);
+ assert.equal(open.length,40);
  assert.equal(new Set(all.map(t=>t.id)).size,40);
  assert.equal(all.filter(t=>t.slot==="頭上").length,19);
  for(const t of pendingRadiance)assert.throws(()=>capsuleDraw(wallet,t.id,1,create));
@@ -1975,7 +1975,7 @@ import bioAreas from "./survivor-areas.json" with {type:"json"};
 import bioBook from "./survivor-enchants.json" with {type:"json"};
 test("進階武器改造、A +12 與共用附魔",()=>{
  const weapons=depthItems.filter(g=>g.series==="bio");
- assert.equal(weapons.length,19);
+ assert.equal(weapons.length,20);
  for(const g of weapons){
   const source=frontierItems.find(x=>x.id===g.fromId);
   const convert=refine=>capsuleUpgrade({inventory:[{...create(source),uid:"a",refine}]},"a",new Set(),g.id);
@@ -2167,9 +2167,9 @@ test("490810 matches the deployed pet, including when a cosmetic is equipped",()
  }
 });
 
-test("all 37 sky items and both dancer weapons apply every declared threshold and grade exactly once",()=>{
+test("all 39 sky items and both dancer weapons apply every declared threshold and grade exactly once",()=>{
  const items=depthItems.filter(t=>t.series==="sky"||[580061,580062].includes(t.id));
- assert.equal(items.length,39);
+ assert.equal(items.length,41);
  for(const t of items)for(const [grade,equipmentGrade] of ["","D","C","B","A"].entries())for(let refine=0;refine<=20;refine++){
   const traits={},fx=capsuleGearEffects({level:285},[{slot:t.crown?"weapon":"head_top",inst:{itemId:t.id,refine,equipmentGrade,cards:[]}}],traits);
   fx.traits=traits;

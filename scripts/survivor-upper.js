@@ -532,6 +532,7 @@ function survivorRegisterUpper(){
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
+ if(s.druid)return drDescription(s,r);
  if(s.key==="HN_OVERCOMING_CRISIS")return upperEffectText(s.key,r);
  switch(s.key){
   case "NW_GRENADE_MASTERY":return "被動。CON +"+r+"。以下為基礎倍率增加的百分點，另計 CON 與 Base 等級。初階手榴彈 +"+50*r+"、洞中急火 +"+20*r+"、落空手榴彈 +"+30*r+"。任務轟炸機主炸彈 +"+100*r+"、小型炸彈 +"+30*r+"。";
@@ -804,6 +805,7 @@ function archFieldSeconds(s,r,climax){
 // may share a filename, so prefer the sibling folder of the selected STR.
 const survivorBottomCache=new WeakMap();
 function survivorBottomArt(id){
+ if(id?.startsWith("str_drfx_")&&re.strs?.has(id+"_bottom"))return id+"_bottom";
  const jobs=re.manifest?.advancedJobs;
  if(!jobs||!id)return;
  let pairs=survivorBottomCache.get(jobs);
@@ -1118,6 +1120,7 @@ function archFieldEffect(g,point,s,r,fx,scale=1){
 // Pair the main animation with the matching hit segment in the same job row.
 // Abyss Square has its own pulse cadence. Trap attack IDs already use the hit as main art.
 function survivorUpperHitArt(s){
+ if(s?.druid)return drHitFx[s.druid];
  if(s.kind!=="attack"||s.key==="ABC_ABYSS_SQUARE"||s.key.endsWith("_ATK"))return;
  const effects=re.manifest?.advancedJobs?.[s.owner]?.skills?.[s.key.toLowerCase()]?.effects;
  if(!effects?.length||effects[0].source.endsWith("_hit.str"))return;
@@ -1138,6 +1141,7 @@ function survivorUpperHitArt(s){
  }
 }
 function survivorUpperArt(s,g,rank){
+ if(s.druid)return drEffect(s);
  const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
  // Attack IDs share the placed trap's catalog, but use its hit segment.
@@ -1224,6 +1228,7 @@ function cardinalHeal(g,k,r){
  g.healPlayer(k==="CD_REPARATIO"?g.stats.maxHp:Math.floor(base*factor*((heal.healRate??1)+(k==="CD_MEDIALE_VOTUM"?.02*r:0))*(1+(heal.receivedHeal??0)/100)));
 }
 function survivorUpperApply(stats,s,r){
+ if(s.druid)return drApply(stats,s,r);
  const ext=stats.ext,x=ext.upper??={};
  if(["SP_SOULGOLEM","SP_SOULSHADOW","SP_SOULFALCON","SP_SOULFAIRY"].includes(s.key)){
   if(x.selectedSoul)return;
@@ -1355,6 +1360,7 @@ function survivorUpperDerived(stats,ctx){
   ext.additionalCri=(ext.additionalCri??0)+sense;
  }
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
+ if(x.druid){drDerived(stats,d,spiritLoad,x.druid);if(x.druid[6548])ext.upperMatk+=20+5*x.druid[6548]}
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
  ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
  if(x.chattering){ext.upperMatk+=100;ext.renewalConditional.baseAtk+=100}
@@ -1399,6 +1405,7 @@ function upperSpiritCost(k,r){
  return k==="SP_SOULCURSE"?3:0;
 }
 function survivorUpperReady(g,s,r){
+ if(s.druid)return drReady(g,s);
  if(s.key==="SOA_SOUL_GATHERING")return !!g.stats.ext?.upper?.soulCollect&&upperSpiritEnergy(g).count<5+(g.stats.ext.upper.soulCapacity??0);
  if(s.key==="SU_TUNAPARTY")return !(g.tunaShield?.hp>0&&g.tunaShield.until>g.time);
  if(s.key==="SOA_TOTEM_OF_TUTELARY")return survivorNeedsHealing(g)&&!(g.spiritTotem?.until>g.time);
@@ -1540,6 +1547,7 @@ function survivorUpperAim(g,w,s){
   return e?{kind:"enemy",e}:null;
  }
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+   (s.druid!==6602||drTerraClear(g,e))&&
    (!upperDashKeys.has(s.key)||survivorDashLanding(g,e,reach,s.key==="SS_SHIMIRU"))&&
    (!s.key.endsWith("_INSIGNIA")||fourEnemyCrest(g,e)!==g.survivorEnemyCrest)&&
    (s.key!=="RL_B_TRAP"||!fourRank(g,e,s.key))&&
@@ -1638,6 +1646,8 @@ function upperSpiritHealing(g){
  if(t&&g.time>=t.until)g.spiritTotem=null;
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
+ if(!magic&&weapon&&game.drStomp?.until>game.time)damage*=1-.03*game.drStomp.rank;
+ if(game.stats.ext?.upper?.druid)damage=drDefend(game.stats.ext.upper.druid,damage,element);
  const buffs=game.stats.ext?.upper;
  if(weapon&&ranged&&buffs?.neutralBarrier&&game.stats.ext.madoActive)return 0;
  if(game.PF_FOGWALL&&fourInside(game,game.PF_FOGWALL,game.player,80,48))damage*=normal?(ranged&&weapon?.25:1):.75;
@@ -1816,6 +1826,7 @@ function upperFrontierProc(g,e,gear,proc,random=ge){
  }
 }
 function upperFollowUp(g,e,h,damage,beforeReduction=damage){
+ if(h.src==="ro_dr_hunger"&&damage>0)g.healPlayer(Math.floor(damage*Math.ceil((g.stats.ext.renewalLoadout?.upperRanks?.ro_dr_hunger??0)/2)/100));
  if(g.stats.ext?.upper?.enchantingShadow)upperShadowScar(g,e,h,damage);
  const melt=g.stats.ext?.upper?.meltdown;
  if(melt&&damage>0&&(h.survivorAttackKind==="weapon"||h.src===g.basicAttack)&&!survivorEnemyStatusImmune(e)){
@@ -1939,6 +1950,7 @@ function nightAimCount(g){
  return upperActive(g,"NW_INTENSIVE_AIM")?10:0;
 }
 function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
+ if(s.druid)return drProfile(g,s,r);
  const ctx=g.stats.ext.renewalLoadout,wp=ctx.weaponType,k=s.key;
  const active=key=>upperActive(g,key)||upperStacks(g,key)>0;
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
@@ -2318,6 +2330,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
  const hitArt=g.fxRoom?.()&&survivorUpperHitArt(s);
+ const controlled=s.druid?new WeakSet():null;
  const shown=hitArt?new WeakSet():null;
  let cannonExploded=false;
  // Renewal skill.cpp WL_CHAINLIGHTNING_ATK. Consecutive hits on
@@ -2400,6 +2413,9 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(s.druid&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&!controlled.has(e)){
+    controlled.add(e);drOnHit(g,s,r,e);
+   }
    if(index>0&&(chain||k==="ABC_CHASING_SHOT")&&g.fxLayer&&g.fxRoom?.(true)&&
       (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
     const sub=survivorVariantArt(k)?.hitsub;
@@ -2611,7 +2627,7 @@ function frontierAfterCast(g,k,e){
    if(rank>0)strike("SS_FUUMAKOUCHIKU",rank,true);
  }
  if(bio){
-  const timed={550246:"SH_HYUN_ROKS_BREEZE",800055:"NW_MAGAZINE_FOR_ONE",590142:"MT_OVERDRIVE_PROTOCAL",540154:"SKE_SKY_SUN",550243:"CD_PNEUMATICUS_PROCELLA"};
+  const timed={550246:"SH_HYUN_ROKS_BREEZE",520072:"AT_SAVAGE_LUNGE",800055:"NW_MAGAZINE_FOR_ONE",590142:"MT_OVERDRIVE_PROTOCAL",540154:"SKE_SKY_SUN",550243:"CD_PNEUMATICUS_PROCELLA"};
   if(timed[b]===k){
    (g.capsuleUntil??={}).bio=g.time+([800055,590142,550246].includes(b)?30:60);
    g.recomputeStats();
@@ -2696,6 +2712,7 @@ function frontierAfterCast(g,k,e){
    case 540119:if(k==="CD_EFFLIGO")startWeapon(30);break;
    case 570090:case 580090:if(k==="TR_SOUNDBLEND")startWeapon(30);break;
    case 590111:if(k==="MT_ENERGY_CANNONADE")startWeapon(30);break;
+   case 510205:if(k==="AT_TEMPEST_FLAP")startWeapon(30);break;
    case 550196:if(k==="SH_HOWLING_OF_CHUL_HO")startWeapon(30);break;
    case 650061:if(k==="SS_TOKEDASU")startWeapon(30);break;
    case 540115:
@@ -2718,6 +2735,7 @@ function frontierAfterCast(g,k,e){
  if(ctx?.capsuleProcs?.frontierHuuma&&k==="SS_SHIMIRU")strike("SS_KUNAIKAITEN",5,true);
  if(!set)return;
  switch(set.job){
+  case "alitea":if(k==="AT_SAVAGE_LUNGE")start(30);break;
   case "shinkiro":
    if(k==="SS_HITOUAKUMU"&&learned("SS_FUUMAKOUCHIKU")>=10)start(90);
    if(k==="KO_HUUMARANKA"&&capsuleFrontierActive(g,ctx))strike("SS_FUUMAKOUCHIKU",10);
@@ -2822,6 +2840,7 @@ function upperStartDancingKnife(g,w,s,r){
 function survivorUpperCast(g,w,s,aim){
  const count=g.fx?.length;
  const ok=survivorUpperResolve(g,w,s,aim);
+ if(ok===true&&s.druid)drAfterCast(g,w,s,survivorBaseSkillRank(g,w),aim);
  if(ok===true&&count!==undefined&&g.fx?.length===count&&g.fxRoom?.()&&s.key!=="SHC_DANCING_KNIFE"&&
     !upperVisualSeconds(g,s,survivorBaseSkillRank(g,w))){
    const fx=survivorUpperArt(s,g,survivorBaseSkillRank(g,w));
@@ -2963,12 +2982,14 @@ function survivorUpperResolve(g,w,s,aim){
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
-  const size=climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
+  if(s.druid&&!drApproach(g,s,e))return false;
+  const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
-  const targets=k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
+  const targets=s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
    k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
+  if(s.druid===6561)drIceMist(g,w,s,r,e);
   if(k==="ABC_HIT_AND_SLIDING"&&!w.survivorExtraTarget){
    const p=g.player,dx=p.x-e.x,dy=p.y-e.y,len=Math.hypot(dx,dy);
    if(!len)return false;

@@ -2102,7 +2102,7 @@ function survivorDropPreview(id,mapId){
   if(!monster)return {equipment:[],cards:[]};
   if(monster.BlackFlame)return {equipment:[...throneDrops],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
+  return {equipment:[...new Set([...drops.equipment,...(monster.GlacierGear??[]),...(monster.Drops??[]).flatMap(d=>d.EquipmentPool??[]),...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }
 
 function survivorCardEffectRows(id){

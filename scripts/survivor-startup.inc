@@ -57,6 +57,9 @@ async load(progress){
   for(const [id,item] of Object.entries(catalog.items??{}))tasks.push(async()=>{
     const tex=await texture(Ys+item.icon);tex.source.scaleMode="nearest";this.itemTextures.set(Number(id),tex);
   });
+  for(const id of catalog.druidEffects??[]){
+    this.strs.set("str_drfx_"+id,{data:{fps:60,layers:[],ready:false},drAtlas:id,loading:null});
+  }
   for(const [id,file] of Object.entries(catalog.str??{})){
     const path=Ys+file,dir=path.slice(0,path.lastIndexOf("/")+1),info=get(path);
     const layers=info.layers.map(layer=>({keys:layer.keys,frames:layer.tex.length,tex:[]}));

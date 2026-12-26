@@ -473,6 +473,10 @@ export function capsuleGearEffects(character,equipped,traits){
         const ready=(key,level)=>full&&sum>=24&&(character.capsuleRanks?.["ro_"+key.toLowerCase()]??0)>=level;
         const hit=n=>add(rates,"hitDamage",n),far=n=>add(rates,"rangedDamage",n);
         switch(id){
+          case 590116:
+            skill("AT_GLACIER_NOVA",45);magic(15,"water");
+            if(ready("AT_GLACIER_STOMP",5)){cd("AT_GLACIER_MONOLITH",-1000);extra.sky=id}
+            break;
           case 550187:skill("SH_CHUL_HO_SONIC_CLAW",40);crit(15);if(ready("SH_HOGOGONG_STRIKE",7)){cd("SH_CHUL_HO_BATTERING",-250);extra.sky=id}break;
           case 550197:skill("SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS",45);magic(15);if(ready("SOA_TALISMAN_OF_FOUR_BEARING_GOD",5))cd("SOA_TALISMAN_OF_FOUR_BEARING_GOD",-250);break;
           case 530076:skill("IG_CROSS_RAIN",35);magic(15,"neutral holy");
@@ -526,6 +530,10 @@ export function capsuleGearEffects(character,equipped,traits){
         }
         if(paired)switch(id){
           case 550228:skill("SH_HYUN_ROK_SPIRIT_POWER",40);magic(15);if(ready&&rank("SH_HYUN_ROK_SPIRIT_POWER")>=7){cd("SH_HYUN_ROK_SPIRIT_POWER",-300);magic(10)}break;
+          case 520060:
+            skill("AT_FRENZY_FANG",40);crit(20);
+            if(ready&&rank("AT_SAVAGE_LUNGE")>=10)mastery(rank("AT_FRENZY_FANG"));
+            break;
           case 550235:skill("SOA_TALISMAN_OF_BLACK_TORTOISE",40);magic(15);if(ready&&rank("SOA_TALISMAN_OF_BLACK_TORTOISE")>=5){extra.radiance=id;magic(10)}break;
           case 530087:skill("IG_GRAND_JUDGEMENT",40);hit(15);
             if(ready&&rank("IG_GRAND_JUDGEMENT")>=10){cd("IG_SHIELD_SHOOTING",-200);far(10)}break;
@@ -623,6 +631,12 @@ export function capsuleGearEffects(character,equipped,traits){
             if(full)skill(id===550131?"SOA_TALISMAN_OF_BLUE_DRAGON SOA_TALISMAN_OF_RED_PHOENIX":"SOA_TALISMAN_OF_WHITE_TIGER SOA_TALISMAN_OF_BLACK_TORTOISE",sum);
             break;
           case 550134:skill("SH_CHUL_HO_SONIC_CLAW",45+sum);far(15);if(full)cd("SH_HOWLING_OF_CHUL_HO",-300);break;
+          case 620059:skill("AT_SAVAGE_LUNGE",60+sum);if(full)cd("AT_FRENZY_FANG",-200);break;
+          case 510193:
+            skill("AT_TEMPEST_FLAP",45);far(15);
+            if(full){skill("AT_QUILL_SPEAR",sum);cd("AT_QUILL_SPEAR",-200)}
+            break;
+          case 520055:skill("AT_PRIMAL_CLAW AT_ALPHA_CLAW",25);crit(15);break;
           case 550135:skill("SH_HYUN_ROK_CANNON",45+sum);magic(10);if(full)cd("SH_HYUN_ROKS_BREEZE",-2000);break;
           case 550155:skill("SOA_EXORCISM_OF_MALICIOUS_SOUL",20);magic(10);if(full)cd("SOA_SOUL_GATHERING SOA_EXORCISM_OF_MALICIOUS_SOUL",-300);break;
           case 550159:skill("SH_CHUL_HO_SONIC_CLAW",45);far(15);if(full){skill("SH_CHUL_HO_BATTERING",sum);cd("SH_CHUL_HO_SONIC_CLAW",150)}break;
@@ -2199,12 +2213,15 @@ export function capsuleProcStats(game,stats,traitFn){
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
   const evil=active("evilBlades"),odin=active("odinShield");
-  const skillWeapons=evil||odin||boosted||weapon||["spirit_handler","cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=evil||odin||boosted||weapon||["alitea","spirit_handler","cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
   if(evil)capsuleMerge(skillWeapons.cooldowns,{SS_FUUMAKOUCHIKU:-200});
   if(odin)capsuleMerge(skillWeapons.skills,{IG_CROSS_RAIN:odin===2?30:20,LG_RAYOFGENESIS:odin===2?50:35});
   if(boosted&&bio){
     const n=bio.refine;
     switch(bio.id){
+      case 520072:
+        frontierCri=10;capsuleMerge(traits,{crate:7});capsuleMerge(rates,{meleeDamage:25,criticalDamage:30});
+        capsuleMerge(skillWeapons.skills,{AT_FRENZY_FANG:30});break;
       case 640080:capsuleMerge(rates,{matkRate:15});break;
       case 800055:frontierCri=2*n;capsuleMerge(rates,{rangedDamage:20});capsuleMerge(skillWeapons.skills,{NW_MAGAZINE_FOR_ONE:25});break;
       case 590142:frontierCri=2*n;capsuleMerge(rates,{rangedDamage:2*n,criticalDamage:25});break;
@@ -2223,6 +2240,9 @@ export function capsuleProcStats(game,stats,traitFn){
   if(weapon){
     const n=weapon.refine;
     switch(weapon.id){
+      case 510205:
+        frontierCri=2*n;capsuleMerge(traits,{crate:5});capsuleMerge(rates,{rangedDamage:n});
+        capsuleMerge(skillWeapons.skills,{AT_PINION_SHOT:30});break;
       case 550196:frontierCri=2*n;capsuleMerge(traits,{crate:5});capsuleMerge(rates,{rangedDamage:2*n,criticalDamage:15});break;
       case 840039:capsuleMerge(rates,{hitDamage:15});capsuleMerge(skillWeapons.skills,{NW_SPIRAL_SHOOTING:5*n,NW_WILD_FIRE:5*n});break;
       case 540119:frontierCri=15;capsuleMerge(traits,{crate:10});capsuleMerge(rates,{meleeDamage:20});capsuleMerge(skillWeapons.skills,{AB_DUPLELIGHT:85*n,CD_EFFLIGO:7*n});capsuleMerge(skillWeapons.cooldowns,{CD_PETITIO:-250});break;
@@ -2255,6 +2275,8 @@ export function capsuleProcStats(game,stats,traitFn){
         capsuleMerge(rates,{hitDamage:2*n,rangedDamage:8*n});break;
       case "hyper_novice":capsuleMerge(skillWeapons.skills,{AG_TORNADO_STORM:7*n,AG_RAIN_OF_CRYSTAL:7*n});break;
       case "spirit_handler":capsuleMerge(skillWeapons.cooldowns,{SH_HYUN_ROK_SPIRIT_POWER:-200});break;
+      case "alitea":
+        frontierCri=2*n;capsuleMerge(traits,{crate:n});capsuleMerge(skillWeapons.skills,{AT_ALPHA_CLAW:15});break;
       case "night_watch":frontierCri=25;capsuleMerge(traits,{crate:15});break;
       case "elemental_master":
         capsuleMerge(skillWeapons.skills,{MG_NAPALMBEAT:75*n,MG_SOULSTRIKE:7*n});
@@ -2336,7 +2358,7 @@ export function capsuleProcStats(game,stats,traitFn){
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
   const boost=active("ifrit")===200?200:active("ifrit")?150:0;
-  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||set?.job==="night_watch"||[530074,700121,700127,550196].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&[640080,550246].includes(bio?.id)||[570090,580090,650061].includes(weapon?.id)||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
+  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||["night_watch","alitea"].includes(set?.job)||[510205,530074,700121,700127,550196].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&[640080,550246].includes(bio?.id)||[570090,580090,650061].includes(weapon?.id)||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 
@@ -2415,7 +2437,13 @@ export function capsuleUpgrade(wallet,uid,worn,design){
   if(plan.target){
     if(conversionBlocked(item))throw Error("裝備須精煉至 +10 才可改造");
     if(plan.frontier){
-      if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
+      const narrowAxe=item.itemId===620038&&[520055,520072].includes(plan.target.id);
+      if(!Array.isArray(item.cards)||item.cards.length>(narrowAxe?3:plan.target.sockets))throw Error("卡槽不相容");
+      if(narrowAxe&&item.cards[2]){
+        const card=item.cards[2],total=(wallet.cards?.[card]??0)+1;
+        if(!Number.isSafeInteger(total)||total<1)throw Error("卡冊數量異常");
+        next.cards={...wallet.cards,[card]:total};
+      }
     }else if(plan.design){
       if(design!==plan.design)throw Error("請選擇對應設計圖");
       const stock=wallet.raidMaterials?.[design];

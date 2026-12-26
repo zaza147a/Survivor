@@ -131,7 +131,7 @@ def renewal_damage_engine(source):
 MINE_WEAPONS = json.loads((ROOT / "scripts/survivor-mine-weapons.json").read_text())
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
-JOB_LABELS = {"summoner":"召喚師","super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
+JOB_LABELS = {"druid":"德魯伊","summoner":"召喚師","super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
             "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
             "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
             "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
@@ -937,7 +937,7 @@ function survivorRenewalLoadout(character,meal){
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
-  const upperRanks=character.upperJob||character.job==="summoner"?inheritedSkills(character,survivorHighTree(character)):undefined;
+  const upperRanks=character.upperJob||["summoner","druid"].includes(character.job)?inheritedSkills(character,survivorHighTree(character)):undefined;
   const allocatedTraits=traitAllocation(character).values;
   const prizeFx=capsuleGearEffects({...character,activePet:Zn(character),traits:allocatedTraits,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
@@ -1094,6 +1094,7 @@ function survivorRenewalLoadout(character,meal){
 // twRO descriptions override the generic database. ROCalculator halves CRI
 // before target LUK and floors to 0.01 percentage points (not 0.1).
 function survivorCriticalEnabled(game,key){
+  if(survivorUpperData[key]?.druid)return survivorUpperData[key].form==="wolf"?drMadness(game)===3:!!game.stats.ext.upper?.druid?.[6585];
   const ext=game.stats.ext;
   if(key==="SHC_IMPACT_CRATER")return ext?.renewalLoadout?.weaponType==="Katar";
   if(key==="WH_GALESTORM")return !!ext?.upper?.gale;
@@ -1268,7 +1269,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     raw+=ratioBase*survivorPhysicalRatioBonus(stats.ext)/100;
   }
   const symphony=survivorSymphonySkillBonus(stats.ext,damageSkillKey);
-  const skillRate=symphony/100+renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],damageSkillKey,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[damageSkillKey]??0)+(game.gunTrigger?.until>game.time&&game.gunTrigger.target===damageSkillKey?game.gunTrigger.rate:0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(damageSkillKey)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(damageSkillKey)?20:0))/100;
+  const skillRate=symphony/100+renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],damageSkillKey,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[damageSkillKey]??0)+drIceSkillBonus(game,damageSkillKey)+(game.gunTrigger?.until>game.time&&game.gunTrigger.target===damageSkillKey?game.gunTrigger.rate:0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(damageSkillKey)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(damageSkillKey)?20:0))/100;
   const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);
   const magicDamage=basicDamage===null?survivorTaiwanMagicDamage(game,enemy,hit,skillRate):null;
   let damage=basicDamage??magicDamage;
@@ -1329,7 +1330,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({resist:monster.Mres>0?value=>dummySkillResistance(value,capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true),survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element)+survivorElementMagicBonus(stats,element),skillRatio:(Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100+(game.survivorCrest===hit.element+"3"?.25:0))*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({resist:monster.Mres>0?value=>dummySkillResistance(value,capsuleResistance(ctx,upperResistance(game,enemy,monster.Mres,true),true),survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element)+survivorElementMagicBonus(stats,element)+(game.drStomp?.until>game.time&&element.toLowerCase()==="earth"?15:0),skillRatio:(Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100+(game.survivorCrest===hit.element+"3"?.25:0))*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -2167,7 +2168,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+Math.ceil((ext.upper?.shadowSoul??0)/2)+(ext.upper?.heatBarrel??0)+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate-defenderPenalty-(ext.renewalSteelBody?25:0));
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+Math.ceil((ext.upper?.shadowSoul??0)/2)+(ext.upper?.heatBarrel??0)+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate+(ext.upper?.druid?.[6530]??0)-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
@@ -2823,7 +2824,7 @@ function survivorOriginalMvpBrain(enemy){
         ('function B_(a){const rule=', 'function B_(a){const starter=survivorStarterBases[a.itemId];if(starter)return{atk:starter.atk,matk:starter.matk,def:0};const rule='),
         # Returning players skip rC. Set the slot counts before XI reconciles cards on load.
         ('function js(){const a=Pt(),', 'function js(){survivorRestoreStarterBases();const survivorWorn=new Set(),a=Pt(),'),
-        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();zu.super_novice??=[1201,2301];zu.summoner??=[2301];const owned='),
+        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();zu.super_novice??=[1201,2301];zu.summoner??=[2301];zu.druid??=[1201,2301];const owned='),
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
@@ -3314,6 +3315,7 @@ function survivorRenderSkillTree(character,save){
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
     hint.textContent=(advanced?"轉生職業 · 素質點 +52　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
+    if(target==="druid")hint.textContent="可直接切換。Base 99、Job 70 轉 Karnos，Base 200、Job 70 轉 Alitea。";
     if(target==="summoner")hint.textContent="杜蘭族可直接切換。Base 200、Job 60 可進階魂靈師。";
     if(target==="soul_linker")hint.textContent+="。悟靈士 Base 99、Job 50 可進階獵靈士，再於 Base 200、Job 70 進階契靈士。";
     if(target==="super_novice")hint.textContent="可直接切換。Base 99、Job 99 轉進階超級初學者，Base 200、Job 70 轉終極初學者。";
@@ -3415,6 +3417,7 @@ function survivorRenderSkillTree(character,save){
   change.classList.add("job-apply");
   dialog.addEventListener("close",()=>caption.focus({preventScroll:true}));
   jobs.append(currentLabel,picker);root.append(jobs);
+  if(job==="druid")drPanel(root,character,save);
   const supportSection=document.createElement("details");supportSection.open=supportOpen;
   const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
@@ -4005,6 +4008,9 @@ function bV(){
     source += "\nconst survivorUpperData="+(ROOT / "scripts/survivor-upper.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-consumables.js").read_text(encoding="utf-8")+"\n"
     source += (ROOT / "scripts/survivor-upper.js").read_text(encoding="utf-8")
+    source += "\n"+(ROOT/"scripts/survivor-druid.js").read_text("utf8")+"\n"
+    source += "const drRows="+(ROOT/"scripts/survivor-druid.json").read_text("utf8")+";\n"
+    source += "Object.assign(survivorUpperData,drRows);drSetup(drRows);\n"
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-rebirth.js").read_text(encoding="utf-8")
     source += (ROOT / "scripts/survivor-emperor.js").read_text(encoding="utf-8")
@@ -4018,7 +4024,7 @@ function bV(){
     source = replace_once(source,'ss("st-hair").textContent=`${E.indexOf(i.hair)+1} / ${E.length}`','survivorHairChoice(E,i.hair,id=>{i.hair=id;u="";g()})')
 
 
-    source = replace_once(source, 'function Cn(a){const e=a.promotion??a.job;', 'function Cn(a){const body=survivorCostumeBody(a)??survivorBody(a);if(body)return body;const e=a.promotion??a.job;')
+    source = replace_once(source, 'function Cn(a){const e=a.promotion??a.job;', 'function Cn(a){const body=(a.job==="druid"&&["wolf","raptor"].includes(drForm(a))?drAppearance(a):survivorCostumeBody(a))??survivorBody(a);if(body)return body;const e=a.promotion??a.job;')
     # No campaign routes, skip rewards, or campaign save prompts in solo mode.
     source = replace_once(source, 'delete pt.goblin_camp;', 'delete pt.sunken_story;delete pt.prt_castle;delete pt.goblin_camp;')
     for token in ['story:"sunken_story",', '["sunken_story","Historia del Barco hundido",2],',
@@ -4235,7 +4241,7 @@ function survivorPersistRepair(wallet,heroes){
     source = replace_once(source,'Vr(1201,"weapon",{jobs:["thief","ninja"]','Vr(1201,"weapon",{jobs:["thief","ninja","super_novice"]')
     source = replace_once(source,'s=lV(e.gender,e.hair)', 's=["summoner","spirit_handler"].includes(t)?{json:"advanced/doram_head"+(1+(Math.max(1,e.hair||1)-1)%10)+"_"+e.gender+".json",palettes:9}:lV(e.gender,e.hair)')
     # Switch-only class. Keep the native creation roster (tm) unchanged.
-    source = replace_once(source, 'const nO=[...tm,...sc]', 'const nO=[...tm,...sc,{id:"summoner",name:"召喚師",desc:"杜蘭族",hp:48,speed:150,armor:0,start:"ro_su_bite",castAction:"attack",tier:"extended",scaling:"ranged"},{id:"super_novice",name:"超級初學者",desc:"超級初學者",hp:40,speed:150,armor:0,start:"bash",castAction:"attack",tier:"extended",scaling:"melee"}]')
+    source = replace_once(source, 'const nO=[...tm,...sc]', 'const nO=[...tm,...sc,{id:"druid",name:"德魯伊",desc:"自然與化身",hp:40,speed:150,armor:0,start:"ro_dr_ice_totem",castAction:"cast",tier:"extended",scaling:"melee"},{id:"summoner",name:"召喚師",desc:"杜蘭族",hp:48,speed:150,armor:0,start:"ro_su_bite",castAction:"attack",tier:"extended",scaling:"ranged"},{id:"super_novice",name:"超級初學者",desc:"超級初學者",hp:40,speed:150,armor:0,start:"bash",castAction:"attack",tier:"extended",scaling:"melee"}]')
     source = replace_section(source, "function TP(t,e,a){", "function aJ(t,e,a,o){",
                              (ROOT / "scripts/survivor-weapon-art.js").read_text(encoding="utf8"))
     source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
@@ -4555,6 +4561,21 @@ for (const [id, node] of Object.entries(Js)) {
     # Advanced bodies only supply a base palette. Map universal swatches to their existing tones.
     source = replace_once(source,'u=i.data,m=new ImageData(i.width,i.height),h=m.data;for(let v=0;v<u.length;v+=4)', 'u=i.data,m=new ImageData(i.width,i.height),h=m.data,tone=!dye&&e>=l.height&&r.jobDyes&&zP().find(x=>x.row===e)?.rgb;for(let v=0;v<u.length;v+=4)')
     source = replace_once(source,'h[v+2]=c[g+2],h[v+3]=255','h[v+2]=c[g+2],h[v+3]=255;if(tone){const R=c[g],G=c[g+1],B=c[g+2],lum=(R*3+G*6+B)/10;if(lum>20&&lum<239&&!(R>G&&G>B&&R-B>18&&G-B<48)){for(let q=0;q<3;q++)h[v+q]=lum<140?lum*tone[q]/140:tone[q]+(255-tone[q])*(lum-140)/115}}')
+    # Use the shared client loader for the lobby, the dye preview and both battle renderers.
+    source = replace_once(source, 'const s=aV+t,n=s.slice','if(t.startsWith("druid/"))return drLoad(t);const s=aV+t,n=s.slice')
+    source = replace_once(source, 'const f=new tV(p,r);return Eh','const f=new tV(p,r);if(r.dr)f.dr=r.dr;return Eh')
+    source = replace_once(source, 'p.push({role:"body",sheet:t.body,frame:c,x:0,y:0}),f("head",t.head,!0)', 'p.push({role:"body",sheet:t.body,frame:c,x:0,y:0}),t.body.dr?drOrder(p,t,c,f):f("head",t.head,!0)')
+    source = replace_once(source, '"shieldBack","body","head","robeFront"', '"shieldBack","body","drFx","head","robeFront"')
+    source = replace_once(source, 'function Pd(t,e,a,o,s,n=!1){', 'function Pd(t,e,a,o,s,n=!1){if(e==="dead"&&t.drBase)t=t.drBase;if(t.drTree&&e!=="dead"&&t.body.actions.tree)e="tree";if(e==="tree"&&t.body.dr)t={body:t.body,headgear:[]};')
+    source = replace_once(source, 'async function nJ(t,e,a={}){', """async function nJ(t,e,a={}){
+      if(t.endsWith("_werewolf")||t.endsWith("_wereraptor")){
+        const [human,animal]=t.split("_");
+        const [drBase,body]=await Promise.all([nJ(human,e,a),C0("druid/druid_"+animal+".json",0)]);
+        return {drBase,body,head:drBase.head,headgear:[]};
+      }""")
+    source += "\n"+(ROOT/"scripts/survivor-druid-art.js").read_text("utf8")
+    source = replace_once(source, 'str(e){const a=this.strs.get(e);if(a){',
+                          'str(e){const a=this.strs.get(e);if(a){if(a.drAtlas)return drFxData(a);')
     shared.write_text(source, encoding="utf-8")
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
@@ -5164,6 +5185,12 @@ for (const [id, node] of Object.entries(Js)) {
       <strong>攻速與技能時間</strong>
       <p>攻擊取普攻間隔、共通延遲與獨立延遲中的最長時間。獨立輔助另計，彼此至少間隔 0.3 秒。技能冷卻縮減只縮短共通延遲。普攻和寶箱的攻擊速度加成合計上限 50%。普攻強化卡顯示加成總值的變化，寶箱顯示該物品的加成。時間以遊戲秒數計算。</p>
       <section></section></div></body>''')
+    html = replace_once(html, "</head>", """<style>
+.dr-forms{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:1px solid #bad0e9;border-radius:10px;background:#eff6ff}
+.dr-forms .ro-btn{min-width:4.8em;flex:1 0 auto;padding:4px 8px}
+.dr-forms .ro-btn[aria-pressed=true]{background:#20528b;color:white;box-shadow:inset 0 -3px #f1b755}
+.dr-forms small{flex-basis:100%;color:#44638a;line-height:1.45}
+</style></head>""")
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
     button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">技能試玩與職業外觀</button>'
@@ -5207,6 +5234,13 @@ for (const [id, node] of Object.entries(Js)) {
             asset_catalog["sprites"][entry["id"]] = "sprites/"+entry["id"]+".json"
     advanced = json.loads((client / "assets/advanced/catalog.json").read_text(encoding="utf-8"))
     asset_catalog["characters"]["bodies"].update(advanced["bodies"])
+    shutil.copytree(ROOT/"assets/druid",client/"assets/druid",dirs_exist_ok=True)
+    for job, human, dyes in (("druid","druid",24),("karnos","karnos",27),("alitea","karnos",27)):
+        variants = {sex: {"json": "druid/"+human+suffix+".json","palettes":1,"jobDyes":list(range(101,101+dyes))}
+                    for sex, suffix in (("m",""),("f","_f"))}
+        for form in ("","_werewolf","_wereraptor"):
+            asset_catalog["characters"]["bodies"][job+form]=variants
+
     # Stable aliases keep every existing save ID and reuse the original head's palette.
     # Keep GRF dye indices separate from legacy rows 0..16 and tower unlocks.
     job_dyes = json.loads((ROOT / "scripts/survivor-job-dyes.json").read_text())
@@ -5237,6 +5271,16 @@ for (const [id, node] of Object.entries(Js)) {
                 heads[sex][alias] = row
                 seen.add(digest)
     asset_catalog["icons"].update(advanced["icons"])
+    for k,row in json.loads((ROOT/"scripts/survivor-druid.json").read_text("utf8")).items():
+        for ext in (".png", ".webp", ".svg"):
+            path = "druid/icons/"+k.lower()+ext
+            if (client/"assets"/path).is_file():
+                asset_catalog["icons"][k.lower()] = path
+                break
+        else:
+            raise RuntimeError("Missing Druid icon "+k)
+    asset_catalog["druidEffects"] = sorted(p.stem for p in (client/"assets/druid/effects").glob("*.json"))
+
     asset_catalog["advancedEffects"] = advanced["str"]
     asset_catalog["advancedJobs"] = advanced["jobs"]
     asset_catalog["sprites"]["npc_job_angel"] = "sprites/npc_job_angel.json"
@@ -5320,6 +5364,13 @@ for (const [id, node] of Object.entries(Js)) {
     asset_catalog["items"]["2153"] = dict(name="帝國黃金盾", slots=1, icon="capsule/2153.png", art="capsule/2153_art.png")
     for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
+        # Keep the public prize paths stable while using our existing family art.
+        if "sharedArt" in prize and key not in capsule_art:
+            src = str(prize["sharedArt"])
+            capsule_art[key] = {"sharedArt": src, **{s: capsule_art[src][s] for s in ("m","f") if s in capsule_art[src]}}
+            for ending in (".png", "_art.png"):
+                folder = client / "assets/capsule"
+                shutil.copyfile(folder / (src + ending), folder / (key + ending))
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})
         entry.update(name=prize["name"], slots=prize["sockets"], icon=f"capsule/{key}.png",
@@ -5383,11 +5434,13 @@ for (const [id, node] of Object.entries(Js)) {
         if item_id==2347:
             description.append("搭配封印甦醒水晶龍卡片，受到物理攻擊時有 1% 機率自詠水球術 Lv.3。")
         if str(item_id) in capsule_info:
-            if "item" not in capsule_art[str(item_id)]:
+            if "sharedArt" in capsule_art[str(item_id)]:
+                description.append("專屬圖片待補，目前使用共用圖示。")
+            elif "item" not in capsule_art[str(item_id)]:
                 description.append("台服原圖待補，目前使用暫代圖示。")
             gear = next((t for t in frontier if t["id"] == item_id), None)
             note = capsule_info[str(item_id)][0]
-            if item_id in (470127,470199) or gear and gear.get("dimension") or gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky", "garnet", "asprika"):
+            if item_id in (470127,470199) or gear and (gear.get("dimension") or gear.get("upper") == "alitea") or gear and gear.get("series") in ("bio", "depth", "rune", "ring", "sky", "garnet", "asprika"):
                 # Both the in-game tooltip and Wiki render each entry on a separate line.
                 for line in re.split(r"(?<=。)|(?<=；)|、(?=(?:每精煉|精煉)\s*\+)|(?<=，)(?=當裝備的「)", note):
                     if line.strip():
@@ -5398,7 +5451,9 @@ for (const [id, node] of Object.entries(Js)) {
                        if capsule_catalog_ids.isdisjoint(ids) and name not in capsule_info[str(item_id)][0]]
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
-            if gear and (gear.get("series") or gear.get("dimension")):
+            if gear and gear.get("upper") == "alitea":
+                description.insert(0, "限 Alitea 裝備。")
+            if gear and (gear.get("series") or gear.get("dimension") or gear.get("upper") == "alitea"):
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
             if gear and gear.get("series")=="black":
                 description.append("深層・黑炎王座 · 每隻 MVP 掉落此裝備的機率為 1%，不受掉寶加成影響。+0，無品質，預設不自動販售。全職業。"+("限右飾品。" if gear.get("partner") else ""))
@@ -5857,8 +5912,9 @@ def pack_startup(client: Path):
         raw = (root / path).read_bytes()
         if path.endswith(".json"):
             value = json.loads(raw)
-        elif path.endswith(".png"):
-            value = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        elif path.endswith((".png",".webp",".svg")):
+            image_type = {".png":"png",".webp":"webp",".svg":"svg+xml"}[Path(path).suffix]
+            value = "data:image/"+image_type+";base64," + base64.b64encode(raw).decode("ascii")
         else:
             raise ValueError(f"Unknown startup format {path}")
         entry = json.dumps([path, value], ensure_ascii=False, separators=(",", ":")).encode()

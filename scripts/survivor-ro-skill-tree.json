@@ -3403,6 +3403,10 @@
     "summoner": {
       "inherits": [],
       "skills": []
+    },
+    "druid": {
+      "inherits": [],
+      "skills": []
     }
   }
 }

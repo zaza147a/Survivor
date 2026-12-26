@@ -48,15 +48,17 @@ for(const [job,gender,third,fourth,limit] of [
 });
 test("TW job souls apply to either slot and scale every two refines",()=>{
  const db=data("enchants"),inst={itemId:480471};
- const ids=Object.keys(db.items).map(Number).filter(id=>id>=312238&&id<=312240||id===313387||id>=312266&&id<=312276||id>=312290&&id<=312299);
- assert.equal(ids.length,25);
+ const ids=Object.keys(db.items).map(Number).filter(id=>id>=312238&&id<=312240||id===313387||id>=312266&&id<=312276||id>=312290&&id<=312299
+  ||id>=312224&&id<=312227||id>=312251&&id<=312265||id>=312283&&id<=312289
+  ||id>=313378&&id<=313380||id===313388||id===313389||id===313571||id===313572);
+ assert.equal(ids.length,58);
  for(const id of ids)for(const slot of [1,2])for(const refine of [0,1,2,11,12,20]){
   assert.ok(enchantSlots(inst)[slot].some(path=>path.includes(id)),String(id));
   const enchantments=[];enchantments[slot]=id;
   const result={};
   enchantApply({},[{inst:{...inst,enchantments,refine}}],result);
   const keys=Object.keys(result.extra.skills);
-  assert.equal(keys.length,id===312238?2:1);
+  assert.equal(keys.length,id===312238?2:id===312261?3:1);
   for(const k of keys){
    assert.ok(upper[k]||k==="TR_ROSEBLOSSOM_ATK");
    assert.equal(result.extra.skills[k],2+Math.floor(refine/2));

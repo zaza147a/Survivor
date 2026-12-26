@@ -1,8 +1,9 @@
 import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
-export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice","summoner"]);
+export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice","summoner","druid"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  druid:["karnos","alitea"],
   soul_linker:["soul_reaper","soul_ascetic"],summoner:["summoner","spirit_handler"],
   bard:["minstrel","troubadour"],sage:["sorcerer","elemental_master"],
   blacksmith:["mechanic","meister"],gunslinger:["rebellion","night_watch"],
@@ -17,6 +18,7 @@ export const upperRoutes={
   rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
 };
 export const upperNames={
+  druid:"德魯伊",karnos:"Karnos",alitea:"Alitea",
   minstrel:"宮廷樂師",troubadour:"天籟頌者",sorcerer:"妖術師",elemental_master:"元素支配者",
   mechanic:"機械工匠",meister:"機甲神匠",rebellion:"反叛者",night_watch:"夜行使",
   wanderer:"浪姬舞者",trouvere:"樂之舞靈",super_novice_e:"進階超級初學者",hyper_novice:"終極初學者",
@@ -29,7 +31,7 @@ export const upperNames={
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
   soul_reaper:"獵靈士",soul_ascetic:"契靈士",summoner:"召喚師",spirit_handler:"魂靈師",shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
 };
-function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja"||c.job==="gunslinger"||c.job==="soul_linker"||c.job==="summoner")}
+function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja"||c.job==="gunslinger"||c.job==="soul_linker"||c.job==="summoner"||c.job==="druid")}
 function routeOf(c){return c.job==="ninja"&&c.look?.gender==="f"?"ninja_f":c.job}
 export function upperPromotion(c){
   const route=upperRoutes[routeOf(c)];
@@ -372,7 +374,7 @@ export function upperSkillTree(base,c,rows){
   if(advancedActive(c)&&route==="dancer")allowed.add("gypsy");
   if(selected===third||selected===fourth)allowed.add(third);
   if(selected===fourth)allowed.add(fourth);
-  const extra=Object.values(rows).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor&&!expansion(c):allowed.has(r.owner)||r.owners?.some(id=>allowed.has(id)))
+  const extra=Object.values(rows).filter(r=>!r.triggerOnly).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor&&!expansion(c):allowed.has(r.owner)||r.owners?.some(id=>allowed.has(id)))
     .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r.owners?{...r,owner:r.owners.find(id=>allowed.has(id)),requires:route==="bard"&&r.bardRequires||r.requires}:r);
   const inherited=allowed.has("super_novice_e")?base.jobs[owner].advancedSkills??[]:[];
   const skills=[...base.jobs[owner].skills,...inherited,...extra];

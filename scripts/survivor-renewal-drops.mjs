@@ -87,7 +87,10 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
     if(item.category==="zeny"){
       if(item.npcSell===null||item.npcSell===undefined)out.unresolved.push(item.AegisName);
       else out.zeny+=item.npcSell;
-    }else if(item.category==="equipment")out.equipment.push(item.Id);
+    }else if(item.category==="equipment"){
+      const pool=drop.EquipmentPool;
+      out.equipment.push(pool?.length?pool[Math.floor(rng()*pool.length)]:item.Id);
+    }
     else if(item.category==="card")out.cards.push(item.Id);
     else if(item.category==="material")out.materials.push(item.Id);
     else out.unresolved.push(item.AegisName);

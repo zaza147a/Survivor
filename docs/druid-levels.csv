@@ -1,0 +1,557 @@
+﻿職階,編號,技能,等級,機制,韓服每段%,韓服強化每段%,ROCalc每段%,ROCalc強化每段%,遊戲每段%,遊戲強化每段%,基礎段數,ROCalc基礎段數,ROCalc獨立冷卻秒,遊戲獨立冷卻秒,變詠秒,固詠秒,共通延遲秒,對照說明,韓服來源
+德魯伊,6524,化身為狼,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10104
+德魯伊,6525,狼之狂怒,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10105
+德魯伊,6525,狼之狂怒,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10105
+德魯伊,6525,狼之狂怒,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10105
+德魯伊,6525,狼之狂怒,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10105
+德魯伊,6525,狼之狂怒,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10105
+德魯伊,6526,無情利爪,1,主動攻擊,80,120,80,120,80,120,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,2,主動攻擊,160,240,160,240,160,240,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,3,主動攻擊,240,360,240,360,240,360,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,4,主動攻擊,320,480,320,480,320,480,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,5,主動攻擊,400,600,400,600,400,600,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,6,主動攻擊,480,720,480,720,480,720,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,7,主動攻擊,560,840,560,840,560,840,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,8,主動攻擊,640,960,640,960,640,960,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,9,主動攻擊,720,1080,720,1080,720,1080,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6526,無情利爪,10,主動攻擊,800,1200,800,1200,800,1200,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10106
+德魯伊,6527,殘暴撕咬,1,主動攻擊,60,80,60,80,60,80,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,2,主動攻擊,120,160,120,160,120,160,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,3,主動攻擊,180,240,180,240,180,240,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,4,主動攻擊,240,320,240,320,240,320,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,5,主動攻擊,300,400,300,400,300,400,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,6,主動攻擊,360,480,360,480,360,480,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,7,主動攻擊,420,560,420,560,420,560,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,8,主動攻擊,480,640,480,640,480,640,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,9,主動攻擊,540,720,540,720,540,720,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6527,殘暴撕咬,10,主動攻擊,600,800,600,800,600,800,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10107
+德魯伊,6528,飢餓,1,主動攻擊,80,120,80,120,80,120,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,2,主動攻擊,160,240,160,240,160,240,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,3,主動攻擊,240,360,240,360,240,360,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,4,主動攻擊,320,480,320,480,320,480,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,5,主動攻擊,400,600,400,600,400,600,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,6,主動攻擊,480,720,480,720,480,720,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,7,主動攻擊,560,840,560,840,560,840,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,8,主動攻擊,640,960,640,960,640,960,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,9,主動攻擊,720,1080,720,1080,720,1080,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6528,飢餓,10,主動攻擊,800,1200,800,1200,800,1200,1,1,5,5,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10108
+德魯伊,6529,血之嚎叫,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10109
+德魯伊,6529,血之嚎叫,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10109
+德魯伊,6529,血之嚎叫,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10109
+德魯伊,6529,血之嚎叫,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10109
+德魯伊,6529,血之嚎叫,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10109
+德魯伊,6530,野獸嗅覺,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6530,野獸嗅覺,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10110
+德魯伊,6531,化身為鷹,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10111
+德魯伊,6532,鷹之狂怒,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10112
+德魯伊,6532,鷹之狂怒,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10112
+德魯伊,6532,鷹之狂怒,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10112
+德魯伊,6532,鷹之狂怒,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10112
+德魯伊,6532,鷹之狂怒,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10112
+德魯伊,6533,羽毛射擊,1,主動攻擊,20,40,20,40,20,40,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,2,主動攻擊,40,80,40,80,40,80,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,3,主動攻擊,60,120,60,120,60,120,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,4,主動攻擊,80,160,80,160,80,160,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,5,主動攻擊,100,200,100,200,100,200,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,6,主動攻擊,120,240,120,240,120,240,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,7,主動攻擊,140,280,140,280,140,280,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,8,主動攻擊,160,320,160,320,160,320,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,9,主動攻擊,180,360,180,360,180,360,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6533,羽毛射擊,10,主動攻擊,200,400,200,400,200,400,2,2,0,0,0,0,0.1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10113
+德魯伊,6534,彈指旋風,1,主動攻擊,100,150,100,150,100,150,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,2,主動攻擊,200,300,200,300,200,300,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,3,主動攻擊,300,450,300,450,300,450,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,4,主動攻擊,400,600,400,600,400,600,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,5,主動攻擊,500,750,500,750,500,750,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,6,主動攻擊,600,900,600,900,600,900,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,7,主動攻擊,700,1050,700,1050,700,1050,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,8,主動攻擊,800,1200,800,1200,800,1200,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,9,主動攻擊,900,1350,900,1350,900,1350,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6534,彈指旋風,10,主動攻擊,1000,1500,1000,1500,1000,1500,1,1,2,2,1,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10114
+德魯伊,6535,低空飛行,1,主動攻擊,20,40,20,40,20,40,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,2,主動攻擊,40,80,40,80,40,80,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,3,主動攻擊,60,120,60,120,60,120,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,4,主動攻擊,80,160,80,160,80,160,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,5,主動攻擊,100,200,100,200,100,200,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,6,主動攻擊,120,240,120,240,120,240,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,7,主動攻擊,140,280,140,280,140,280,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,8,主動攻擊,160,320,160,320,160,320,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,9,主動攻擊,180,360,180,360,180,360,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6535,低空飛行,10,主動攻擊,200,400,200,400,200,400,3,3,2.5,2.5,0,0,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10115
+德魯伊,6536,理羽,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10116
+德魯伊,6536,理羽,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10116
+德魯伊,6536,理羽,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10116
+德魯伊,6536,理羽,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10116
+德魯伊,6536,理羽,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10116
+德魯伊,6537,銳眼,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6537,銳眼,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10117
+德魯伊,6538,冰之真理,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10118
+德魯伊,6539,冰圖騰,1,主動攻擊,100,,100,,100,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,2,主動攻擊,200,,200,,200,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,3,主動攻擊,300,,300,,300,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,4,主動攻擊,400,,400,,400,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,5,主動攻擊,500,,500,,500,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,6,主動攻擊,600,,600,,600,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,7,主動攻擊,700,,700,,700,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,8,主動攻擊,800,,800,,800,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,9,主動攻擊,900,,900,,900,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6539,冰圖騰,10,主動攻擊,1000,,1000,,1000,,2,2,0.5,0.5,0.5,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10119
+德魯伊,6540,冰雲,1,主動攻擊,50,,50,,50,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,2,主動攻擊,100,,100,,100,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,3,主動攻擊,150,,150,,150,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,4,主動攻擊,200,,200,,200,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,5,主動攻擊,250,,250,,250,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,6,主動攻擊,300,,300,,300,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,7,主動攻擊,350,,350,,350,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,8,主動攻擊,400,,400,,400,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,9,主動攻擊,450,,450,,450,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6540,冰雲,10,主動攻擊,500,,500,,500,,4,4,1,1,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10120
+德魯伊,6541,風之真理,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10121
+德魯伊,6542,切割之風,1,主動攻擊,50,,50,,50,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,2,主動攻擊,100,,100,,100,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,3,主動攻擊,150,,150,,150,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,4,主動攻擊,200,,200,,200,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,5,主動攻擊,250,,250,,250,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,6,主動攻擊,300,,300,,300,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,7,主動攻擊,350,,350,,350,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,8,主動攻擊,400,,400,,400,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,9,主動攻擊,450,,450,,450,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6542,切割之風,10,主動攻擊,500,,500,,500,,2,2,0.5,0.5,0.5,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10122
+德魯伊,6543,風爆彈,1,主動攻擊,50,,50,,50,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,2,主動攻擊,100,,100,,100,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,3,主動攻擊,150,,150,,150,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,4,主動攻擊,200,,200,,200,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,5,主動攻擊,250,,250,,250,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,6,主動攻擊,300,,300,,300,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,7,主動攻擊,350,,350,,350,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,8,主動攻擊,400,,400,,400,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,9,主動攻擊,450,,450,,450,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6543,風爆彈,10,主動攻擊,500,,500,,500,,4,4,1.5,1.5,1,0.2,0.5,風之真理增加 2 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10123
+德魯伊,6544,地之真理,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10124
+德魯伊,6545,大地之花,1,主動攻擊,100,,100,,100,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,2,主動攻擊,200,,200,,200,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,3,主動攻擊,300,,300,,300,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,4,主動攻擊,400,,400,,400,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,5,主動攻擊,500,,500,,500,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,6,主動攻擊,600,,600,,600,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,7,主動攻擊,700,,700,,700,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,8,主動攻擊,800,,800,,800,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,9,主動攻擊,900,,900,,900,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6545,大地之花,10,主動攻擊,1000,,1000,,1000,,1,1,0.2,0.2,0.5,0.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10125
+德魯伊,6546,環繞之花,1,主動攻擊,100,,100,,100,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,2,主動攻擊,200,,200,,200,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,3,主動攻擊,300,,300,,300,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,4,主動攻擊,400,,400,,400,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,5,主動攻擊,500,,500,,500,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,6,主動攻擊,600,,600,,600,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,7,主動攻擊,700,,700,,700,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,8,主動攻擊,800,,800,,800,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,9,主動攻擊,900,,900,,900,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6546,環繞之花,10,主動攻擊,1000,,1000,,1000,,1,1,0.5,0.5,1,0.2,0.5,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10126
+德魯伊,6547,自然之盾,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6547,自然之盾,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10127
+德魯伊,6548,自然法則,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+德魯伊,6548,自然法則,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10128
+Karnos,6549,凶狠斬擊,1,主動攻擊,1150,1450,1150,1450,1150,1450,2,2,3,3,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10129
+Karnos,6549,凶狠斬擊,2,主動攻擊,1200,1500,1200,1500,1200,1500,2,2,3,3,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10129
+Karnos,6549,凶狠斬擊,3,主動攻擊,1250,1550,1250,1550,1250,1550,2,2,3,3,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10129
+Karnos,6549,凶狠斬擊,4,主動攻擊,1300,1600,1300,1600,1300,1600,2,2,3,3,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10129
+Karnos,6549,凶狠斬擊,5,主動攻擊,1350,1650,1350,1650,1350,1650,2,2,3,3,0,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10129
+Karnos,6550,雙重斬擊,1,主動攻擊,1200,1600,1200,1600,1200,1600,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,2,主動攻擊,1280,1680,1280,1680,1280,1680,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,3,主動攻擊,1360,1760,1360,1760,1360,1760,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,4,主動攻擊,1440,1840,1440,1840,1440,1840,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,5,主動攻擊,1520,1920,1520,1920,1520,1920,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,6,主動攻擊,1600,2000,1600,2000,1600,2000,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,7,主動攻擊,1680,2080,1680,2080,1680,2080,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,8,主動攻擊,1760,2160,1760,2160,1760,2160,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,9,主動攻擊,1840,2240,1840,2240,1840,2240,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6550,雙重斬擊,10,主動攻擊,1920,2320,1920,2320,1920,2320,2,2,1,1,0,0,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10130
+Karnos,6551,爪波,1,主動攻擊,880,1200,880,1200,880,1200,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,2,主動攻擊,950,1270,950,1270,950,1270,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,3,主動攻擊,1020,1340,1020,1340,1020,1340,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,4,主動攻擊,1090,1410,1090,1410,1090,1410,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,5,主動攻擊,1160,1480,1160,1480,1160,1480,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,6,主動攻擊,1230,1550,1230,1550,1230,1550,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,7,主動攻擊,1300,1620,1300,1620,1300,1620,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,8,主動攻擊,1370,1690,1370,1690,1370,1690,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,9,主動攻擊,1440,1760,1440,1760,1440,1760,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6551,爪波,10,主動攻擊,1510,1830,1510,1830,1510,1830,3,3,3,3,0.4,0.1,0.5,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10131
+Karnos,6552,迴旋碎斬,1,主動攻擊,740,1140,740,1140,740,1140,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,2,主動攻擊,820,1220,820,1220,820,1220,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,3,主動攻擊,900,1300,900,1300,900,1300,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,4,主動攻擊,980,1380,980,1380,980,1380,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,5,主動攻擊,1060,1460,1060,1460,1060,1460,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,6,主動攻擊,1140,1540,1140,1540,1140,1540,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,7,主動攻擊,1220,1620,1220,1620,1220,1620,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,8,主動攻擊,1300,1700,1300,1700,1300,1700,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,9,主動攻擊,1380,1780,1380,1780,1380,1780,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6552,迴旋碎斬,10,主動攻擊,1460,1860,1460,1860,1460,1860,1,1,0,0,0,0,0.2,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10132
+Karnos,6553,鋼鐵嚎叫,1,限時輔助,,,,,,,,,,20,,,,韓服減傷 25%，維持 2 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10133
+Karnos,6553,鋼鐵嚎叫,2,限時輔助,,,,,,,,,,20,,,,韓服減傷 30%，維持 4 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10133
+Karnos,6553,鋼鐵嚎叫,3,限時輔助,,,,,,,,,,20,,,,韓服減傷 35%，維持 6 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10133
+Karnos,6553,鋼鐵嚎叫,4,限時輔助,,,,,,,,,,20,,,,韓服減傷 40%，維持 8 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10133
+Karnos,6553,鋼鐵嚎叫,5,限時輔助,,,,,,,,,,20,,,,韓服減傷 45%，維持 10 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10133
+Karnos,6554,野狼本能,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6554,野狼本能,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10134
+Karnos,6555,銳羽疾風,1,主動攻擊,1000,1550,1000,1550,1000,1550,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,2,主動攻擊,1080,1630,1080,1630,1080,1630,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,3,主動攻擊,1160,1710,1160,1710,1160,1710,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,4,主動攻擊,1240,1790,1240,1790,1240,1790,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,5,主動攻擊,1320,1870,1320,1870,1320,1870,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,6,主動攻擊,1400,1950,1400,1950,1400,1950,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,7,主動攻擊,1480,2030,1480,2030,1480,2030,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,8,主動攻擊,1560,2110,1560,2110,1560,2110,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,9,主動攻擊,1640,2190,1640,2190,1640,2190,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6555,銳羽疾風,10,主動攻擊,1720,2270,1720,2270,1720,2270,2,2,0.3,0.3,0.3,0.2,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10135
+Karnos,6556,銳羽冰雹,1,主動攻擊,640,940,640,940,640,940,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,2,主動攻擊,680,980,680,980,680,980,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,3,主動攻擊,720,1020,720,1020,720,1020,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,4,主動攻擊,760,1060,760,1060,760,1060,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,5,主動攻擊,800,1100,800,1100,800,1100,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,6,主動攻擊,840,1140,840,1140,840,1140,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,7,主動攻擊,880,1180,880,1180,880,1180,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,8,主動攻擊,920,1220,920,1220,920,1220,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,9,主動攻擊,960,1260,960,1260,960,1260,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6556,銳羽冰雹,10,主動攻擊,1000,1300,1000,1300,1000,1300,5,5,3,3,1,0.5,0.3,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10136
+Karnos,6557,颱風之翼,1,主動攻擊,600,900,600,900,600,900,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,2,主動攻擊,680,980,680,980,680,980,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,3,主動攻擊,760,1060,760,1060,760,1060,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,4,主動攻擊,840,1140,840,1140,840,1140,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,5,主動攻擊,920,1220,920,1220,920,1220,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,6,主動攻擊,1000,1300,1000,1300,1000,1300,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,7,主動攻擊,1080,1380,1080,1380,1080,1380,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,8,主動攻擊,1160,1460,1160,1460,1160,1460,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,9,主動攻擊,1240,1540,1240,1540,1240,1540,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6557,颱風之翼,10,主動攻擊,1320,1620,1320,1620,1320,1620,3,3,10,10,0.5,0,0,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10137
+Karnos,6558,漫天飛羽,1,主動攻擊,1100,1490,1100,1490,1100,1490,3,3,0.3,0.3,0,0,1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10138
+Karnos,6558,漫天飛羽,2,主動攻擊,1190,1580,1190,1580,1190,1580,3,3,0.3,0.3,0,0,1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10138
+Karnos,6558,漫天飛羽,3,主動攻擊,1280,1670,1280,1670,1280,1670,3,3,0.3,0.3,0,0,1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10138
+Karnos,6558,漫天飛羽,4,主動攻擊,1370,1760,1370,1760,1370,1760,3,3,0.3,0.3,0,0,1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10138
+Karnos,6558,漫天飛羽,5,主動攻擊,1460,1850,1460,1850,1460,1850,3,3,0.3,0.3,0,0,1,韓服未列 STR／DEX 係數，按 ROCalc 基礎欄,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10138
+Karnos,6559,風之帷幕,1,限時輔助,,,,,,,,,,20,,,,韓服減傷 10%，維持 2 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10139
+Karnos,6559,風之帷幕,2,限時輔助,,,,,,,,,,20,,,,韓服減傷 14%，維持 4 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10139
+Karnos,6559,風之帷幕,3,限時輔助,,,,,,,,,,20,,,,韓服減傷 18%，維持 6 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10139
+Karnos,6559,風之帷幕,4,限時輔助,,,,,,,,,,20,,,,韓服減傷 24%，維持 8 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10139
+Karnos,6559,風之帷幕,5,限時輔助,,,,,,,,,,20,,,,韓服減傷 30%，維持 10 秒，冷卻依韓服公告,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10139
+Karnos,6560,猛禽本能,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,6,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,7,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,8,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,9,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6560,猛禽本能,10,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10140
+Karnos,6561,冰柱,1,主動攻擊,720,,720,,720,,2,2,7,7,0.9,1.2,0,冰霧每段 450% × 7，半徑 3 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,2,主動攻擊,840,,840,,840,,2,2,7,7,0.9,1.2,0,冰霧每段 500% × 7，半徑 3 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,3,主動攻擊,960,,960,,960,,2,2,7,7,0.9,1.2,0,冰霧每段 550% × 7，半徑 3 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,4,主動攻擊,1080,,1080,,1080,,2,2,7,7,0.9,1.2,0,冰霧每段 600% × 7，半徑 3 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,5,主動攻擊,1200,,1200,,1200,,2,2,7,7,0.9,1.2,0,冰霧每段 650% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,6,主動攻擊,1320,,1320,,1320,,2,2,7,7,0.9,1.2,0,冰霧每段 700% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,7,主動攻擊,1440,,1440,,1440,,2,2,7,7,0.9,1.2,0,冰霧每段 750% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,8,主動攻擊,1560,,1560,,1560,,2,2,7,7,0.9,1.2,0,冰霧每段 800% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,9,主動攻擊,1680,,1680,,1680,,2,2,7,7,0.9,1.2,0,冰霧每段 850% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6561,冰柱,10,主動攻擊,1800,,1800,,1800,,2,2,7,7,0.9,1.2,0,冰霧每段 900% × 7，半徑 4 格。自身在冰霧內時，冰圖騰、冰雲、冰柱、冰霜飛濺技能傷害 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10141
+Karnos,6562,冰霜飛濺,1,主動攻擊,1140,,1140,,1140,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,2,主動攻擊,1210,,1210,,1210,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,3,主動攻擊,1280,,1280,,1280,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,4,主動攻擊,1350,,1350,,1350,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,5,主動攻擊,1420,,1420,,1420,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,6,主動攻擊,1490,,1490,,1490,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,7,主動攻擊,1560,,1560,,1560,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,8,主動攻擊,1630,,1630,,1630,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,9,主動攻擊,1700,,1700,,1700,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6562,冰霜飛濺,10,主動攻擊,1770,,1770,,1770,,3,3,0.5,0.5,0.8,1,0,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10142
+Karnos,6563,雷霆聚焦,1,主動攻擊,840,1420,840,1420,840,1420,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,2,主動攻擊,910,1490,910,1490,910,1490,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,3,主動攻擊,980,1560,980,1560,980,1560,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,4,主動攻擊,1050,1630,1050,1630,1050,1630,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,5,主動攻擊,1120,1700,1120,1700,1120,1700,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,6,主動攻擊,1190,1770,1190,1770,1190,1770,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,7,主動攻擊,1260,1840,1260,1840,1260,1840,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,8,主動攻擊,1330,1910,1330,1910,1330,1910,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,9,主動攻擊,1400,1980,1400,1980,1400,1980,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6563,雷霆聚焦,10,主動攻擊,1470,2050,1470,2050,1470,2050,2,2,0.3,0.3,0.7,1,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10143
+Karnos,6565,雷霆之球,1,主動攻擊,1400,1750,1400,1750,1400,1750,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,2,主動攻擊,1470,1850,1470,1850,1470,1850,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,3,主動攻擊,1540,1950,1540,1950,1540,1950,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,4,主動攻擊,1610,2050,1610,2050,1610,2050,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,5,主動攻擊,1680,2150,1680,2150,1680,2150,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,6,主動攻擊,1750,2250,1750,2250,1750,2250,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,7,主動攻擊,1820,2350,1820,2350,1820,2350,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,8,主動攻擊,1890,2450,1890,2450,1890,2450,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,9,主動攻擊,1960,2550,1960,2550,1960,2550,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6565,雷霆之球,10,主動攻擊,2030,2650,2030,2650,2030,2650,3,3,0.3,0.3,1.2,1.2,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10145
+Karnos,6567,雷霆召喚,1,主動攻擊,5200,9500,5200,9500,5200,9500,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,2,主動攻擊,5400,10000,5400,10000,5400,10000,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,3,主動攻擊,5600,10500,5600,10500,5600,10500,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,4,主動攻擊,5800,11000,5800,11000,5800,11000,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,5,主動攻擊,6000,11500,6000,11500,6000,11500,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,6,主動攻擊,6200,12000,6200,12000,6200,12000,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,7,主動攻擊,6400,12500,6400,12500,6400,12500,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,8,主動攻擊,6600,13000,6600,13000,6600,13000,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,9,主動攻擊,6800,13500,6800,13500,6800,13500,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6567,雷霆召喚,10,主動攻擊,7000,14000,7000,14000,7000,14000,3,3,3,3,2,1.5,0.4,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10147
+Karnos,6569,大地鑽擊,1,主動攻擊,1510,,1510,,1510,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,2,主動攻擊,1570,,1570,,1570,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,3,主動攻擊,1630,,1630,,1630,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,4,主動攻擊,1690,,1690,,1690,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,5,主動攻擊,1750,,1750,,1750,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,6,主動攻擊,1810,,1810,,1810,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,7,主動攻擊,1870,,1870,,1870,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,8,主動攻擊,1930,,1930,,1930,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,9,主動攻擊,1990,,1990,,1990,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6569,大地鑽擊,10,主動攻擊,2050,,2050,,2050,,1,1,0.3,0.3,1,1,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10149
+Karnos,6570,大地震踏,1,主動攻擊,1000,,1000,,1000,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,2,主動攻擊,1070,,1070,,1070,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,3,主動攻擊,1140,,1140,,1140,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,4,主動攻擊,1210,,1210,,1210,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,5,主動攻擊,1280,,1280,,1280,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,6,主動攻擊,1350,,1350,,1350,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,7,主動攻擊,1420,,1420,,1420,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,8,主動攻擊,1490,,1490,,1490,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,9,主動攻擊,1560,,1560,,1560,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6570,大地震踏,10,主動攻擊,1630,,1630,,1630,,3,3,0.3,0.3,1,1.2,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10150
+Karnos,6571,大地萌芽,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6571,大地萌芽,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6571,大地萌芽,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6571,大地萌芽,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6571,大地萌芽,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6572,自然活力,1,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10152
+Karnos,6572,自然活力,2,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10152
+Karnos,6572,自然活力,3,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10152
+Karnos,6572,自然活力,4,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10152
+Karnos,6572,自然活力,5,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10152
+Karnos,6573,自然守護,1,限時輔助,,,,,,,,,,60,,,,回復 5%，維持 2 秒，冷卻依 Divine Pride,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10153
+Karnos,6573,自然守護,2,限時輔助,,,,,,,,,,60,,,,回復 10%，維持 2 秒，冷卻依 Divine Pride,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10153
+Karnos,6573,自然守護,3,限時輔助,,,,,,,,,,60,,,,回復 15%，維持 2 秒，冷卻依 Divine Pride,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10153
+Karnos,6573,自然守護,4,限時輔助,,,,,,,,,,60,,,,回復 20%，維持 2 秒，冷卻依 Divine Pride,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10153
+Karnos,6573,自然守護,5,限時輔助,,,,,,,,,,60,,,,回復 25%，維持 2 秒，冷卻依 Divine Pride,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10153
+Karnos,6574,大地綻放,1,連動,6000,,6000,,6000,,3,3,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6574,大地綻放,2,連動,8000,,8000,,8000,,3,3,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6574,大地綻放,3,連動,10000,,10000,,10000,,3,3,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6574,大地綻放,4,連動,12000,,12000,,12000,,3,3,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Karnos,6574,大地綻放,5,連動,14000,,14000,,14000,,3,3,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10151
+Alitea,6575,第六感,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10155
+Alitea,6575,第六感,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10155
+Alitea,6575,第六感,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10155
+Alitea,6575,第六感,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10155
+Alitea,6575,第六感,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10155
+Alitea,6576,狂亂脈動,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10156
+Alitea,6576,狂亂脈動,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10156
+Alitea,6576,狂亂脈動,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10156
+Alitea,6576,狂亂脈動,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10156
+Alitea,6576,狂亂脈動,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10156
+Alitea,6577,狼王姿態,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10157
+Alitea,6577,狼王姿態,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10157
+Alitea,6577,狼王姿態,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10157
+Alitea,6577,狼王姿態,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10157
+Alitea,6577,狼王姿態,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10157
+Alitea,6578,原始之爪,1,主動攻擊,800,1600,1250,2050,800,1600,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10158
+Alitea,6578,原始之爪,2,主動攻擊,1450,2250,2300,3100,1450,2250,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10158
+Alitea,6578,原始之爪,3,主動攻擊,2100,2900,3350,4150,2100,2900,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10158
+Alitea,6578,原始之爪,4,主動攻擊,2750,3550,4400,5200,2750,3550,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10158
+Alitea,6578,原始之爪,5,主動攻擊,3400,4200,5450,6250,3400,4200,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。突進至目標身前,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10158
+Alitea,6579,野性之爪,1,主動攻擊,1200,2000,1900,2700,1200,2000,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10159
+Alitea,6579,野性之爪,2,主動攻擊,2000,2800,3200,4000,2000,2800,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10159
+Alitea,6579,野性之爪,3,主動攻擊,2800,3600,4500,5300,2800,3600,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10159
+Alitea,6579,野性之爪,4,主動攻擊,3600,4400,5800,6600,3600,4400,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10159
+Alitea,6579,野性之爪,5,主動攻擊,4400,5200,7100,7900,4400,5200,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10159
+Alitea,6580,狼王之爪,1,主動攻擊,2200,3000,2600,3400,2200,3000,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10160
+Alitea,6580,狼王之爪,2,主動攻擊,3600,4400,4200,5000,3600,4400,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10160
+Alitea,6580,狼王之爪,3,主動攻擊,5000,5800,5800,6600,5000,5800,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10160
+Alitea,6580,狼王之爪,4,主動攻擊,6400,7200,7400,8200,6400,7200,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段。官方等級列誤植疑義，依公告 6400+800,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10160
+Alitea,6580,狼王之爪,5,主動攻擊,7800,8600,9000,9800,7800,8600,2,1,0.3,0.3,0,0,0.5,採韓服倍率。韓服兩段，ROCalc 一段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10160
+Alitea,6581,狂野突襲,1,主動攻擊,7500,9000,7500,9000,7500,9000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,2,主動攻擊,9000,11000,9000,11000,9000,11000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,3,主動攻擊,10500,13000,10500,13000,10500,13000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,4,主動攻擊,12000,15000,12000,15000,12000,15000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,5,主動攻擊,13500,17000,13500,17000,13500,17000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,6,主動攻擊,15000,19000,15000,19000,15000,19000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,7,主動攻擊,16500,21000,16500,21000,16500,21000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,8,主動攻擊,18000,23000,18000,23000,18000,23000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,9,主動攻擊,19500,25000,19500,25000,19500,25000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6581,狂野突襲,10,主動攻擊,21000,27000,21000,27000,21000,27000,1,1,2.5,2.5,0,0,0,突進至目標身前，狂亂 2 層起範圍 7×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10161
+Alitea,6582,狂亂獠牙,1,主動攻擊,1000,1750,1000,1750,1000,1750,2,2,0.35,0.35,0,0,0.75,狂亂 1 至 3 層分別為 3、5、7 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10162
+Alitea,6582,狂亂獠牙,2,主動攻擊,1250,2000,1250,2000,1250,2000,2,2,0.35,0.35,0,0,0.75,狂亂 1 至 3 層分別為 3、5、7 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10162
+Alitea,6582,狂亂獠牙,3,主動攻擊,1500,2250,1500,2250,1500,2250,2,2,0.35,0.35,0,0,0.75,狂亂 1 至 3 層分別為 3、5、7 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10162
+Alitea,6582,狂亂獠牙,4,主動攻擊,1750,2500,1750,2500,1750,2500,2,2,0.35,0.35,0,0,0.75,狂亂 1 至 3 層分別為 3、5、7 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10162
+Alitea,6582,狂亂獠牙,5,主動攻擊,2000,2750,2000,2750,2000,2750,2,2,0.35,0.35,0,0,0.75,狂亂 1 至 3 層分別為 3、5、7 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10162
+Alitea,6583,振翅,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10163
+Alitea,6583,振翅,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10163
+Alitea,6583,振翅,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10163
+Alitea,6583,振翅,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10163
+Alitea,6583,振翅,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10163
+Alitea,6585,蒼穹霸主,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10164
+Alitea,6585,蒼穹霸主,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10164
+Alitea,6585,蒼穹霸主,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10164
+Alitea,6585,蒼穹霸主,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10164
+Alitea,6585,蒼穹霸主,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10164
+Alitea,6586,飛羽射擊,1,主動攻擊,2600,,2600,,2600,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,2,主動攻擊,5200,,5200,,5200,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,3,主動攻擊,7800,,7800,,7800,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,4,主動攻擊,10400,,10400,,10400,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,5,主動攻擊,13000,,13000,,13000,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,6,主動攻擊,15600,,15600,,15600,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,7,主動攻擊,18200,,18200,,18200,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,8,主動攻擊,20800,,20800,,20800,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,9,主動攻擊,23400,,23400,,23400,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6586,飛羽射擊,10,主動攻擊,26000,,26000,,26000,,1,1,0.35,0.35,1,1,0.5,蒼穹霸主傷害 ×1.3。每次累積 1 層疾風充能，10 秒內再施放會刷新。滿 5 層後下次施放消耗全部，獲得 5 秒疾風加速，近距離與遠距離物理傷害、全屬性魔法傷害各 +15%,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10165
+Alitea,6588,羽翎長矛,1,主動攻擊,2100,,2100,,2100,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,2,主動攻擊,4200,,4200,,4200,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,3,主動攻擊,6300,,6300,,6300,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,4,主動攻擊,8400,,8400,,8400,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,5,主動攻擊,10500,,10500,,10500,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,6,主動攻擊,12600,,12600,,12600,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,7,主動攻擊,14700,,14700,,14700,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,8,主動攻擊,16800,,16800,,16800,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,9,主動攻擊,18900,,18900,,18900,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6588,羽翎長矛,10,主動攻擊,21000,,21000,,21000,,1,1,0.35,0.35,1,1,0.7,蒼穹霸主傷害 ×1.3。蒼穹霸主時範圍由 3×7 擴大為 5×7,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10167
+Alitea,6590,風暴振翅,1,主動攻擊,1400,,1400,,1400,,1,1,1,1,1,0.5,0,目標周圍 3×3。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,2,主動攻擊,2800,,2800,,2800,,1,1,1,1,1,0.5,0,目標周圍 3×3。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,3,主動攻擊,4200,,4200,,4200,,1,1,1,1,1,0.5,0,目標周圍 3×3。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,4,主動攻擊,5600,,5600,,5600,,1,1,1,1,1,0.5,0,目標周圍 5×5。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,5,主動攻擊,7000,,7000,,7000,,1,1,1,1,1,0.5,0,目標周圍 5×5。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,6,主動攻擊,8400,,8400,,8400,,1,1,1,1,1,0.5,0,目標周圍 5×5。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,7,主動攻擊,9800,,9800,,9800,,1,1,1,1,1,0.5,0,目標周圍 7×7。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,8,主動攻擊,11200,,11200,,11200,,1,1,1,1,1,0.5,0,目標周圍 7×7。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,9,主動攻擊,12600,,12600,,12600,,1,1,1,1,1,0.5,0,目標周圍 7×7。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6590,風暴振翅,10,主動攻擊,14000,,14000,,14000,,1,1,1,1,1,0.5,0,目標周圍 7×7。蒼穹霸主傷害 ×1.3，改為 3 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10168
+Alitea,6591,氣流同步,1,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10169
+Alitea,6591,氣流同步,2,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10169
+Alitea,6591,氣流同步,3,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10169
+Alitea,6591,氣流同步,4,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10169
+Alitea,6591,氣流同步,5,未開放,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10169
+Alitea,6592,冰河巨碑,1,主動攻擊,7100,,7100,,7100,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,2,主動攻擊,7400,,7400,,7400,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,3,主動攻擊,7700,,7700,,7700,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,4,主動攻擊,8000,,8000,,8000,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,5,主動攻擊,8300,,8300,,8300,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,6,主動攻擊,8600,,8600,,8600,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,7,主動攻擊,8900,,8900,,8900,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,8,主動攻擊,9200,,9200,,9200,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,9,主動攻擊,9500,,9500,,9500,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6592,冰河巨碑,10,主動攻擊,9800,,9800,,9800,,1,1,3,3,1.2,1.8,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6593,冰河新星,1,連動,15000,,15000,,15000,,1,1,0,0,,,,由母技能觸發，無獨立施放,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10170
+Alitea,6594,冰河碎片,1,主動攻擊,5500,,5500,,5500,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,2,主動攻擊,5800,,5800,,5800,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,3,主動攻擊,6100,,6100,,6100,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,4,主動攻擊,6400,,6400,,6400,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,5,主動攻擊,6700,,6700,,6700,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,6,主動攻擊,7000,,7000,,7000,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,7,主動攻擊,7300,,7300,,7300,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,8,主動攻擊,7600,,7600,,7600,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,9,主動攻擊,7900,,7900,,7900,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6594,冰河碎片,10,主動攻擊,8200,,8200,,8200,,3,3,0.5,0.5,1,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10172
+Alitea,6595,冰河震踏,1,主動攻擊,6400,,6400,,6400,,2,2,4,4,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10173
+Alitea,6595,冰河震踏,2,主動攻擊,6900,,6900,,6900,,2,2,4,4,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10173
+Alitea,6595,冰河震踏,3,主動攻擊,7400,,7400,,7400,,2,2,4,4,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10173
+Alitea,6595,冰河震踏,4,主動攻擊,7900,,7900,,7900,,2,2,4,4,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10173
+Alitea,6595,冰河震踏,5,主動攻擊,8400,,8400,,8400,,2,2,4,4,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10173
+Alitea,6596,極寒爆破,1,主動攻擊,8400,,8400,,8400,,1,1,0.3,0.3,1.5,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10174
+Alitea,6596,極寒爆破,2,主動攻擊,9900,,9900,,9900,,1,1,0.3,0.3,1.5,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10174
+Alitea,6596,極寒爆破,3,主動攻擊,11400,,11400,,11400,,1,1,0.3,0.3,1.5,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10174
+Alitea,6596,極寒爆破,4,主動攻擊,12900,,12900,,12900,,1,1,0.3,0.3,1.5,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10174
+Alitea,6596,極寒爆破,5,主動攻擊,14400,,14400,,14400,,1,1,0.3,0.3,1.5,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10174
+Alitea,6597,雷鳴貫穿,1,主動攻擊,7050,11250,7050,11250,7050,11250,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,2,主動攻擊,7750,12000,7750,12000,7750,12000,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,3,主動攻擊,8450,12750,8450,12750,8450,12750,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,4,主動攻擊,9150,13500,9150,13500,9150,13500,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,5,主動攻擊,9850,14250,9850,14250,9850,14250,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,6,主動攻擊,10550,15000,10550,15000,10550,15000,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,7,主動攻擊,11250,15750,11250,15750,11250,15750,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,8,主動攻擊,11950,16500,11950,16500,11950,16500,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,9,主動攻擊,12650,17250,12650,17250,12650,17250,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6597,雷鳴貫穿,10,主動攻擊,13350,18000,13350,18000,13350,18000,2,2,0.3,0.3,1.3,1.5,0.4,強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10175
+Alitea,6599,雷鳴充能,1,主動攻擊,8000,11500,8000,11500,8000,11500,2,2,10,10,1.4,1.5,0.4,未滿時累積 2 層，上限 6 層，維持 10 秒。滿層後再施放消耗全部。強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10177
+Alitea,6599,雷鳴充能,2,主動攻擊,8400,12000,8400,12000,8400,12000,2,2,10,10,1.4,1.5,0.4,未滿時累積 3 層，上限 6 層，維持 10 秒。滿層後再施放消耗全部。強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10177
+Alitea,6599,雷鳴充能,3,主動攻擊,8800,12500,8800,12500,8800,12500,2,2,10,10,1.4,1.5,0.4,未滿時累積 4 層，上限 6 層，維持 10 秒。滿層後再施放消耗全部。強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10177
+Alitea,6599,雷鳴充能,4,主動攻擊,9200,13000,9200,13000,9200,13000,2,2,10,10,1.4,1.5,0.4,未滿時累積 5 層，上限 6 層，維持 10 秒。滿層後再施放消耗全部。強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10177
+Alitea,6599,雷鳴充能,5,主動攻擊,9600,13500,9600,13500,9600,13500,2,2,10,10,1.4,1.5,0.4,未滿時累積 6 層，上限 6 層，維持 10 秒。滿層後再施放消耗全部。強化時增加 1 段,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10177
+Alitea,6601,狂怒風暴,1,主動攻擊,7800,,7800,,7800,,1,1,0.25,0.25,0,0,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10179
+Alitea,6601,狂怒風暴,2,主動攻擊,8200,,8200,,8200,,1,1,0.25,0.25,0,0,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10179
+Alitea,6601,狂怒風暴,3,主動攻擊,8600,,8600,,8600,,1,1,0.25,0.25,0,0,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10179
+Alitea,6601,狂怒風暴,4,主動攻擊,9000,,9000,,9000,,1,1,0.25,0.25,0,0,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10179
+Alitea,6601,狂怒風暴,5,主動攻擊,9400,,9400,,9400,,1,1,0.25,0.25,0,0,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10179
+Alitea,6602,大地波動,1,主動攻擊,12000,,12000,,12000,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,2,主動攻擊,12300,,12300,,12300,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,3,主動攻擊,12600,,12600,,12600,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,4,主動攻擊,12900,,12900,,12900,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,5,主動攻擊,13200,,13200,,13200,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,6,主動攻擊,13500,,13500,,13500,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,7,主動攻擊,13800,,13800,,13800,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,8,主動攻擊,14100,,14100,,14100,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,9,主動攻擊,14400,,14400,,14400,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6602,大地波動,10,主動攻擊,14700,,14700,,14700,,1,1,5,5,2.2,1.8,0,沿指定方向攻擊 3×12 格，落點或相鄰格無法通行時不發動。可消除的地面法術清單待確認，暫未開放消除,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10180
+Alitea,6603,大地豐收,1,主動攻擊,18000,,17500,,18000,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,2,主動攻擊,18500,,18000,,18500,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,3,主動攻擊,19000,,18500,,19000,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,4,主動攻擊,19500,,19000,,19500,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,5,主動攻擊,20000,,19500,,20000,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,6,主動攻擊,20500,,20000,,20500,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,7,主動攻擊,21000,,20500,,21000,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,8,主動攻擊,21500,,21000,,21500,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,9,主動攻擊,22000,,21500,,22000,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6603,大地豐收,10,主動攻擊,22500,,22000,,22500,,1,1,0.5,0.5,0.5,1.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10181
+Alitea,6604,堅岩震踏,1,主動攻擊,10400,,10400,,10400,,1,1,5,5,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10182
+Alitea,6604,堅岩震踏,2,主動攻擊,11200,,11200,,11200,,1,1,5,5,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10182
+Alitea,6604,堅岩震踏,3,主動攻擊,12000,,12000,,12000,,1,1,5,5,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10182
+Alitea,6604,堅岩震踏,4,主動攻擊,12800,,12800,,12800,,1,1,5,5,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10182
+Alitea,6604,堅岩震踏,5,主動攻擊,13600,,13600,,13600,,1,1,5,5,0.3,1.5,0.2,倍率與計時一致,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10182
+Alitea,6605,重力黑洞,1,主動攻擊,5500,,6000,,5500,,1,1,20,20,3,2.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10183
+Alitea,6605,重力黑洞,2,主動攻擊,6000,,6500,,6000,,1,1,20,20,3,2.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10183
+Alitea,6605,重力黑洞,3,主動攻擊,6500,,7000,,6500,,1,1,20,20,3,2.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10183
+Alitea,6605,重力黑洞,4,主動攻擊,7000,,7500,,7000,,1,1,20,20,3,2.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10183
+Alitea,6605,重力黑洞,5,主動攻擊,7500,,8000,,7500,,1,1,20,20,3,2.5,0.2,採韓服倍率,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10183
+Alitea,6606,自然助力,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10184
+Alitea,6606,自然助力,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10184
+Alitea,6606,自然助力,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10184
+Alitea,6606,自然助力,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10184
+Alitea,6606,自然助力,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10184
+Alitea,6607,自然和諧,1,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10185
+Alitea,6607,自然和諧,2,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10185
+Alitea,6607,自然和諧,3,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10185
+Alitea,6607,自然和諧,4,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10185
+Alitea,6607,自然和諧,5,型態／常駐／被動,,,,,,,,,,,,,,無單獨傷害或施放冷卻,https://ro.gnjoy.com/guide/runemidgarts/skillview.asp?lineseq=12&skillid=10185

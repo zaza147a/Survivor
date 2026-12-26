@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,340);
+  assert.equal(Object.keys(book.targets).length,352);
   for(const itemId of [460113,460119]){
     assert.equal(enchantSlots({itemId}),enchantSlots({itemId:460115}));
     assert.equal(enchantSlots({itemId}).length,2);
@@ -191,8 +191,8 @@ test("time boot procs use separate attack and defense triggers",()=>{
 });
 test("radiance and sky crowns share ten three-level paths and a fixed raid material per crown",()=>{
  const crowns=Object.keys(book.targets).filter(id=>book.targets[id]>=90100&&book.targets[id]<90106);
- assert.equal(crowns.length,36);
- for(const id of [401060,401220,401447,401554]){
+ assert.equal(crowns.length,38);
+ for(const id of [401060,401220,401447,401554,401175,401340]){
   assert.equal(book.targets[id],90103);
   assert.ok(enchantSlots({itemId:id})[0].every(path=>path[0]===6752));
  }
@@ -348,16 +348,16 @@ test("蛇神三件與單件十級連動",()=>{
  assert.deepEqual(full.special,{patk:10,smatk:10});
 });
 
-test("78 件時間裂縫、次元與黯淡冰晶逐件核對台服配方及可選池",()=>{
+test("84 件時間裂縫、次元與黯淡冰晶逐件核對台服配方及可選池",()=>{
  const series=[
   [150,[530060,560072,640054,630049,700108,540094,28785,510165,500107,550155,550159],[5,5]],
-  [133,[600054,610064,610065,630041,640049,640050,700092,700093,700094,500092,500093,510139,530054,540082,540083,560060,560061,590080,550131,550132,550134,550135],[5,5]],
-  [164,[400529,400530,400532,400533,400534,400535,400538,400539,400543,400544,400546,400990,400992],[4,10,10]],
-  [47,[600030,610041,630019,640034,700059,500054,510075,520021,530034,540056,550089,560037,590047,550090],[179,99,2]],
+  [133,[600054,610064,610065,630041,640049,640050,700092,700093,700094,500092,500093,510139,530054,540082,540083,560060,560061,590080,550131,550132,550134,550135,620059,510193],[5,5]],
+  [164,[400529,400530,400532,400533,400534,400535,400538,400539,400543,400544,400546,400990,400992,400999,401195],[4,10,10]],
+  [47,[600030,610041,630019,640034,700059,500054,510075,520021,530034,540056,550089,560037,590047,550090,510191,620057],[198,108,2]],
   [95,[450270,450271],[1,2,1]],[96,[480283,480284],[1,2,1]],[97,[470197,470198],[1,2,1]],
   [undefined,[510166,490905,490958,490959,490960,490964,490965,490974,491015,491055,490962,491056],[]]
  ];
- assert.equal(new Set(series.flatMap(([,ids])=>ids)).size,78);
+ assert.equal(new Set(series.flatMap(([,ids])=>ids)).size,84);
  for(const [recipe,ids,sizes] of series)for(const itemId of ids){
    assert.equal(book.targets[itemId],recipe,String(itemId));
    const slots=enchantSlots({itemId});
@@ -395,6 +395,7 @@ test("三雙 LT 鞋逐級附魔、讀檔、穿透與雙槽疊加",()=>{
 import frontierWeapons from "./survivor-frontier.json" with {type:"json"};
 test("二次元武器沿用同持武方式及傷害類型的邊界三槽配方",()=>{
   const pairs=[
+    [510205,560081,"rates.rangedDamage",40],
     [500120,560081,"rates.rangedDamage",40],
     [530074,560081,"rates.rangedDamage",40],
     [540115,540111,"rates.meleeDamage",40],

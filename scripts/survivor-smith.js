@@ -208,7 +208,7 @@ function smithUpgradeDetail(){
  const cost=plan.cost??1,ok=plan.frontier?item.refine>=10:Number.isSafeInteger(stock)&&stock>=cost;
  const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
  const target=plan.target?.id??item.itemId;
- const warning=target===490467&&item.cards?.some(id=>capsuleCardSide(id))?"改造後為通用飾品，限定部位的卡片會退回卡冊。":target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
+ const warning=plan.frontier&&target&&item.cards?.slice(plan.target.sockets).some(Boolean)?"改造後卡槽較少，超出欄位的卡片會退回卡冊。":target===490467&&item.cards?.some(id=>capsuleCardSide(id))?"改造後為通用飾品，限定部位的卡片會退回卡冊。":target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
  go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+hint+n+ladder+

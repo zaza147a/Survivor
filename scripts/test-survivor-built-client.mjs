@@ -47,7 +47,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,271);
+assert.equal(machineRows.length,277);
 assert.match(wiki.gear[470291].desc.join(" "),/智慧星團/);
 assert.doesNotMatch(wiki.gear[470291].desc.join(" "),/附魔未開放/);
 assert.match(wiki.gear[480894].desc.join(" "),/局內常駐/);
@@ -58,8 +58,8 @@ for(const [base,upgrade,cost] of [[490103,490467,1],[490189,490468,1],[2541,4801
  assert.equal(wiki.gear[upgrade].fragments,cost);
 }
 assert.equal(wiki.gear[480968].capsule,true);
-assert.equal(Object.keys(wiki.shadow).length,268);
-assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,264);
+assert.equal(Object.keys(wiki.shadow).length,280);
+assert.equal(Object.values(wiki.shadow).filter(r=>r.sources.includes("地圖掉落")).length,276);
 for(const key of Object.keys(wiki.shadow))assert.ok(!wiki.gear[key],key);
 for(const id of [8100013,8100014,8100015,8100016]){
   assert.equal(wiki.shadow[id].job,"終極初學者");
@@ -466,18 +466,19 @@ const manifest=json('manifest.json');
  const items=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>['radiance','sky'].includes(t.series));
  const catalog=json('capsule/catalog.json');
  const {createHash}=await import('node:crypto');
- assert.equal(items.length,75);
+ assert.equal(items.length,79);
  const rings=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='ring');
  assert.equal(rings.length,18);
  for(const t of [...items,...rings]){
-  const entry=manifest.items[t.id],source=catalog[t.id];
+  const entry=manifest.items[t.id],source=catalog[t.sharedArt??t.id];
   assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
   assert.equal(wiki.gear[t.id].image,'assets/'+entry.art);
-  const fullIcon=t.series==='sky'?t.id!==550187:[550235,550228].includes(t.id);
+  const fullIcon=t.series==='sky'?![550187,590116].includes(t.id):[550235,550228].includes(t.id);
   for(const [path,kind,w,h] of [[entry.icon,'item',fullIcon?75:24,fullIcon?100:24],[entry.art,'collection',75,100]]){
    const png=readFileSync(new URL(path,prefix));
    assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
-   assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
+   if(t.sharedArt)assert.deepEqual(png,readFileSync(new URL(manifest.items[t.sharedArt][kind==='item'?'icon':'art'],prefix)),t.name);
+   else assert.equal(createHash('sha256').update(png).digest('hex'),source[kind],t.name);
    if(t.slot==='頭上')assert.equal(source[kind],catalog[t.series==='sky'?401058:401339][kind]);
   }
  }
@@ -1859,7 +1860,8 @@ for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new 
     c.look.gender=gender;
     const before=q.Cn(c),job=q.Ju(c),baseline=q.K5(c);
     const ids=q.survivorCostumes(gender).flatMap(([,rows])=>rows.map(([id])=>id));
-    assert.equal(new Set(ids).size,gender==="f"?83:82);
+    assert.equal(new Set(ids).size,gender==="f"?86:85);
+    for(const id of ["druid","karnos","alitea"])assert.ok(ids.includes(id),id);
     const alt=["arch_bishop","rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","sura","warlock",...(gender==="f"?["wanderer","oboro"]:["kagerou"])];
     assert.deepEqual(Array.from(ids).filter(id=>id.endsWith("_alt")).sort(),alt.map(id=>id+"_alt").sort());
     for(const id of ids){
@@ -2015,7 +2017,7 @@ function verifyStartingCombatAndMonsterStats() {
     q.survivorDropMonsterLoot({stats:{ext:{runDrop:bonus}},dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_22370"}},q.survivorMonsterCatalog[22370],()=>roll);
     assert.deepEqual(picked.filter(d=>d[0]==="card").map(d=>d[4]),Array.from({length:count},(_,i)=>300585+i));
   }
-  for(const [num,count] of [[21531,26],[21981,6]]){
+  for(const [num,count] of [[21531,28],[21981,6]]){
     const m=q.survivorMonsterCatalog[num],picked=[];
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.000999);
     assert.equal(m.GlacierGear.length,count);
@@ -2237,6 +2239,19 @@ function verifyStartingCombatAndMonsterStats() {
           equipmentSources.set(key,new Set([nativeId]));
         }
       }
+      // A shared equipment roll only emits one weapon, even with guaranteed drops.
+      for(const drop of original.Drops)if(drop.EquipmentPool){
+        for(const [i,key] of drop.EquipmentPool.entries()){
+          let roll=0;
+          const picked=[];
+          const rng=()=>roll++===0?0:(i+.5)/drop.EquipmentPool.length;
+          q.survivorDropMonsterLoot({dropPickup:(...d)=>picked.push(d)},{x:0,y:0,def:{id:nativeId}},{...original,Drops:[drop],MvpDrops:[]},rng);
+          assert.deepEqual(picked.filter(d=>d[0]==="loot").map(d=>d[4]),[key]);
+          pickups.push(...picked);
+          if(!equipmentSources.has(key))equipmentSources.set(key,new Set());
+          equipmentSources.get(key).add(nativeId);
+        }
+      }
       assert.deepEqual(new Set(q.survivorDropPreview(nativeId).equipment),new Set(pickups.filter(d=>d[0]==="loot").map(d=>d[4])),nativeId);
       for (const drop of [...original.Drops,...original.MvpDrops]) {
         const item = items[drop.Item];
@@ -2301,7 +2316,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Ninja","Priest","Sage","Blacksmith","Bard","Dancer","Gunslinger","Rebellion","Summoner","Spirit_Handler","SoulLinker","Soul_Reaper","Soul_Ascetic"].includes(job))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Ninja","Priest","Sage","Blacksmith","Bard","Dancer","Gunslinger","Rebellion","Summoner","Spirit_Handler","SoulLinker","Soul_Reaper","Soul_Ascetic"].includes(job));
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Druid","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Ninja","Priest","Sage","Blacksmith","Bard","Dancer","Gunslinger","Rebellion","Summoner","Spirit_Handler","SoulLinker","Soul_Reaper","Soul_Ascetic"].includes(job))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro","Ninja","Priest","Sage","Blacksmith","Bard","Dancer","Gunslinger","Rebellion","Summoner","Spirit_Handler","SoulLinker","Soul_Reaper","Soul_Ascetic"].includes(job));
       if(locked){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
@@ -2479,7 +2494,7 @@ function verifyStartingCombatAndMonsterStats() {
     }
     console.log("EXPANDED_EQUIP_OK");
     const advancedGear=JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url))).filter(t=>t.series==="bio");
-    assert.equal(advancedGear.length,19);
+    assert.equal(advancedGear.length,20);
     for(const weapon of advancedGear){
       for(const job of weapon.upper==="shinkiro"?["shinkiro","shiranui"]:[weapon.upper]){
         const c={...structuredClone(forms.find(x=>x.upperJob===job)),level:265,jobLevel:60,equipped:{},inventory:[]};
@@ -7865,6 +7880,13 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  }
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
+const druidCatalog=JSON.parse(readFileSync(new URL("./survivor-druid.json",import.meta.url)));
+for(const {key} of Object.values(druidCatalog)){
+  assert.ok(!Object.hasOwn(upperCatalog,key),key);
+  const icon=manifest.icons[key.toLowerCase()];
+  assert.ok(icon&&existsSync(new URL(icon,prefix)),key);
+}
+Object.assign(upperCatalog,druidCatalog);
 for(const row of Object.values(upperCatalog).filter(r=>r.kro)){
   const icon=manifest.icons[row.key.toLowerCase()];
   assert.ok(icon && existsSync(new URL(icon,prefix)), row.key);
@@ -7884,7 +7906,7 @@ if(process.env.SURVIVOR_EXPANDED_AUDIT){
  writeFileSync(process.env.SURVIVOR_EXPANDED_AUDIT,JSON.stringify(skills,null,2));
 }
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,741);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,741+76);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);

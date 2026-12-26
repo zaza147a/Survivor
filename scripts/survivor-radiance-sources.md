@@ -1,6 +1,6 @@
 # 光輝裝備圖鑑來源
 
-依 2227.pdf 的裝備名稱對照 Divine Pride。已開放的 13 頂頭冠共用 401339 的圖片，13 件武器各自使用對應的小圖與介紹圖。光輝之書暫用光輝秘典圖示。道具編號與資料庫不同的項目保留開發版編號。
+依 2227.pdf 的裝備名稱對照 Divine Pride。同款頭冠共用 401339 的圖片。光輝之書暫用光輝秘典圖示。道具編號與資料庫不同的項目保留開發版編號。
 
 ## MVP 轉蛋自選
 
@@ -34,7 +34,7 @@
 | 光輝符文頭冠(樞機主教) | 401524 | [401524](https://www.divine-pride.net/database/item/401524) | [小圖](https://www.divine-pride.net/img/items/item/kROM/401524) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/401524) |
 | 光輝之書 | 540147 | [540147](https://www.divine-pride.net/database/item/540147) | [小圖](https://www.divine-pride.net/img/items/item/kROM/540147) | [介紹圖](https://www.divine-pride.net/img/items/collection/kROM/540147) |
 
-## 尚未開放
+## Alitea 已開放，頭冠沿用同系列，斧使用共用圖示
 
 | 裝備 | 遊戲編號 | D 站編號 | 小圖 | 介紹圖 |
 |---|---:|---:|---|---|

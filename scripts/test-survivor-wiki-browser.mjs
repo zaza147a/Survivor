@@ -11,7 +11,7 @@ try{
   p.setDefaultTimeout(5000);
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
-  for(const [key,date,section] of [["performers-and-jobs","2026-12-26","箭矢屬性"],["gear-skins-cards","2026-12-25","黑硝煙披風"]]){
+  for(const [key,date,section] of [["druid-jobs","2026-12-27","職業與型態"],["performers-and-jobs","2026-12-26","箭矢屬性"],["gear-skins-cards","2026-12-25","黑硝煙披風"]]){
     await p.goto(url+'#updates/'+key);
     await p.locator('.release-meta').filter({hasText:date}).waitFor();
     assert.ok((await p.locator('article h3').allTextContents()).includes(section));
@@ -48,11 +48,11 @@ try{
   assert.equal(await rows.locator('i[data-rank="MVP"]').count(),await rows.count());
   for(const tab of ['classes','skills']){
    await p.locator('nav a[href="#'+tab+'"]').click();
-   for(const [stage,n] of [['一轉',11],['二轉',19],['進階二轉',13],['三轉',15],['四轉',20]]){
+   for(const [stage,n] of [['一轉',12],['二轉',20],['進階二轉',13],['三轉',15],['四轉',21]]){
     await facet(stage);
     if(tab==='classes'){
       assert.equal(await rows.count(),n);
-      for(const job of ['shiranui','shinkiro','hyper_novice','troubadour','meister','elemental_master','night_watch','soul_ascetic','spirit_handler']){
+      for(const job of ['shiranui','shinkiro','hyper_novice','troubadour','meister','elemental_master','night_watch','soul_ascetic','spirit_handler','alitea']){
        assert.equal(await p.locator('#results a[href="#classes/'+job+'"]').count(),Number(stage==='四轉'));
       }
       assert.deepEqual(await p.locator('#curve option').allTextContents(),['本職','進階一轉','進階二轉','三轉','四轉']);
@@ -95,9 +95,9 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),340);
+  assert.equal(await rows.count(),352);
   for(const id of [28789,400541,400545,400987,400991,500055,500094,510076,550133,550152,550177,580033,580075,650028,650046,650047,650058,
-    400537,400983,540081,550130,550156,550176,401060,401220,401447,401554])
+    400537,400983,540081,550130,550156,550176,401060,401220,401447,401554,510189,510191,620057,400999,510193,620059,401175,401340,401195,520055,520072,510205])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
@@ -105,13 +105,13 @@ try{
   assert.match(await p.locator('.recipe[open]').innerText(),/20% · 第 5 次必成/);
   await check();
   await p.locator('#query').fill('紅焰爆炸');
-  assert.equal(await rows.count(),26);
+  assert.equal(await rows.count(),28);
   await rows.first().click();
   await p.waitForSelector('.recipe');
   assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);
   await p.locator('#stone-search').fill('');
-  assert.equal(await p.locator('.recipe').count(),179);
-  for(const skill of ['貓薄荷隕石','艾斯核','青龍符','玄鹿葉風']){
+  assert.equal(await p.locator('.recipe').count(),198);
+  for(const skill of ['貓薄荷隕石','艾斯核','青龍符','玄鹿葉風','羽翎長矛','冰河新星']){
    await p.locator('#stone-search').fill(skill);
    assert.equal(await p.locator('.recipe').count(),1);
    assert.ok((await p.locator('.recipe').innerText()).includes(skill));

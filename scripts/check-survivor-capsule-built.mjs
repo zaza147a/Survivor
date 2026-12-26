@@ -833,6 +833,10 @@ export function verifyPrizeCombat(q,app,events,map){
             assert.equal(proxy.capsuleUntil.frontierSet,undefined);
             q.capsuleOnHit(proxy,{survivorAttackKind:"magic"},1,()=>.049);
             assert.equal(proxy.capsuleUntil.frontierSet,20);
+          }else if(upper==="alitea"){
+            cast("AT_ALPHA_CLAW");assert.equal(proxy.capsuleUntil.frontierSet,undefined);
+            cast("AT_SAVAGE_LUNGE");assert.equal(proxy.capsuleUntil.frontierSet,40);
+            proxy.time=40;assert.ok(!q.capsuleFrontierActive(proxy,proxy.stats.ext.renewalLoadout));
           }else{
             const bow=upper==="windhawk";
             cast(bow?"WH_WILD_WALK":"IQ_MASSIVE_F_BLASTER");
