@@ -909,6 +909,12 @@ function survivorUpperHitArt(s){
  const effects=re.manifest?.advancedJobs?.[s.owner]?.skills?.[s.key.toLowerCase()]?.effects;
  if(!effects?.length||effects[0].source.endsWith("_hit.str"))return;
  const hits=effects.filter(f=>f.source.endsWith("_hit.str"));
+ // Some attacks label their impact as "target". Keep authored hits first,
+ // and never replay a target animation already used as the main effect.
+ if(!hits.length){
+  const targets=effects.filter(f=>f.source.endsWith("_target.str"));
+  if(targets.length===1&&targets[0].id!==survivorUpperArt(s))return targets[0].id;
+ }
  if(hits.length===1)return hits[0].id;
  if(hits.length>1){
   const main=effects[0].source;

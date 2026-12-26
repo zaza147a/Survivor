@@ -57,7 +57,11 @@ try{
    assert.ok(report.emitted[key]?.[id],key+" missing hit "+id);
    assert.ok(report.frames[id]?.distinct>1,key+" invisible hit "+id);
  }
- assert.ok(Object.keys(report.hitSegments).length>=47);
+ assert.ok(Object.keys(report.hitSegments).length>=53);
+ for(const [key,index] of Object.entries({RK_WINDCUTTER:1,LG_BANISHINGPOINT:4,LG_EARTHDRIVE:1,
+    GC_CROSSIMPACT:1,AB_JUDEX:1,CD_PNEUMATICUS_PROCELLA:1,ABC_ABYSS_FLAME:1}))
+   assert.equal(report.hitSegments[key],"str_"+key.toLowerCase()+"_"+index,key);
+ for(const key of ["WL_CHAINLIGHTNING","SR_GATEOFHELL"])assert.ok(!report.hitSegments[key],key);
  assert.equal(report.mobCasts.NPC_RAYOFGENESIS_HIT,"str_lg_rayofgenesis_1");
  const expected={
    MG_FIREWALL:"str_firewall1",MG_FIREBALL:"fx_fireball",TF_THROWSTONE:"tex_stone",
@@ -131,6 +135,7 @@ async function probe(checkAlpha){
  const alphaIds=new Set([...Object.values(bottoms),"str_sr_flashcombo_0","str_rl_hammer_of_god_0",
    "str_sj_solarburst_0","str_ko_jyumonjikiri_0","str_rl_heat_barrel_0","str_rl_richs_coin_0",
    "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
+ for(const id of Object.values(hitSegments))alphaIds.add(id);
  if(checkAlpha){
    const path="assets/"+re.manifest.advancedEffects.str_wl_crimsonrock_3;
    const smoke=(await (await fetch(path)).json()).layers[0].tex[0];
@@ -251,13 +256,28 @@ async function probe(checkAlpha){
    const previous=current;current=s.key;
    try{return cast(g,w,s,aim)}finally{current=previous}
  };
+ // Count target cues per strike, including delayed ticks of that strike.
+ const strike=upperStrike,impact=survivorUpperImpact;
+ let pending;
+ upperStrike=function(g,w,s,...args){
+   const parent=pending;
+   pending={id:hitSegments[s.key],seen:new WeakSet()};
+   try{return strike(g,w,s,...args)}finally{pending=parent}
+ };
+ survivorUpperImpact=function(g,target,id){
+   if(pending?.id===id&&id){
+     if(pending.seen.has(target))throw Error("duplicate target effect "+id);
+     pending.seen.add(target);
+   }
+   return impact(g,target,id);
+ };
  const schedule=Is.prototype.schedule,attack=survivorRenewalAttack;
  Is.prototype.schedule=function(delay,callback,...args){
-   const key=current;
+   const key=current,scheduledStrike=pending;
    if(!key)return schedule.call(this,delay,callback,...args);
    return schedule.call(this,delay,(...values)=>{
-     const previous=current;current=key;
-     try{return callback(...values)}finally{current=previous}
+     const previous=current,parent=pending;current=key;pending=scheduledStrike;
+     try{return callback(...values)}finally{current=previous;pending=parent}
    },...args);
  };
  survivorRenewalAttack=function(g,w,s,...args){
