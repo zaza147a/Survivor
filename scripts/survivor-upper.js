@@ -842,6 +842,8 @@ function survivorUpperImpact(g,target,id){
 }
 // Only verified attack rows. Entry buffs have no cast phase.
 const survivorCastSkills=new Set([
+ "AG_DESTRUCTIVE_HURRICANE","IG_CROSS_RAIN","IG_GRAND_JUDGEMENT","IG_JUDGEMENT_CROSS",
+ "IG_OVERSLASH","LG_OVERBRAND","WH_CRESCIVE_BOLT",
  "ABC_ABYSS_FLAME","ABC_ABYSS_STRIKE","ABC_CHAIN_REACTION_SHOT","ABC_CHASING_SHOT",
  "AB_JUDEX","AG_ALL_BLOOM","AG_ASTRAL_STRIKE","AG_CRIMSON_ARROW",
  "AG_DEADLY_PROJECTION","AG_FROZEN_SLASH","AG_MYSTERY_ILLUSION","AG_RAIN_OF_CRYSTAL",
@@ -859,6 +861,13 @@ function survivorCastArt(s){
  const effects=re.manifest?.advancedJobs?.[s.owner]?.skills[s.key.toLowerCase()]?.effects??[];
  const casts=effects.filter(f=>/_cast(ing)?[.]str$/.test(f.source));
  if(casts.length===1)return casts[0].id;
+ // Some jobs ship multiple versions. Use only the cast beside the active main STR.
+ if(casts.length>1){
+  const main=effects.find(f=>f.id===survivorUpperArt(s));
+  const folder=f=>f.source.split("/").slice(0,-2).join("/");
+  const siblings=main&&casts.filter(f=>folder(f)===folder(main));
+  if(siblings?.length===1)return siblings[0].id;
+ }
 }
 function survivorStartCastArt(g,w){
  const cast=w.casting;

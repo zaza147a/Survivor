@@ -106,7 +106,15 @@ try{
  }
  for(const key of ["NPC_COMET","NPC_DRAGONBREATH","NPC_IGNITIONBREAK","NPC_FATALMENACE"])
    assert.ok(report.mobCasts[key+"_BOTTOM"]&&report.mobCasts[key+"_BOTTOM"]===report.bottoms[report.mobCasts[key]],key);
- assert.equal(Object.keys(report.casting).length,42);
+ assert.equal(Object.keys(report.casting).length,49);
+ for(const [key,[index,ground]] of Object.entries({
+   IG_GRAND_JUDGEMENT:[5,9],IG_JUDGEMENT_CROSS:[5,9],IG_OVERSLASH:[5],IG_CROSS_RAIN:[2,6],
+   WH_CRESCIVE_BOLT:[4],AG_DESTRUCTIVE_HURRICANE:[7,11],LG_OVERBRAND:[9,10]
+ })){
+   const prefix="str_"+key.toLowerCase()+"_";
+   assert.equal(report.casting[key]?.cast,prefix+index,key);
+   assert.equal(report.casting[key]?.bottom,ground===undefined?undefined:prefix+ground,key);
+ }
  for(const [key,c] of Object.entries(report.casting)){
    assert.ok(c.timing&&c.pixels>0,key+" "+JSON.stringify(c));
    assert.ok(c.starts>0&&c.starts===c.played&&c.played===c.ended,key+" "+JSON.stringify(c));
