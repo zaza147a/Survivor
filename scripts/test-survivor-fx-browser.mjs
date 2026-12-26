@@ -62,8 +62,20 @@ try{
  }
  for(const [key,ids] of Object.entries({GC_ROLLINGCUTTER:[1],SHC_ETERNAL_SLASH:[2],GN_CARTCANNON:[1,2,5,6],
    RA_AIMEDBOLT:[2,5],GC_CROSSRIPPERSLASHER:[3],SC_TRIANGLESHOT:[1],WH_GALESTORM:[2],
-   LG_CANNONSPEAR:[1],LG_OVERBRAND:[2],RK_DRAGONBREATH:[2],RK_DRAGONBREATH_WATER:[2]})){
+   LG_CANNONSPEAR:[1,8],LG_BANISHINGPOINT:[1,4],RK_WINDCUTTER:[3],RA_ARROWSTORM:[0,1],
+   WL_COMET:[1,6],WL_HELLINFERNO:[1,3],LG_OVERBRAND:[2],RK_DRAGONBREATH:[2],RK_DRAGONBREATH_WATER:[2]})){
    for(const index of ids)assert.ok(report.emitted[key]?.["str_"+key.toLowerCase()+"_"+index],key+" variant "+index);
+ }
+ assert.ok(!report.emitted.WL_CHAINLIGHTNING.str_wl_chainlightning_0);
+ assert.equal(report.hitSegments.RA_ARROWSTORM,"str_ra_arrowstorm_1");
+ if(process.env.SURVIVOR_ALPHA==="1"){
+   for(const [key,indices] of Object.entries({RK_WINDCUTTER:[2,3],LG_BANISHINGPOINT:[0,1,2,3],
+     LG_CANNONSPEAR:[8],RA_ARROWSTORM:[1],WL_CHAINLIGHTNING:[0],WL_COMET:[1,5,6],WL_HELLINFERNO:[1,3,4]})){
+     for(const i of indices){
+       const id="str_"+key.toLowerCase()+"_"+i,a=report.alpha[id];
+       assert.ok(a?.visible&&!a.black&&!a.fringe,id+" alpha "+JSON.stringify(a));
+     }
+   }
  }
  assert.ok(!report.emitted.RA_AIMEDBOLT.str_ra_aimedbolt_0);
  assert.ok(Object.keys(report.hitSegments).length>=53);
@@ -114,7 +126,7 @@ try{
  }
  for(const key of ["NPC_COMET","NPC_DRAGONBREATH","NPC_IGNITIONBREAK","NPC_FATALMENACE"])
    assert.ok(report.mobCasts[key+"_BOTTOM"]&&report.mobCasts[key+"_BOTTOM"]===report.bottoms[report.mobCasts[key]],key);
- assert.equal(Object.keys(report.casting).length,50);
+ assert.equal(Object.keys(report.casting).length,51);
  for(const [key,[index,ground]] of Object.entries({
    IG_GRAND_JUDGEMENT:[5,9],IG_JUDGEMENT_CROSS:[5,9],IG_OVERSLASH:[5],IG_CROSS_RAIN:[2,6],
    WH_CRESCIVE_BOLT:[4],AG_DESTRUCTIVE_HURRICANE:[7,11],LG_OVERBRAND:[9,10]
@@ -166,7 +178,8 @@ async function probe(checkAlpha){
    "str_sj_fallingstar_0","str_su_sv_stemspear_0"]);
  for(const id of Object.values(hitSegments))alphaIds.add(id);
  for(const c of Object.values(castChecks))alphaIds.add(c.cast);
- for(const [key,count] of Object.entries({GC_ROLLINGCUTTER:10,SHC_ETERNAL_SLASH:5,LG_CANNONSPEAR:8,
+ for(const [key,count] of Object.entries({GC_ROLLINGCUTTER:10,SHC_ETERNAL_SLASH:5,LG_CANNONSPEAR:9,
+   LG_BANISHINGPOINT:4,RK_WINDCUTTER:2,WL_CHAINLIGHTNING:1,WL_COMET:2,WL_HELLINFERNO:2,
    LG_OVERBRAND:8,RK_DRAGONBREATH:4,RK_DRAGONBREATH_WATER:4,GN_CARTCANNON:2,
    RA_AIMEDBOLT:7,GC_CROSSRIPPERSLASHER:8,SC_TRIANGLESHOT:1,WH_GALESTORM:1})){
    const isolated=survivorCombatEffectAssets(new Set([survivorUpperData[key].id]));
@@ -299,13 +312,13 @@ async function probe(checkAlpha){
  };
  // Count target cues per strike, including delayed ticks of that strike.
  const strike=upperStrike,impact=survivorUpperImpact;
- let pending;
+ let pending,scheduledDelay;
  upperStrike=function(g,w,s,...args){
    const parent=pending;
    pending={id:hitSegments[s.key],seen:new WeakSet()};
    try{return strike(g,w,s,...args)}finally{pending=parent}
  };
- survivorUpperImpact=function(g,target,id){
+ survivorUpperImpact=function(g,target,id,ground){
    if(pending&&id==="str_gn_cartcannon_2"){
      if(pending.exploded)throw Error("duplicate cannon explosion");
      pending.exploded=true;
@@ -314,15 +327,26 @@ async function probe(checkAlpha){
      if(pending.seen.has(target))throw Error("duplicate target effect "+id);
      pending.seen.add(target);
    }
-   return impact(g,target,id);
+   if(id==="str_wl_comet_1"&&scheduledDelay!==.5)throw Error("comet explosion timing "+scheduledDelay);
+   if(id==="str_wl_hellinferno_1"&&scheduledDelay!==.09)throw Error("inferno second hit "+scheduledDelay);
+   const before=g.fx?.length;
+   const result=impact(g,target,id,ground);
+   if(ground&&g.fx?.length===before+2){
+     const main=g.fx[before],ring=g.fx[before+1];
+     if(names.get(ring.data)!==ground||ring.upright!==false||
+       ring.view.parent.getChildIndex(ring.view)>=main.view.parent.getChildIndex(main.view))
+       throw Error("wrong ground layer "+ground);
+   }
+   return result;
  };
  const schedule=Is.prototype.schedule,attack=survivorRenewalAttack;
  Is.prototype.schedule=function(delay,callback,...args){
    const key=current,scheduledStrike=pending;
    if(!key)return schedule.call(this,delay,callback,...args);
    return schedule.call(this,delay,(...values)=>{
-     const previous=current,parent=pending;current=key;pending=scheduledStrike;
-     try{return callback(...values)}finally{current=previous;pending=parent}
+     const previous=current,parent=pending,outerDelay=scheduledDelay;
+     current=key;pending=scheduledStrike;scheduledDelay=delay;
+     try{return callback(...values)}finally{current=previous;pending=parent;scheduledDelay=outerDelay}
    },...args);
  };
  survivorRenewalAttack=function(g,w,s,...args){
@@ -344,6 +368,7 @@ async function probe(checkAlpha){
  for(const [i,[x,y]] of [[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]].entries()){
    const target={x:y,y:-x};
    for(const [key,index] of Object.entries({LG_CANNONSPEAR:i,LG_OVERBRAND:i+1,
+     LG_BANISHINGPOINT:[0,1,1,1,2,2,3,0][i],RK_WINDCUTTER:[2,3,3,3,2,2,3,2][i],
      GC_CROSSRIPPERSLASHER:(i+1)%8+1,RA_AIMEDBOLT:i%2?null:i/2+1,
      RK_DRAGONBREATH:i%2?null:i/2+1,RK_DRAGONBREATH_WATER:i%2?null:i/2+1})){
      const id=survivorClockArt(sample,key,origin,target);
@@ -383,6 +408,13 @@ async function probe(checkAlpha){
    if(!startCast(g,w))return false;
    const fx=g.fx[count],update=fx.update;
    if(names.get(fx.data)!==c.cast||fx.anchor!==(survivorRenewal[w.id].key==="RA_AIMEDBOLT"?active.st.aim.e:g.player))throw Error("wrong cast "+w.id);
+   if(survivorRenewal[w.id].key==="WL_CHAINLIGHTNING"){
+     const marker=g.fx[count+2];
+     if(names.get(marker?.data)!=="str_wl_chainlightning_0"||marker.anchor!==active.st.aim.e)
+       throw Error("missing chain lock");
+   }
+   if(c.cast==="str_wl_comet_2"&&names.get(g.fx[count+2]?.data)!=="str_wl_comet_5")throw Error("comet rune");
+   if(c.cast==="str_wl_hellinferno_4"&&fx.upright!==false)throw Error("inferno ground");
    c.played++;
    fx.update=ms=>{
      const done=update(ms);
@@ -398,15 +430,16 @@ async function probe(checkAlpha){
    const player={x:0,y:0},w={id:survivorUpperData[key].id},fx=[];
    const game={player,fxRoom:()=>true,addFx:a=>{fx.push(a);stage.addChild(a.view)}};
    if(startCast(game,w))throw Error("instant cast "+key);
-   const lock=key==="RA_AIMEDBOLT"?{x:0,y:0}:player;
+   const chain=key==="WL_CHAINLIGHTNING";
+   const lock=key==="RA_AIMEDBOLT"||chain?{x:0,y:0}:player;
    w.casting={st:{progress:0,aim:{e:lock}},left:.1,total:.1};
    if(startCast({...game,fxRoom:optional=>!optional},w))throw Error("low quality "+key);
-   if(!startCast(game,w)||fx.length!==(c.bottom?2:1))throw Error("cast layers "+key);
+   if(!startCast(game,w)||fx.length!==((chain||key==="WL_COMET")?3:c.bottom?2:1))throw Error("cast layers "+key);
    if(c.bottom&&(stage.children[0]!==fx[1].view||names.get(fx[1].data)!==c.bottom||fx[1].upright!==false))throw Error("cast order "+key);
    const poses=new Set();
    for(const progress of [0,.25,.5,.75,.99]){
      w.casting.st.progress=progress;w.casting.left=.1*(1-progress);
-     if(fx.some((a,i)=>a.update(33)||a.anchor!==(i?player:lock)))throw Error("early cast end "+key);
+     if(fx.some((a,i)=>a.update(33)||a.anchor!==(i===(chain?2:0)?lock:player)))throw Error("early cast end "+key);
      poses.add(fx[0].t);
      const t=fx[0].t;fx[0].update(999);
      if(t!==fx[0].t)throw Error("cast advanced while paused "+key);
@@ -415,11 +448,12 @@ async function probe(checkAlpha){
      if(pixels.some((x,i)=>i%4===3&&x))c.pixels++;
    }
    if(poses.size<2)throw Error("static cast "+key);
-   if(key==="RA_AIMEDBOLT"){
-     lock.dead=true;fx[0].update(0);
-     if(fx[0].view.alpha!==0)throw Error("dead lock");
-     const replacement=w.casting.st.aim.e={x:7,y:9};fx[0].update(0);
-     if(fx[0].anchor!==replacement||fx[0].view.alpha!==1)throw Error("retarget");
+   if(lock!==player){
+     const marker=fx[chain?2:0];
+     lock.dead=true;marker.update(0);
+     if(marker.view.alpha!==0)throw Error("dead lock");
+     const replacement=w.casting.st.aim.e={x:7,y:9};marker.update(0);
+     if(marker.anchor!==replacement||marker.view.alpha!==1)throw Error("retarget");
    }
    for(const state of [{left:0},{st:{done:true}},{replaced:true}]){
      const original=w.casting;Object.assign(original,{left:.1,st:{done:false}},state);

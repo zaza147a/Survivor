@@ -1626,7 +1626,12 @@ async function survivorPreloadCombatEffects(loadout){
     const layer=survivorBottomArt("str_abc_abyss_square_0");
     if(layer)assets.add(layer);
   }
+  // Include secondary layers for indirect casts and equipment triggers too.
   if(assets.has("str_wl_comet_0"))assets.add("str_wl_comet_1");
+  for(const id of ["str_wl_comet_1","str_wl_hellinferno_1"]){
+    const layer=assets.has(id)&&survivorBottomArt(id);
+    if(layer)assets.add(layer);
+  }
   await Promise.allSettled([...assets].map(survivorPrepareArt));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));
   const strLoads = [...assets].filter(fx=>re.strs.has(fx)).map(async fx=>{

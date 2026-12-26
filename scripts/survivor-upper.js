@@ -827,12 +827,12 @@ function survivorPlaceBottom(main,bottom){
  const parent=main.view.parent;
  if(parent&&bottom.view.parent===parent)parent.setChildIndex(bottom.view,parent.getChildIndex(main.view));
 }
-function survivorUpperImpact(g,target,id){
+function survivorUpperImpact(g,target,id,ground){
  const count=g.fx?.length;
  coffeePlayImpact(g,target,id);
  // Reserve the main animation first, including on low quality and at the FX cap.
  if(count===undefined||g.fx.length!==count+1||!g.fxRoom(true))return;
- const layer=survivorBottomArt(id);
+ const layer=ground??survivorBottomArt(id);
  if(!layer||!re.strs?.get(layer)?.data.ready)return;
  const bottom=xt(layer,target.x,target.y,1);
  if(!bottom)return;
@@ -842,11 +842,16 @@ function survivorUpperImpact(g,target,id){
 }
 // Direction and counter variants are authored STRs from the same skill row.
 const survivorVariantPatterns={
+ RK_WINDCUTTER:/_bottom_(01|05)clock\.str$/,
+ LG_BANISHINGPOINT:/_banishingpoint_(01|05|07|11)\.str$/,
+ WL_COMET:/_(cast_magicrune|sub_explosion)\.str$/,
+ WL_HELLINFERNO:/_(cast_bottom|sub)\.str$/,
+ WL_CHAINLIGHTNING:/_(lockon)\.str$/,
  GC_CROSSRIPPERSLASHER:/_clock_(\d\d)\.str$/,
  RA_AIMEDBOLT:/_(?:(\d\d)clock|(target_loop|end|cast_bottom))\.str$/,
  SC_TRIANGLESHOT:/_(arrow)\.str$/,WH_GALESTORM:/_(arrow)\.str$/,
  GC_ROLLINGCUTTER:/_count_(\d\d)\.str$/,SHC_ETERNAL_SLASH:/_count_(\d\d)\.str$/,
- LG_CANNONSPEAR:/_(\d\d)_clock\.str$/,LG_OVERBRAND:/_(\d\d)_clock\.str$/,
+ LG_CANNONSPEAR:/_(?:(\d\d)_clock|(bottom))\.str$/,LG_OVERBRAND:/_(\d\d)_clock\.str$/,
  RK_DRAGONBREATH:/_(\d\d)_clock\.str$/,RK_DRAGONBREATH_WATER:/_(\d\d)_clock\.str$/,
  GN_CARTCANNON:/_(fire|explosion)\.str$/
 };
@@ -876,6 +881,13 @@ function survivorClockArt(g,key,from,to){
  // No projected displacement (e.g. headless simulation): use map axes.
  const angle=dx||dy?Math.atan2(dy,dx):Math.atan2(to.y-from.y,to.x-from.x);
  if(!dx&&!dy&&to.x===from.x&&to.y===from.y)return;
+ // These sets contain only diagonals. The two wind rings each cover
+ // an axis through the caster, so opposite directions share a ring.
+ if(key==="RK_WINDCUTTER"||key==="LG_BANISHINGPOINT"){
+  const east=Math.cos(angle)>=0,north=angle<0;
+  if(key==="RK_WINDCUTTER")return variants[east===north?1:5];
+  return variants[east?(north?1:5):(north?11:7)];
+ }
  const hour=[3,5,6,7,9,11,12,1][(Math.round(angle*4/Math.PI)+8)%8];
  return variants[hour];
 }
@@ -933,6 +945,7 @@ const survivorCastSkills=new Set([
  "WL_JACKFROST","WL_SOULEXPANSION"
 ]);
 function survivorCastArt(s){
+ if(s?.upper&&s.key==="WL_HELLINFERNO")return survivorVariantArt(s.key)?.cast_bottom;
  if(!s?.upper||!survivorCastSkills.has(s.key))return;
  const effects=re.manifest?.advancedJobs?.[s.owner]?.skills[s.key.toLowerCase()]?.effects??[];
  const casts=effects.filter(f=>/_cast(ing)?[.]str$/.test(f.source));
@@ -981,6 +994,9 @@ function survivorStartCastArt(g,w){
  const main=layer(art,!!aimed);
  if(!main)return false;
  survivorPlaceBottom(main,layer(aimed?.cast_bottom??survivorBottomArt(art)));
+ if(skill.key==="WL_HELLINFERNO")main.upright=false;
+ if(skill.key==="WL_COMET")layer(survivorVariantArt(skill.key)?.cast_magicrune);
+ if(skill.key==="WL_CHAINLIGHTNING")layer(survivorVariantArt(skill.key)?.lockon,true);
  return true;
 }
 const survivorFieldFrames=new WeakMap();
@@ -1051,6 +1067,8 @@ function survivorUpperHitArt(s){
  if(s.kind!=="attack"||s.key==="ABC_ABYSS_SQUARE"||s.key.endsWith("_ATK"))return;
  const effects=re.manifest?.advancedJobs?.[s.owner]?.skills?.[s.key.toLowerCase()]?.effects;
  if(!effects?.length||effects[0].source.endsWith("_hit.str"))return;
+ // The wide volley plays once. The compact impact follows confirmed hits.
+ if(s.key==="RA_ARROWSTORM")return effects.find(f=>f.source.endsWith("/new_arrowstorm_01.str"))?.id;
  const hits=effects.filter(f=>f.source.endsWith("_hit.str"));
  // Some attacks label their impact as "target". Keep authored hits first,
  // and never replay a target animation already used as the main effect.
@@ -2318,6 +2336,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
+   if(k==="WL_HELLINFERNO"&&index===1&&g.fxLayer&&g.fxRoom?.(true)&&
+      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+    const sub=survivorVariantArt(k)?.sub;
+    if(sub&&re.strs.get(sub)?.data.ready)survivorUpperImpact(g,e,sub);
+   }
    if(k==="GN_CARTCANNON"&&!cannonExploded&&g.fxLayer&&g.fxRoom?.(true)&&
       (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
     const explosion=survivorVariantArt(k)?.explosion;
@@ -2963,24 +2986,25 @@ function survivorUpperResolve(g,w,s,aim){
  frontierAfterCast(g,k,aim?.e);
  if(k==="MT_RUSH_QUAKE"&&!upperActive(g,k))survivorSetRenewalBuff(g,s.id,Infinity,stats=>{(stats.ext.upper??={}).rushQuake=r});
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
- const directed=k==="GC_CROSSRIPPERSLASHER"||k==="RA_AIMEDBOLT"||k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
+ const directed=k==="RK_WINDCUTTER"||k==="LG_BANISHINGPOINT"||k==="GC_CROSSRIPPERSLASHER"||k==="RA_AIMEDBOLT"||k==="LG_CANNONSPEAR"||k==="LG_OVERBRAND"||k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
  const direction=directed&&g.fxLayer&&survivorClockArt(g,k,g.player,aim?.e);
- const spear=k==="LG_CANNONSPEAR"&&direction;
+ const spear=(k==="LG_CANNONSPEAR"||k==="LG_BANISHINGPOINT")&&direction;
+ const ground=k==="RK_WINDCUTTER"?direction||undefined:k==="LG_CANNONSPEAR"?survivorVariantArt(k)?.bottom:undefined;
  const fx=spear||(k==="RA_AIMEDBOLT"&&survivorVariantArt(k)?.end)||survivorUpperArt(s,g,r);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx,survivorAreaScale(g,w));
- else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,spear?g.player:focus,fx);
+ else if(fx&&re.strs.get(fx)?.data.ready)survivorUpperImpact(g,spear?g.player:focus,fx,ground);
  if(g.fxLayer&&g.fxRoom?.(true)){
   if(k==="SC_TRIANGLESHOT")survivorTriangleArrow(g,focus,survivorVariantArt(k)?.arrow);
   if(k==="WH_GALESTORM"){
    const arrow=survivorVariantArt(k)?.arrow;
    if(arrow)survivorUpperImpact(g,focus,arrow);
   }
-  const extra=k==="GN_CARTCANNON"?survivorVariantArt(k)?.fire:!spear&&direction;
+  const extra=k==="GN_CARTCANNON"?survivorVariantArt(k)?.fire:!spear&&k!=="RK_WINDCUTTER"&&direction;
   if(extra)survivorUpperImpact(g,g.player,extra);
  }
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};
-  g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));
+  g.schedule(.5,()=>survivorUpperImpact(g,center,"str_wl_comet_1"));
  }
  return true;
 }
