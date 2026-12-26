@@ -119,3 +119,74 @@ test("第 15 波才發一枚，離場、跳關、缺波與失敗皆不發",()=>{
   q.gauntletSettle(win);
   assert.equal(q.gauntletMedals(q.Pt()),246);
 });
+
+test("勳章表保留已被裝備降到零秒的攻擊，不影響其他技能的減幅",()=>{
+  const q=fixture(),attacks={a:1,b:2,c:1};
+  Object.assign(q,{coffeeReadJob:(_,read)=>read(),yg:()=>({survivorAttackRanks:attacks}),
+    survivorKnownRanks:()=>attacks,survivorConfiguredAttackRanks:()=>attacks,survivorConfiguredSupportRanks:()=>({}),
+    survivorRenewalLoadout:()=>({skillWeapons:{cooldowns:{A:-6000}}}),
+    survivorAttackCard:()=>true,survivorPersistentBuff:()=>false});
+  const [rows]=q.gauntletCooldownPreview({job:"rogue"});
+  assert.equal(rows.length,3);
+  assert.equal(rows[0].id,"b");
+  assert.equal(q.gauntletSeconds(rows[0].seconds,95),.15);
+  assert.equal(rows.find(row=>row.id==="a").status,"已降至 0 秒");
+  assert.equal(rows.find(row=>row.id==="c").status,"無獨立延遲");
+});
+
+function offlineFixture(){
+  const q=fixture(),bosses=Array.from({length:15},(_,i)=>"boss"+i);
+  const raid={custom:true,routeId:"gauntlet",sourceId:"thor_v03",name:"極限連戰",bosses};
+  const route={sourceId:raid.sourceId,finalId:bosses.at(-1),raid:true,customRaid:true};
+  const hero={id:"hero",job:"rogue",newPayonEnabled:true};
+  const g={script:{survivorRaid:raid,survivorExpedition:route},time:120,mvpsKilled:bosses,
+    stats:{},killsBy:[],classDef:{id:hero.job}};
+  const button={};
+  Object.assign(q,{gauntletRaid:()=>raid,st:()=>hero,va:()=>button,survivorRegionCandidates:[{id:raid.sourceId}],
+    survivorUi:{preferences:{speed:3}},survivorMealByValue:()=>undefined,
+    performance:{now:()=>0},ds:{getItem:()=>null},xa:x=>x,Ir:1,Cw:2});
+  vm.runInContext(source("survivor-offline.js"),q);
+  const template=q.survivorOfflineTemplate(g,hero.id);
+  return {q,g,hero,template,button,bosses};
+}
+test("極限離線要求完整 15 波，使用實際通關時間與倍速，和同圖黑炎王座分開",()=>{
+  const {q,g,hero,template,button,bosses}=offlineFixture();
+  const s={template,start:1000};
+  assert.equal(template.rolls.length,0);
+  assert.equal(q.survivorOfflineCount(s,40999).count,0);
+  assert.equal(q.survivorOfflineCount(s,41000).count,1);
+  assert.equal(q.survivorOfflineCount(s,90000000).count,2160);
+  for(const mvps of [bosses.slice(1),[...bosses.slice(0,14),bosses[0]],[...bosses].reverse()])
+    assert.equal(q.survivorOfflineTemplate({...g,mvpsKilled:mvps},hero.id),undefined);
+  for(const bad of [{sourceId:"other"},{raid:false},{finalId:"other"}])
+    assert.throws(()=>q.survivorOfflineCount({...s,template:{...template,source:{...template.source,...bad}}}),/無效/);
+  q.survivorOfferOffline(g,hero.id,false);assert.ok(button.hidden);
+  q.survivorOfferOffline(g,hero.id,true);assert.ok(!button.hidden);
+  q.Pt().offline=s;
+  q.survivorOfflineShortcut(hero);assert.ok(button.hidden);
+  q.survivorOfflineShortcut(hero,true);assert.ok(!button.hidden);
+  q.survivorOfflineShortcut({...hero,newPayonEnabled:false},true);assert.ok(button.hidden);
+  q.survivorOfflineShortcut({...hero,id:"other"},true);assert.ok(button.hidden);
+  q.Pt().offline={template:{...template,source:{sourceId:"thor_v03",raid:true}}};
+  q.survivorOfflineShortcut(hero,true);assert.ok(button.hidden);
+  q.survivorOfflineShortcut(hero);assert.ok(!button.hidden);
+});
+test("極限離線預覽只增加新完成場次的勳章，不回寫、重複發放或抽一般掉落",async()=>{
+  const {q,template}=offlineFixture();
+  const wallet=structuredClone(q.Pt());
+  const draft={session:{template},wallet,total:{count:0,mealCost:0,mealRuns:0},free:1000,originalWallet:null,originalRoster:null};
+  for(const n of [2,2,5]){
+    const total=await q.survivorAdvanceOffline(draft,n);
+    assert.equal(total.raidMaterials[980200],n);
+    assert.equal(q.gauntletMedals(wallet),245+n);
+    assert.equal(q.gauntletMedals(q.Pt()),245);
+    assert.equal(wallet.raidMaterials[980099],5);
+    assert.equal(wallet.zeny,1234);
+  }
+  assert.throws(()=>q.survivorOfflineRun(template),/不抽取/);
+  q.survivorMealByValue=()=>({cost:1000});
+  q.survivorTakeMeal=w=>{if(w.zeny>=1000){w.zeny-=1000;return true}};
+  await q.survivorAdvanceOffline(draft,8);
+  assert.equal(wallet.zeny,234);assert.equal(draft.total.mealRuns,1);
+  assert.equal(q.gauntletMedals(wallet),253);
+});

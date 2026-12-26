@@ -52,9 +52,24 @@ window.qaCredit=()=>{
 };
 window.qaInRaid=()=>W?.script?.survivorRaid?.custom&&W.state==="playing";
 window.qaTrace=()=>[W?.stageId,W?.state,W?.script?.survivorExpedition,document.body.innerText.slice(-380)];
+// Exercise the normal local receipt path, without contacting a real save slot.
+const qaOfflineCloud=survivorOfflineCloud,qaNow=Date.now;
+window.qaOfflineClock=runs=>{
+ if(runs==null){survivorOfflineCloud=qaOfflineCloud;Date.now=qaNow;return}
+ survivorOfflineCloud=()=>null;
+ const session=Pt().offline;
+ const now=runs?session.start+1000*runs*session.template.time/session.template.speed:qaNow();
+ Date.now=()=>now;
+};
+window.qaOfflineReceipt=async()=>{
+ const {token,template}=Pt().offline;
+ let duplicate=false;
+ try{await survivorClaimOffline(token,()=>{})}catch{duplicate=true}
+ return [template.source.customRaid,template.mvps.length,duplicate,gauntletMedals(Pt()),Pt().mvpCapsules];
+};
 window.qaFinishRaid=()=>{
  const g=W;
- g.god=true;
+ g.god=true;g.time=120;
  const order=[];
  for(let i=0;i<15;i++){
    g.spawn(0);
@@ -413,9 +428,28 @@ try{
   await page.locator("#go-title").waitFor({timeout:5000});
   assert.match(await page.locator("#go-title").innerText(),/極限勳章 × 1/);
   assert.equal(await page.evaluate(()=>window.qaMedals()),1);
-  await page.locator("#btn-restart").click({timeout:5000});
+  await page.evaluate(()=>window.qaOfflineClock(0));
+  await page.locator("#solo-offline-start").click({timeout:5000});
+  const offline=page.locator("#solo-offline");
+  await offline.waitFor({timeout:6000});
+  await page.evaluate(()=>window.qaOfflineClock(2.5));
+  await offline.getByText("停止並領取 2 場",{exact:true}).waitFor({timeout:7000});
+  await offline.locator(".retained").getByText("極限勳章").waitFor({timeout:5000});
+  assert.equal(await page.evaluate(()=>window.qaMedals()),1,"預覽不可入庫");
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","offline"),animations:"disabled"});
+  await offline.getByText("停止並領取 2 場",{exact:true}).click();
+  await offline.getByText("已領取 2 場",{exact:true}).waitFor({timeout:6000});
+  assert.match(await offline.locator("output").innerText(),/極限勳章 × 2/);
+  assert.deepEqual(await page.evaluate(()=>window.qaOfflineReceipt()),[true,15,true,3,0]);
+  await page.evaluate(()=>window.qaOfflineClock(null));
+  await offline.getByText("返回主城",{exact:true}).click();
   console.log("RAID_RETURN");
   await pin("customGate").waitFor();
+  await visit("極限連戰");
+  await page.locator("#stg-offline").waitFor({timeout:6000});
+  assert.match(await page.locator("#stg-offline").innerText(),/離線掛機 · 極限連戰/);
+  await page.locator("#stg-close").click();
+  console.log("GAUNTLET_OFFLINE_OK");
   await page.evaluate(()=>window.qaCredit());
   await visit("勳章強化");
   console.log("UPGRADE");
@@ -480,6 +514,7 @@ try{
   await pin("customGate").waitFor();
   await page.evaluate(()=>window.qaTalkNpc("raidGuide"));
   await stage.locator(".stg-card").filter({hasText:"黑炎王座"}).click();
+  assert.ok(!await page.locator("#stg-offline").isVisible());
   assert.equal(await stage.locator(".stg-card").filter({hasText:"極限連戰"}).count(),0);
   assert.equal(await bossCards.count(),7);
   assert.match(await stage.locator("#stg-detail").innerText(),/黑炎龍/);

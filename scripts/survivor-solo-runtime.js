@@ -1438,7 +1438,7 @@ function survivorOpenRaidPicker(character,depart,privateRaid){
   select.value="raid";
   select.closest("label").style.display="none";
   document.querySelector("#stages .ro-title").textContent="副本連戰";
-  if(privateRaid||!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
+  if(!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
   select.onchange();
 }
 function survivorMapPicker(character,onChange,privateRaid){
@@ -1447,8 +1447,8 @@ function survivorMapPicker(character,onChange,privateRaid){
   title.dataset.defaultTitle??=title.textContent;
   title.textContent=title.dataset.defaultTitle;
   va("stg-level").closest("label").style.display="";
-  survivorOfflineShortcut(character);
-  if(survivorAreas[Pt().offline?.template?.source?.sourceId]?.hard)va("stg-offline").hidden=true;
+  survivorOfflineShortcut(character,!!privateRaid?.custom);
+  if(!privateRaid&&survivorAreas[Pt().offline?.template?.source?.sourceId]?.hard)va("stg-offline").hidden=true;
   survivorDeparturePool=null;
   const all=We.map(stage=>stage.season?[]:survivorReadyMaps(stage.id));
   const rows=all.flat().filter(m=>!survivorAreas[m.id]?.hard);

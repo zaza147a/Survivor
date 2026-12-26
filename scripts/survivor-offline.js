@@ -55,14 +55,21 @@ function survivorMapZenyFloor(game,sourceId,seconds){
 
 function survivorValidClearTime(time,source,mvps){
   if(!Number.isFinite(time)||time<=0)return false;
+  if(source?.customRaid){
+    if(source.customRaid!==true||source.raid!==true||!Array.isArray(mvps))return false;
+    const raid=gauntletRaid();
+    return source.sourceId===raid.sourceId&&source.finalId===raid.bosses.at(-1)&&
+      mvps.length===raid.bosses.length&&raid.bosses.every((id,i)=>id===mvps[i]);
+  }
   if(!source?.raid)return time>=600;
   const raid=survivorRaidFor(source);
   return raid.bossOnly?raid.bosses.every(id=>mvps?.includes(id)):time>=600;
 }
 function survivorOfflineTemplate(g,id){
-  if(g.script?.survivorRaid?.custom)return;
   const c=st(id),source=g.script?.survivorExpedition;
-  if(!c||c.dev||!source||!g.survivorRolls?.length||!survivorValidClearTime(g.time,source,g.mvpsKilled)||g.serverDrops||g.coop||
+  const custom=!!g.script?.survivorRaid?.custom;
+  if(custom!==!!source?.customRaid||custom&&(gauntletMode(g)!=="gauntlet"||!c?.newPayonEnabled))return;
+  if(!c||c.dev||!source||(!custom&&!g.survivorRolls?.length)||!survivorValidClearTime(g.time,source,g.mvpsKilled)||g.serverDrops||g.coop||
     (typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const map=survivorRegionCandidates.find(m=>m.id===source.sourceId);
   if(!map)return;
@@ -73,7 +80,7 @@ function survivorOfflineTemplate(g,id){
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,spirit:g.survivorElementalSpirit,integration:g.survivorIntegration,mado:g.survivorMado,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
     killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
-    baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls,
+    ...(custom?{baseExp:0,jobExp:0,rolls:[]}:{baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls}),
     // Base/Job already include difficulty. Only rerolled loot and income need it.
     difficulty:g.script.fixedRewards?undefined:g.difficulty,survivorZenyClock:g.survivorZenyClock,
     equipmentIds,cardSpecial,t3Loot:g.t3Loot,classId:g.classDef.id};
@@ -85,9 +92,9 @@ function survivorOfferOffline(game,id,won){
   button.hidden=!template;
   button.onclick=template?()=>survivorStartOffline(template):null;
 }
-function survivorOfflineShortcut(c){
+function survivorOfflineShortcut(c,custom=false){
   const button=va("stg-offline"),session=Pt().offline,t=session?.template;
-  button.hidden=!t||t.id!==c.id||t.job!==c.job;
+  button.hidden=!t||t.id!==c.id||t.job!==c.job||!!t.source?.customRaid!==custom||(custom&&!c.newPayonEnabled);
   button.onclick=button.hidden?null:()=>survivorStartOffline(t);
   if(!button.hidden)button.textContent=session.remaining?"領取離線獎勵 · "+session.remaining+" 場":"離線掛機 · "+t.map+" ×"+t.speed;
 }
@@ -116,12 +123,19 @@ function survivorOfflineLock(action){
 async function survivorStartOffline(template){
   survivorCancelRetryTimer();
   survivorRetryTarget=null;
+  if(template.source?.customRaid){
+    if(!survivorValidClearTime(template.time,template.source,template.mvps))return alert("請重新通關極限連戰後再設定離線掛機。");
+    if(!await customAuthorize(template.id)||st(template.id)?.job!==template.job)
+      return alert("請確認登入狀態，並以原角色開啟自創模式。");
+  }
   try{
     await survivorOfflineLock(()=>{
       const wallet=Pt();
       if(!wallet.offline?.start){
         const old=wallet.offline;
-        if(old?.remaining&&old.template.source.sourceId!==template.source.sourceId){alert("請先至地圖選單領取剩餘場次。");return}
+        if(old?.remaining&&(old.template.source.sourceId!==template.source.sourceId||!!old.template.source.customRaid!==!!template.source.customRaid)){
+          alert("請先至"+(old.template.source.customRaid?"極限連戰":"地圖選單")+"領取剩餘場次。");return;
+        }
         if(old?.remaining&&(old.template.id!==template.id||old.template.job!==template.job)){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
@@ -137,6 +151,7 @@ async function survivorStartOffline(template){
 
 // Use the same drop, item grade, affix and collection functions as a live run.
 function survivorOfflineRun(t,capsuleBuffs,offlineRandom=Math.random){
+  if(t.source?.customRaid)throw Error("極限連戰不抽取一般掉落");
   const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
   const g={offlineRandom,difficulty:t.difficulty,survivorZenyClock:t.survivorZenyClock,script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
     runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
@@ -275,6 +290,7 @@ function survivorOfflineUnchanged(draft){
 }
 async function survivorAdvanceOffline(draft,count,report){
   const {session,wallet,c,total}=draft,t=session.template;
+  if(t.source?.customRaid&&draft.free>0)gauntletOfflineCredit(draft,count);
   let last=performance.now();
   while(total.count<count&&draft.free>0){
     const meal=survivorTakeMeal(wallet,t.meal);
@@ -368,6 +384,10 @@ function survivorResumeOffline(){
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.sellSpecial?"特殊裝備自動販售":"特殊裝備保留",t.limit===5?"一般裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留一般裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場獨立抽取，預覽不入庫，停止領取時才存檔。";
+  if(t.source?.customRaid){
+    config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options].join(" · ");
+    note.textContent=(session.remaining?"上次未領取的完整場次。":"可直接關閉遊戲，最多累積 24 小時。")+"每完成 15 波獲得 1 枚極限勳章，停止並領取後入庫。";
+  }
   if(meal?.cost)note.textContent+=" 以通關擊殺紀錄計算，逐場先扣料理費再領獎，餘額不足的場次不吃。";
   const cloud=survivorOfflineCloud();
   const backup=document.createElement("small");
@@ -462,12 +482,16 @@ function survivorResumeOffline(){
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
       note.textContent="保留一般裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      if(t.source?.customRaid){
+        output.textContent="極限勳章 × "+(result.raidMaterials?.[gauntletMedal]??0).toLocaleString();
+        note.textContent="每完成 15 波獲得 1 枚極限勳章。";
+      }
       if(result.bond){
         const {id,gain,after}=result.bond;
         output.textContent+="\n"+Aa(id)+" 親密度 +"+gain+"（"+after+" / "+fb+"）";
       }
       if(meal)output.textContent+="\n料理 "+result.mealRuns+" 場，未使用 "+(result.count-result.mealRuns)+" 場，花費 "+result.mealCost.toLocaleString()+" Zeny";
-      output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
+      if(!t.source?.customRaid)output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
       const heading=document.createElement("h4");
       heading.textContent="保留戰利品";
       btn.before(heading,survivorRetainedLoot(result));

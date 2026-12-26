@@ -26,16 +26,38 @@ function gauntletMedals(wallet){
   const n=wallet.raidMaterials?.[gauntletMedal];
   return Number.isSafeInteger(n)&&n>0?n:0;
 }
+function gauntletAward(wallet,count){
+  const next=gauntletMedals(wallet)+count;
+  if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(next))throw Error("極限勳章數量超出範圍");
+  return {...wallet.raidMaterials,[gauntletMedal]:next};
+}
 function gauntletSettle(result){
   // Called behind the same single-settlement guard as ordinary raids.
   if(result.win&&!result.skipped){
     const {bosses}=gauntletRaid();
     if(result.raidFinal===bosses.at(-1)&&bosses.every(id=>result.mvps?.includes(id))){
       const w=Pt();
-      Yo({...w,raidMaterials:{...w.raidMaterials,[gauntletMedal]:gauntletMedals(w)+1}});
+      Yo({...w,raidMaterials:gauntletAward(w,1)});
     }
   }
   return null;
+}
+// A preview may be advanced repeatedly. Credit only new clears in its private
+// draft. The existing offline claim commits the draft and receipt together.
+function gauntletOfflineCredit({session,wallet,total},count){
+  const t=session.template,delta=count-total.count;
+  if(!delta)return;
+  const materials=gauntletAward(wallet,delta);
+  const meal=survivorMealByValue(t.meal);
+  if(meal){
+    if(!meal.cost)total.mealRuns+=delta;
+    else for(let i=0;i<delta&&survivorTakeMeal(wallet,t.meal);i++){
+      total.mealRuns++;total.mealCost+=meal.cost;
+    }
+  }
+  wallet.raidMaterials=materials;
+  total.raidMaterials={[gauntletMedal]:count};
+  total.count=count;
 }
 function gauntletCost(level){
   if(!Number.isInteger(level)||level<0||level>gauntletLimit)throw Error("無效的強化等級");
