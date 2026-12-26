@@ -1449,4 +1449,31 @@ assert.equal(rows.SKE_ALL_IN_THE_SKY.cd,1000);
    cue({fxRoom:()=>false},key,target,"fire");assert.equal(effects.length,0);
  }
  cue(game,"NPC_FIREATTACK",target,"fire");assert.deepEqual(effects,["str_firehit"]);
+ assert.equal(mapping.TF_SPRINKLESAND,"str_dust");
+ for(const key of ["WZ_EARTHSPIKE","WZ_HEAVENDRIVE"])assert.equal(mapping[key],"fx_grounddrift");
+ for(const key of ["WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"])assert.equal(mapping[key],"str_freeze");
+}
+{
+ // One crystal effect at warning expiry per MVP pulse, even across multiple bands.
+ const source=read("survivor-ordinary.js");
+ const extra=runInNewContext(source.slice(source.indexOf("function survivorMobFrostPulse"),source.indexOf("function survivorMobProjectile"))+
+   read("survivor-mvp-extra.js")+"\nsurvivorMvpExtra",{
+     survivorNativeFrostFx:(game,x,y)=>[x,y],
+     mvpFieldPulses:()=>1,mvpBands:()=>[[0,3,1],[1,1,1]]
+   });
+ for(const key of ["NPC_STORMGUST2","WZ_FROSTNOVA"]){
+   const ends=[],effects=[],self=key==="WZ_FROSTNOVA";
+   const game={world3d:{scene:{}},fxRoom:()=>true,addFx:fx=>effects.push(fx)};
+   const enemy={x:1,y:2},pos={x:3,y:4};
+   extra(game,enemy,{key,level:1,extra:{self,area:5,element:"Water"}},pos,null,
+     (x,y,r,ms,fx,hit,end)=>{if(end)ends.push(end)},null,()=>true,500,(delay,fn)=>fn());
+   assert.equal(effects.length,0);
+   assert.equal(ends.length,self?1:10);
+   pos.x=enemy.x=100;
+   for(const end of ends)end();
+   assert.deepEqual(effects,Array(ends.length).fill(self?[1,2]:[3,4]));
+   game.fxRoom=()=>false;
+   ends[0]();
+   assert.equal(effects.length,ends.length);
+ }
 }

@@ -2654,7 +2654,8 @@ function survivorOriginalMvpBrain(enemy){
       const spell=mvpWeatherSpell(key,level);
       for(let pulse=0;pulse<spell.pulses;pulse++)schedulePulse(spell.interval*pulse,()=>{
         if(alive(game))warn(x,y,160,warning,"peach",
-          ()=>strike(1,"water","magic",{area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}));
+          ()=>strike(1,"water","magic",{area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}),
+          ()=>survivorMobFrostPulse(game,enemy,key,x,y));
       });
     }else if(fixedMvpAttack(key,level)){
       const attack=fixedMvpAttack(key,level);

@@ -161,7 +161,9 @@ const survivorMobImpactFx=Object.freeze({
   NPC_CHANGEWIND:"str_windhit1",NPC_CHANGEGROUND:"str_stonecurse",NPC_CHANGEFIRE:"str_firehit",NPC_CHANGEWATER:"str_waterhit",
   AM_POTIONPITCHER:"str_holyhit",TF_HIDING:"fx_smoke",AS_CLOAKING:"fx_smoke",NPC_INVISIBLE:"fx_smoke",
   AL_HEAL:"str_holyhit",AL_INCAGI:"fx_blessing",AL_DECAGI:"str_dust",
-  MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",
+  MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",TF_SPRINKLESAND:"str_dust",
+  WZ_EARTHSPIKE:"fx_grounddrift",WZ_HEAVENDRIVE:"fx_grounddrift",
+  WZ_FROSTNOVA:"str_freeze",WZ_STORMGUST:"str_freeze",NPC_STORMGUST2:"str_freeze",
   MG_FROSTDIVER:"str_freeze",HT_FREEZINGTRAP:"str_freeze",MG_STONECURSE:"str_stonecurse",
   MG_LIGHTNINGBOLT:"str_lightning",WZ_JUPITEL:"str_lightning",MG_THUNDERSTORM:"str_thunderstorm",
   HT_CLAYMORETRAP:"fx_blast",CR_HOLYCROSS:"str_cross",CR_GRANDCROSS:"str_cross",
@@ -176,6 +178,12 @@ function survivorMobCue(game,key,target,element){
   const fx=key==="MG_FIREWALL"&&element?"str_firehit":survivorMobImpactId(key,element);
   if(fx)coffeePlayImpact(game,target,fx);
 }
+// One crystal wave per ground pulse, independent of target movement or hits.
+function survivorMobFrostPulse(game,enemy,key,x,y){
+  if(key!=="WZ_FROSTNOVA"&&key!=="WZ_STORMGUST"&&key!=="NPC_STORMGUST2")return;
+  if(!game.world3d?.scene||!game.addFx||!game.fxRoom?.())return;
+  game.addFx(survivorNativeFrostFx(game,x,y,enemy));
+}
 // Use the player's projectile visuals, with the caster and target reversed.
 // Launch only once per cast. Strike resolution keeps its own timing and impact.
 function survivorMobProjectile(game,enemy,key,point){
@@ -188,6 +196,7 @@ function survivorMobProjectile(game,enemy,key,point){
     if(key==="AC_DOUBLE")survivorArrowFlight(game,enemy,point,100);
     return;
   }
+  if(key==="KN_SPEARBOOMERANG")return survivorThrowFx(game,point,survivorThrownFx.spear_boomerang,enemy);
   if(key==="TF_THROWSTONE")return survivorThrowFx(game,point,survivorThrownFx.throw_stone,enemy);
   if(key==="MG_FROSTDIVER")return game.addFx(survivorNativeFrostFx(game,point.x,point.y,enemy));
   if(key==="MG_FIREBOLT"||key==="MG_COLDBOLT"){
@@ -291,6 +300,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
       const bands=mvpBands(key,row.area,point.x-enemy.x,point.y-enemy.y,row.length);
       const pulse=()=>{
         if(!alive())return;
+        survivorMobFrostPulse(game,enemy,key,x,y);
         const dx=(game.player.x-x)/32,dy=(game.player.y-y)/32;
         if(bands.some(([cy,w,h,cx=0])=>Math.abs(dx-cx)<=w/2&&Math.abs(dy-cy)<=h/2)&&
            (!game.walk||game.walk.lineClear(x,y,game.player.x,game.player.y))){

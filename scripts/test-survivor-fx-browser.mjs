@@ -60,17 +60,20 @@ try{
    KN_SPEARBOOMERANG:"tex_goblin_spear",WZ_VERMILION:"str_wz_vermilion_0"
  };
  for(const [key,id] of Object.entries(expected))assert.ok(report.native[key].fx.includes(id),key+" missing "+id);
- assert.ok(report.native.MG_FROSTDIVER.views.includes("L7"),"missing frost projectile");
+ for(const key of ["MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST"])
+   assert.ok(report.native[key].views.includes("L7"),key+" missing ice crystals");
+ for(const key of ["WZ_EARTHSPIKE","WZ_HEAVENDRIVE"])
+   assert.ok(report.native[key].distinct>0,key+" missing earth impact");
  assert.ok(report.emitted.TR_NIPELHEIM_REQUIEM?.str_tr_nipelheim_requiem_0,"missing requiem");
  for(const id of ["str_wz_vermilion_0","fx_firepillar","fx_fireball","str_firewall1"])
    assert.ok(report.frames[id]?.monster&&report.frames[id].distinct>1,"missing monster animation "+id);
  for(const [key,shot] of Object.entries(report.projectiles)){
-   assert.ok(shot.finished&&shot.visibleFrames>0&&(key!=="MG_FROSTDIVER"||shot.crystalScales>1),key+JSON.stringify(shot));
+   assert.ok(shot.finished&&shot.visibleFrames>0&&(!["MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"].includes(key)||shot.crystalScales>1),key+JSON.stringify(shot));
  }
  assert.ok(!report.native.MG_FIREWALL.error,report.native.MG_FIREWALL.error);
- assert.equal(Object.keys(report.projectiles).length,10);
+ assert.equal(Object.keys(report.projectiles).length,14);
  assert.equal(report.projectiles.AC_DOUBLE.count,2);
- for(const id of ["str_cross","fx_blast"])assert.ok(report.frames[id]?.visible&&report.frames[id]?.monster,id);
+ for(const id of ["str_cross","fx_blast","fx_grounddrift","str_freeze","str_dust"])assert.ok(report.frames[id]?.visible&&report.frames[id]?.monster,id);
  for(const key of ["AC_CHARGEARROW","DC_THROWARROW","AC_DOUBLE","AC_SHOWER","HT_PHANTASMIC"])
    assert.ok(report.native[key].fx.includes("fx_arrow"),key+" missing arrow");
  for(const key of ["CR_HOLYCROSS","CR_GRANDCROSS"])assert.ok(report.native[key].fx.includes("str_cross"),key);
@@ -191,7 +194,7 @@ async function probe(){
  const textureIds=new Map([...re.fxTextures].map(([id,tex])=>[tex,id]));
  const native={},projectiles={};
  const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
-   mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver","coldbolt","firebolt","soul_strike"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
+   mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver","coldbolt","firebolt","soul_strike"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["earth_spike","heavens_drive","storm_gust","frost_nova","ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
    archer:["double_strafe","arrow_repel","arrow_shower"],dancer:["ro_dc_throwarrow"],
    crusader:["holy_cross","grand_cross"],
    hunter:["phantasmic_arrow","ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
@@ -274,13 +277,14 @@ async function probe(){
        g.tick(1/30);info.distinct=seen.size;
      }
      if(id==="fire_wall"){
-       for(const skill of ["TF_THROWSTONE","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER","MG_FIREBALL","MG_SOULSTRIKE","AC_DOUBLE","DC_THROWARROW","AC_CHARGEARROW","AC_SHOWER"]){
+       for(const skill of ["TF_THROWSTONE","KN_SPEARBOOMERANG","MG_FIREBOLT","MG_COLDBOLT","MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2","MG_FIREBALL","MG_SOULSTRIKE","AC_DOUBLE","DC_THROWARROW","AC_CHARGEARROW","AC_SHOWER"]){
          const launched=[];
          views.clear();seen.clear();
          g.addFx=fx=>{launched.push(fx);views.add(fx.view)};
          const previous=g.world3d.scene;
          let ice,camera;
-         if(skill==="MG_FROSTDIVER"){
+         const groundIce=["WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"].includes(skill);
+         if(skill==="MG_FROSTDIVER"||groundIce){
            const {Renderer,Camera,Scene}=window.frostTest;
            ice=new Renderer({alpha:true});ice.setSize(192,192);
            camera=new Camera(-100,100,100,-100,1,600);
@@ -290,9 +294,13 @@ async function probe(){
          }
          const arrow=["AC_DOUBLE","AC_CHARGEARROW","DC_THROWARROW"].includes(skill);
          // Both points lie outside the old arena bounds.
-         const fixedFlight=arrow||skill==="MG_FIREBALL";
+         const fixedFlight=arrow||skill==="MG_FIREBALL"||skill==="KN_SPEARBOOMERANG";
          const from=fixedFlight?{x:9200,y:8800}:e,to=fixedFlight?{x:8900,y:8900}:g.player;
-         survivorMobProjectile(g,from,skill,to);
+         if(groundIce){
+           // A missed area cast must still draw its ice, without a hit effect.
+           const scene={world3d:g.world3d,player:{x:0,y:0},time:0,fxRoom:()=>true,addFx:g.addFx};
+           survivorMobResolve(scene,from,{key:skill,area:5,target:skill==="WZ_FROSTNOVA"?"self":"target",duration:450},null,to,()=>0);
+         }else survivorMobProjectile(g,from,skill,to);
          if(skill==="MG_SOULSTRIKE"?launched.length<1:launched.length!==(skill==="AC_DOUBLE"?2:1))
            throw Error(skill+" projectile count "+launched.length);
          const scales=new Set(),starts=[];
@@ -303,7 +311,7 @@ async function probe(){
          for(const view of views)view.visible=view===fx.view;
          for(let i=0;i<65&&!finished;i++){
            finished=fx.update(30);
-           if((arrow||skill==="MG_FIREBALL")&&!finished&&fx.view.children[0]?.visible){
+           if(fixedFlight&&!finished&&fx.view.children[0]?.visible){
              if(!positions.size)starts.push(i*30);
              positions.add(fx.anchor.x+","+fx.anchor.y);
            }
@@ -321,7 +329,7 @@ async function probe(){
            }else sample();
          }
          if(!finished||!seen.size)throw Error(skill+" did not render or finish");
-         if((arrow||skill==="MG_FIREBALL")&&(positions.size<2||Math.hypot(fx.anchor.x-to.x,fx.anchor.y-to.y)>.01))
+         if(fixedFlight&&(positions.size<2||Math.hypot(fx.anchor.x-to.x,fx.anchor.y-to.y)>.01))
            throw Error(skill+" missing movement or incorrect endpoint");
          projectiles[skill]={count:launched.length,visibleFrames:seen.size,crystalScales:scales.size,finished,starts};
          }

@@ -91,8 +91,10 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,sc
     (i,j)=>!game.walk||game.walk.lineClear(x,y,x+32*i,y+32*j));
   const pulse=i=>{
     if(!alive(game))return;
-    if(bands)for(const band of bands)warn(x,y,radius,warning,null,()=>hit(i),null,band);
-    else warn(x,y,radius,warning,null,()=>hit(i));
+    const frost=k==="WZ_FROSTNOVA"||k==="NPC_STORMGUST2"
+      ?()=>survivorMobFrostPulse(game,enemy,k,x,y):null;
+    if(bands)bands.forEach((band,index)=>warn(x,y,radius,warning,null,()=>hit(i),index===0?frost:null,band));
+    else warn(x,y,radius,warning,null,()=>hit(i),frost);
   };
   pulse(0);
   for(let i=1;i<pulses;i++)schedulePulse(i*interval,()=>pulse(i));
