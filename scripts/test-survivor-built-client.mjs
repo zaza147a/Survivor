@@ -6268,7 +6268,9 @@ function verifyExpeditionFinales() {
             assert.equal(q.survivorRaidDamage(target,0,g),0);
             assert.equal(q.survivorRaidDamage(target,1,g),1);
             g.damageEnemy(target,100000000,{src:g.basicAttack,element:"neutral",final:true});
-            assert.equal(hp-target.hp,1000,id+" 99.999%");
+            assert.equal(hp-target.hp,5000,id+" 99.995%");
+            assert.equal(q.survivorRaidDamage(target,39999,g),1);
+            assert.equal(q.survivorRaidDamage(target,40000,g),2);
             assert.ok(g.enemies.every(m=>m.dead||m.def.boss==="mvp"));
             g.killEnemy(target);g.tick(1/30);
             assert.deepEqual(g.mvpsKilled,route.bosses.slice(0,index+1));

@@ -1674,7 +1674,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const loot=raid?.custom?shadowMaterialIcon(raid.material)+" "+jo(survivorRaidMaterials[raid.material])+" × 1":survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
   const bosses=info.named.map(({id,kind,map},i)=>`<div class="stg-boss ${kind}" data-mob="${id}"${raid?.custom?' data-loot-map="gauntlet"':""}>
     <span class="stg-boss-face">${survivorMapFace(id)}</span><b>${jo(d(Xe[id].name))}</b>
-    <small>${raid?.custom?"第 "+(i+1)+" 波":kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?.custom?"減傷 99.999%":raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
+    <small>${raid?.custom?"第 "+(i+1)+" 波":kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?.custom?"減傷 "+gauntletReductionLabel:raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
   const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${survivorMapFace(id,40)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
@@ -1764,7 +1764,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     const source=sources.find(row=>row.id===maps.value);
     difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
     if(source.raid?.custom){
-      dropRow.innerHTML="<strong>全程減傷 99.999% · 通關獲得極限勳章 × 1</strong>"+shadowMaterialIcon(gauntletMedal)+"<br>每隻 MVP 各計時 10 分鐘，逾時技能預告逐漸縮短、範圍逐漸擴大。";
+      dropRow.innerHTML="<strong>全程減傷 "+gauntletReductionLabel+" · 通關獲得極限勳章 × 1</strong>"+shadowMaterialIcon(gauntletMedal)+"<br>每隻 MVP 各計時 10 分鐘，逾時技能預告逐漸縮短、範圍逐漸擴大。";
       return;
     }
     if(source.raid){
@@ -1879,7 +1879,7 @@ function survivorShowMonsterInfo(game,info){
     row.append(key,val);panel.append(row);return val;
   };
   const monster=survivorMonsterCatalog[info.id];
-  if(game?.script?.survivorRaid?.custom)fields.push(["極限連戰減傷","99.999%"]);
+  if(game?.script?.survivorRaid?.custom)fields.push(["極限連戰減傷",gauntletReductionLabel]);
   else if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
     fields.push(["高難地圖減傷",(survivorAreas[game.script.survivorExpedition.sourceId].reduction??90)+"%"]);
     const area=survivorAreas[game.script.survivorExpedition.sourceId];

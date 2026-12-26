@@ -2,7 +2,7 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
-  if(game?.script?.survivorRaid?.custom)return amount>0?Math.max(1,Math.floor(amount/100000)):amount;
+  if(game?.script?.survivorRaid?.custom)return amount>0?Math.max(1,Math.floor(amount/gauntletDamageDivisor)):amount;
   if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;

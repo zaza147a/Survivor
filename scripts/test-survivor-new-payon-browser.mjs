@@ -335,7 +335,7 @@ try{
   assert.equal(await stage.locator(".stg-card").count(),1);
   assert.equal(await bossCards.count(),15);
   assert.equal(await stage.locator(".stg-loots img").count(),1);
-  assert.match(await stage.locator("#stg-detail").innerText(),/99\.999%/);
+  assert.equal(await bossCards.filter({hasText:"減傷 99.995%"}).count(),15);
   assert.doesNotMatch(await stage.locator("#stg-detail").innerText(),/轉蛋|黑炎龍|22%/);
   assert.ok(!await page.locator("#stg-offline").isVisible());
   if(process.env.GATE_DIALOG){
@@ -344,7 +344,7 @@ try{
   }
   await page.locator("#stg-go").click();
   await page.locator("#solo-expedition-source[data-custom-raid]").waitFor({state:"attached",timeout:6000});
-  assert.match(await page.locator("#npc-text").innerText(),/通關獲得極限勳章/);
+  assert.match(await page.locator("#npc-text").innerText(),/全程減傷 99\.995%.*通關獲得極限勳章/);
   assert.doesNotMatch(await page.locator("#npc-text").innerText(),/MVP 轉蛋|怪物數量|事件數量|135–138/);
   assert.equal(await page.locator("#npc-text .diff-sliders,#npc-text [data-bank]").count(),0);
   assert.equal(await page.locator("#npc-options .primary").innerText(),"開始挑戰");

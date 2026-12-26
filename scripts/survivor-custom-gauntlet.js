@@ -4,6 +4,8 @@ const gauntletMedal=980200;
 const gauntletAutoCost=100;
 const gauntletRates=[[70,1],[80,2],[90,3],[95,5]];
 const gauntletLimit=gauntletRates.at(-1)[0];
+const gauntletDamageDivisor=20000;
+const gauntletReductionLabel=(100-100/gauntletDamageDivisor).toFixed(3)+"%";
 const gauntletWaveSeconds=600;
 const gauntletOvertime={perMinute:.1,limit:.5};
 
