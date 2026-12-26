@@ -1,9 +1,10 @@
 // Only the current attempt may install a city or dismiss its loading overlay.
 let survivorTownAttempt=null;
 async function os(id,destination){
+  if(destination===customCity.id&&!customCity.enabled)return;
   if(survivorResumeOffline())return;
   if(survivorTownAttempt)return;
-  const attempt=survivorTownAttempt={phase:"主城資料",custom:destination==="custom_payon"&&st(id)?.newPayonEnabled===true};
+  const attempt=survivorTownAttempt={phase:"主城資料",custom:destination===customCity.id&&st(id)?.newPayonEnabled===true};
   const overlay=document.getElementById("loading"),label=overlay.querySelector(".loading-text");
   const ring=overlay.querySelector(".loading-ring");
   overlay.querySelector(".town-recovery")?.remove();

@@ -1,5 +1,6 @@
 // Town-only extension. Character settings control visibility, never authorization.
-const customCity={id:"custom_payon",name:"新斐楊",map:"custom_payon"};
+// Keep the village data independent of the character's custom-stage setting.
+const customCity=Object.freeze({id:"custom_payon",name:"新斐楊",map:"custom_payon",enabled:false});
 function customAccount(){
   return typeof survivorCloud==="undefined"?null:survivorCloud;
 }
@@ -46,7 +47,7 @@ function customOpenOptions(){
   if(!owner||!town||!id||!st(id))return;
   const setting=document.createElement("label");
   setting.id="custom-setting";setting.className="opt-row opt-check";
-  setting.innerHTML='<span><b>自創模式</b><small>在天津顯示前往新斐楊的渡橋使者，僅套用於此角色。</small></span><input type="checkbox" id="custom-enabled"><i class="opt-switch"></i>';
+  setting.innerHTML='<span><b>自創模式</b><small>在天津顯示新關卡的入場 NPC「渡橋使者」，僅套用於此角色。</small></span><input type="checkbox" id="custom-enabled"><i class="opt-switch"></i>';
   const input=setting.querySelector("input");
   input.checked=st(id).newPayonEnabled===true;
   input.onchange=()=>{
@@ -67,11 +68,9 @@ function customTownRegister(id){
   if(!owner||pc!==id||st(id)?.newPayonEnabled!==true){customRemoveGate(town);return}
   if(town.npcs.some(n=>n.id==="customGate"))return;
   const valid=()=>town===ce&&pc===id&&owner===customOwner()&&st(id)?.newPayonEnabled===true;
-  town.addNpc("customGate","npc_princess","渡橋使者","前往新斐楊",-372,279,7,()=>{
+  town.addNpc("customGate","npc_princess","渡橋使者","新關卡入場",-372,279,7,()=>{
     if(!valid())return;
-    qe("渡橋使者","要過橋前往新斐楊嗎？",[{label:"離開"},{label:"前往新斐楊",primary:true,run:()=>{
-      if(valid())os(id,customCity.id);
-    }}]);
+    qe("渡橋使者","這裡是新關卡的入口。關卡尚未開放，請稍後再來。",[{label:"離開"}]);
   });
 }
 function customInstallCity(town,id,owner){

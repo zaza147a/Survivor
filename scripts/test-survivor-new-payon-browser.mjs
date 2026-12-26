@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import {once} from "node:events";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
+const catalog=JSON.parse(readFileSync(resolve(root,"assets/manifest.json"),"utf8"));
+assert.ok(statSync(resolve(root,"assets",catalog.maps.custom_payon)).isFile(),"保留新斐楊地圖資料");
 const cloud=!!statSync(resolve(root,"build/survivor-cloud.mjs"),{throwIfNoEntry:false});
 const owner=cloud?"12345678-1234-4567-89ab-123456789abc":"owner";
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".jpg":"image/jpeg",".png":"image/png",".json":"application/json"};
@@ -31,13 +33,23 @@ window.qaPort=async()=>{
  sd([c,other]);ve("splash");await os(c.id);
 };
 window.qaSwitch=other=>os(other?"other-character":"port-test");
-window.qaTalk=key=>ce.npcs.find(n=>n.id===key).onTalk();
+window.qaApproachGate=()=>{
+ const gate=ce.npcs.find(n=>n.id==="customGate");
+ ce.moveTo(gate.x+40,gate.y+122);
+ for(let step=0;step<360&&ce.movePath;step++)ce.tick(1/60);
+ return ce.near===gate;
+};
+window.qaOldDestination=async()=>{
+ const original=ce;
+ await os(pc,"custom_payon");
+ return ce===original;
+};
 window.qaTown=()=>ce?.npcs.map(n=>n.id);
+window.qaNear=()=>ce?.near&&[ce.near.id,ce.near.action];
 window.qaPositions=()=>{
  const {walk,player,npcs}=ce;
  return {width:walk.w*32,height:walk.h*32,points:[player,...npcs].map((p,i)=>[i?p.id:"self",p.x,p.y])};
 };
-window.qaVillage=()=>ce?.customCity&&ce.npcs.map(n=>[n.id,ce.walk.impactClear(ce.player.x,ce.player.y,n.x,n.y)]);
 window.qaMoney=()=>[Pt().zeny,st("port-test").exp,!!Ah("port-test")];
 window.qaFarStreet=()=>{
  const {walk,player,center}=ce;
@@ -75,11 +87,10 @@ try{
     },{host:new URL(config.url).host,id:owner});
     await page.route(origin+"/gate/status",r=>r.fulfill({json:{user:owner,admin:true,expires:Date.now()+30*86400000}}));
   }
-  let grant=false,requests=0;
+  let requests=0;
   await page.route(origin+"/gate/custom",route=>{
     requests++;
-    assert.equal(route.request().headers().authorization,"Bearer qa");
-    return grant?route.fulfill({json:{user:owner}}):route.fulfill({status:403});
+    return route.fulfill({json:{user:owner}});
   });
   await page.routeWebSocket("**/*",ws=>ws.close());
   page.setDefaultTimeout(60000);
@@ -87,13 +98,12 @@ try{
   page.on("pageerror",e=>{console.error(e.stack);errors.push(e.message)});
   let requestedVillageMap=false;
   page.on("request",req=>{
-    if(req.url().includes("/maps/custom_payon/minimap"))requestedVillageMap=true;
+    if(req.url().includes("/maps/custom_payon/"))requestedVillageMap=true;
   });
   await page.goto(origin,{waitUntil:"domcontentloaded"});
   await page.locator("#sp-play.ready").waitFor();
   await page.evaluate(()=>window.qaPort());
   const money=await page.evaluate(()=>window.qaMoney());
-  const talk=key=>page.evaluate(k=>window.qaTalk(k),key);
   const option=name=>page.locator("#npc-options").getByRole("button",{name,exact:true});
   const portalCount=()=>page.evaluate(()=>window.qaTown()?.filter(n=>n==="customGate").length);
   const minimap=page.locator("#town-minimap"),view=minimap.locator(".tm-view");
@@ -105,13 +115,12 @@ try{
     });
     assert.equal(await minimap.count(),1);
     assert.ok(await minimap.locator(".tm-self").isVisible());
-    const folder=await page.evaluate(()=>window.qaVillage()?"custom_payon":"prontera_plaza");
-    assert.ok((await minimap.locator("img").getAttribute("src")).includes("/"+folder+"/minimap"));
+    assert.ok((await minimap.locator("img").getAttribute("src")).includes("/prontera_plaza/minimap"));
     const ids=await minimap.locator("[data-npc]").evaluateAll(nodes=>nodes.map(n=>n.dataset.npc));
     assert.deepEqual(ids.sort(),(await page.evaluate(()=>window.qaTown())).sort());
   }
   async function checkFullMap(){
-    // Check the rendered marker centres against the walk grid, including Payon's side margins.
+    // Check the rendered marker centres against the walk grid.
     const {width,height,points}=await page.evaluate(()=>window.qaPositions());
     const box=await view.boundingBox(),scale=box.width/Math.max(width,height);
     const hud=await minimap.boundingBox(),screen=page.viewportSize();
@@ -131,13 +140,14 @@ try{
   const closeOptions=page.locator("#opt-close"),panel=page.locator("#lobby-char");
   const tab=page.locator('#charpanel [data-tab="custom"]');
   const back=page.locator("#cp-back");
-  async function setMode(enabled,returning=false){
+  async function setMode(enabled){
     await options.click();
     await page.locator("#custom-setting").waitFor();
+    assert.match(await page.locator("#custom-setting").innerText(),/新關卡.*渡橋使者/);
     assert.equal(await toggle.isChecked(),!enabled);
     await page.locator("#custom-setting b").click();
     assert.equal(await toggle.isChecked(),enabled);
-    if(!returning)await closeOptions.click();
+    await closeOptions.click();
   }
   if(!cloud){
     assert.equal(await portalCount(),0);
@@ -204,48 +214,34 @@ try{
     await page.evaluate(()=>window.qaOwner());
     assert.equal(await portalCount(),1);
   }
-  async function enter(){
-    await talk("customGate");
-    await option("前往新斐楊").click();
-  }
-  await enter();
-  await option("確定").click();
-  assert.ok(!await page.evaluate(()=>window.qaVillage()));
-  assert.equal(requestedVillageMap,false);
-  grant=true;
   if(touch)await page.setViewportSize({width:390,height:844});
-  await enter();
-  await page.waitForFunction(()=>window.qaVillage());
-  assert.equal(await page.locator("#lobby-place b").innerText(),"新斐楊");
   await checkRoster();
-  assert.equal(requestedVillageMap,true);
-  assert.equal(await pin("payonGuide").getAttribute("aria-label"),"關卡引導員");
-  assert.deepEqual(await page.evaluate(()=>window.qaFarStreet()),[300,360,true,true]);
-  assert.deepEqual(await page.evaluate(()=>window.qaVillage()),[["customReturn",true],["payonGuide",true]]);
-  if(process.env.PAYON_SHOT){
-    await page.waitForTimeout(1200);
-    await page.screenshot({path:process.env.PAYON_SHOT});
-  }
-  await explore(process.env.PAYON_STREET,"customReturn");
-  await panel.click();assert.deepEqual(await tabs(),originalTabs);await back.click();
-  await talk("payonGuide");
+  assert.ok(await page.evaluate(()=>window.qaApproachGate()));
+  const prompt=page.locator("#lobby-prompt");
+  assert.match(await prompt.innerText(),/新關卡入場/);
+  const beforeGate=await page.evaluate(()=>window.qaPositions());
+  if(process.env.GATE_SHOT)await page.screenshot({path:process.env.GATE_SHOT,animations:"disabled"});
+  if(touch)await prompt.tap();
+  else await prompt.click();
   await option("離開").waitFor();
-  assert.match(await page.locator("#npc-text").innerText(),/尚無開放的關卡/);
+  assert.match(await page.locator("#npc-text").innerText(),/新關卡.*尚未開放/);
   assert.equal(await page.locator("#npc-options button").count(),1);
+  if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG,animations:"disabled"});
   await option("離開").click();
-  await talk("customReturn");
-  await option("返回天津").click();
-  await page.waitForFunction(()=>window.qaTown()?.includes("customGate"));
+  assert.ok(await page.evaluate(()=>window.qaOldDestination()),"舊傳送指令不應切換或重建主城");
+  assert.deepEqual(await page.evaluate(()=>window.qaPositions()),beforeGate);
   assert.equal(await page.locator("#lobby-place b").innerText(),"天津");
-  await checkRoster();
-  await enter();
-  await page.waitForFunction(()=>window.qaVillage());
-  await setMode(false,true);
-  await page.waitForFunction(()=>window.qaTown()?.includes("captain"));
+  await panel.click();assert.deepEqual(await tabs(),originalTabs);await back.click();
+  await setMode(false);
   assert.equal(await portalCount(),0);
+  // The postman is also in reach. The shared prompt should now belong to him.
+  await page.waitForFunction(()=>window.qaNear()?.[0]==="postman",null,{timeout:5000});
+  assert.ok((await prompt.innerText()).includes(await page.evaluate(()=>window.qaNear()[1])));
+  assert.doesNotMatch(await prompt.innerText(),/新關卡入場/);
   assert.deepEqual(await page.evaluate(()=>window.qaMoney()),money);
   await checkRoster();
-  assert.equal(requests,3);
+  assert.equal(requests,0);
+  assert.equal(requestedVillageMap,false);
   assert.deepEqual(errors,[]);
-  console.log("PASS 兩城小地圖座標、NPC 標記、移動、收合、入城授權、角色設定、往返天津、引導員、原版角色面板與關閉入口");
+  console.log("PASS 天津小地圖、渡橋使者入場提示、角色開關、關閉入口、保留新斐楊資料且不傳送或載入");
 }finally{await browser?.close();server.closeAllConnections();server.close()}
