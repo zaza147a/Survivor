@@ -9,9 +9,9 @@
 }
 #gauntlet-upgrades::backdrop {background:#0f1b3d80}
 #gauntlet-upgrades *,#gauntlet-upgrades {box-sizing:border-box}
-#gauntlet-upgrades :is(button,select,input) {font:inherit; color:inherit; cursor:pointer; margin:0; touch-action:manipulation}
-#gauntlet-upgrades :is(button,select,input):focus-visible {outline:3px solid #ffbd49;outline-offset:1px}
-#gauntlet-upgrades :is(header,footer,.gm-line,.gm-account,.gm-auto,.gm-pick,.gm-time,.gm-slider,.gm-price,.gm-account span) {display:flex;align-items:center;gap:9px}
+#gauntlet-upgrades :is(button,summary,input) {font:inherit; color:inherit; cursor:pointer; margin:0; touch-action:manipulation}
+#gauntlet-upgrades :is(button,summary,input):focus-visible {outline:3px solid #ffbd49;outline-offset:1px}
+#gauntlet-upgrades :is(header,footer,.gm-line,.gm-account,.gm-auto,.gm-slider,.gm-price,.gm-account span) {display:flex;align-items:center;gap:9px}
 #gauntlet-upgrades :is(header,footer,.gm-line,.gm-account) {justify-content:space-between}
 #gauntlet-upgrades header {background:linear-gradient(#a8c2f0,#5879bd 55%,#38569e);padding:5px 10px 6px 14px;color:white;text-shadow:0 1px 2px #20386f;border-bottom:1px solid #294783;box-shadow:inset 0 1px #fff7;font-size:16px}
 #gauntlet-upgrades header b::before {content:"◆";font-size:12px;color:#f4fcff;margin-right:8px;text-shadow:0 0 6px white}
@@ -36,13 +36,14 @@
 #gauntlet-upgrades .gm-buy {margin-left:auto;font-size:13px}
 #gauntlet-upgrades .gm-owned:disabled {background:#e9f8f3;color:#137454;border-color:#a8dac8}
 #gauntlet-upgrades .gm-owned::before {content:"✓ ";font-weight:bold}
-#gauntlet-upgrades .gm-pick {margin:10px 0}
-#gauntlet-upgrades select {flex:1;min-width:0;font-weight:bold;font-size:15px;height:40px;padding:0 10px;border:1px solid #a8bce3;border-radius:8px;background:#f9fbff}
-#gauntlet-upgrades .gm-time {padding:9px;background:linear-gradient(110deg,#f4f7fd,#e6efff);border-radius:8px;text-align:center}
-#gauntlet-upgrades .gm-time div {flex:1}
-#gauntlet-upgrades .gm-time strong {display:block;font-size:21px;line-height:1.3}
-#gauntlet-upgrades .gm-time span {color:#7597d3;font-size:22px}
-#gauntlet-upgrades .gm-time .gm-after {color:#2153bc}
+#gauntlet-upgrades .gm-preview {margin-top:11px;background:#eff4ff;border-radius:8px;font-size:13px}
+#gauntlet-upgrades .gm-preview summary {padding:7px 10px;color:#31508b;font-weight:bold}
+#gauntlet-upgrades .gm-preview table {border-collapse:collapse;width:100%;font-size:inherit}
+#gauntlet-upgrades .gm-preview :is(th,td) {text-align:right;white-space:nowrap;padding:4px 8px}
+#gauntlet-upgrades .gm-preview :is(th,td):first-child {text-align:left;white-space:normal;overflow-wrap:anywhere}
+#gauntlet-upgrades .gm-preview th {font-size:12px;color:#536589}
+#gauntlet-upgrades .gm-preview td {border-top:1px solid #d9e4f8}
+#gauntlet-upgrades .gm-preview td:last-child {color:#2153bc;font-weight:bold}
 #gauntlet-upgrades .gm-progress {margin-top:11px}
 #gauntlet-upgrades output {margin-left:auto;color:#2352ad;font-size:16px;font-weight:bold}
 #gauntlet-upgrades .gm-max {padding:1px 10px;min-height:27px;font-size:12px}

@@ -447,6 +447,14 @@ function survivorChooseWaveMonster(game,pool){
                           '(this.script.survivorRaid||this.script.bosses.length-this.nextBoss-(this.rareId&&h.id!==this.rareId?1:0)<=0)&&!this.script.throne?')
     source = replace_once(source, 'this.bossArena=!this.script.throne&&e.nextBoss>=this.script.bosses.length',
                           'this.bossArena=!this.script.throne&&(this.script.survivorRaid?e.nextBoss>0:e.nextBoss>=this.script.bosses.length)')
+    # Each gauntlet spawn resets the native, persisted MVP deadline. Give legacy
+    # saves without a per-wave clock a fresh interval the first time they resume.
+    source = replace_once(source, 'this.mvpUntil=h.id===this.rareId||y?fr:this.time+tb',
+                          'this.mvpUntil=gauntletMode(this)==="gauntlet"?this.time+gauntletWaveSeconds:h.id===this.rareId||y?fr:this.time+tb')
+    source = replace_once(source, 'mvpUntil:this.mvpUntil,nextEliteAt:',
+                          'mvpUntil:this.mvpUntil,...(gauntletMode(this)==="gauntlet"?{gauntletClock:true}:{}),nextEliteAt:')
+    source = replace_once(source, 'this.mvpUntil=e.mvpUntil??-1',
+                          'this.mvpUntil=gauntletMode(this)==="gauntlet"&&e.nextBoss>0&&!e.gauntletClock?e.time+gauntletWaveSeconds:e.mvpUntil??-1')
     monster_catalog = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"]
     resistance = json.loads((ROOT / "scripts/survivor-resistance.json").read_text())
     for mid, mon in monster_catalog.items():
@@ -2167,7 +2175,11 @@ function survivorRefreshRenewalStats(stats){
     # Render the floor deadline in the normal timer without enabling the expedition time limit.
     source = replace_once(source, 'if(l!==s.sec){s.sec=l;', 'if(e.towerRun?.intermission==null&&l!==s.sec){s.sec=l;')
     source = replace_once(source, 'r=!i&&e.mvpTimed,l=i?', 'r=!i&&(e.mvpTimed||!!e.towerRun),l=i?')
-    source = replace_once(source, 'Math.ceil(e.mvpUntil-e.time)', 'Math.ceil((e.towerRun?.deadline??e.mvpUntil)-e.time)')
+    source = replace_once(source, 'Math.max(0,Math.ceil(e.mvpUntil-e.time))',
+                          'Math.max(e.script?.survivorRaid?.custom?-Infinity:0,Math.ceil((e.towerRun?.deadline??e.mvpUntil)-e.time))')
+    source = replace_once(source, 'Te("timer").textContent=`',
+                          'Te("timer").textContent=(r&&l>0&&e.script?.survivorRaid?.custom?"+":"")+`')
+    source = replace_once(source, 'Te("timer").title=i?', 'Te("timer").title=e.script?.survivorRaid?.custom?"每隻 MVP 10 分鐘，逾時預告縮短、範圍擴大":i?')
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
                           'this.script=n?.survivorCompactArena?survivorCompactScene():coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=survivorAdaptExpedition(this.script,i,n.survivorExpedition)),')
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
@@ -2181,7 +2193,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'if(this.closeAt>=0)return;const n=this.script.waves',
                           'if(this.closeAt>=0||this.script.survivorRaid?.bossOnly||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
-                          ':this.time>=this.timeUp&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
+                          ':this.time>=this.timeUp&&!this.script.survivorRaid?.custom&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
     source = replace_once(source, "function yg(a){", "function yg(a,meal){if(a.equipped?.shield&&Vo(Y5(a,'weapon'))){a={...a,equipped:{...a.equipped}};delete a.equipped.shield;}")
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a,meal);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
@@ -2500,9 +2512,11 @@ function survivorOriginalMvpBrain(enemy){
       m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&
       (r.key==="AL_INCAGI"?!(m.survivorMvpAgiUntil>game.time):m.hp<m.maxHp*(r.condition==="friendhpltmaxrate"?Number(r.conditionValue):100)/100&&(m.mobHeals??0)<3));
     if(enemy.survivorTemplateTimers?.next>game.time)return;
+    const pressure=game.script?.survivorRaid?.custom?gauntletPressure(game):0;
+    const warning=3000*(1-pressure),spread=1+pressure;
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
-      raid:enemy.def.id.startsWith("raid_"),hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
+      raid:enemy.def.id.startsWith("raid_"),hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:warning/1000,playerAttacked:enemy.survivorMvpEvents?.attacked,
       contactOnly:r=>(r.extra?r.extra.range*32+enemy.def.radius:fixedMvpAttack(r.key,r.level).range*32)<=survivorMonsterRange(enemy),
       inRange:r=>r.target==="friend"?!!ally(r):r.extra?(r.extra.self||r.target==="friend"||distance<=r.extra.range*32+enemy.def.radius):r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
@@ -2521,7 +2535,6 @@ function survivorOriginalMvpBrain(enemy){
     if(!row)return;
     enemy.survivorTemplateTimers={next:scheduler.next,ready:[...scheduler.ready]};
     const {key,level}=row;
-    const warning=3000;
     const friend=row.target==="friend"?ally(row):null;
     if(friend&&(key==="AL_HEAL"||key==="AL_INCAGI")){
       qf(game,enemy,names[key]);
@@ -2608,11 +2621,13 @@ function survivorOriginalMvpBrain(enemy){
           band=mvpBands(key,Math.floor(radius/32))[0];
         }
       }
+      radius*=spread;
       if(band){
+        // Scale offsets too, so adjacent strips keep their shared boundary.
         const [offset,width,height,column=0]=band;
-        const x0=x+column*32-width*16,y0=y+offset*32-height*16;
-        const box={x0,y0,x1:x0+width*32,y1:y0+height*32};
-        ke(game,enemy,{kind:"line",x:x0,y:y+offset*32,w:height*32,len:width*32,ang:0,bossSkill:true,box},ms,
+        const cell=32*spread,x0=x+(column-width/2)*cell,y0=y+(offset-height/2)*cell;
+        const box={x0,y0,x1:x+(column+width/2)*cell,y1:y+(offset+height/2)*cell};
+        ke(game,enemy,{kind:"line",x:x0,y:y+offset*cell,w:height*cell,len:width*cell,ang:0,bossSkill:true,box},ms,
           ()=>{const p=game.player;if(alive(game)&&p.x>=x0&&p.x<box.x1&&p.y>=y0&&p.y<box.y1)onHit();},
           ()=>{if(alive(game)){enemy.setState("attack");if(effect)Fe(game,effect,x,y,radius);onEnd?.();}});
         return;
@@ -2656,7 +2671,7 @@ function survivorOriginalMvpBrain(enemy){
         survivorMobFieldFx(game,enemy,pillar,"str_firehit",pillar.until-game.time,()=>pillars.includes(pillar),.45);
         const check=()=>{
           if(!alive(game)||game.time>=pillar.until){pillars.splice(pillars.indexOf(pillar),1);return;}
-          if(game.player.x<px-48||game.player.x>=px+48||game.player.y<py-48||game.player.y>=py+48){game.schedule(.1,check);return;}
+          if(game.player.x<px-48*spread||game.player.x>=px+48*spread||game.player.y<py-48*spread||game.player.y>=py+48*spread){game.schedule(.1,check);return;}
           pillars.splice(pillars.indexOf(pillar),1);
           warn(px,py,64,warning,"fire",()=>strike(1,"fire","magic",{hits:level+2,area:true,ignoreMdef:true,damageForRoll:matk=>mvpFirePillarDamage(matk,level)}));
         };
@@ -3915,6 +3930,7 @@ function survivorCreditRunZeny(character,result){
         (-142, 98, [("tablet",-446),("sealed",-284),("kafra",-122),("smith",122),("vendor",284)]),
         (87, 105, [("worldGuide",-405),("infiniteGuide",-258),("captain",-111),("hardGuide",111),("raidGuide",258)]),
         (279, 110, [("customGate",-372),("postman",-237),("stylist",-102),("rebirth",102),("capsule",237)]),
+        (463, 117, [("customWorld",-345),("customMedals",-192)]),
     ]
     source = replace_once(source, ',ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a))', '')
     positions = {key:[x,y,height-6] for y,height,members in rows for key,x in members}

@@ -4,6 +4,14 @@ const gauntletMedal=980200;
 const gauntletAutoCost=100;
 const gauntletRates=[[70,1],[80,2],[90,3],[95,5]];
 const gauntletLimit=gauntletRates.at(-1)[0];
+const gauntletWaveSeconds=600;
+const gauntletOvertime={perMinute:.1,limit:.5};
+
+// Sample once at the start of a cast so delayed pulses keep their telegraph.
+function gauntletPressure(game){
+  if(gauntletMode(game)!=="gauntlet"||!(game.mvpUntil>=0)||game.time<=game.mvpUntil)return 0;
+  return Math.min(gauntletOvertime.limit,(game.time-game.mvpUntil)/60*gauntletOvertime.perMinute);
+}
 
 function gauntletRaid(){
   const base=survivorRaids.find(r=>r.bossOnly&&r.sourceId==="thor_v03");
@@ -39,18 +47,9 @@ function gauntletCost(level){
 }
 function gauntletPerks(w,id){
   const p=w.customPerks?.[id];
-  return {autoElement:p?.autoElement===true,skill:typeof p?.skill==="string"?p.skill:"",
+  // A legacy single-skill purchase already paid for this level. Ignore its target.
+  return {autoElement:p?.autoElement===true,
     level:Number.isInteger(p?.level)&&p.level>=0&&p.level<=gauntletLimit?p.level:0};
-}
-function gauntletSkills(loadout){
-  const skills=new Set();
-  for(const ranks of [loadout.survivorAttackRanks,loadout.survivorSupportRanks]){
-    for(const [id,rank] of Object.entries(ranks??{})){
-      const skill=survivorRenewal[id];
-      if(rank>0&&skill&&survivorRenewalValue(skill.cd,rank)>0)skills.add(id);
-    }
-  }
-  return [...skills];
 }
 // Test the live route on every use. The throne shares the source map, and
 // both world boards share the weekly boss, so neither ID identifies a mode.
@@ -67,14 +66,12 @@ function gauntletActive(game){
 function gauntletApply(game,id){
   const mode=gauntletMode(game);
   if(!mode){delete game.survivorCustomPerks;return}
-  const p=gauntletPerks(Pt(),id);
-  if(!gauntletSkills(game.loadout).includes(p.skill))p.skill="";
-  game.survivorCustomPerks={...p,mode};
+  game.survivorCustomPerks={...gauntletPerks(Pt(),id),mode};
 }
 function gauntletSeconds(seconds,level){
   return seconds*(100-level)/100;
 }
-function gauntletPurchase(wallet,id,skills,change){
+function gauntletPurchase(wallet,id,change){
   const p=gauntletPerks(wallet,id);
   let cost;
   if(change.autoElement===true){
@@ -82,43 +79,17 @@ function gauntletPurchase(wallet,id,skills,change){
     p.autoElement=true;
     cost=gauntletAutoCost;
   }else{
-    if(!skills.includes(change.skill))throw Error("請選擇角色已配置且有獨立延遲的技能");
-    if(change.level<p.level)throw Error("強化等級不可下降");
+    if(change.level<=p.level)throw Error("請提高目標減幅");
     cost=gauntletCost(change.level)-gauntletCost(p.level);
     p.level=change.level;
-    p.skill=change.skill;
   }
   const balance=gauntletMedals(wallet);
   if(balance<cost)throw Error("極限勳章不足");
   return {...wallet,customPerks:{...wallet.customPerks,[id]:p},
     raidMaterials:{...wallet.raidMaterials,[gauntletMedal]:balance-cost}};
 }
-function gauntletStatus(id){
-  const w=Pt(),p=gauntletPerks(w,id);
-  return '<div style="display:flex;align-items:center;gap:6px">'+shadowMaterialIcon(gauntletMedal)+
-    '<b>極限勳章 × '+gauntletMedals(w)+'</b></div><div>自動轉屬'+(p.autoElement?"已開啟":"未開啟")+
-    ' · '+(p.skill?jo(survivorRenewal[p.skill]?.name??"技能未配置")+" 獨立延遲 −"+p.level+"%":"尚未選招")+'</div>';
-}
-function gauntletLobby(id,valid){
-  if(!valid()||coffeeTraining||document.querySelector("dialog.infinite-tower[open]"))return;
-  const open=action=>async()=>{
-    if(!valid())return;
-    if(ce.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))
-      return qe("渡橋使者","請先離開隊伍。",[{label:"確定"}]);
-    if(!await customAuthorize(id)||!valid())return customDenied();
-    action(st(id));
-  };
-  qe("渡橋使者",'<p><b>極限連戰</b>　連續擊倒 15 隻 MVP，每波一隻，減傷 99.999%。全數擊倒可獲得 1 枚極限勳章。</p>'+
-    '<p><b>世界首領 B</b>　挑戰 60 秒，以最高 DPS 競逐獨立週榜。</p>'+gauntletStatus(id),[
-    {label:"離開"},{label:"勳章強化",run:open(()=>gauntletUpgrades(id,valid))},
-    {label:"世界首領 B",run:open(c=>worldLobby(c,true))},
-    {label:"極限連戰",primary:true,run:open(c=>survivorOpenRaidPicker(c,(hero,stage)=>{
-      if(valid())Hg(hero,stage);
-    },gauntletRaid()))}]);
-}
 function gauntletUpgrades(id,valid){
   const w=Pt(),p=gauntletPerks(w,id),balance=gauntletMedals(w),c=st(id);
-  const loadout=yg(c),skills=gauntletSkills(loadout);
   const panel=document.createElement("dialog");
   panel.id="gauntlet-upgrades";panel.setAttribute("aria-labelledby","gm-title");
   const icon=key=>{
@@ -137,13 +108,8 @@ function gauntletUpgrades(id,valid){
         <button type="button" class="gm-buy"></button>
       </section>
       <section class="gm-skill">
-        <div class="gm-line"><h3>單招獨立延遲</h3><small>免費換招，保留強化等級</small></div>
-        ${skills.length?`<div class="gm-pick"><span class="gm-icon"></span><select aria-label="指定技能"></select></div>
-        <div class="gm-time">
-          <div><small>目前</small><strong class="gm-before"></strong></div>
-          <span aria-hidden="true">→</span>
-          <div><small>套用後</small><strong class="gm-after"></strong></div>
-        </div>
+        <h3>全技能獨立延遲</h3>
+        <small>所有攻擊與輔助技能共用減幅，換招後自動套用。</small>
         <div class="gm-line gm-progress"><b>目標減幅</b><output></output><button type="button" class="gm-max">最大</button></div>
         <div class="gm-slider">
           <button type="button" aria-label="降低 1%">−</button>
@@ -151,15 +117,18 @@ function gauntletUpgrades(id,valid){
           <button type="button" aria-label="提高 1%">＋</button>
         </div>
         <div class="gm-rates"></div>
-        <div class="gm-line gm-bill"><div><div class="gm-price"></div><small class="gm-left"></small></div><button type="button" class="gm-apply"></button></div>`:
-        '<p>請先在進場配置中選用有獨立延遲的技能。</p>'}
+        <details class="gm-preview" hidden>
+          <summary>目前配置的獨立延遲</summary>
+          <table><thead><tr><th>技能</th><th>目前</th><th>強化後</th></tr></thead><tbody></tbody></table>
+        </details>
+        <div class="gm-line gm-bill"><div><div class="gm-price"></div><small class="gm-left"></small></div><button type="button" class="gm-apply"></button></div>
       </section>
       <footer><span role="status"></span><button type="button" class="gm-back">返回</button></footer>
     </div>`;
   const el=selector=>panel.querySelector(selector);
   const message=el('[role="status"]'),auto=el(".gm-buy");
   el(".gm-close").onclick=()=>panel.close();
-  el(".gm-back").onclick=()=>{panel.close();panel.remove();gauntletLobby(id,valid)};
+  el(".gm-back").onclick=()=>panel.close();
   panel.onclose=()=>panel.remove();
   const save=async change=>{
     if(!valid()||!panel.open||panel.dataset.busy)return;
@@ -169,7 +138,7 @@ function gauntletUpgrades(id,valid){
       if(!panel.open)return;
       const current=Pt();
       if(JSON.stringify(gauntletPerks(current,id))!==JSON.stringify(p))throw Error("進度已變動，請重新開啟");
-      const next=gauntletPurchase(current,id,gauntletSkills(yg(st(id))),change);
+      const next=gauntletPurchase(current,id,change);
       Yo(next);
       const saved=Pt();
       if(gauntletMedals(saved)!==gauntletMedals(next)||JSON.stringify(gauntletPerks(saved,id))!==JSON.stringify(gauntletPerks(next,id)))
@@ -182,16 +151,24 @@ function gauntletUpgrades(id,valid){
   auto.disabled=p.autoElement||balance<gauntletAutoCost;
   auto.classList.toggle("gm-owned",p.autoElement);
   auto.onclick=()=>save({autoElement:true});
-  if(skills.length){
-    const select=el("select"),level=el("input"),max=el(".gm-max"),apply=el(".gm-apply");
+  {
+    const level=el("input"),max=el(".gm-max"),apply=el(".gm-apply");
     const less=el(".gm-slider button:first-child"),more=el(".gm-slider button:last-child");
-    // Use the same equipped skill stats as battle. Temporary procs are not active in town.
-    const preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
-    for(const key of skills){
-      const rank=loadout.survivorAttackRanks?.[key]??loadout.survivorSupportRanks[key];
-      select.add(new Option(survivorRenewal[key].name+"　Lv."+rank,key));
+    // Preview only. A skill need not be equipped or learned at purchase time.
+    const loadout=yg(c),preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
+    const format=n=>Number(n.toFixed(4))+" 秒";
+    const rows=[],details=el(".gm-preview");
+    for(const [key,rank] of Object.entries({...loadout.survivorSupportRanks,...loadout.survivorAttackRanks})){
+      if(!(rank>0)||!survivorRenewal[key])continue;
+      const seconds=survivorIndependentCooldown(preview,{id:key});
+      if(!(seconds>0))continue;
+      const row=el("tbody").insertRow();
+      row.insertCell().textContent=survivorRenewal[key].name+" Lv."+rank;
+      row.insertCell().textContent=format(gauntletSeconds(seconds,p.level));
+      rows.push({seconds,after:row.insertCell()});
     }
-    if(skills.includes(p.skill))select.value=p.skill;
+    details.hidden=!rows.length;
+    details.open=rows.length>0&&rows.length<=3;
     const cost=n=>gauntletCost(n)-gauntletCost(p.level);
     let affordable=p.level;
     while(affordable<gauntletLimit&&cost(affordable+1)<=balance)affordable++;
@@ -204,13 +181,9 @@ function gauntletUpgrades(id,valid){
       el(".gm-rates").append(btn);
       return {start,end,btn};
     });
-    const format=n=>Number(n.toFixed(4))+" 秒";
     function refresh(){
-      const n=+level.value,price=cost(n),key=select.value;
-      const seconds=survivorIndependentCooldown(preview,{id:key});
-      el(".gm-pick .gm-icon").innerHTML=icon(key);
-      el(".gm-before").textContent=format(gauntletSeconds(seconds,key===p.skill?p.level:0));
-      el(".gm-after").textContent=format(gauntletSeconds(seconds,n));
+      const n=+level.value,price=cost(n);
+      for(const {seconds,after} of rows)after.textContent=format(gauntletSeconds(seconds,n));
       el("output").textContent=p.level+"% → "+n+"%";
       level.setAttribute("aria-valuetext","降低 "+n+"%");
       level.style.setProperty("--fill",(gauntletLimit===p.level?100:100*(n-p.level)/(gauntletLimit-p.level))+"%");
@@ -222,14 +195,14 @@ function gauntletUpgrades(id,valid){
       const short=price>balance;
       el(".gm-left").textContent=short?"還差 "+(price-balance)+" 枚":"強化後剩餘 "+(balance-price).toLocaleString()+" 枚";
       el(".gm-left").classList.toggle("gm-short",short);
-      apply.disabled=short||(!price&&key===p.skill);
-      apply.textContent=short?"勳章不足":price?"確認強化":key!==p.skill?"免費指定技能":p.level===gauntletLimit?"已達上限":"已指定";
-      message.textContent=p.skill&&p.skill!==key?"目前指定「"+(survivorRenewal[p.skill]?.name??"未配置技能")+"」":"僅縮短獨立延遲，共通延遲不變。";
+      apply.disabled=short||!price;
+      apply.textContent=short?"勳章不足":p.level===gauntletLimit?"已達上限":"確認強化";
+      message.textContent="共通延遲、詠唱和普攻間隔不變。";
     }
-    apply.onclick=()=>save({level:+level.value,skill:select.value});
+    apply.onclick=()=>save({level:+level.value});
     max.onclick=()=>adjust(affordable);
     less.onclick=()=>adjust(+level.value-1);more.onclick=()=>adjust(+level.value+1);
-    select.onchange=level.oninput=refresh;
+    level.oninput=refresh;
     refresh();
   }
   document.body.append(panel);panel.showModal();

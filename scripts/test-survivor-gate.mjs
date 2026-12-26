@@ -35,7 +35,7 @@ function fixture(){
   return {env,call};
 }
 const post={Origin:origin,"X-Survivor":"1",Authorization:"Bearer valid"};
-test("新斐楊僅允許登入本人、有效伺服器工作階段及即時擁有者權限",async()=>{
+test("自創入口接受一般玩家的有效本人登入，新斐楊地圖仍受保護",async()=>{
   const {call}=fixture(),map="/assets/maps/custom_payon/map.json";
   const identity=(user,admin=true,exp=900)=>async()=>Response.json({user,admin,expires:Date.now()/1000+exp});
   async function session(user,admin){
@@ -45,11 +45,12 @@ test("新斐楊僅允許登入本人、有效伺服器工作階段及即時擁�
   const check=(headers,send)=>call("/gate/custom",headers,"POST",null,send);
   assert.equal((await check(post,identity("owner"))).status,401);
   const player=await session("player",false);
-  assert.equal((await check(player,identity("player",false))).status,403);
+  assert.deepEqual(await (await check(player,identity("player",false))).json(),{user:"player"});
+  assert.equal((await check(player,identity("player",false,-1))).status,401);
   assert.equal((await check(player,identity("owner"))).status,403);
   assert.equal((await call(map,player)).status,403);
   const owner=await session("owner",true);
-  assert.equal((await check(owner,identity("owner",false))).status,403);
+  assert.equal((await check(owner,identity("owner",false))).status,200);
   assert.equal((await check(owner,identity("other"))).status,403);
   assert.equal((await check(owner,identity("owner",true,-1))).status,401);
   const allowed=await check(owner,identity("owner"));

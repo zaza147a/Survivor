@@ -105,12 +105,12 @@ async function route(req,env,login,send){
     const seconds=Math.floor(session?.expires-Date.now()/1000);
     if(!session?.user||!Number.isFinite(seconds))return error(503);
     if(seconds<=0)return Response.json({reason:"access"},{status:401});
-    // A live, single-owner RPC result must also belong to this browser session.
+    // The live login and this browser session must identify the same player.
     if(custom){
       const status=await current.fetch("https://session/status");
       if(!status.ok)return error(401);
       const identity=await status.json();
-      if(identity.user!==session.user||identity.admin!==true||session.admin!==true)return error(403);
+      if(identity.user!==session.user)return error(403);
       return json({user:session.user});
     }
     const expires=Date.now()+sessionLifetime*1000;

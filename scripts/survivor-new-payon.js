@@ -4,36 +4,36 @@ const customCity=Object.freeze({id:"custom_payon",name:"新斐楊",map:"custom_p
 function customAccount(){
   return typeof survivorCloud==="undefined"?null:survivorCloud;
 }
-function customOwner(){
-  return customAccount()?.owner?.()||null;
+function customPlayer(){
+  return customAccount()?.verifiedPlayer?.()||null;
 }
 async function customAuthorize(id){
-  const cloud=customAccount(),user=customOwner();
+  const cloud=customAccount(),user=customPlayer();
   if(!user||st(id)?.newPayonEnabled!==true)return null;
   try{
     const token=await cloud.client.token();
-    if(user!==customOwner())return null;
+    if(user!==customPlayer())return null;
     const res=await fetch("/gate/custom",{method:"POST",cache:"no-store",redirect:"error",
       headers:{"X-Survivor":"1",Authorization:"Bearer "+token},signal:AbortSignal.timeout(12000)});
     if(!res.ok||(await res.json()).user!==user)return null;
-    return user===customOwner()&&st(id)?.newPayonEnabled===true?user:null;
+    return user===customPlayer()&&st(id)?.newPayonEnabled===true?user:null;
   }catch{return null}
 }
 function customDenied(){
-  qe("渡橋使者","目前僅開放遊戲擁有者使用自創模式，請確認登入及連線狀態。",[{label:"確定"}]);
+  qe("渡橋使者","請確認帳號登入及連線狀態，並為此角色開啟自創模式。",[{label:"確定"}]);
 }
-window.addEventListener("survivor-owner-ready",()=>{
-  if(!customOwner())document.getElementById("custom-setting")?.remove();
+window.addEventListener("survivor-session-ready",()=>{
+  if(!customPlayer())document.getElementById("custom-setting")?.remove();
   if(!ce||!pc)return;
   if(!ce.customCity)customTownRegister(pc);
-  else if(ce.customOwner!==customOwner()&&!survivorTownAttempt)os(pc);
+  else if(ce.customPlayer!==customPlayer()&&!survivorTownAttempt)os(pc);
 });
 function customPlace(name,street){
   document.querySelector("#lobby-place b").textContent=name;
   document.querySelector("#lobby-place small").textContent=street;
 }
-function customRemoveGate(town){
-  const i=town.npcs.findIndex(n=>n.id==="customGate");
+function customRemoveGate(town,key){
+  const i=town.npcs.findIndex(n=>n.id===key);
   if(i<0)return;
   const [npc]=town.npcs.splice(i,1);
   if(town.near===npc){town.near=null;town.prompt.classList.add("hidden")}
@@ -43,16 +43,16 @@ function customRemoveGate(town){
 }
 function customOpenOptions(){
   document.getElementById("custom-setting")?.remove();
-  const id=pc,town=ce,owner=customOwner();
+  const id=pc,town=ce,owner=customPlayer();
   if(!owner||!town||!id||!st(id))return;
   const setting=document.createElement("label");
   setting.id="custom-setting";setting.className="opt-row opt-check";
-  setting.innerHTML='<span><b>自創模式</b><small>在天津顯示新關卡的入場 NPC「渡橋使者」，僅套用於此角色。</small></span><input type="checkbox" id="custom-enabled"><i class="opt-switch"></i>';
+  setting.innerHTML='<span><b>自創模式</b><small>在天津顯示渡橋使者、世界首領 B 使者與勳章強化師，僅套用於此角色。</small></span><input type="checkbox" id="custom-enabled"><i class="opt-switch"></i>';
   const input=setting.querySelector("input");
   input.checked=st(id).newPayonEnabled===true;
   input.onchange=()=>{
     const c=st(id);
-    if(ce!==town||pc!==id||owner!==customOwner()||!c||survivorTownAttempt||X0){
+    if(ce!==town||pc!==id||owner!==customPlayer()||!c||survivorTownAttempt||X0){
       input.checked=c?.newPayonEnabled===true;return;
     }
     c.newPayonEnabled=input.checked;
@@ -64,19 +64,37 @@ function customOpenOptions(){
 }
 function customTownRegister(id){
   customPlace("天津","城門大街");
-  const town=ce,owner=customOwner();
-  if(!owner||pc!==id||st(id)?.newPayonEnabled!==true){customRemoveGate(town);return}
-  if(town.npcs.some(n=>n.id==="customGate"))return;
-  const valid=()=>town===ce&&pc===id&&owner===customOwner()&&st(id)?.newPayonEnabled===true;
-  town.addNpc("customGate","npc_princess","渡橋使者","新關卡入場",-372,279,7,()=>{
-    if(!valid())return;
-    gauntletLobby(id,valid);
-  });
+  const town=ce,owner=customPlayer();
+  const valid=()=>town===ce&&pc===id&&owner===customPlayer()&&st(id)?.newPayonEnabled===true;
+  const portals=[
+    ["customGate","npc_princess","渡橋使者","極限連戰",c=>survivorOpenRaidPicker(c,(hero,stage)=>{
+      if(valid())Hg(hero,stage);
+    },gauntletRaid())],
+    ["customWorld","npc_knight","世界首領 B 使者","挑戰世界首領 B",c=>worldLobby(c,true)],
+    ["customMedals","npc_bishop","勳章強化師","勳章強化",()=>gauntletUpgrades(id,valid)]
+  ];
+  for(const [key,sprite,name,action,open] of portals){
+    if(!owner||!valid()||town.customPlayerId!==owner)customRemoveGate(town,key);
+    if(!owner||!valid()||town.npcs.some(n=>n.id===key))continue;
+    town.addNpc(key,sprite,name,action,0,0,7,async()=>{
+      if(!valid()||coffeeTraining||town.customBusy||document.querySelector("#gauntlet-upgrades,dialog.infinite-tower[open]"))return;
+      if(ce.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))
+        return qe(name,"請先離開隊伍。",[{label:"確定"}]);
+      town.customBusy=true;
+      try{
+        const user=await customAuthorize(id);
+        if(!valid())return;
+        if(!user)return customDenied();
+        open(st(id));
+      }finally{town.customBusy=false}
+    });
+  }
+  town.customPlayerId=owner;
 }
 function customInstallCity(town,id,owner){
-  if(!owner||owner!==customOwner()||st(id)?.newPayonEnabled!==true)throw Error("新斐楊入城權限已失效");
+  if(!owner||owner!==customPlayer()||st(id)?.newPayonEnabled!==true)throw Error("新斐楊入城權限已失效");
   town.customCity=customCity.id;
-  town.customOwner=owner;
+  town.customPlayer=owner;
   pc=id;Fv=false;
   document.body.classList.add("in-lobby");
   customPlace(customCity.name,"宮前廣場");

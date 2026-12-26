@@ -40,6 +40,20 @@ test("weapon set rates count once while each socket retains its individual effec
  assert.deepEqual(rates([27339,27339],[4047]),[50,0,10,0]);
  assert.deepEqual(rates([27339,27339]),[50,0,0,0]);
 });
+test("不祥烏龜將軍與普通烏龜將軍套卡只計一次，與封印版分開",()=>{
+  for(const [weapon,shield,paired] of [[[],27119,false],[[4494],27119,false],[[4305],27119,true],[[4305,4305],27119,true],[[4305],300205,false]]){
+    const host={itemId:2102,cards:[shield]};
+    const gear=[{slot:"shield",inst:host},{slot:"weapon",inst:{itemId:1202,cards:weapon}}];
+    const card=effects.resolve(items[shield],{},host,gear),base=shield===27119?25:15;
+    const stats=renewalCardEffects(card).effects,rates=renewalCollectAffinityRates([card]);
+    assert.equal(stats.hit??0,paired?25:0);
+    assert.equal(rates.resistSize.all,base+(paired?5:0));
+    assert.equal(rates.damageSize.all??0,paired?20:0);
+    assert.deepEqual(rates.magicDamageSize,{});
+    assert.equal(stats.def,shield===27119?30:15);
+    assert.equal(stats.mdef,shield===27119?5:3);
+  }
+});
 test("Copo on the offhand reads main weapon level but offhand refine",()=>{
  items[999992]={WeaponLevel:5};
  try{

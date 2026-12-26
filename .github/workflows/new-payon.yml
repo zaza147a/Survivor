@@ -44,8 +44,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - name: Test owner access, map and original systems
-        run: node --test scripts/test-survivor-new-payon.mjs scripts/test-survivor-background-novice.mjs scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs scripts/test-survivor-shadow.mjs scripts/test-survivor-taiwan-renewal.mjs scripts/test-survivor-upper.mjs scripts/test-survivor-upper-damage.mjs scripts/test-survivor-expanded-effects.mjs
+      - name: Test player access, map and original systems
+        run: node --test scripts/test-survivor-new-payon.mjs scripts/test-survivor-card-effects.mjs scripts/test-survivor-background-novice.mjs scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs scripts/test-survivor-shadow.mjs scripts/test-survivor-taiwan-renewal.mjs scripts/test-survivor-upper.mjs scripts/test-survivor-upper-damage.mjs scripts/test-survivor-expanded-effects.mjs
       - name: Check the gauntlet, personal skills and isolated weekly standings
         run: |
           node --test scripts/test-survivor-custom-gauntlet.mjs scripts/test-survivor-infinite-tower.mjs

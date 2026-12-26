@@ -23,9 +23,9 @@ const server=createServer((req,res)=>{
   const source=readFileSync(file,"utf8");
   res.end((cloud?source:source.replace('return typeof survivorCloud==="undefined"?null:survivorCloud;',
     'return window.qaCloud??null;'))+`
-window.qaOwner=()=>{
- window.qaCloud={owner:()=>"owner",client:{token:async()=>"qa"}};
- window.dispatchEvent(new Event("survivor-owner-ready"));
+window.qaPlayer=()=>{
+ window.qaCloud={verifiedPlayer:()=>"owner",client:{token:async()=>"qa"}};
+ window.dispatchEvent(new Event("survivor-session-ready"));
 };
 window.qaPort=async()=>{
  const c=survivorPreviewCharacter("swordsman");c.dev=false;c.id="port-test";c.jobLevel=30;c.roSkills={provoke:5,endure:5};
@@ -74,14 +74,14 @@ window.qaWorldB=()=>{
  const g=svCoreTraining.game,run=g.towerRun;
  const target={Element:"Fire",ElementLevel:2},neutral=survivorOutgoingRate({},"Fire",target);
  const rate=survivorOutgoingRate(g,"Fire",target);
- const info=[run.worldB,run.deadline-run.started,g.survivorCustomPerks.autoElement,g.survivorCustomPerks.skill,
+ const info=[run.worldB,run.deadline-run.started,g.survivorCustomPerks.autoElement,g.survivorCustomPerks.level,
   survivorIndependentCooldown(g,{id:"endure"}),rate>neutral&&rate===towerMaxRate("Fire",2)];
  g.god=true;g.logDamage("qa","qa",1000);g.tick(run.deadline-g.time);
  return info;
 };
-window.qaApproachGate=()=>{
- const gate=ce.npcs.find(n=>n.id==="customGate");
- ce.moveTo(gate.x+40,gate.y+122);
+window.qaApproachGate=(key="customGate")=>{
+ const gate=ce.npcs.find(n=>n.id===key);
+ ce.moveTo(gate.x+32,gate.y+48);
  for(let step=0;step<360&&ce.movePath;step++)ce.tick(1/60);
  return ce.near===gate;
 };
@@ -142,7 +142,7 @@ try{
         return Response.json([]);
       };
     },{host:new URL(config.url).host,id:owner});
-    await page.route(origin+"/gate/status",r=>r.fulfill({json:{user:owner,admin:true,expires:Date.now()+30*86400000}}));
+    await page.route(origin+"/gate/status",r=>r.fulfill({json:{user:owner,admin:false,expires:Date.now()+30*86400000}}));
   }
   let requests=0,denied=false;
   await page.route(origin+"/gate/custom",route=>{
@@ -163,7 +163,11 @@ try{
   await page.evaluate(()=>window.qaPort());
   const money=await page.evaluate(()=>window.qaMoney());
   const option=name=>page.locator("#npc-options").getByRole("button",{name,exact:true});
-  const portalCount=()=>page.evaluate(()=>window.qaTown()?.filter(n=>n==="customGate").length);
+  const portalCount=async()=>{
+    const found=await page.evaluate(()=>window.qaTown()?.filter(n=>["customGate","customWorld","customMedals"].includes(n)));
+    if(found.length)assert.deepEqual(found.sort(),["customGate","customMedals","customWorld"]);
+    return found.length?1:0;
+  };
   const minimap=page.locator("#town-minimap"),view=minimap.locator(".tm-view");
   const pin=id=>minimap.locator('[data-npc="'+id+'"]');
   async function checkRoster(){
@@ -201,7 +205,7 @@ try{
   async function setMode(enabled){
     await options.click();
     await page.locator("#custom-setting").waitFor();
-    assert.match(await page.locator("#custom-setting").innerText(),/新關卡.*渡橋使者/);
+    assert.match(await page.locator("#custom-setting").innerText(),/渡橋使者.*世界首領 B.*勳章強化/);
     assert.equal(await toggle.isChecked(),!enabled);
     await page.locator("#custom-setting b").click();
     assert.equal(await toggle.isChecked(),enabled);
@@ -212,7 +216,7 @@ try{
     await options.click();
     assert.equal(await toggle.count(),0);
     await closeOptions.click();
-    await page.evaluate(()=>window.qaOwner());
+    await page.evaluate(()=>window.qaPlayer());
   }
   assert.equal(await portalCount(),0);
   await checkRoster();
@@ -267,48 +271,50 @@ try{
   await page.evaluate(()=>window.qaSwitch(false));
   assert.equal(await portalCount(),1);
   if(!cloud){
-    await page.evaluate(()=>{window.qaCloud=null;window.dispatchEvent(new Event("survivor-owner-ready"))});
+    await page.evaluate(()=>{window.qaCloud=null;window.dispatchEvent(new Event("survivor-session-ready"))});
     assert.equal(await portalCount(),0);
-    await page.evaluate(()=>window.qaOwner());
+    await page.evaluate(()=>window.qaPlayer());
     assert.equal(await portalCount(),1);
   }
   if(touch)await page.setViewportSize({width:390,height:844});
   await checkRoster();
   assert.ok(await page.evaluate(()=>window.qaApproachGate()));
   const prompt=page.locator("#lobby-prompt");
-  assert.match(await prompt.innerText(),/新關卡入場/);
+  assert.match(await prompt.innerText(),/極限連戰/);
   const beforeGate=await page.evaluate(()=>window.qaPositions());
+  const points=Object.fromEntries(beforeGate.points.map(([id,x,y])=>[id,{x,y}]));
+  assert.ok(points.customGate.y<points.customWorld.y);
+  assert.equal(points.customWorld.y,points.customMedals.y);
+  assert.ok(points.customWorld.x<points.customMedals.x);
   if(process.env.GATE_SHOT)await page.screenshot({path:process.env.GATE_SHOT,animations:"disabled"});
   if(touch)await prompt.tap();
   else await prompt.click();
-  await option("離開").waitFor();
-  assert.match(await page.locator("#npc-text").innerText(),/15 隻 MVP.*99\.999%/);
-  assert.equal(await page.locator("#npc-options button").count(),4);
-  await page.waitForFunction(()=>document.querySelector("#npc-text img")?.naturalWidth>0);
+  await page.locator("#stages").waitFor();
+  assert.equal(await page.locator("#stages .stg-bosses .stg-boss").count(),15);
+  assert.match(await page.locator("#stg-detail").innerText(),/每隻 MVP 各計時 10 分鐘/);
   if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG,animations:"disabled"});
-  await option("離開").click();
+  await page.locator("#stg-close").click();
   assert.ok(await page.evaluate(()=>window.qaOldDestination()),"舊傳送指令不應切換或重建主城");
   assert.deepEqual(await page.evaluate(()=>window.qaPositions()),beforeGate);
   assert.equal(await page.locator("#lobby-place b").innerText(),"天津");
   await panel.click();assert.deepEqual(await tabs(),originalTabs);await back.click();
   await setMode(false);
   assert.equal(await portalCount(),0);
-  // The postman is also in reach. The shared prompt should now belong to him.
-  await page.waitForFunction(()=>window.qaNear()?.[0]==="postman",null,{timeout:5000});
-  assert.ok((await prompt.innerText()).includes(await page.evaluate(()=>window.qaNear()[1])));
-  assert.doesNotMatch(await prompt.innerText(),/新關卡入場/);
+  await page.waitForFunction(()=>!window.qaNear()?.[0]?.startsWith("custom"),null,{timeout:5000});
+  assert.ok(!await prompt.isVisible()||!(/極限連戰|世界首領 B|勳章強化/.test(await prompt.innerText())));
   assert.deepEqual(await page.evaluate(()=>window.qaMoney()),money);
   await checkRoster();
-  assert.equal(requests,0);
+  assert.equal(requests,1);
   await setMode(true);
   const visit=async name=>{
-    assert.ok(await page.evaluate(()=>window.qaApproachGate()));
-    await prompt.click();await option(name).click();
+    const id={"極限連戰":"customGate","世界首領 B":"customWorld","勳章強化":"customMedals"}[name];
+    assert.ok(await page.evaluate(id=>window.qaApproachGate(id),id),name);
+    await prompt.click();
   };
   denied=true;
   await visit("極限連戰");
   await option("確定").waitFor();
-  assert.match(await page.locator("#npc-text").innerText(),/遊戲擁有者/);
+  assert.match(await page.locator("#npc-text").innerText(),/帳號登入/);
   assert.equal(await page.locator("#solo-expedition-source").count(),0);
   await option("確定").click();
   denied=false;
@@ -321,7 +327,7 @@ try{
   assert.equal(await upgrades.locator(".gm-left").innerText(),"還差 145 枚");
   assert.ok(await upgrades.locator(".gm-apply").isDisabled());
   await upgrades.getByText("返回").click();
-  await option("極限連戰").click({timeout:4000}).catch(async e=>{console.log("GATE",await page.evaluate(()=>window.qaTrace()));throw e});
+  await visit("極限連戰");
   const stage=page.locator("#stages"),bossCards=stage.locator(".stg-bosses .stg-boss");
   await stage.waitFor({timeout:7000});
   assert.equal(await stage.locator(".stg-card").count(),1);
@@ -360,7 +366,8 @@ try{
   console.log("UPGRADE");
   await upgrades.locator(".gm-buy").click({timeout:4000});
   await upgrades.getByText("已永久開啟").waitFor();
-  await upgrades.getByLabel("指定技能").selectOption("endure",{timeout:5000});
+  assert.equal(await upgrades.locator("select").count(),0);
+  assert.ok(await upgrades.getByText("全技能獨立延遲",{exact:true}).isVisible());
   await upgrades.getByLabel("選擇 80%").click();
   assert.equal(await upgrades.locator(".gm-price b").innerText(),"90");
   await upgrades.getByLabel("提高 1%").click();
@@ -368,24 +375,24 @@ try{
   await upgrades.getByLabel("降低 1%").click();
   await upgrades.getByText("最大").click();
   assert.equal(await upgrades.locator(".gm-price b").innerText(),"145");
-  assert.equal(await upgrades.locator(".gm-before").innerText(),"10 秒");
-  assert.equal(await upgrades.locator(".gm-after").innerText(),"0.5 秒");
+  const row=upgrades.locator(".gm-preview tbody tr").filter({hasText:"霸體"});
+  assert.deepEqual(await row.locator("td").allTextContents(),["霸體 Lv.5","10 秒","0.5 秒"]);
   assert.ok(await upgrades.evaluate(el=>el.scrollWidth<=el.clientWidth));
-  assert.equal(await upgrades.locator(".gm-icon img").count(),2);
+  assert.equal(await upgrades.locator(".gm-icon img").count(),1);
   if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","upgrades"),animations:"disabled"});
   await upgrades.getByText("確認強化").click();
   await upgrades.getByText("已達上限").waitFor({timeout:6000});
   assert.equal(await page.evaluate(()=>window.qaMedals()),0);
   await upgrades.getByText("返回").click();
   if(cloud){
-    await option("世界首領 B").click({timeout:5000});
+    await visit("世界首領 B");
     await page.getByRole("button",{name:"入場設定",exact:true}).waitFor({timeout:7000});
     if(process.env.GATE_DIALOG)await page.screenshot({path:process.env.GATE_DIALOG.replace("gate-dialog","world-b"),animations:"disabled"});
     await page.getByRole("button",{name:"入場設定",exact:true}).click();
     await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
     await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
     assert.deepEqual(await page.evaluate(()=>window.qaCheckPerks(true)),["worldB",0.5,false,true,0.5,false]);
-    assert.deepEqual(await page.evaluate(()=>window.qaWorldB()),[true,60,true,"endure",0.5,true]);
+    assert.deepEqual(await page.evaluate(()=>window.qaWorldB()),[true,60,true,95,0.5,true]);
     await page.waitForFunction(()=>window.qaBoardCalls.length>=2);
     const calls=await page.evaluate(()=>window.qaBoardCalls);
     assert.deepEqual(calls.map(r=>r[0]),["survivor_world_b_board","survivor_world_b_score"]);
@@ -407,7 +414,7 @@ try{
     await page.locator(".infinite-tower button").filter({hasText:"返回主城"}).click();
     await pin("customGate").waitFor();
     console.log("WORLD_AND_B_ISOLATED");
-  }else await option("離開").click();
+  }
   await visit("極限連戰");
   await page.locator("#stg-go").click();
   await page.locator("#npc-options .primary").click();

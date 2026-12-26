@@ -1820,6 +1820,27 @@ for(const id of [4480,4494,27210,300200]){
 }
 for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new URL("cards/"+art,prefix)));
 {
+  const c={...q.survivorPreviewCharacter("knight"),level:285,inventory:[
+    {uid:"main",itemId:1202,cards:[null],refine:0},{uid:"guard",itemId:2102,cards:[27119],refine:0}
+  ],equipped:{}};
+  q.X5(c,"main","weapon");q.X5(c,"guard","shield");
+  const before=q.K5(c).ext;
+  c.inventory[0].cards=[4305];
+  const stats=q.K5(c),after=stats.ext,a=after.renewalLoadout.affinityRates;
+  assert.equal(after.renewalDerived.hit-before.renewalDerived.hit,25);
+  assert.equal(before.renewalLoadout.affinityRates.resistSize.all,25);
+  assert.equal(a.resistSize.all,30);
+  assert.equal(a.damageSize.all,20);
+  assert.equal(a.magicDamageSize.all??0,0);
+  for(const Size of ["Small","Medium","Large"]){
+    const id=Object.keys(q.survivorMonsterMapping).find(key=>q.survivorMonsterCatalog[q.survivorMonsterMapping[key]]?.Size===Size);
+    assert.ok(id,Size);
+    for(const magic of [false,true])assert.ok(Math.abs(q.survivorIncomingAffinity({stats},{def:{id}},"neutral",!magic,magic)-.7)<1e-9,Size);
+  }
+  for(const id of [27119,4305])assert.match(manifest.cards[id].description.join(""),/HIT \+25、對全體型物理傷害 \+20%/);
+  console.log("TURTLE_PAIR_OK");
+}
+{
   const c=q.survivorPreviewCharacter("knight");
   const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
   ctx.affinityRates={damageRace:{all:10,demihuman:15,brute:-10},magicAttackElement:{fire:20},magicDamageElement:{fire:5},resistElement:{water:-15},damageSize:{large:8},resistClass:{boss:5}};
@@ -4150,6 +4171,35 @@ for(const [grade,on] of [["A",false],["B",true],["A",true]]){
  }
 }
 console.log("BLACKMIST_OK");
+// Check every registered rank, including skills absent from the starting loadout.
+{
+ const chain={script:{survivorRaid:{routeId:"gauntlet",custom:true},survivorExpedition:{customRaid:true}}};
+ const worldB={towerRun:{world:true,worldB:true}};
+ let ranks=0,positive=0;
+ const fourth=new Set(),jobs=new Set();
+ for(const [id,skill] of Object.entries(q.survivorRenewal)){
+  for(let rank=1;rank<=skill.rank;rank++){
+   const weapon={id,survivorCastRank:rank};
+   const base=q.survivorIndependentCooldown({},weapon);
+   assert.ok(Number.isFinite(base)&&base>=0,id);
+   ranks++;
+   if(base>0){
+    positive++;
+    const upper=q.survivorUpperData[skill.key];
+    if(upper?.tier===4){fourth.add(id);jobs.add(upper.owner)}
+   }
+   for(const [mode,route] of [["gauntlet",chain],["worldB",worldB]]){
+    const survivorCustomPerks={mode,level:95};
+    const boosted=q.survivorIndependentCooldown({...route,survivorCustomPerks},weapon);
+    assert.ok(Math.abs(boosted-base*.05)<1e-9,id+" Lv."+rank+" "+mode);
+    const ordinary=route===chain?{script:{survivorRaid:{sourceId:"thor_v03",bossOnly:true}}}:{towerRun:{world:true}};
+    assert.equal(q.survivorIndependentCooldown({...ordinary,survivorCustomPerks},weapon),base,id);
+   }
+  }
+ }
+ assert.ok(fourth.has("ro_abc_abyss_square")&&fourth.has("ro_abc_abyss_flame"));
+ console.log("GAUNTLET_ALL_COOLDOWNS_OK",{ranks,positive,fourth:fourth.size,jobs:jobs.size});
+}
 // Exercise real casts, timers and basic attacks together, including inherited buffs.
 for(const [id,skill] of Object.entries(q.survivorRenewal)){
  if(skill.kind==="highSupport")assert.equal(q.survivorUsesSupportChannel(id),!skill.control&&skill.key!=="ST_FULLSTRIP",id);
@@ -4913,6 +4963,40 @@ function verifyRunPaceAndEnemySwings(){
    });
    writeFileSync(process.env.SURVIVOR_AUDIT_ROWS,JSON.stringify({skills,monsters}));
  }
+ // Exercise both native warning shapes at the base duration and after overtime.
+ for(const key of ["MC_MAMMONITE","SM_MAGNUM"]){
+   const rows=q.survivorMvpRows[1086];
+   let initial;
+   for(const extra of [0,150,300,600]){
+     const g=make();
+     try{
+       q.survivorMvpRows[1086]=rows.filter(r=>r.key===key).map(r=>({...r,rate:10000}));
+       const e=g.spawnEnemy("golden_thief_bug",g.mobHp,false,{x:g.player.x+25,y:g.player.y});
+       g.script={...g.script,survivorRaid:{routeId:"gauntlet",custom:true},survivorExpedition:{customRaid:true}};
+       g.mvpUntil=600;g.time=600+extra;
+       g.bossBrains.get(e).update(g);
+       const [warning]=g.survivorBossWarnings;
+       const factor=Math.min(extra/600,.5);
+       assert.equal(warning.until-g.time,3*(1-factor));
+       const width=warning.box?warning.box.x1-warning.box.x0:warning.r*2;
+       initial??=width;
+       assert.ok(Math.abs(width-initial*(1+factor))<1e-6,key);
+       const edge=warning.x+width/2;
+       assert.ok(bossWarningMargin(warning,edge-1,warning.y)<0);
+       assert.ok(bossWarningMargin(warning,edge+1,warning.y)>0);
+       // Move inside the expanded strip, outside the unmodified warning.
+       g.player.x=edge-1;g.player.y=warning.y;g.walk=null;
+       let hits=0;
+       g.stats.ext.renewalDerived.complete=false;
+       g.hurtPlayer=()=>hits++;
+       g.updateFxList(3000*(1-factor)-1);
+       assert.equal(hits,0);
+       g.updateFxList(2);
+       assert.ok(hits>0,key+" "+extra);
+     }finally{q.survivorMvpRows[1086]=rows;g.destroy()}
+   }
+ }
+ console.log("GAUNTLET_OVERTIME_ZONES_OK");
  // Force both Golden Thief Bug melee skills to pass the roll. Skill lockout
  // must leave a window for the normal attack and survive a brain rebuild.
  {
@@ -6164,10 +6248,20 @@ function verifyExpeditionFinales() {
           for(const [index,id] of route.bosses.entries()){
             g.spawn(0);g.spawn(0);
             assert.deepEqual(g.bosses.map(b=>b.def.id),[id]);
+            assert.ok(Math.abs(g.mvpUntil-g.time-600)<1e-6,"10 minutes per MVP "+id);
             if(index===4){
+              const until=g.mvpUntil;
+              g.time=until+135;
               const snap=g.snapshot();
               assert.ok(snap.survivorExpedition.customRaid);
               g.destroy();g=start();g.restore(snap);g.god=true;
+              assert.equal(g.mvpUntil,until);
+              assert.equal(g.time-g.mvpUntil,135);
+            }
+            if(index===14){
+              g.time=g.mvpUntil+301;
+              g.tick(1/30);
+              assert.ok(!g.meteorsOn&&g.state==="playing");
             }
             const target=g.bosses[0],hp=target.hp;
             assert.ok(g.bossBrains.get(target));

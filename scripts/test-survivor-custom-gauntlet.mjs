@@ -17,35 +17,58 @@ function fixture(){
   }
   return env;
 }
+test("每波逾時壓力連續上升，最高 50%，不影響世界 B 或原版",()=>{
+  const q=fixture(),g={script:{survivorRaid:{routeId:"gauntlet",custom:true},survivorExpedition:{customRaid:true}},mvpUntil:720};
+  for(const [time,value] of [[120,0],[719,0],[720,0],[750,.05],[780,.1],[870,.25],[1020,.5],[3000,.5]]){
+    assert.equal(q.gauntletPressure({...g,time}),value);
+  }
+  for(const mode of [{towerRun:{world:true,worldB:true}},{script:{survivorRaid:{sourceId:"thor_v03",bossOnly:true}}},{}])
+    assert.equal(q.gauntletPressure({...mode,time:5000,mvpUntil:600}),0);
+});
 test("每一級獨立延遲的價格及跨段總價",()=>{
   const {gauntletCost:cost}=fixture();
   for(let i=1;i<=95;i++)assert.equal(cost(i)-cost(i-1),i<=70?1:i<=80?2:i<=90?3:5);
   assert.deepEqual([0,70,80,90,95].map(cost),[0,70,90,120,145]);
   for(const n of [-1,0.1,96,NaN,Infinity,"95"])assert.throws(()=>cost(n));
 });
-test("帳號材料一次扣款、個別角色強化、改選不重扣、拒絕未配置及超限技能",()=>{
-  const q=fixture(),buy=change=>q.Yo(q.gauntletPurchase(q.Pt(),"hero",["a","b"],change));
+test("不需配置技能，按角色強化，帳號只扣一份材料且拒絕重扣及超限",()=>{
+  const q=fixture(),buy=change=>q.Yo(q.gauntletPurchase(q.Pt(),"hero",change));
   const initial=q.Pt();
   buy({autoElement:true});
   assert.equal(q.gauntletMedals(initial),245);
   assert.equal(q.gauntletMedals(q.Pt()),145);
   assert.throws(()=>buy({autoElement:true}));
-  assert.throws(()=>buy({skill:"c",level:80}));
-  assert.throws(()=>buy({skill:"a",level:96}));
-  buy({skill:"a",level:69});buy({skill:"a",level:95});buy({skill:"b",level:95});
+  assert.throws(()=>buy({level:96}));
+  assert.throws(()=>buy({level:0}));
+  buy({level:69});buy({level:95});
   assert.equal(q.gauntletMedals(q.Pt()),0);
-  assert.deepEqual({...q.gauntletPerks(q.Pt(),"hero")},{skill:"b",level:95,autoElement:true});
-  assert.deepEqual({...q.gauntletPerks(q.Pt(),"other")},{skill:"",level:0,autoElement:false});
-  assert.throws(()=>buy({skill:"a",level:90}));
-  assert.throws(()=>q.gauntletPurchase(q.Pt(),"other",["a"],{skill:"a",level:1}));
+  assert.deepEqual({...q.gauntletPerks(q.Pt(),"hero")},{level:95,autoElement:true});
+  assert.deepEqual({...q.gauntletPerks(q.Pt(),"other")},{level:0,autoElement:false});
+  assert.throws(()=>buy({level:95}));
+  assert.throws(()=>buy({level:90}));
+  assert.throws(()=>q.gauntletPurchase(q.Pt(),"other",{level:1}));
   assert.equal(q.Pt().zeny,1234);assert.equal(q.Pt().raidMaterials[980099],5);
 });
-test("僅兩種自創模式套用單招裝備後剩餘延遲及剋屬，不更改原屬性",()=>{
+test("沿用舊單招存檔，未裝備舊招時仍全技能生效，升級僅收差額",()=>{
+  const q=fixture(),old={skill:"removed",level:80,autoElement:true};
+  q.Yo({...q.Pt(),customPerks:{hero:old,other:{level:7,skill:"b"}}});
+  const g={towerRun:{world:true,worldB:true}};
+  q.gauntletApply(g,"hero");
+  assert.deepEqual({...g.survivorCustomPerks},{mode:"worldB",level:80,autoElement:true});
+  assert.equal(q.survivorIndependentCooldown(g,{id:"a"}),1.2);
+  assert.equal(q.survivorIndependentCooldown(g,{id:"b"}),.6);
+  assert.equal(q.gauntletMedals(q.Pt()),245);
+  q.Yo(q.gauntletPurchase(q.Pt(),"hero",{level:81}));
+  assert.equal(q.gauntletMedals(q.Pt()),242);
+  assert.deepEqual({...q.Pt().customPerks.hero},{level:81,autoElement:true});
+  assert.deepEqual(q.Pt().customPerks.other,{level:7,skill:"b"});
+  assert.equal(old.level,80);
+});
+test("僅兩種自創模式同時縮短攻擊與輔助裝備後剩餘延遲及套用剋屬",()=>{
   const q=fixture();
   const loadout={survivorAttackRanks:{a:1,c:1,e:0},survivorSupportRanks:{b:2}};
-  assert.deepEqual([...q.gauntletSkills(loadout)],["a","b"]);
-  q.Yo(q.gauntletPurchase(q.Pt(),"hero",["a"],{autoElement:true}));
-  q.Yo(q.gauntletPurchase(q.Pt(),"hero",["a"],{skill:"a",level:95}));
+  q.Yo(q.gauntletPurchase(q.Pt(),"hero",{autoElement:true}));
+  q.Yo(q.gauntletPurchase(q.Pt(),"hero",{level:95}));
   const chain={script:{survivorRaid:{routeId:"gauntlet",custom:true},survivorExpedition:{customRaid:true}}};
   const worldB={towerRun:{world:true,worldB:true}};
   const ordinary=[{},{script:{survivorRaid:{sourceId:"thor_v03",bossOnly:true}}},{towerRun:{}},{towerRun:{world:true}},
@@ -57,8 +80,11 @@ test("僅兩種自創模式套用單招裝備後剩餘延遲及剋屬，不更�
       stats:{ext:{renewalLoadout:{skillWeapons:{cooldowns:{A:-2000}}}}}};
     q.gauntletApply(game,"hero");
     assert.equal(q.survivorIndependentCooldown(game,{id:"a"}),custom?0.2:4);
-    assert.equal(q.survivorIndependentCooldown(game,{id:"b"}),3);
+    assert.equal(q.survivorIndependentCooldown(game,{id:"b"}),custom?.15:3);
     assert.equal(q.survivorIndependentCooldown(game,{id:"c"}),0);
+    // Equipment can add cooldown to an otherwise zero-CD skill.
+    game.stats.ext.renewalLoadout.skillWeapons.cooldowns.C=2000;
+    assert.equal(q.survivorIndependentCooldown(game,{id:"c"}),custom?.1:2);
     assert.equal(q.survivorOutgoingRate(game,"Dark",{Element:"Dark",ElementLevel:4}),custom?200:25);
     assert.equal(game.survivorConverterElement,"dark");
     if(custom){

@@ -553,7 +553,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),status=el("status");
   const client=cloudClient(config,localStorage,fetch,{legacy:sessionStorage,onInvalidated(){
-    gmAccess(false);
+    sessionAccess();
     schedule.cancel();
     clearTimeout(recheckTimer);
     otherTab=false;
@@ -562,12 +562,12 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     location.replace("/login");
     render();
   }});
-  let ownerId=null;
+  let verifiedId=null;
   const showGM=mountGM(client,el("gm"));
-  const gmAccess=enabled=>{
-    ownerId=enabled===true?client.account?.id:null;
-    showGM(enabled);
-    window.dispatchEvent(new Event("survivor-owner-ready"));
+  const sessionAccess=(id=null,admin=false)=>{
+    verifiedId=id;
+    showGM(admin===true);
+    window.dispatchEvent(new Event("survivor-session-ready"));
   };
   const sync=cloudSync(client,localStorage,saveApi);
   let loading=false,otherTab=false,recheckTimer;
@@ -728,7 +728,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
         if(!confirm("登出前備份未完成。取消可保留登入狀態並重試。仍要只保留本機進度並登出嗎？"))throw err;
       }
     }else if(!confirm("尚未完成同步，登出後只會保留本機進度。確定登出嗎？"))return;
-    gmAccess(false);
+    sessionAccess();
     schedule.cancel();
     clearTimeout(recheckTimer);
     otherTab=false;
@@ -814,13 +814,13 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   const heartbeat=sessionHeartbeat(client,{
     waiting(){
       el("admin").hidden=true;
-      gmAccess(false);
+      sessionAccess();
       labelButtons("重新連線中");
       tell("連線暫時中斷，正在自動重試。遊戲與掛機繼續進行。",true);
     },
     connected(admin,recovered){
       el("admin").hidden=!admin;
-      gmAccess(admin===true);
+      sessionAccess(client.account.id,admin);
       if(!recovered)return;
       if(!otherTab&&sync.linked){
         tell("已重新連線，將在安全時機同步進度。");
@@ -852,7 +852,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
       return await sync.claimMail(letter,()=>valid()&&!otherTab&&!inBattle(),parcel);
     }finally{loading=false;render();schedule.resume()}
   }
-  return {client,sync,render,open,flushOffline,collect,owner:()=>ownerId&&client.account?.id===ownerId?ownerId:null,checking:()=>otherTab||loading||sync.busy,
+  return {client,sync,render,open,flushOffline,collect,verifiedPlayer:()=>verifiedId&&client.account?.id===verifiedId?verifiedId:null,checking:()=>otherTab||loading||sync.busy,
     ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
 }
 

@@ -17,7 +17,7 @@ create or replace function survivor_private.world_b_board() returns jsonb
  language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); w date:=survivor_private.arena_week(); result jsonb;
 begin
- if u is null or (public.survivor_gate()->>'admin')::boolean is not true then raise insufficient_privilege; end if;
+ if u is null or (public.survivor_gate()->>'user') is distinct from u::text then raise insufficient_privilege; end if;
  perform survivor_private.ensure_week(w);
  with ranked as (
   select *,row_number() over(order by score desc,achieved,player) pos
@@ -35,7 +35,7 @@ create or replace function survivor_private.world_b_score(week_key date,hero_id 
  returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); w date:=survivor_private.arena_week(); best bigint;
 begin
- if u is null or (public.survivor_gate()->>'admin')::boolean is not true then raise insufficient_privilege; end if;
+ if u is null or (public.survivor_gate()->>'user') is distinct from u::text then raise insufficient_privilege; end if;
  if week_key is distinct from w or points is null or points not between 0 and 9007199254740991 or trunc(points)<>points
    or coalesce(length(btrim(hero_job)),0) not between 1 and 48 or hero_job ~ '[[:cntrl:]]'
    or coalesce(length(btrim(hero_name)),0) not between 1 and 48 or hero_name ~ '[[:cntrl:]]'
