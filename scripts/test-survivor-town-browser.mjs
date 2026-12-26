@@ -342,6 +342,7 @@ try{
     await converter.selectOption("dark",{timeout:3000});
     await page.getByRole("button",{name:"開始挑戰 · 01:00"}).click();
     await page.waitForFunction(()=>document.getElementById("kills")?.textContent.includes("最高 DPS"));
+    assert.ok(!await page.locator("#town-minimap").isVisible());
     assert.deepEqual(await page.evaluate(()=>window.qaFight()),["dark",60,0,"golden_thief_bug"]);
     await page.waitForFunction(()=>!!window.qaScore);
     const score=await page.evaluate(()=>window.qaScore);
@@ -358,6 +359,7 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem("qa-sentinel")),"unchanged");
   assert.ok((await page.evaluate(()=>window.cityState())).ready);
   console.log("TOWN_REENTER_OK");
+  assert.equal(await page.locator("#town-minimap").count(),1);
   await page.evaluate(()=>{window.stallNextCity();return window.enterTestCity()});
   await page.getByRole("button",{name:"返回選角"}).click();
   await page.locator("#charselect").waitFor({state:"visible"});
@@ -365,6 +367,7 @@ try{
   await page.waitForTimeout(300);
   const late=await page.evaluate(()=>window.cityState());
   assert.ok(!late.active&&!late.loading);
+  assert.equal(await page.locator("#town-minimap").count(),0);
   assert.deepEqual(errors,[]);
   console.log("TOWN_TIMEOUT_EXIT_OK");
 }finally{

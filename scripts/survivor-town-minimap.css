@@ -1,0 +1,59 @@
+#town-minimap {
+  position:absolute; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left));
+  width:clamp(118px,10.2vw,172px); padding:3px; box-sizing:content-box;
+  border:1px solid #95ace0; border-radius:12px; background:linear-gradient(#fff,#e2ebff);
+  box-shadow:0 2px 6px #101f495e, inset 0 1px white;
+  color:#243e79; font:700 12px/1.2 system-ui,sans-serif; text-align:center;
+  pointer-events:auto; touch-action:manipulation; user-select:none; zoom:1;
+}
+#town-minimap [hidden] { display:none !important }
+#town-minimap.folded :is([data-view],.tm-view,.tm-legend) { display:none }
+#town-minimap button {
+  appearance:none; padding:0; margin:0; border:0; background:none; border-radius:7px;
+  color:inherit; cursor:pointer; font:inherit; box-shadow:none; touch-action:manipulation;
+}
+#town-minimap .tm-tools { display:flex; gap:2px }
+#town-minimap .tm-tools button { flex:1; height:24px }
+#town-minimap .tm-tools button:hover { background:#d6e3ff }
+#town-minimap .tm-tools button[aria-pressed=true] {
+  color:white; background:linear-gradient(#5d86d3,#3559ac); text-shadow:0 1px #253d82;
+}
+#town-minimap:not(.folded) .tm-fold { flex:0 0 24px; font-size:18px }
+#town-minimap.folded { width:64px }
+#town-minimap .tm-view {
+  position:relative; aspect-ratio:1; margin:3px 0 1px; overflow:clip; border-radius:7px;
+  background:#172945; outline:1px solid #304677; outline-offset:-1px;
+}
+#town-minimap .tm-plane { position:absolute; top:0; left:0; aspect-ratio:1 }
+#town-minimap img { display:block; width:100%; height:100%; max-width:none; pointer-events:none }
+#town-minimap .tm-legend, #town-minimap .tm-name {
+  display:flex; align-items:center; justify-content:center; gap:14px; height:21px;
+}
+#town-minimap .tm-legend span { display:flex; align-items:center; gap:5px }
+#town-minimap .tm-self, #town-minimap [data-npc] {
+  position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center;
+  width:15px; height:15px;
+}
+#town-minimap .tm-self { z-index:2; pointer-events:none }
+#town-minimap .tm-self::before, #town-minimap .tm-legend span:first-child::before {
+  content:""; width:8px; height:8px; border-radius:50%; background:#08caff;
+  border:2px solid white; box-shadow:0 0 0 1.5px #103575,0 1px 4px #102859;
+}
+#town-minimap [data-npc]::before, #town-minimap .tm-legend span:last-child::before {
+  content:""; width:6px; height:6px; transform:rotate(45deg); border-radius:2px;
+  border:1px solid #fffbcd; background:#ffbc19; box-shadow:0 0 0 1.3px #4e300e,1px 1px 3px #141328;
+}
+#town-minimap[data-mode=all]:not(.folded) { width:min(272px, 42vw, 56vh) }
+#town-minimap[data-mode=all] .tm-self::before { width:4px; height:4px; border-width:1px; box-shadow:0 0 0 1px #103575 }
+#town-minimap[data-mode=all] [data-npc] { width:5px; height:5px }
+#town-minimap[data-mode=all] [data-npc]::before { width:4px; height:4px; border:0; background:#ffdf3e; box-shadow:0 0 0 1px #4e300e }
+#town-minimap [data-npc].selected { z-index:3 }
+#town-minimap [data-npc].selected::before { background:#fff; box-shadow:0 0 0 2px #ff9600,0 0 0 3px #593100 }
+@media (max-width:620px), (max-height:510px) {
+  #town-minimap { left:max(5px,env(safe-area-inset-left)); top:max(5px,env(safe-area-inset-top)); width:104px; font-size:11px }
+  #town-minimap .tm-tools button { height:26px }
+  #town-minimap [data-npc] { width:12px; height:12px }
+}
+@media (max-width:620px) and (orientation:portrait) {
+  #town-minimap[data-mode=all]:not(.folded) { top:98px; width:min(230px,65vw) }
+}

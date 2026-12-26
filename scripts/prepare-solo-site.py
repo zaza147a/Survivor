@@ -5162,6 +5162,8 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_section(html, '<div id="petkeeper"', '<div id="presets"', '')
     pet_style = (ROOT / "scripts/survivor-pets.css").read_text(encoding="utf-8")
     html = replace_once(html, "</head>", "<style>" + pet_style + "</style></head>")
+    town_style = (ROOT / "scripts/survivor-town-minimap.css").read_text(encoding="utf-8")
+    html = replace_once(html, "</head>", "<style>" + town_style + "</style></head>")
     entry.write_text(html, encoding="utf-8")
 
     assets = client / "assets" / "manifest.json"
@@ -6131,6 +6133,8 @@ function survivorGearDetailImage(id){
     source = replace_once(source, 'Z.scrollTop=ae,pe&&(Z.querySelector(".sock-cards")', 'survivorBindSocketSearch(Z,I),Z.scrollTop=ae,pe&&(Z.querySelector(".sock-cards")')
     source = install_solo_pets(source)
     source += "\n" + (ROOT / "scripts/survivor-new-payon.js").read_text(encoding="utf-8")
+    source += "\n" + (ROOT / "scripts/survivor-town-minimap.js").read_text(encoding="utf-8")
+    source = replace_once(source, 'this.placeNpcLabels(),', 'this.updateMinimap?.(),this.placeNpcLabels(),')
     source = replace_once(source, 'survivorRegisterInfiniteTower(ce,', 'customTownRegister(a),survivorRegisterInfiniteTower(ce,')
     source = replace_once(source, 'function Df(a,e){xv=null,', 'function Df(a,e){customOpenOptions();xv=null,')
     bundle.write_text(source, encoding="utf-8")

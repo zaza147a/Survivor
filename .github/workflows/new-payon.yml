@@ -9,6 +9,7 @@ on:
       - "scripts/*payon*"
       - "scripts/prepare-solo-site.py"
       - "scripts/survivor-town.inc"
+      - "scripts/survivor-town-minimap.*"
       - "scripts/pack-lossless.py"
       - "scripts/survivor-cloud.mjs"
       - "scripts/test-survivor-town-browser.mjs"
@@ -50,4 +51,5 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
           node scripts/test-survivor-new-payon-browser.mjs dist
+          TOWN_TOUCH=1 node scripts/test-survivor-new-payon-browser.mjs dist
           node scripts/test-survivor-town-browser.mjs dist
