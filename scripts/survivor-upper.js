@@ -864,7 +864,12 @@ function survivorUpperArt(s){
   WL_FROSTMISTY:"str_new_diamonddust",SR_RIDEINLIGHTNING:"str_thunderstorm"};
  if(shared[s.key])return shared[s.key];
  if(s.key==="WL_COMET")return "str_wl_comet_0";
- return art?survivorVisualOptions(key,art)[0]?.id:null;
+ const configured=art&&survivorVisualOptions(key,art)[0]?.id;
+ if(configured)return configured;
+ // The same shared cues as the art preview for active casts missing a job row.
+ if(s.kind==="attack")return "str_dkhit";
+ if(s.kind==="highSupport")return "str_concentration";
+ return null;
 }
 function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
@@ -2439,7 +2444,18 @@ function upperStartDancingKnife(g,w,s,r){
  g.schedule(.3,pulse);
  return true;
 }
+// Special casts which finish before the normal field/impact path still need their cue.
 function survivorUpperCast(g,w,s,aim){
+ const count=g.fx?.length;
+ const ok=survivorUpperResolve(g,w,s,aim);
+ if(ok===true&&count!==undefined&&g.fx?.length===count&&g.fxRoom?.()&&s.key!=="SHC_DANCING_KNIFE"&&
+    !upperVisualSeconds(g,s,survivorBaseSkillRank(g,w))){
+   const fx=survivorUpperArt(s);
+   if(fx&&re.strs?.get(fx)?.data.ready)coffeePlayImpact(g,s.target==="Self"?g.player:aim?.e??g.player,fx);
+ }
+ return ok;
+}
+function survivorUpperResolve(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
  if(k==="SHC_DANCING_KNIFE")return upperStartDancingKnife(g,w,s,r);

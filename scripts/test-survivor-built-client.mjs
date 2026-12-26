@@ -160,7 +160,7 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
   // Record requested cues separately from any headless renderer limitations.
   const cue="function survivorMobCue(game,key,target,element){";
   assert.ok(source.includes(cue));
-  source=source.replace(cue,cue+"game.auditMobCues?.add(survivorMobImpactFx[key]??survivorSkillFx[element]);");
+  source=source.replace(cue,cue+"game.auditMobCues?.add(survivorMobImpactId(key,element));");
 }
 if(process.env.SURVIVOR_MVP_AUDIT){
   // Deterministic rolls only for the boss impact tests.
@@ -176,6 +176,17 @@ source=source.replace(shadowCall,"survivorShadowProc(g,e,h,damage,g.auditShadowR
 const turnCall="survivorMobTurn(this,p,M,z)";
 assert.ok(source.includes(turnCall));
 source=source.replace(turnCall,"survivorMobTurn(this,p,M,z,this.auditMobRoll)");
+const supportEntry="function survivorRenewalSupport(game, weapon, skill, aim) {";
+assert.ok(source.includes(supportEntry));
+source=source.replace(supportEntry,supportEntry+`
+  const before=game.auditImpactRequest;
+  game.auditImpactRequest=fx=>((game.auditSupports??={})[weapon.id]??=new Set()).add(fx);
+  try{return observedSupport(game,weapon,skill,aim)}finally{game.auditImpactRequest=before}
+}
+function observedSupport(game,weapon,skill,aim){`);
+const entryCue='if(!played.has(fx))svCorePlayImpact(game,game.player,fx);';
+assert.ok(source.includes(entryCue));
+source=source.replace(entryCue,'((game.auditSupports??={})[id]??=new Set()).add(fx);'+entryCue);
 const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
@@ -746,7 +757,9 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
   for(const id of ["hiding","cloaking"]){
     assert.equal(q.we[id].kind,"utility");
     assert.equal(q.we[id].create,undefined);
-    assert.equal(q.survivorCombatEffectAssets(new Set([id])).has("fx_smoke"),false);
+    // Monster concealment always preloads smoke. Player utility adds nothing.
+    assert.ok(q.survivorCombatEffectAssets(new Set()).has("fx_smoke"));
+    assert.deepEqual(q.survivorCombatEffectAssets(new Set([id])),q.survivorCombatEffectAssets(new Set(["atk_bow"])));
   }
   const [basic,buff,heal,control]=["atk_bow","crazy_uproar","heal","provoke"].map(id=>({id,level:1,mod:()=>({})}));
   const scheduled=[];
@@ -4260,6 +4273,8 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     const target=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+26,y:game.player.y});
     target.hp=target.maxHp=1e6;
     game.rebuildGrid();game.walk.lineClear=()=>true;game.walk.walkable=()=>true;
+    const fxCalls=new Set(game.auditSupports?.[id]);
+    game.auditImpactRequest=fx=>fxCalls.add(fx);
     const w=q.we[id].create();w.survivorBaseRank=max;w.survivorCastRank=r;
     const trace=[],delayed=[];
     if(skill.kind==="attack"){
@@ -4269,6 +4284,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     }
     const fired=w.fire(game,{kind:"enemy",e:target,all:[target]});
     for(const go of delayed){assert.ok(delayed.length<100);go()}
+    if(process.env.SURVIVOR_MOB_FX&&r===max)console.log("REBIRTH_FX",key,skill.kind,[...fxCalls,...game.auditSupports?.[id]??[]].join(","));
     if(skill.kind==="attack"){
       highCasts++;
       const count=key==="HW_GRAVITATION"?2*r:key==="HW_NAPALMVULCAN"?r:key==="CR_ACIDDEMONSTRATION"?1:key==="SJ_BOOKOFCREATINGSTAR"?skill.duration[r-1]/500:
@@ -5132,6 +5148,8 @@ function verifyOrdinaryActions(){
         const unit=()=>({def,x:game.player.x+20,y:game.player.y,hp:1,maxHp:100,survivorGrowth:1,
           attackCd:0,stopped:()=>false,setState(){},mobAttacked:true,mobGroundAt:10,mobRangedAt:10,survivorMvpCastTargetedAt:10});
         const e=unit(),friend=unit();
+        // A group heal needs a living non-undead ally.
+        if(key==="NPC_CHEAL")friend.def={...def,id:"poring"};
         const sim=Object.create(game);
         sim.auditMobCues=new Set();
         sim.enemies=[e,friend];
@@ -7127,7 +7145,7 @@ function observeSupport(game, weapon, id) {
           game.hiddenUntil <= game.time && !game.survivorHideSkill, "shadow-leap-moves-and-ends-hiding"),
         coin: () => check(game.survivorCoins === 1, "glittering-generates-one-coin"),
         increasing: () => check(game.stats.dex - baseline.dex === 4 && game.stats.agi - baseline.agi === 4 &&
-          game.survivorCoins === 6, "increasing-stats-and-four-coin-cost"),
+          game.stats.ext.survivorIncreasing && game.survivorCoins === 10, "increasing-entry-no-coins"),
         adjustment: () => check(game.stats.ext.survivorAdjustment === true &&
           game.survivorCoins === 10 - (carried?0:q.survivorRenewal[id].coins ?? 0), "adjustment-bonus-and-coin-cost"),
         madnessCancel: () => check(game.stats.ext.survivorMadnessCancel === true &&
@@ -7586,7 +7604,17 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     result.configuration="passed";
     supportCount++;
     try {
+      if(id==="ro_gs_increasing"){
+        const entry=g.survivorRenewalBuffs.get(id);
+        assert.equal(entry.until,Infinity);
+        const hit=g.stats.ext.renewalDerived.hit,apply=entry.apply;
+        entry.apply=stats=>{apply(stats);stats.ext.survivorIncreasing=false};
+        g.recomputeStats();
+        assert.equal(hit-g.stats.ext.renewalDerived.hit,20);
+        entry.apply=apply;g.recomputeStats();
+      }
       const observation=observeSupport(g,weapon,id);
+      result.supportFx=[...g.auditSupports?.[id]??[]];
       if (observation?.activated) {supportActivated++;result.activation="passed";result.supportObservation=observation;}
       else supportFailures.push([job,id,"no activation observed"]);
     } catch (error) {
@@ -7679,7 +7707,7 @@ const finaleCases = verifyExpeditionFinales();
 const finaleFailures = finaleCases.filter(result => result.error).length;
 const combatSkills=skills.filter(skill=>skill.route!=="utility");
 const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
-const assets=combatSkills.map(({id,route,ranks})=>{
+const assets=combatSkills.map(({id,route,ranks,supportFx=[]})=>{
   const entry=fxInventory[id];
   const references=new Map();
   const record=(phase,key,source)=>{
@@ -7700,7 +7728,7 @@ const assets=combatSkills.map(({id,route,ranks})=>{
     return {...reference,path:path??null,fileExists:!!path&&existsSync(new URL(path,prefix))};
   });
   const preloads = [...q.survivorCombatEffectAssets(new Set([id]))].sort();
-  const impactRequests = [...new Set(ranks.flatMap(rank=>rank.observation?.observedImpactRequests??[]))].sort();
+  const impactRequests = [...new Set([...supportFx,...ranks.flatMap(rank=>rank.observation?.observedImpactRequests??[])])].sort();
   return {id,route,listed:!!entry,candidates,preloads,impactRequests,
     unmappedImpactRequests:impactRequests.filter(key=>!manifest.str[key]&&!manifest.sprites[key]&&!manifest.fxTextures[key])};
 });

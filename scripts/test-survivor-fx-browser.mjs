@@ -1,0 +1,218 @@
+// Render combat assets with the built client's own Pixi renderer in Chromium.
+import {upperRoutes} from "./survivor-ro-job-progress.mjs";
+import {createRequire} from "node:module";
+import {readFileSync,existsSync,writeFileSync} from "node:fs";
+import {sep,resolve} from "node:path";
+import assert from "node:assert/strict";
+const {chromium}=createRequire(import.meta.url)("playwright");
+const root=resolve(process.argv[2]);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--enable-unsafe-swiftshader"]});
+try{
+ const p=await browser.newPage();
+ p.on("pageerror",e=>console.error(e.stack));
+ p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,200))});
+ await p.route("**/*",async route=>{
+   const url=new URL(route.request().url()),path=resolve(root,"."+url.pathname);
+   if(url.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
+   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
+   const src=readFileSync(path,"utf8"),a=src.lastIndexOf("LV().catch("),b=src.indexOf(";export{",a);
+   assert.ok(a>0&&b>a);
+   const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
+   const upper=readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8");
+   const client=(src.slice(0,a)+"Promise.resolve()"+src.slice(b))
+     // Force a successful deep sleep roll in this isolated fixture.
+     .replace("if(ge()*100<15+5*r+g.stats.int/5","if(0<15+5*r+g.stats.int/5")
+     .replace("upperTarot(g,e,r);","upperTarot(g,e,r,()=>.15);")
+     .replace("duration=upperPerformance(g,e,key,r,duration);","duration=upperPerformance(g,e,key,r,duration,()=>0);")
+     .replace("upperCoinCast(g,w,live,r);","upperCoinCast(g,w,live,r,()=>0);")
+     .replace(/const places=makibishi[^;]+;/,line=>line.replaceAll("Math.floor(ge()*3)-1","0"))
+     .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
+     .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
+     .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
+   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n"+upper+"\nwindow.probe="+probe.toString()});
+ });
+ await p.goto("http://localhost/index.html",{waitUntil:"domcontentloaded"});
+ await p.waitForFunction(()=>window.probe!==undefined);
+ const report=await p.evaluate(()=>window.probe());
+ report.casts=[];
+ for(const [route,jobs] of Object.entries(upperRoutes)){
+   const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
+   assert.ok(batch.length,route+" has no test cases");
+   report.casts.push(...batch);
+ }
+ report.emitted=await p.evaluate(()=>window.emitted);
+ console.log("CASTS",report.casts.length,"emitted",Object.keys(report.emitted).length,JSON.stringify(report.casts.filter(r=>r[1]==="FAIL").slice(0,2)));
+ if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report));
+ const failures=Object.entries(report.frames).filter(([,v])=>!v.visible);
+ console.log("FX",Object.keys(report.frames).length,"missing",failures.length,JSON.stringify(failures.slice(0,20)));
+ assert.equal(failures.length,0);
+ for(const [key,r] of Object.entries(report.native))
+   assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
+ assert.deepEqual(report.casts.filter(r=>r[1]==="FAIL"),[]);
+ for(const effects of Object.values(report.emitted))
+   for(const key of Object.keys(effects))assert.ok(report.frames[key]?.visible,key);
+}finally{await browser.close()}
+async function probe(){
+ await Es.init({width:192,height:192,backgroundAlpha:0,antialias:false,resolution:1,autoStart:false,preference:"webgl"});
+ await re.load(()=>{});
+ survivorRegisterSourceSkills();
+ survivorMount();
+ const ids=Object.keys(survivorRenewal);
+ const assets=survivorCombatEffectAssets(new Set(ids));
+ const bySkill={};
+ for(const id of ids){
+   const s=survivorRenewal[id];
+   bySkill[id]=s.upper?survivorUpperArt(s):survivorRenewalImpactFx[id]??survivorSupportPreloadFx[id]??null;
+ }
+ const frames={};
+ const renderer=Es.renderer,gl=renderer.gl,pixels=new Uint8Array(192*192*4);
+ const stage=Es.stage;
+ stage.position.set(96,96);stage.scale.set(.46);
+ renderer.render(stage);
+ gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+ if(pixels.some(Boolean))throw Error("nontransparent empty frame");
+ const monster=new Map();
+ for(const key of Object.keys(survivorMobImpactFx))monster.set(survivorMobImpactId(key),[key]);
+ for(const element of [...Object.keys(survivorSkillFx),"neutral"])monster.set(survivorMobImpactId("generic",element),["generic",element]);
+ const keys=[...assets];
+ for(let i=0;i<keys.length;i+=12){
+   await Promise.all(keys.slice(i,i+12).map(async id=>{
+     await survivorPrepareArt(id);
+     if(re.strs.has(id)){re.str(id);await re.strs.get(id).loading}
+     else await re.loadSheets([id]);
+   }));
+   for(const id of keys.slice(i,i+12)){
+     let anim;
+     try{
+       const game={fxRoom:()=>true,addFx:fx=>anim=fx};
+       const target={x:0,y:0};
+       if(monster.has(id)){
+         const [key,element]=monster.get(id);
+         survivorMobCue(game,key,target,element);
+       }else svCorePlayImpact(game,target,id);
+       if(!anim)throw Error("no animation");
+       stage.addChild(anim.view);
+       const hashes=new Set();
+       let visible=0;
+       for(let n=0;n<90;n++){
+         const done=anim.update(n?33:1);
+         renderer.render(stage);
+         gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+         let hash=0,count=0;
+         for(let j=0;j<pixels.length;j+=4){
+           if(!(pixels[j]|pixels[j+1]|pixels[j+2]|pixels[j+3]))continue;
+           count++;hash=(Math.imul(hash,31)+pixels[j]+pixels[j+1]*3+pixels[j+2]*7+pixels[j+3]*11+j)|0;
+         }
+         if(count){visible++;hashes.add(hash)}
+         if(done||hashes.size>=3)break;
+       }
+       frames[id]={visible,distinct:hashes.size,monster:monster.has(id)};
+     }catch(e){frames[id]={error:String(e)}}
+     finally{anim?.view.destroy({children:true})}
+   }
+ }
+ const map=await (await fetch("assets/"+re.manifest.maps.endless)).json();
+ const mask=new Uint8Array(await (await re.readMapFile("assets/maps/endless/"+map.collision.file)).arrayBuffer());
+ re.maps.set(pt.prontera.map,{...map,walk:{...map.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
+ const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
+ const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
+ const getSheet=re.sheet.bind(re);
+ re.sheet=id=>id?.startsWith?.("fx_")?getSheet(id):sheet;
+ re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
+ const emitted=window.emitted={};
+ const cast=survivorUpperCast,add=Is.prototype.addFx;
+ let current;
+ survivorUpperCast=function(g,w,s,aim){
+   const previous=current;current=s.key;
+   try{return cast(g,w,s,aim)}finally{current=previous}
+ };
+ const schedule=Is.prototype.schedule,attack=survivorRenewalAttack;
+ Is.prototype.schedule=function(delay,callback,...args){
+   const key=current;
+   if(!key)return schedule.call(this,delay,callback,...args);
+   return schedule.call(this,delay,(...values)=>{
+     const previous=current;current=key;
+     try{return callback(...values)}finally{current=previous}
+   },...args);
+ };
+ survivorRenewalAttack=function(g,w,s,...args){
+   const previous=current;current=s.key;
+   try{return attack(g,w,s,...args)}finally{current=previous}
+ };
+ const names=new Map([...re.strs].map(([k,v])=>[v.data,k]));
+ Is.prototype.addFx=function(anim){
+   const fx=names.get(anim?.data);
+   if(current&&fx&&fx!=="fx_crit")(emitted[current]??={})[fx]=true;
+   return add.call(this,anim);
+ };
+ const native={};
+ const cases={mage:["safety_wall"],taekwon:["sprint"],knight:["auto_counter"],wizard:["ro_wz_icewall"],
+   hunter:["ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
+   priest:["sanctuary"],monk:["call_spirits","ro_mo_bodyrelocation"],assassin:["venom_dust","ro_as_splasher"],
+   alchemist:["summon_flora","call_homunculus"],soul_linker:["kaizel","kaahi","kaupe"]};
+ for(const [job,skills] of Object.entries(cases))for(const id of skills){
+   const s=survivorRenewal[id],rank=s.rank,key=s.key,info=native[key]={fx:[],views:[]};
+   let g;
+   try{
+     const c={...OI(job,true),job,level:99,jobLevel:50,roSkills:{[id]:rank}};
+     survivorEquipPreviewWeapons(c,[id]);
+     const load=yg(c),app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+     g=new Is(app,Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+     g.charExp=new Iw(c);g.spawnHold=true;g.god=true;g.walk.walkable=g.walk.lineClear=()=>true;
+     g.hp=Math.max(1,g.stats.maxHp*.25);
+     const e=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+96,y:g.player.y});
+     e.hp=e.maxHp=1e7;g.rebuildGrid();
+     const w=id==="ro_mo_bodyrelocation"?{}:g.weapons.find(w=>w.id===id)??we[id].create();
+     w.survivorBaseRank=rank;w.survivorCastRank=rank;w.timer=0;
+     g.weapons=[w];
+     g.stats.ext.renewalFalconry=true;
+     const views=new Set(),seen=new Set();
+     const sample=()=>{
+       for(const v of views){
+         if(!v||v.destroyed||!v.visible)continue;
+         const parent=v.parent,index=parent?.getChildIndex(v);
+         const b=v.getLocalBounds();
+         stage.position.set(96-(v.x+(b.x+b.width/2)*v.scale.x)*.46,96-(v.y+(b.y+b.height/2)*v.scale.y)*.46);
+         stage.addChild(v);
+         try{
+           renderer.render(stage);
+           gl.readPixels(0,0,192,192,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+           let hash=0;
+           for(let j=3;j<pixels.length;j+=4)if(pixels[j])hash=(hash*31+j+pixels[j])|0;
+           if(hash)seen.add(hash);
+         }finally{stage.removeChild(v);if(parent)parent.addChildAt(v,index)}
+       }
+     };
+     const log=anim=>{
+       if(anim.view)views.add(anim.view);
+       const name=names.get(anim?.data);
+       if(name&&!info.fx.includes(name))info.fx.push(name);
+       if(anim?.view&&!info.views.includes(anim.constructor.name))info.views.push(anim.constructor.name);
+     };
+     let recording=true;
+     const insert=g.fxLayer.addChildAt.bind(g.fxLayer);
+     g.fxLayer.addChildAt=(v,n)=>{if(recording)views.add(v);return insert(v,n)};
+     const later=g.schedule.bind(g);
+     g.schedule=(delay,fn,...args)=>recording?later(delay,(...values)=>{
+       const old=recording;recording=true;
+       try{return fn(...values)}finally{recording=old}
+     },...args):later(delay,fn,...args);
+     g.addFx=anim=>{if(recording)log(anim);return add.call(g,anim)};
+     if(id==="ro_mo_bodyrelocation"){g.weapons=[];g.loadout.survivorRelocation=true;g.player.facingX=1;g.player.facingY=0;info.ok=survivorManualRelocation(g)}
+     else if(id==="auto_counter"){w.onPlayerHit(g,e);info.ok=true}
+     else if(["ro_ht_landmine","ro_ht_blastmine","claymore_trap"].includes(id)){
+       const point={x:g.player.x+64,y:g.player.y};
+       info.ok=survivorPlaceHunterTrap(g,w,s,point,rank);
+       Object.assign(e,point);g.rebuildGrid();
+     }else info.ok=w.fire(g,w.aim?.(g)??{kind:"enemy",e});
+     recording=false;w.timer=id==="call_spirits"?0:1e8;
+     for(let i=0;i<240;i++){
+       if(w.orbs)for(const orb of w.orbs)views.add(orb);
+       if(w.holder)views.add(w.holder);
+       if(i<10||i%10===0)sample();
+       g.tick(1/30);info.distinct=seen.size;
+     }
+   }catch(e){info.error=String(e)}finally{g?.destroy()}
+ }
+ return {frames,bySkill,native};
+}

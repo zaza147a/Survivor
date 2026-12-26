@@ -4023,6 +4023,8 @@ test("Multiplayer resurrection, trade, identification and stone collection are e
 });
 
 test("Pinned skill timing reaches the shared attack delay and the support cast and cooldown",()=>{
+ for(const id of ["ro_nj_issen","ro_gs_bullseye","ro_gs_piercingshot","desperado","ground_drift","abracadabra"])
+   assert.equal(renewal[id].cd,0,id);
  for(const [id,delay] of Object.entries({
   grand_cross:500,ro_gs_bullseye:1000,desperado:1000,ground_drift:1000,
   ro_gs_piercingshot:500,brandish_spear:500,ro_nj_issen:3000,ro_pr_strecovery:2000,

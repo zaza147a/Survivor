@@ -93,7 +93,7 @@ const survivorRenewalDescriptions = {
   decreaseAgi: "降低目標的敏捷與移動速度。",
   angelus: "進場常駐提高由體質帶來的防禦。",
   concentrate: "進場常駐提升 AGI 與 DEX。",
-  increasing: "消耗硬幣並提高命中與部分素質。",
+  increasing: "免扣硬幣。HIT +20、AGI +4、DEX +4。",
   owl: "被動增加 DEX，每級加 1。",
   vulture: "每級提高弓的攻擊距離 1 格。",
   snakeeye: "每級提高槍的攻擊距離 1 格。",
@@ -431,7 +431,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
   if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
-  if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒、冷卻3秒。";
+  if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒，無獨立冷卻。";
   if (id === "ro_sa_freecast") return "減輕詠唱移動懲罰（未學習時為50％），移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
   if(id==="enchant_poison")return "賦予武器毒屬性，整場有效，局內可切換或解除。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
@@ -909,6 +909,16 @@ function survivorMug(game,enemy,rank,rng=Math.random){
   return true;
 }
 function survivorRenewalSupport(game, weapon, skill, aim) {
+  const count=game.fx?.length;
+  const ok=survivorResolveSupport(game,weapon,skill,aim);
+  if(ok===true&&count!==undefined&&game.fx?.length===count&&game.fxRoom?.()&&typeof coffeePlayImpact==="function"){
+    const fx=survivorSupportPreloadFx[weapon.id]??survivorSupportCastFx[skill.kind]??
+      (skill.target==="Self"?"str_concentration":"str_dkhit");
+    coffeePlayImpact(game,skill.target==="Self"?game.player:aim?.e??game.player,fx);
+  }
+  return ok;
+}
+function survivorResolveSupport(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const mode = skill.kind;
   const seconds = game.survivorPermanentSkills?.has(weapon.id)?Infinity:survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
@@ -1189,9 +1199,8 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; });
       break;
     case "increasing":
-      if ((game.survivorCoins ?? 0) < 4) return false;
-      game.survivorCoins -= 4;
-      buff(stats => { stats.dex += 4; stats.agi += 4; });
+      // Renewal status.cpp SC_INCREASING. Solo entry buffs cost no coins.
+      buff(stats => { stats.dex += 4; stats.agi += 4; stats.ext.survivorIncreasing = true; });
       break;
     case "coin":
       if (ge() < .20 + .10 * rank) game.survivorCoins = Math.min(10, (game.survivorCoins ?? 0) + 1);
@@ -1541,7 +1550,7 @@ function survivorCombatEffectAssets(ids) {
     if(fx)assets.add(fx);
   }
   // Shared physical and elemental impacts cover runtime weapon/element changes.
-  if(ids.size)for(const fx of ["str_dkhit","str_firehit","str_waterhit","str_windhit1","str_holyhit","str_invenom","str_dust"])assets.add(fx);
+  if(ids.size)for(const fx of ["str_concentration","str_dkhit","str_firehit","str_waterhit","str_windhit1","str_holyhit","str_invenom","str_dust"])assets.add(fx);
   if(ids.has("ro_as_poisonreact"))assets.add(survivorRenewalImpactFx.envenom);
   if(ids.has("ruwach"))assets.add("str_holyhit");
   if(ids.has("fire_wall")||ids.has("ro_nj_kaensin")||ids.has("demonstration"))
@@ -3934,6 +3943,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if(!target||!survivorFalconAvailable(game))return false;
     const base=100+(game.stats.ext.renewalSteelCrowDamage??0)+2*Math.floor(game.stats.agi/2)+2*Math.floor(game.stats.dex/10);
     game.damageEnemy(target,Math.round(base*5*(1.5+.7*rank)*(1+weapon.mod(game).dmg)),{src:weapon.id,part:"獵鷹突擊",element:"neutral",fromX:game.player.x,fromY:game.player.y});
+    if(game.fxRoom?.())survivorNativeBlitzFx(game,target);
     return true;
   }
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
@@ -4821,7 +4831,7 @@ function survivorPersistentBuff(id){
  if(s.key==="NW_TACTICAL_REPOSITIONING"||s.key==="RL_RICHS_COIN")return false;
  if(s.key==="SS_SHINKIROU_GUNSHU"||s.key==="SS_NOBORU")return false;
  if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&(!s.key.endsWith("STANCE")||s.key==="IG_ATTACK_STANCE"||s.key==="IG_GUARD_STANCE")&&!s.control&&!["KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","SR_CRESCENTELBOW","SR_LIGHTNINGWALK","SR_GENTLETOUCH_CURE","ST_REJECTSWORD","PA_SACRIFICE","LG_EXEEDBREAK","GC_CREATENEWPOISON","GC_ANTIDOTE","LG_KINGS_GRACE","ALL_FULL_THROTTLE"].includes(s.key);
- return ["spear_quicken","fury","madness_canceller","ro_gs_adjustment"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
+ return ["spear_quicken","fury","madness_canceller","ro_gs_adjustment","ro_gs_increasing"].includes(id)||["defender","twohandQuicken","onehandQuicken","advancedAdrenaline","magicalBullet","weaponPerfection","maximizeWeapon","adrenaline","overthrust","energyCoat","hindsight","loud","gloria","impositio","autoGuard","shrink","suffragium"].includes(s.kind);
 }
 function survivorStartBuffs(game){
  const active=game.survivorPermanentSkills=new Set();
@@ -4841,6 +4851,18 @@ function survivorStartBuffs(game){
   if(game.survivorRenewalBuffs?.get(w.id)?.until===Infinity)continue;
   if(!(s.upper?survivorUpperCast(game,w,s,aim):survivorRenewalSupport(game,w,s,aim)))active.delete(w.id);
   else if(!game.buffs?.has("ro_"+w.id)&&w.id!=="ro_shc_potent_venom")game.addBuff?.("ro_"+w.id,1,Infinity,w.id);
+ }
+ // Entry-only skills have no cast event. Share one animation for matching cues.
+ if(game.fx&&game.fxRoom?.()&&typeof coffeePlayImpact==="function"){
+   const played=new Set();
+   for(const [id,rank] of Object.entries(game.loadout.survivorSupportRanks??{})){
+     if(!rank||!game.buffs?.has("ro_"+id))continue;
+     const kind=survivorRenewal[id]?.kind;
+     if(!survivorEntrySupports.has(id)&&!["selfSong","classSpirit","mildWind","starComfort","starFusion","kickStance","tumble"].includes(kind))continue;
+     const fx=survivorSupportPreloadFx[id]??"str_concentration";
+     if(!played.has(fx))coffeePlayImpact(game,game.player,fx);
+     played.add(fx);
+   }
  }
  // Potent Venom may be listed before EDP. Only display it when its requirement is active.
  if(!game.stats?.ext?.edpRank)game.buffs?.delete("ro_ro_shc_potent_venom");

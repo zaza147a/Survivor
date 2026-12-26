@@ -2139,7 +2139,7 @@
       "range": -9,
       "cast": 800,
       "fixed": 200,
-      "cd": 1000,
+      "cd": 0,
       "coins": 1,
       "delay": 1000
     },
@@ -2184,7 +2184,7 @@
       "area": 3,
       "duration": 1000,
       "interval": 100,
-      "cd": 1000,
+      "cd": 0,
       "delay": 1000,
       "range": 5
     },
@@ -2297,7 +2297,7 @@
       "area": 1,
       "cast": 800,
       "fixed": 200,
-      "cd": 1000,
+      "cd": 0,
       "interval": 1000,
       "duration": [
         3000,
@@ -2359,7 +2359,7 @@
       "range": -9,
       "cast": 1200,
       "fixed": 300,
-      "cd": 500,
+      "cd": 0,
       "duration2": 108000,
       "ratio": [
         220,
@@ -3847,7 +3847,7 @@
       "kind": "attack",
       "target": "Attack",
       "range": -5,
-      "cd": 3000,
+      "cd": 0,
       "delay": 3000
     },
     "ro_nj_kaensin": {
@@ -4525,7 +4525,7 @@
       "rank": 10,
       "kind": "attack",
       "fixed": 2000,
-      "cd": 3000,
+      "cd": 0,
       "magic": true,
       "target": "Self"
     },

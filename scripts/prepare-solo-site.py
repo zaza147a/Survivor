@@ -2143,6 +2143,7 @@ function survivorRefreshRenewalStats(stats){
   fixed=Math.max(fixed,ext.renewalBerserk?15:0,ext.survivorMadnessCancel?20:0);
   const skillRate=fixed+(ext.upper?.crest==="wind2"?10:0)+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+5*(ext.upper?.wargDance??0)+(ext.renewalIncreaseAgi??0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
   const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillRate,rune:ext.runeSpeed??0});
+  if(ext.survivorIncreasing)ext.renewalDerived.hit+=20;
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
     stats.ext.renewalDerived.flee+=30;
@@ -2537,8 +2538,8 @@ function survivorOriginalMvpBrain(enemy){
     if(!row.extra&&row.target==="self"&&key!=="NPC_EARTHQUAKE"&&!fixedMvpAttack(key,level)?.selfArea){
       game.schedule(warning/1000,()=>{
         if(!alive(game))return;
+        survivorMobCue(game,key,enemy);
         if(key==="AL_INCAGI"){
-          survivorMobCue(game,key,enemy);
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
         }

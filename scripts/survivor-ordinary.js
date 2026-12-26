@@ -148,21 +148,33 @@ function survivorMobInterrupt(enemy){
   }
 }
 const survivorMobImpactFx=Object.freeze({
+  MG_SIGHT:"fx_sight",NPC_WIDESIGHT:"fx_sight",NPC_AGIUP:"fx_blessing",
+  BS_ADRENALINE:"str_concentration",BS_MAXIMIZE:"str_concentration",KN_TWOHANDQUICKEN:"str_concentration",
+  NPC_POWERUP:"str_concentration",NPC_PROVOCATION:"str_provoke",NPC_ATTRICHANGE:"str_concentration",
+  NPC_CHANGEHOLY:"str_holyhit",NPC_CHANGETELEKINESIS:"str_bubble1",
+  NPC_CHANGEWIND:"str_windhit1",NPC_CHANGEGROUND:"str_stonecurse",NPC_CHANGEFIRE:"str_firehit",NPC_CHANGEWATER:"str_waterhit",
+  AM_POTIONPITCHER:"str_holyhit",TF_HIDING:"fx_smoke",AS_CLOAKING:"fx_smoke",NPC_INVISIBLE:"fx_smoke",
   AL_HEAL:"str_holyhit",AL_INCAGI:"fx_blessing",AL_DECAGI:"str_dust",
   MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",
   MG_FROSTDIVER:"str_freeze",HT_FREEZINGTRAP:"str_freeze",MG_STONECURSE:"str_stonecurse",
   MG_LIGHTNINGBOLT:"str_lightning",WZ_JUPITEL:"str_lightning",MG_THUNDERSTORM:"str_thunderstorm",
   MG_FIREBALL:"str_firehit",SM_PROVOKE:"str_provoke",AL_ANGELUS:"str_angelus"
 });
+function survivorMobImpactId(key,element){
+  return survivorMobImpactFx[key]??(element?(survivorSkillFx[element]??"str_dkhit"):null);
+}
 function survivorMobCue(game,key,target,element){
   if(!target||!game.fxRoom?.()||typeof coffeePlayImpact!=="function")return;
-  const fx=survivorMobImpactFx[key]??(typeof survivorSkillFx!=="undefined"&&survivorSkillFx[element]);
+  const fx=survivorMobImpactId(key,element);
   if(fx)coffeePlayImpact(game,target,fx);
 }
 function survivorMobResolve(game,enemy,row,target,point,random){
   const {key,level,duration}=row,now=game.time;
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;
+  if(["NPC_CHANGEWIND","NPC_CHANGEGROUND","NPC_CHANGEFIRE","NPC_CHANGEWATER","NPC_POWERUP",
+      "NPC_WIDESIGHT","NPC_ATTRICHANGE","NPC_PROVOCATION","MG_SIGHT","NPC_AGIUP","BS_MAXIMIZE",
+      "KN_TWOHANDQUICKEN","BS_ADRENALINE"].includes(key))survivorMobCue(game,key,enemy);
   switch(key){
     case "NPC_CHANGEWIND":case "NPC_CHANGEGROUND":case "NPC_CHANGEFIRE":case "NPC_CHANGEWATER":
       enemy.mobElement={element:row.element,level:1,until:now+duration/1000};return;
@@ -184,7 +196,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     }
     case "SM_PROVOKE":{
       const chance=70+3*level+survivorOriginalMonster(enemy).Level-game.charExp.level;
-      if(random()*100<chance)game.mobProvokeUntil=now+duration/1000;
+      if(random()*100<chance){game.mobProvokeUntil=now+duration/1000;survivorMobCue(game,key,game.player);}
       return;
     }
     case "NPC_PROVOCATION":
@@ -216,6 +228,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "KN_TWOHANDQUICKEN":enemy.survivorMvpQuickenUntil=now+(duration/1000||300);return;
     case "BS_ADRENALINE":enemy.mobAdrenaline=now+duration/1000;return;
     case "TF_HIDING":case "AS_CLOAKING":case "NPC_INVISIBLE":
+      survivorMobCue(game,key,enemy);
       enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);
       enemy.survivorConcealOwnsHidden=true;return;
     case "WZ_METEOR":{

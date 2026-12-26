@@ -13,7 +13,7 @@ const api=runInNewContext(read("skill-hp.js")+"\n"+dash+read("upper.js")+`
 survivorRegisterUpper();
 ({upperPerformance,upperResistance,upperDebuff,upperCoinCast,upperCharm,upperTarot,upperIncoming,upperOutgoing,
  upperSetups,survivorUpperDescription,survivorUpperCast,survivorUpperAim,survivorUpperReady,upperRatio,upperAttack})`,{
- survivorUpperData:rows,survivorRenewal:skills,survivorWeaponAttackKeys:new Set(),we:{bash:{}},re:{icons:new Set()},
+ survivorUpperData:rows,survivorRenewal:skills,survivorWeaponAttackKeys:new Set(),we:{bash:{}},re:{icons:new Set(),strs:new Map()},
  survivorOriginalEquipment:{1:{Attack:100}},survivorEnemyStatusImmune:e=>!!e.def.boss,survivorOriginalMonster:e=>e,
  survivorBaseSkillRank:(g,w)=>w.rank,survivorAreaScale:()=>1,survivorExtraTargetCount:()=>0,
  survivorEndowedWeaponElement:()=> "neutral",survivorRenewalValue:(a,r,d=0)=>(Array.isArray(a)?a[r-1]:a)??d,

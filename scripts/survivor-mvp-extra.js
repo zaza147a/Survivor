@@ -19,8 +19,11 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,sc
     game.schedule(warning/1000,()=>{
       if(!alive(game))return;
       if(k==="AM_POTIONPITCHER")survivorMobResolve(game,enemy,info,row.target==="self"?enemy:friend,pos,ge);
-      else if(k==="NPC_WIDESIGHT")enemy.mobsightWideUntil=game.time+p.duration/1000;
-      else enemy.mobElement={element:p.element,level:1,until:game.time+p.duration/1000};
+      else {
+        survivorMobCue(game,k,enemy);
+        if(k==="NPC_WIDESIGHT")enemy.mobsightWideUntil=game.time+p.duration/1000;
+        else enemy.mobElement={element:p.element,level:1,until:game.time+p.duration/1000};
+      }
     });
     return;
   }

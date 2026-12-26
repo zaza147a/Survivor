@@ -2,7 +2,7 @@
 window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
  const base=route==="ninja_f"?"ninja":route;
  const emperor=base==="star_gladiator",parent=secondParents[base],job=emperor?third:base;
- const advanced=!!parent&&!emperor;
+ const advanced=!!parent&&!emperor&&base!=="soul_linker";
  function make(tier){
    const c=survivorPreviewCharacter(base);
    if(route==="ninja_f")c.look.gender="f";
@@ -71,6 +71,9 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(["SR_TIGERCANNON","SR_RAMPAGEBLASTER"].includes(key))load.survivorSupportRanks.fury=5;
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
+   // Keep competing heals, barriers and coin generation from consuming the condition first.
+   if(["SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","AB_CHEAL","AB_PRAEFATIO","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL","RL_RICHS_COIN"].includes(key))
+     load.survivorSupportRanks={[id]:max};
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
    g.charExp=new Iw(learned);g.spawnHold=true;g.god=true;g.expNext=1e12;
@@ -91,6 +94,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
    if(g.survivorPermanentSkills.has(id)){
      if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");
+     if(key==="SHC_DANCING_KNIFE"){
+       g.rebuildGrid();
+       for(let i=0;i<12;i++)g.tick(1/30);
+       if(e.hp===e.maxHp)throw Error("missing dagger pulse");
+     }
      result.push([key,"permanent"]);continue;
    }
    if(kind==="upperPassive"){
@@ -129,6 +137,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    }
    if(key==="SS_AKUMUKESU")e.nightmareUntil=60;
    const observed=()=>({
+     SOA_SOUL_GATHERING:key==="SOA_SOUL_GATHERING"&&upperSpiritEnergy(g).count===5+(g.stats.ext.upper.soulCapacity??0),
+     SOA_TOTEM_OF_TUTELARY:g.spiritTotem?.r===max&&g.spiritTotem.next>totemFirstTick&&g.hp>totemStartHp,
+     SU_TUNAPARTY:g.tunaShield?.hp>0,
+     SU_CN_POWDERING:g.doramFields?.SU_CN_POWDERING?.until>g.time,
+     SU_NYANGGRASS:g.doramFields?.SU_NYANGGRASS?.until>g.time,
      PF_MEMORIZE:g.fourMemory>0,PF_FOGWALL:g.PF_FOGWALL?.until>g.time,SO_WARMER:g.SO_WARMER?.until>g.time,
      SO_ELEMENTAL_SHIELD:g.fourWall?.hits>0&&g.survivorElementalSpirit==="none",
      NC_F_SIDESLIDE:g.player.x>startX,NC_B_SIDESLIDE:g.player.x<startX,
@@ -149,14 +162,16 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
    let healed=false;
-   const healing=["NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
-   if(healing)g.hp=1;
+   const healing=["SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
+   if(healing||key==="SOA_TOTEM_OF_TUTELARY")g.hp=1;
+   let totemFirstTick=Infinity,totemStartHp=0;
    if(key==="AB_CLEARANCE")e.survivorMvpAgiUntil=80;
    if(key==="AB_SILENTIUM")g.auditStatusRoll=()=>0;
    const fire=w.fire;
    w.fire=function(...args){
      const hpBefore=g.hp,ok=fire.apply(this,args);
      if(ok&&healing)healed=g.hp>hpBefore;
+     if(ok&&key==="SOA_TOTEM_OF_TUTELARY"){totemFirstTick=g.spiritTotem.next;totemStartHp=g.hp}
      if(ok){
        casts++;
      }
