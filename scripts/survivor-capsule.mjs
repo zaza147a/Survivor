@@ -15,7 +15,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)&&!t.from&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)&&!t.from&&![510166,510172].includes(t.id))];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -53,7 +53,7 @@ export function capsulePrize(roll){
 export function capsuleOdds(key){
   return capsuleTable.find(([name])=>key===name)[1]/10+"%";
 }
-const prizeParts=item=>item.id===510165?[item,frontierById[510166]]:[item];
+const prizeParts=item=>item.id===510165?[item,frontierById[510166]]:item.id===28789?[item,frontierById[510172]]:[item];
 export function capsuleDraw(wallet, target, count, create, random=Math.random) {
   const item = target===1001256?{id:target}:capsuleTargets.find(row=>row.id===target);
   if (!item || ![1,10,50,150].includes(count) ||
@@ -563,6 +563,20 @@ export function capsuleGearEffects(character,equipped,traits){
             if(ready&&rank("TR_RHYTHMICAL_WAVE")>=5)extra.radiance=id;break;
         }
       }
+      if(id===650058&&r>=12)extra.frontierHuuma=true;
+      if(id===400541&&r>=11){
+        group("damageElement",3*(character.capsuleRanks?.ro_kg_kyomu??0));
+        group("magicDamageElement",3*(character.capsuleRanks?.ro_ob_oborogensou??0));
+      }
+      if(id===28789&&slot==="weapon"&&equipped.some(e=>e.slot==="shield"&&e.inst.itemId===510172)){
+        const total=r+ref(510172);
+        atk(25*floor(total/3),0);pct(floor(total/3),0);
+        skill("SS_KUNAIKAITEN",5*floor(total/4)+(total>=21?15:0));
+        if(total>=14)add(rates,"rangedDamage",25);
+        if(total>=17){add(extra,"cast",10);add(special,"patk",7)}
+        if(paired){skill("SS_KUNAIKUSSETSU",25);add(rates,"rangedDamage",15)}
+        if(full&&grade(510172)===4)cd("SS_KUNAIKAITEN SS_KUNAIKUSSETSU",-700);
+      }
       if(id===510165&&slot==="weapon"&&equipped.some(e=>e.slot==="shield"&&e.inst.itemId===510166)){
         const total=r+ref(510166);
         atk(25*floor(total/3),0);pct(floor(total/3),0);
@@ -597,6 +611,13 @@ export function capsuleGearEffects(character,equipped,traits){
           if(id===620058)cd("MT_RUSH_STRIKE",-150);
         }
         switch(id){
+          case 650046:skill("SS_KAGENOMAI",45);near(15);if(full){skill("SS_KAGEGISSEN",sum);cd("KO_JYUMONJIKIRI",-1500)}break;
+          case 650047:skill("SS_ANTENPOU",45);magic(30,"dark");magic(10,"fire wind");if(full)skill("SS_SEKIENHOU SS_RAIDENPOU",sum);break;
+          case 500094:skill("HN_DOUBLEBOWLINGBASH",45+sum);near(15);break;
+          case 550133:skill("HN_NAPALM_VULCAN_STRIKE",45+sum);magic(30,"ghost");magic(10,"fire earth");break;
+          case 550152:skill("HN_NAPALM_VULCAN_STRIKE",45);group("magicDamageElement",10);if(full){skill("HN_JACK_FROST_NOVA HN_NAPALM_VULCAN_STRIKE",sum);cd("HN_JUPITEL_THUNDER_STORM",-300)}break;
+          case 650058:skill("SS_KUNAIKUSSETSU",25);add(rates,"hitDamage",15);break;
+          case 550177:skill("HN_JUPITEL_THUNDER_STORM",25);magic(15,"water wind");break;
           case 550131:case 550132:
             skill("SOA_TALISMAN_OF_FOUR_BEARING_GOD",45);magic(10);
             if(full)skill(id===550131?"SOA_TALISMAN_OF_BLUE_DRAGON SOA_TALISMAN_OF_RED_PHOENIX":"SOA_TALISMAN_OF_WHITE_TIGER SOA_TALISMAN_OF_BLACK_TORTOISE",sum);
@@ -614,7 +635,7 @@ export function capsuleGearEffects(character,equipped,traits){
             skill("EM_VENOM_SWAMP",45);magic(30,"poison");magic(10,id===540096?"fire wind":id===540079?"fire water":"wind earth");
             skill(id===540096?"EM_PSYCHIC_STREAM":"EM_ELEMENTAL_BUSTER",2*sum);
             if(full&&id===540096)cd("EM_PSYCHIC_STREAM",-700);break;
-          case 570075:skill("TR_METALIC_FURY",15+sum);group("magicDamageElement",10);if(full)delay(10);break;
+          case 580075:case 570075:skill("TR_METALIC_FURY",15+sum);group("magicDamageElement",10);if(full)delay(10);break;
           case 580061:case 570062:skill("WM_REVERBERATION",45+2*sum);magic(10);break;
           case 580062:case 570063:skill("TR_RHYTHMSHOOTING",45+sum);far(10);break;
           case 800042:skill("NW_MAGAZINE_FOR_ONE",25+sum);far(15);if(full)cd("NW_WILD_SHOT",-200);break;
@@ -1926,7 +1947,7 @@ export function capsuleGearEffects(character,equipped,traits){
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),
     kronos,stormCast,angelRelocation:grade(460119)===4,sky:extra.sky,radiance:extra.radiance,bio:extra.bio,
     jeweliant:card(300006),electricEel:Math.min(10,ref(1972)),whipBlow:has(1980),resonanceTarot:has(2679),
-    frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
+    frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,frontierHuuma:extra.frontierHuuma,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
     mineProcs:mineProcs.length?mineProcs:undefined,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
@@ -2143,6 +2164,7 @@ export function capsuleFrontierActive(game,ctx){
   const mastered=id=>ctx.upperRanks?.[id]>=5;
   if(set.job==="elemental_master")return active("ro_so_spellfist")&&game.loadout?.survivorAttackRanks?.napalm>=10&&["firebolt","coldbolt","lightning"].some(id=>game.loadout.survivorAttackRanks[id]>0);
   if(set.job==="spirit_handler")return active("ro_sh_temporary_communion")&&ctx.upperRanks?.ro_sh_hyun_roks_breeze>=7;
+  if(set.job==="hyper_novice")return active("ro_hn_rulebreak");
   if(set.job==="night_watch")return active("ro_nw_hidden_card");
   if(set.job==="troubadour"||set.job==="trouvere")return active("ro_tr_mystic_symphony");
   if(set.job==="biolo")return active("ro_bo_researchreport")&&mastered("ro_bo_explosive_powder");
@@ -2227,6 +2249,11 @@ export function capsuleProcStats(game,stats,traitFn){
   if(set){
     const n=set.refine;
     switch(set.job){
+      case "shinkiro":
+        capsuleMerge(skillWeapons.skills,{SS_FUUMAKOUCHIKU:25,KO_HUUMARANKA:125+85*n});
+        capsuleMerge(skillWeapons.cooldowns,{KO_HUUMARANKA:-2500});
+        capsuleMerge(rates,{hitDamage:2*n,rangedDamage:8*n});break;
+      case "hyper_novice":capsuleMerge(skillWeapons.skills,{AG_TORNADO_STORM:7*n,AG_RAIN_OF_CRYSTAL:7*n});break;
       case "spirit_handler":capsuleMerge(skillWeapons.cooldowns,{SH_HYUN_ROK_SPIRIT_POWER:-200});break;
       case "night_watch":frontierCri=25;capsuleMerge(traits,{crate:15});break;
       case "elemental_master":

@@ -2297,6 +2297,9 @@ function frontierAfterCast(g,k,e){
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
   switch(depth){
+   case 650046:if(k==="KO_JYUMONJIKIRI")follow("SS_KAGEGISSEN");break;
+   case 650047:if(k==="SS_SEKIENHOU")follow("SS_RAIDENPOU");break;
+   case 550133:if(k==="HN_NAPALM_VULCAN_STRIKE"&&ge()<.5)strike("AG_SOUL_VC_STRIKE",5,false,true);break;
    case 550131:if(k==="SOA_TALISMAN_OF_BLUE_DRAGON")follow("SOA_TALISMAN_OF_RED_PHOENIX");break;
    case 550132:if(k==="SOA_TALISMAN_OF_WHITE_TIGER")follow("SOA_TALISMAN_OF_BLACK_TORTOISE");break;
    case 550159:if(k==="SH_CHUL_HO_SONIC_CLAW")follow("SH_CHUL_HO_BATTERING");break;
@@ -2365,8 +2368,18 @@ function frontierAfterCast(g,k,e){
    case 700127:if(k==="WH_WILD_WALK")startWeapon(30);break;
   }
  }
+ if(ctx?.capsuleProcs?.frontierHuuma&&k==="SS_SHIMIRU")strike("SS_KUNAIKAITEN",5,true);
  if(!set)return;
  switch(set.job){
+  case "shinkiro":
+   if(k==="SS_HITOUAKUMU"&&learned("SS_FUUMAKOUCHIKU")>=10)start(90);
+   if(k==="KO_HUUMARANKA"&&capsuleFrontierActive(g,ctx))strike("SS_FUUMAKOUCHIKU",10);
+   break;
+  case "hyper_novice":
+   if(capsuleFrontierActive(g,ctx)){
+    if(k==="HN_JUPITEL_THUNDER_STORM")strike("AG_TORNADO_STORM",5,false,true);
+    if(k==="HN_JACK_FROST_NOVA")strike("AG_RAIN_OF_CRYSTAL",5,true,true);
+   }break;
   case "soul_ascetic":
    if(k==="SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS"&&learned("SOA_TALISMAN_OF_WHITE_TIGER")>=5&&learned("SOA_TALISMAN_OF_BLACK_TORTOISE")>=5)start(60);
    if(g.capsuleUntil?.frontierSet>g.time){

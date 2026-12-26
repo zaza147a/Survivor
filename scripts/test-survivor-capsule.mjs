@@ -1074,9 +1074,9 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
     }
   }
 });
-test("Seventeen selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
+test("Nineteen selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
   const weapons=frontierItems.filter(w=>w.hat);
-  assert.equal(weapons.length,17);
+  assert.equal(weapons.length,19);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
     assert.equal(result.wallet.inventory[0].itemId,hat);
@@ -1422,7 +1422,7 @@ test("深層深淵單抽與黯淡冰晶固定千分之一單抽",()=>{
  for(let i=22252;i<=22261;i++){
   const m=depthMobs.monsters[i];
   assert.deepEqual([...m.DepthWeapons].sort(),depthItems.filter(t=>t.series==="depth").map(t=>t.id).sort());
-  assert.equal(m.DepthWeapons.length,34);
+  assert.equal(m.DepthWeapons.length,38);
   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
   for(const [j,id] of m.DepthWeapons.entries()){
    let n=0;
@@ -1432,7 +1432,7 @@ test("深層深淵單抽與黯淡冰晶固定千分之一單抽",()=>{
  for(const id of [21531,21981]){
   const m=depthRaids.monsters[id],pool=m.GlacierGear;
   assert.deepEqual(pool,depthItems.filter(x=>x.series==="glacier"&&!!x.subtype===(id===21531)).map(t=>t.id));
-  assert.equal(pool.length,id===21531?22:6);
+  assert.equal(pool.length,id===21531?26:6);
   for(const bonus of [0,2]){
    const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3};
    assert.deepEqual(rollRenewalDrops(m,{},{...opts,rng:()=>.001}).equipment,[]);
@@ -1447,13 +1447,13 @@ test("特殊裝備分類獨立於轉蛋資格，時隙雙刃不附詞條",()=>{
  for(const t of depthItems){
   assert.ok(isCapsuleEquipment(t.id),t.name);
   const draw=()=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99).wallet;
-  if(t.from||!["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)||t.id===510166){assert.throws(draw);continue}
+  if(t.from||!["gap","ring","rune","yorscalp","morocc","garnet","asprika","radiance","sky","curse","strategy"].includes(t.series)||[510166,510172].includes(t.id)){assert.throws(draw);continue}
   const next=draw();
   if(t.series==="gap")for(const part of next.inventory){
     assert.ok(!part.quality);assert.equal(part.safe,true);
     assert.deepEqual(part.affixes??[],[]);
   }
-  assert.deepEqual(next.inventory.map(w=>w.itemId),t.id===510165?[510165,510166]:[t.id]);
+  assert.deepEqual(next.inventory.map(w=>w.itemId),t.id===510165?[510165,510166]:t.id===28789?[28789,510172]:[t.id]);
   assert.equal(next.mvpCapsules,299);assert.equal(next.capsuleState.misses,0);
  }
 });
@@ -2437,4 +2437,17 @@ test("雪花魔力各職業技能逐級檢查雙槽、冷卻及精煉門檻",()=
    }
   }
  }
+});
+
+test("忍者雙刃、副手與終極初學者冠冕的雙 A 加成",()=>{
+ const hat=["head_top",400541],blade=["weapon",28789];
+ const pair=depthEffect(blade,hat,["shield",510172]).extra;
+ assert.equal(pair.skills.SS_KUNAIKAITEN,95);
+ assert.equal(pair.cooldowns.SS_KUNAIKUSSETSU,-700);
+ for(const slot of ["accessory","shield"]){
+   const fx=depthEffect(blade,hat,[slot,510172,12,"B"]).extra;
+   assert.equal(fx.cooldowns?.SS_KUNAIKUSSETSU,undefined);
+ }
+ assert.equal(depthEffect(["weapon",650046],hat).extra.cooldowns.KO_JYUMONJIKIRI,-1500);
+ assert.equal(depthEffect(["weapon",500094],["head_top",400545]).extra.skills.HN_DOUBLEBOWLINGBASH,69);
 });

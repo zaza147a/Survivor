@@ -47,7 +47,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,261);
+assert.equal(machineRows.length,271);
 assert.match(wiki.gear[470291].desc.join(" "),/智慧星團/);
 assert.doesNotMatch(wiki.gear[470291].desc.join(" "),/附魔未開放/);
 assert.match(wiki.gear[480894].desc.join(" "),/局內常駐/);
@@ -155,6 +155,12 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
   const body=source.slice(start,end);
   assert.ok(body.includes("ge()"),name);
   source=source.slice(0,start)+body.replaceAll("ge()","(game.auditCardRoll?.()??ge())")+source.slice(end);
+}
+{
+  // Record requested cues separately from any headless renderer limitations.
+  const cue="function survivorMobCue(game,key,target,element){";
+  assert.ok(source.includes(cue));
+  source=source.replace(cue,cue+"game.auditMobCues?.add(survivorMobImpactFx[key]??survivorSkillFx[element]);");
 }
 if(process.env.SURVIVOR_MVP_AUDIT){
   // Deterministic rolls only for the boss impact tests.
@@ -448,7 +454,7 @@ const manifest=json('manifest.json');
  const {createHash}=await import('node:crypto');
  assert.equal(items.length,75);
  const rings=JSON.parse(readFileSync(new URL('./survivor-depth-gear.json',import.meta.url))).filter(t=>t.series==='ring');
- assert.equal(rings.length,16);
+ assert.equal(rings.length,18);
  for(const t of [...items,...rings]){
   const entry=manifest.items[t.id],source=catalog[t.id];
   assert.ok(!entry.description.join('').includes('暫代圖示'),t.name);
@@ -1972,7 +1978,7 @@ function verifyStartingCombatAndMonsterStats() {
     q.survivorDropMonsterLoot({stats:{ext:{runDrop:bonus}},dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_22370"}},q.survivorMonsterCatalog[22370],()=>roll);
     assert.deepEqual(picked.filter(d=>d[0]==="card").map(d=>d[4]),Array.from({length:count},(_,i)=>300585+i));
   }
-  for(const [num,count] of [[21531,22],[21981,6]]){
+  for(const [num,count] of [[21531,26],[21981,6]]){
     const m=q.survivorMonsterCatalog[num],picked=[];
     q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.000999);
     assert.equal(m.GlacierGear.length,count);
@@ -4706,8 +4712,10 @@ function verifyRunPaceAndEnemySwings(){
  for(const id of new Set([...Object.values(locations).flat(),...q.survivorRaids.flatMap(r=>r.bosses)])){
    const mid=q.survivorMonsterMapping[id],rows=q.survivorMvpRows[mid];
    for(const r of rows.filter(r=>!r.policy.startsWith("disabled"))){
+     const cues=new Set();
      for(const stationary of [false,true,"wall"]){
      const game=make(),queue=[],hits=[];
+     if(stationary!=="wall")game.auditMobCues=cues;
      let selected=false,stateOK=false,rangeOK=false;
      try{
        q.survivorMvpRows[mid]=[r];
@@ -4812,12 +4820,12 @@ function verifyRunPaceAndEnemySwings(){
            }else if(e.mobSight>game.time||e.mobAdrenaline>game.time||e.mobHeals>0||r.key==="NPC_ATTRICHANGE"&&e.mobElement||e.mobsightWideUntil>game.time||(e.mobElement&&e.mobElement.element===r.extra?.element)||ally?.hp>1||ally?.survivorMvpAgiUntil>game.time)status='buff';else status=Object.keys(e).some(k=>/^survivorMvp(Agi|NpcAgi|Power|Maximize|Quicken)/.test(k)&&e[k])?'buff':'no-warning';
          }
        }
-       if(!stationary)report.push({id,mid,maps:Object.keys(locations).filter(m=>locations[m].includes(id)),key:r.key,level:r.level,state:r.state,condition:r.condition,value:r.conditionValue,status});
+       if(!stationary)report.push({id,mid,maps:Object.keys(locations).filter(m=>locations[m].includes(id)),key:r.key,level:r.level,state:r.state,condition:r.condition,value:r.conditionValue,status,cues});
      }finally{q.survivorMvpRows[mid]=rows;q.RenewalMvpScheduler.prototype.choose=choose;game.destroy()}
      }
    }
  }
- writeFileSync(process.env.SURVIVOR_MVP_AUDIT,JSON.stringify(report));
+ writeFileSync(process.env.SURVIVOR_MVP_AUDIT,JSON.stringify(report.map(r=>({...r,cues:[...r.cues].filter(Boolean)}))));
  assert.ok(report.every(r=>['dodge','heal','buff'].includes(r.status)),JSON.stringify(report.filter(r=>!['dodge','heal','buff'].includes(r.status))));
  for(const mode of ["hunt","smart"])verifyMvpTerrain(locations,mode);
  console.log('MVP_ROWS',report.length,new Set(report.map(r=>r.id)).size,Object.fromEntries(Object.entries(Object.groupBy(report,r=>r.status)).map(([key,a])=>[key,a.length])));
@@ -5125,6 +5133,7 @@ function verifyOrdinaryActions(){
           attackCd:0,stopped:()=>false,setState(){},mobAttacked:true,mobGroundAt:10,mobRangedAt:10,survivorMvpCastTargetedAt:10});
         const e=unit(),friend=unit();
         const sim=Object.create(game);
+        sim.auditMobCues=new Set();
         sim.enemies=[e,friend];
         sim.player=Object.create(game.player);
         const origin=[sim.player.x,sim.player.y];
@@ -5154,6 +5163,10 @@ function verifyOrdinaryActions(){
           assert.ok(statuses.every(([name])=>["poison","bleeding","blind"].includes(name)),key);
           assert.notEqual(kind,"control");
           assert.notEqual(key,"HT_SKIDTRAP");
+          const fx=[...sim.auditMobCues].filter(Boolean);
+          if(key==="AL_HEAL")assert.ok(fx.includes("str_holyhit"));
+          if(key==="AL_INCAGI")assert.ok(fx.includes("fx_blessing"));
+          if(process.env.SURVIVOR_MOB_FX)console.log("MOB_FX",id,key,fx.join(","));
           if(key==="NPC_POISON_BUSTER")assert.equal(sim.survivorPlayerStatuses.poison,0);
           if(key==="LK_SPIRALPIERCE")assert.equal(hits.length,5);
           if(key==="WZ_FIREPILLAR")assert.equal(hits.length,row.level+2);

@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,323);
+  assert.equal(Object.keys(book.targets).length,340);
   for(const itemId of [460113,460119]){
     assert.equal(enchantSlots({itemId}),enchantSlots({itemId:460115}));
     assert.equal(enchantSlots({itemId}).length,2);

@@ -103,7 +103,10 @@ function survivorMobStrike(game,enemy,row,random,area=false,edge=false){
   let applied=false;
   const onDamage=amount=>{
     if(!(amount>0))return;
-    if(!applied)survivorMobStatus(game,enemy,row);
+    if(!applied){
+      survivorMobStatus(game,enemy,row);
+      survivorMobCue(game,key,game.player,element);
+    }
     applied=true;
     if(key==="NPC_BLOODDRAIN"||key==="NPC_ENERGYDRAIN")enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);
   };
@@ -143,6 +146,18 @@ function survivorMobInterrupt(enemy){
   for(const cast of enemy.survivorPendingCasts??[]){
     if(cast.mobInterruptible)cast.cancelled=true;
   }
+}
+const survivorMobImpactFx=Object.freeze({
+  AL_HEAL:"str_holyhit",AL_INCAGI:"fx_blessing",AL_DECAGI:"str_dust",
+  MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",
+  MG_FROSTDIVER:"str_freeze",HT_FREEZINGTRAP:"str_freeze",MG_STONECURSE:"str_stonecurse",
+  MG_LIGHTNINGBOLT:"str_lightning",WZ_JUPITEL:"str_lightning",MG_THUNDERSTORM:"str_thunderstorm",
+  MG_FIREBALL:"str_firehit",SM_PROVOKE:"str_provoke",AL_ANGELUS:"str_angelus"
+});
+function survivorMobCue(game,key,target,element){
+  if(!target||!game.fxRoom?.()||typeof coffeePlayImpact!=="function")return;
+  const fx=survivorMobImpactFx[key]??(typeof survivorSkillFx!=="undefined"&&survivorSkillFx[element]);
+  if(fx)coffeePlayImpact(game,target,fx);
 }
 function survivorMobResolve(game,enemy,row,target,point,random){
   const {key,level,duration}=row,now=game.time;
@@ -191,10 +206,11 @@ function survivorMobResolve(game,enemy,row,target,point,random){
       }
       if(target.upperEffects?.OB_AKAITSUKI?.until>game.time)game.damageEnemy(target,heal,{src:"ro_ob_akaitsuki",final:true});
       else target.hp=Math.min(target.maxHp,target.hp+(target.newPoison===12720?Math.floor(heal*.8):heal));
+      survivorMobCue(game,key,target);
       target.mobHeals=(target.mobHeals??0)+1;
       return;
     }
-    case "AL_INCAGI":enemy.survivorMvpAgiUntil=now+duration/1000;enemy.survivorMvpAgiBonus=2+level;return;
+    case "AL_INCAGI":survivorMobCue(game,key,enemy);enemy.survivorMvpAgiUntil=now+duration/1000;enemy.survivorMvpAgiBonus=2+level;return;
     case "NPC_AGIUP":enemy.survivorMvpNpcAgiUntil=now+duration/1000;return;
     case "BS_MAXIMIZE":enemy.survivorMvpMaximize=true;return;
     case "KN_TWOHANDQUICKEN":enemy.survivorMvpQuickenUntil=now+(duration/1000||300);return;

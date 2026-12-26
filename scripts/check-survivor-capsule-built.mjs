@@ -814,6 +814,14 @@ export function verifyPrizeCombat(q,app,events,map){
             ranks.ro_sh_hyun_roks_breeze=6;assert.ok(!active());
             ranks.ro_sh_hyun_roks_breeze=7;assert.ok(active());
             proxy.survivorRenewalBuffs.clear();assert.ok(!active());
+          }else if(upper==="shinkiro"){
+            ranks.ro_ss_fuumakouchiku=10;
+            cast("SS_HITOUAKUMU");assert.equal(proxy.capsuleUntil.frontierSet,100);
+            cast("KO_HUUMARANKA");assert.ok(hits.includes("ro_ss_fuumakouchiku"));
+          }else if(upper==="hyper_novice"){
+            proxy.survivorRenewalBuffs=new Map([["ro_hn_rulebreak",{until:Infinity}]]);
+            cast("HN_JUPITEL_THUNDER_STORM");cast("HN_JACK_FROST_NOVA");
+            assert.ok(hits.includes("ro_ag_tornado_storm")&&hits.includes("ro_ag_rain_of_crystal"));
           }else if(upper==="cardinal"){
             ranks.ro_ab_adoramus=10;
             cast("CD_DIVINUS_FLOS");assert.equal(hits.length,0);

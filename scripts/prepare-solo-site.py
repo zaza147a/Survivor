@@ -2477,6 +2477,7 @@ function survivorOriginalMvpBrain(enemy){
       if(game.time<heal.pendingAt)return;
       heal.pendingAt=0;
       enemy.hp=Math.min(enemy.maxHp,enemy.hp+9999);
+      survivorMobCue(game,"AL_HEAL",enemy);
     }
     const target=game.bossTarget(enemy);
     const pos=target?.pos();
@@ -2517,6 +2518,7 @@ function survivorOriginalMvpBrain(enemy){
         if(!alive(game)||friend.dead||friend.removed||friend.hp<=0)return;
         if(key==="AL_HEAL")survivorMobResolve(game,enemy,row,friend,pos,ge);
         else {
+          survivorMobCue(game,key,friend);
           friend.survivorMvpAgiUntil=game.time+40+20*level;
           friend.survivorMvpAgiBonus=2+level;
         }
@@ -2536,6 +2538,7 @@ function survivorOriginalMvpBrain(enemy){
       game.schedule(warning/1000,()=>{
         if(!alive(game))return;
         if(key==="AL_INCAGI"){
+          survivorMobCue(game,key,enemy);
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
         }
@@ -2560,6 +2563,7 @@ function survivorOriginalMvpBrain(enemy){
         !renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());
       if(raw===null)return;
+      survivorMobCue(game,key,game.player,element);
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       const ranged=weapon&&(fixedMvpAttack(key,level)?.forceRanged||Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32);
       for(let hit=0;hit<hits&&alive(game);hit++){
@@ -5356,7 +5360,7 @@ for (const [id, node] of Object.entries(Js)) {
             elif gear and gear.get("series")=="glacier":
                 description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，固定 0.1% 隨機一件，不受掉寶加成影響。特殊裝備 +0。")
             elif gear and gear.get("series")=="gap":
-                description.append("MVP 轉蛋 · 無品質與詞條，取得後自動上鎖。"+("暗殺秘刃 A、B 成對取得。" if int(item_id) in (510165,510166) else ""))
+                description.append("MVP 轉蛋 · 無品質與詞條，取得後自動上鎖。"+("暗殺秘刃 A、B 成對取得。" if int(item_id) in (510165,510166) else "暗黑匕首 A、B 成對取得。" if int(item_id) in (28789,510172) else ""))
             elif gear and gear.get("series")=="depth":
                 description.append("深層深淵 · 基礎 0.5% 隨機一把次元武器。")
             else:
@@ -5718,7 +5722,7 @@ for (const [id, node] of Object.entries(Js)) {
         for row in group["skills"]:
             names[row["key"]] = skills[row["id"]]["name"]
             key = row["key"].lower()
-            icon = asset_catalog["icons"].get("pr_safetywall" if key == "mg_safetywall" else key)
+            icon = asset_catalog["icons"].get(key)
             if icon and (client / "assets" / icon).is_file():
                 row["icon"] = "assets/" + icon
     data = json.dumps({"tree": {"jobs": job_tree}, "names": names}, ensure_ascii=False, separators=(",", ":"))

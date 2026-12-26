@@ -1431,3 +1431,21 @@ for(const [effect,cast,key,required] of [
  }
  console.log("Upper FX",checked.size,"selected",Object.keys(catalog.str).length,"animations",textures.size,"textures");
 }
+
+// kRO notice 8366 supersedes db/re 1c330583 for these two cooldowns.
+assert.equal(rows.EM_PSYCHIC_STREAM.cd[4],1500);
+assert.equal(rows.SKE_ALL_IN_THE_SKY.cd,1000);
+{
+ const source=read("survivor-ordinary.js");
+ const effects=[],target={x:20,y:40},game={fxRoom:()=>true};
+ const {cue,mapping}=runInNewContext(source.slice(source.indexOf("const survivorMobImpactFx="),source.indexOf("function survivorMobResolve("))+
+   "({cue:survivorMobCue,mapping:survivorMobImpactFx})",{
+     coffeePlayImpact:(g,t,id)=>{assert.equal(t,target);effects.push(id)},
+     survivorSkillFx:{fire:"str_firehit"}
+   });
+ for(const [key,id] of Object.entries(mapping)){
+   cue(game,key,target,"fire");assert.equal(effects.pop(),id);
+   cue({fxRoom:()=>false},key,target,"fire");assert.equal(effects.length,0);
+ }
+ cue(game,"NPC_FIREATTACK",target,"fire");assert.deepEqual(effects,["str_firehit"]);
+}

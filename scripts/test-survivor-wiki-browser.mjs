@@ -90,8 +90,9 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),323);
-  for(const id of [400537,400983,540081,550130,550156,550176,401060,401220,401447,401554])
+  assert.equal(await rows.count(),340);
+  for(const id of [28789,400541,400545,400987,400991,500055,500094,510076,550133,550152,550177,580033,580075,650028,650046,650047,650058,
+    400537,400983,540081,550130,550156,550176,401060,401220,401447,401554])
    assert.equal(await p.locator('#results a[href="#enchants/'+id+'"]').count(),1);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
@@ -99,7 +100,7 @@ try{
   assert.match(await p.locator('.recipe[open]').innerText(),/20% · 第 5 次必成/);
   await check();
   await p.locator('#query').fill('紅焰爆炸');
-  assert.equal(await rows.count(),22);
+  assert.equal(await rows.count(),26);
   await rows.first().click();
   await p.waitForSelector('.recipe');
   assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);
