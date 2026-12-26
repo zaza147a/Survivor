@@ -359,7 +359,7 @@ test('Vermilion aggregates damage once per enemy and covers square ground footpr
   const hits = cast('lord_of_vermilion', 10, {enemies: [target, target, corner, outside], target, effects, delays});
   assert.equal(hits.length, 2);
   assert.ok(hits.every(h => h.damage === 1400 && h.effect.blind === 18 && h.effect.blindChance === .6 && h.effect.element === 'wind'));
-  assert.equal(effects.length, 1);
+  assert.deepEqual(effects.map(fx=>fx.key), ['str_wz_vermilion_0']);
   assert.equal(delays.length, 0);
   assert.equal(cast('lord_of_vermilion', 1, {enemies: [target]})[0].damage, 500);
 });

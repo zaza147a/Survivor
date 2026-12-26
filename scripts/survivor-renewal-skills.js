@@ -1562,6 +1562,7 @@ function survivorCombatEffectAssets(ids) {
     for(const fx of ["str_firewall1","str_firewall2","str_firehit"])assets.add(fx);
   if(ids.has("venom_dust"))assets.add("str_venomsplasher");
   if(ids.has("thunderstorm"))assets.add("str_thunderstorm");
+  if(ids.has("lord_of_vermilion"))assets.add("str_wz_vermilion_0");
   if(ids.has("ro_wz_icewall"))assets.add("fx_freeze");
   if(ids.has("soul_strike"))assets.add("fx_particle1");
   if(ids.has("ro_mg_fireball"))assets.add("fx_fireball");
@@ -1721,7 +1722,7 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
   const base = Math.max(1, game.stats.matk);
   const ratio = survivorRenewalValue(skill.ratio, rank) / 100;
   if (game.fxRoom?.()) {
-    const effect = xt("str_thunderstorm", x, y, 2.4*survivorAreaScale(game,weapon), 0);
+    const effect = xt("str_wz_vermilion_0", x, y, survivorAreaScale(game,weapon), 0);
     if (effect) game.addFx(effect);
   }
   const seen = new Set();

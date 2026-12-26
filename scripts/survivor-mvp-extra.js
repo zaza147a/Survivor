@@ -31,6 +31,7 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,sc
   const {x,y}=p.self||cross||p.length||k==="WL_EARTHSTRAIN"?enemy:pos;
   const radius=Math.max(48,p.area*32);
   const element=p.element==="Random"?["neutral","water","earth","fire","wind","poison","holy","dark","ghost","undead"][Math.floor(ge()*10)]:p.element==="Weapon"?"neutral":p.element.toLowerCase();
+  if(k==="MG_FIREWALL")survivorMobCue(game,k,{x,y});
   const hit=i=>{
     if(k==="NPC_MAGMA_ERUPTION"&&i>0)return strike(1,"fire","magic",{area:true,damageForRoll:()=>1000*n,ignoreMdef:true});
     if(k==="NPC_DARKBREATH"&&ge()>=.5)return;

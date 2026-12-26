@@ -1444,7 +1444,8 @@ assert.equal(rows.SKE_ALL_IN_THE_SKY.cd,1000);
      survivorSkillFx:{fire:"str_firehit"}
    });
  for(const [key,id] of Object.entries(mapping)){
-   cue(game,key,target,"fire");assert.equal(effects.pop(),id);
+   cue(game,key,target);assert.equal(effects.pop(),id);
+   cue(game,key,target,"fire");assert.equal(effects.pop(),key==="MG_FIREWALL"?"str_firehit":id);
    cue({fxRoom:()=>false},key,target,"fire");assert.equal(effects.length,0);
  }
  cue(game,"NPC_FIREATTACK",target,"fire");assert.deepEqual(effects,["str_firehit"]);

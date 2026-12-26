@@ -49,6 +49,16 @@ try{
    const id="str_"+key.toLowerCase()+"_0";
    assert.ok(r.fx.includes(id)&&report.frames[id]?.visible,key+" "+JSON.stringify(r));
  }
+ const expected={
+   MG_FIREWALL:"str_firewall1",MG_FIREBALL:"fx_fireball",TF_THROWSTONE:"tex_stone",
+   NJ_SYURIKEN:"tex_shuriken",NJ_KUNAI:"tex_kunai",NJ_HUUMA:"tex_huuma",
+   KN_SPEARBOOMERANG:"tex_goblin_spear",WZ_VERMILION:"str_wz_vermilion_0"
+ };
+ for(const [key,id] of Object.entries(expected))assert.ok(report.native[key].fx.includes(id),key+" missing "+id);
+ assert.ok(report.native.MG_FROSTDIVER.views.includes("L7"),"missing frost projectile");
+ assert.ok(report.emitted.TR_NIPELHEIM_REQUIEM?.str_tr_nipelheim_requiem_0,"missing requiem");
+ for(const id of ["str_wz_vermilion_0","fx_firepillar","fx_fireball","str_firewall1"])
+   assert.ok(report.frames[id]?.monster&&report.frames[id].distinct>1,"missing monster animation "+id);
  assert.equal(failures.length,0);
  for(const [key,r] of Object.entries(report.native))
    assert.ok(r.ok&&r.distinct&&!r.error,key+" "+JSON.stringify(r));
@@ -156,9 +166,11 @@ async function probe(){
    if(current&&fx&&fx!=="fx_crit")(emitted[current]??={})[fx]=true;
    return add.call(this,anim);
  };
+ const fireballSheet=re.sheet("fx_fireball");
+ const textureIds=new Map([...re.fxTextures].map(([id,tex])=>[tex,id]));
  const native={};
  const cases={star_gladiator:["ro_sj_flashkick","ro_sj_fullmoonkick","ro_sj_newmoonkick","ro_sj_solarburst","ro_sj_prominencekick","ro_sj_fallingstar"],
-   mage:["safety_wall"],taekwon:["sprint"],knight:["auto_counter"],wizard:["ro_wz_icewall","ro_wz_quagmire"],
+   mage:["safety_wall","fire_wall","ro_mg_fireball","frost_diver"],thief:["throw_stone"],ninja:["shuriken","kunai","huuma"],taekwon:["sprint"],knight:["auto_counter","spear_boomerang"],wizard:["ro_wz_icewall","ro_wz_quagmire","lord_of_vermilion"],
    hunter:["ro_ht_landmine","ro_ht_blastmine","claymore_trap","blitz_beat","ro_sn_falconassault"],
    priest:["sanctuary"],monk:["call_spirits","ro_mo_bodyrelocation"],assassin:["venom_dust","ro_as_splasher"],
    alchemist:["summon_flora","call_homunculus"],soul_linker:["kaizel","kaahi","kaupe"]};
@@ -198,7 +210,8 @@ async function probe(){
      };
      const log=anim=>{
        if(anim.view)views.add(anim.view);
-       const name=names.get(anim?.data);
+       const sprite=anim.view?.children?.[0];
+       const name=names.get(anim?.data)??textureIds.get(sprite?.texture)??(sprite&&fireballSheet&&Object.values(sprite).includes(fireballSheet)?"fx_fireball":null);
        if(name&&!info.fx.includes(name))info.fx.push(name);
        if(anim?.view&&!info.views.includes(anim.constructor.name))info.views.push(anim.constructor.name);
      };

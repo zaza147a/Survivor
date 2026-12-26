@@ -153,7 +153,7 @@ const survivorMobImpactFx=Object.freeze({
   NPC_IGNITIONBREAK:"str_rk_ignitionbreak_0",NPC_JACKFROST:"str_wl_jackfrost_0",
   NPC_MAGMA_ERUPTION:"str_nc_magma_eruption_0",NPC_PSYCHIC_WAVE:"str_so_psychic_wave_0",
   NPC_RAYOFGENESIS:"str_lg_rayofgenesis_0",WL_TETRAVORTEX:"str_wl_tetravortex_0",
-  WZ_METEOR:"str_wz_meteor_0",
+  WZ_METEOR:"str_wz_meteor_0",WZ_VERMILION:"str_wz_vermilion_0",WZ_FIREPILLAR:"fx_firepillar",
   MG_SIGHT:"fx_sight",NPC_WIDESIGHT:"fx_sight",NPC_AGIUP:"fx_blessing",
   BS_ADRENALINE:"str_concentration",BS_MAXIMIZE:"str_concentration",KN_TWOHANDQUICKEN:"str_concentration",
   NPC_POWERUP:"str_concentration",NPC_PROVOCATION:"str_provoke",NPC_ATTRICHANGE:"str_concentration",
@@ -164,14 +164,15 @@ const survivorMobImpactFx=Object.freeze({
   MC_MAMMONITE:"str_maemor",MC_CARTREVOLUTION:"str_cartrevolution",TF_POISON:"str_invenom",
   MG_FROSTDIVER:"str_freeze",HT_FREEZINGTRAP:"str_freeze",MG_STONECURSE:"str_stonecurse",
   MG_LIGHTNINGBOLT:"str_lightning",WZ_JUPITEL:"str_lightning",MG_THUNDERSTORM:"str_thunderstorm",
-  MG_FIREBALL:"str_firehit",SM_PROVOKE:"str_provoke",AL_ANGELUS:"str_angelus"
+  MG_FIREBALL:"fx_fireball",MG_FIREWALL:"str_firewall1",SM_PROVOKE:"str_provoke",AL_ANGELUS:"str_angelus"
 });
 function survivorMobImpactId(key,element){
   return survivorMobImpactFx[key]??(element?(survivorSkillFx[element]??"str_dkhit"):null);
 }
 function survivorMobCue(game,key,target,element){
   if(!target||!game.fxRoom?.()||typeof coffeePlayImpact!=="function")return;
-  const fx=survivorMobImpactId(key,element);
+  // A wall has one ground animation, even when several damage pulses connect.
+  const fx=key==="MG_FIREWALL"&&element?"str_firehit":survivorMobImpactId(key,element);
   if(fx)coffeePlayImpact(game,target,fx);
 }
 function survivorMobResolve(game,enemy,row,target,point,random){
@@ -252,6 +253,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     }
     case "MG_FIREWALL":case "WZ_WATERBALL":{
       const wall=key==="MG_FIREWALL";
+      if(wall)survivorMobCue(game,key,point);
       const count=wall?level+2:Math.min(5,1+2*Math.floor((level+1)/2))**2;
       for(let i=0;i<count;i++)game.schedule(.15*i,()=>{
         if(alive()&&(!wall||inside(point.x,point.y,48)))survivorMobStrike(game,enemy,row,random,wall);
