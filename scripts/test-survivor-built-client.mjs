@@ -1847,6 +1847,16 @@ for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new 
   ctx.skillWeapons.delay=15;ctx.castHeal.fixedMs=500;
   const pages=q.survivorDetailRows(stats);
   const [atk,def,etc]=pages.map(rows=>new Map(rows));
+  const attackMeta=new Map(pages[0].map(([label,,,meta])=>[label,meta]));
+  assert.equal(attackMeta.get("物理對種族 · 人形（合計）").school,"physical");
+  assert.equal(attackMeta.get("物理對種族 · 人形（合計）").total,true);
+  assert.equal(attackMeta.get("魔法對屬性 · 火").group,"目標屬性");
+  assert.equal(attackMeta.get("屬性魔法傷害 · 火").group,"魔法自身屬性");
+  assert.equal(attackMeta.get("屬性魔法傷害 · 火").school,"magic");
+  ctx.skillWeapons.skills={NW_SPIRAL_SHOOTING:20,ABC_FROM_THE_ABYSS:95,AB_ADORAMUS:15,DK_SERVANTWEAPON:10,UNKNOWN_BONUS:5};
+  const classified=q.survivorDetailRows(stats)[0].filter(row=>row[3].group==="技能傷害");
+  for(const [value,school] of [[20,"physical"],[95,"magic"],[15,"magic"],[10,"physical"],[5,"other"]])
+    assert.ok(classified.some(row=>row[1]===value&&row[3].school===school),value+"% "+school);
   assert.equal(atk.get("物理對種族 · 人形（合計）"),25);
   assert.equal(atk.get("物理對體型 · 大型"),8);
   assert.equal(atk.get("屬性魔法傷害 · 火"),20);
