@@ -25,7 +25,7 @@ const server=createServer((req,res)=>{
   }
   if(path.endsWith("/main-B5fPZH1M.js")){
     res.setHeader("Content-Type","text/javascript");
-    return res.end(readFileSync(file,"utf8").replace("registerPostman(town,e,survivorCloud,", "registerPostman(town,e,window.qaMail(survivorCloud),")+`
+    return res.end((readFileSync(file,"utf8")+"\n"+readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8")).replace("registerPostman(town,e,survivorCloud,", "registerPostman(town,e,window.qaMail(survivorCloud),")+`
 // This fixture uses a local mail account, never a live multiplayer room.
 window.qaCalls=0;
 window.qaMail=cloud=>{

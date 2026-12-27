@@ -2289,6 +2289,23 @@ test("幽靈魔方與伽利略南瓜魂各自判定千分之一，僅七秒",()=
 
 import {christmasActive,christmasShopOpen,christmasRedeem} from "./survivor-capsule.mjs";
 
+test("聖誕活動 · 掉寶糖批量兌換一次扣款，拒絕無效數量、超額與限領項目",()=>{
+  const when=Date.parse("2026-12-30T10:00:00+08:00");
+  const base={capsuleState:{christmas26:{count:105,skin:true},bag:{gum:1,drop:2},misses:49}};
+  const redeem=(w,kind,quantity,at=when)=>christmasRedeem(w,kind,kind,{quantity},at);
+  const first=redeem(base,"gum",3);
+  assert.deepEqual(first.capsuleState,{christmas26:{count:45,skin:true},bag:{gum:4,drop:2},misses:49});
+  assert.throws(()=>redeem(first,"gum",3),/不足/);
+  const last=redeem(first,"drop",4);
+  assert.deepEqual(last.capsuleState,{christmas26:{count:5,skin:true},bag:{gum:4,drop:6},misses:49});
+  assert.throws(()=>redeem(last,"drop",1),/不足/);
+  for(const n of [0,-1,1.5,null,"3",NaN,Infinity,Number.MAX_SAFE_INTEGER])assert.throws(()=>redeem(base,"drop",n),/異常|不足/);
+  for(const k of ["skin","prize","card"])assert.throws(()=>redeem(base,k,2),/數量異常/);
+  assert.throws(()=>redeem(base,"gum",2,Date.parse("2027-01-02T00:00:00+08:00")),/未開放/);
+  assert.throws(()=>redeem({capsuleState:{...base.capsuleState,bag:{drop:Number.MAX_SAFE_INTEGER}}},"drop",2),/材料數量異常/);
+  assert.deepEqual(base.capsuleState,{christmas26:{count:105,skin:true},bag:{gum:1,drop:2},misses:49});
+});
+
 test("聖誕活動 · 台灣時間截止、三種帳號限領、兩種糖與原保底互不影響",()=>{
   const end=Date.parse("2026-12-29T00:00:00+08:00"),pool={skins:new Map([["pope",true]]),cards:new Set([4128]),create};
   assert.equal(christmasActive(end-1),true);

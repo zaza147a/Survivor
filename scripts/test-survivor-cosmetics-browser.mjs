@@ -2,6 +2,7 @@
 import {createRequire} from "node:module";
 const {chromium}=createRequire(import.meta.url)("playwright");
 import {resolve,sep} from "node:path";
+import {gunzipSync} from "node:zlib";
 import {readFileSync,existsSync,mkdirSync} from "node:fs";
 import assert from "node:assert/strict";
 
@@ -96,17 +97,27 @@ try {
     else console.log("Blocked or cancelled request",new URL(r.url()).pathname.slice(0,110));
   });
   p.on("console",m=>{if(m.type()==="error"||/載入失敗/.test(m.text()))console.log(m.text().slice(0,250))});
+  const blueRequests={nyar_blue:0,nyar_blue_bottom:0};
+  const startupPngs=new Set(),requestedPngs=new Set();
   await p.route("**/*",async r=>{
     const url=new URL(r.request().url()),file=resolve(root,"."+url.pathname);
+    if(url.pathname.startsWith("/assets/start-")&&url.pathname.endsWith(".pack")){
+      for(const [key] of JSON.parse(gunzipSync(readFileSync(file)))){
+        assert.ok(!key.includes("\\"),key);
+        if(/^(sprites|cosmetics)\/.*\.png$/.test(key))startupPngs.add("/assets/"+key);
+      }
+    }else if(url.pathname.endsWith(".png"))requestedPngs.add(url.pathname);
+    const layer=url.pathname.match(/^\/assets\/cosmetics\/(nyar_blue(?:_bottom)?)\.json$/)?.[1];
+    if(layer&&++blueRequests[layer]===1&&layer==="nyar_blue")return r.fulfill({status:503,body:"test outage"});
     if(url.pathname==='/gate/status')return r.fulfill({contentType:"application/json",body:'{"ok":true}'});
     if(url.hostname!=="localhost"||!file.startsWith(root+sep)||!existsSync(file))return r.abort();
     if(!file.endsWith("main-B5fPZH1M.js"))return r.fulfill({path:file});
     const src=readFileSync(file,"utf8");
-    return r.fulfill({contentType:"text/javascript",body:src+"\n("+fixture.toString()+")();"});
+    return r.fulfill({contentType:"text/javascript",body:src+"\n"+readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8")+"\n("+fixture.toString()+")();"});
   });
   await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
-  await p.waitForSelector("#survivor-preview-panel",{timeout:110000});
-  await p.locator("#survivor-preview-panel").evaluate(el=>el.hidden=true);
+  await p.waitForSelector("#sp-play.ready",{timeout:110000});
+  assert.equal(await p.locator('[id^="survivor-preview-"]').count(),0);
   await p.evaluate(()=>qa.open());
   await p.locator('[data-opt-tab="game"]').click();
   const trail=p.locator('[data-cosmetic="footprint"]'),font=p.locator('[data-cosmetic="damageStyle"]');
@@ -134,6 +145,9 @@ try {
   await p.waitForSelector("#dummy-hud",{timeout:60000});
   await p.waitForFunction(()=>qa.game().trainingDamage.peak>0&&qa.game().numbers.length);
   await p.evaluate(()=>qa.freeze());
+  assert.ok(startupPngs.size>0);
+  assert.deepEqual([...requestedPngs].filter(url=>startupPngs.has(url)),[]);
+  console.log("STARTUP_PNG_REUSE_OK",startupPngs.size);
   const shot=async name=>{if(out)await p.screenshot({path:resolve(out,name+".png")})};
   const firstHits=[];
   for(const code of ["default","classic","digits","han"]){
@@ -208,7 +222,9 @@ try {
     await trail.selectOption(style);
     await font.selectOption(code);
     await p.locator("#opt-close").click();
-    await p.waitForFunction(id=>qa.ready(id),style,{timeout:12000});
+    // The room is paused for deterministic screenshots. Render to drive bounded retries.
+    await p.waitForFunction(id=>{qa.render();return qa.ready(id)},style,{timeout:12000});
+    if(style==="blue")assert.deepEqual(blueRequests,{nyar_blue:2,nyar_blue_bottom:1});
     const report=await p.evaluate(({style,i})=>{
       const g=qa.game(),p=g.player;
       const key=i%2?"a":"d";

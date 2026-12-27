@@ -11,13 +11,14 @@ const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
+  if(path==="/gate/status"){res.setHeader("Content-Type","application/json");res.end('{"ok":true}');return}
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
   if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
   }
   res.setHeader("Content-Type",types[extname(file)]??"application/octet-stream");
   if(path.endsWith("/main-B5fPZH1M.js")){
-    res.end(readFileSync(file,"utf8")+"\nwindow.qaArt={Ta,re,xt,survivorPrepareArt,room:()=>survivorPreview};");
+    res.end(readFileSync(file,"utf8")+"\nwindow.qaArt={Ta,re,xt,survivorPrepareArt};");
   }else res.end(readFileSync(file));
 });
 server.listen(0,"127.0.0.1");
@@ -31,48 +32,18 @@ try {
   p.on("console",m=>{if(m.type()==="error"||m.text().startsWith("Art "))console.error(m.text().slice(0,250))});
   p.on("requestfailed",r=>console.warn("request",r.url().slice(0,140)));
   await p.goto("http://127.0.0.1:"+server.address().port+"/?skills=demo",{waitUntil:"domcontentloaded"});
-  const el=id=>p.locator("#survivor-preview-"+id);
-  console.log("entry");
-  await el("toggle-art").waitFor({timeout:120000});
-  console.log("loaded");await el("toggle-art").click();
-  const choices=await p.evaluate(()=>{
-    const item=id=>document.querySelector("#survivor-preview-"+id);
-    let icons=0;
-    for(const option of item("body").options){
-      item("body").value=option.value;
-      item("body").onchange();
-      for(const skill of item("visual").options){
-        item("visual").value=skill.value;
-        item("visual").onchange();
-        if(!item("art-icon").src.includes("undefined")&&item("part").options.length)icons++;
-      }
-    }
-    return [item("body").options.length,icons];
-  });
-  assert.deepEqual(choices,[20,269]);
-  await el("body").selectOption("sky_emperor");
-  await el("sex").selectOption("f");
-  await el("visual").selectOption("ske_rising_sun");
-  console.log("launch");await el("play-art").click();
-  await el("dock").waitFor({timeout:180000});
-  await p.waitForFunction(()=>window.qaArt.room()?.nextArt>0);
-  if(process.env.ART_SCREEN)await p.screenshot({path:process.env.ART_SCREEN});
-  console.log("Stage",await el("active").textContent());
-  await el("back").click();
-  await el("body").selectOption("abyss_chaser");
-  await el("sex").selectOption("m");
-  await el("visual").selectOption("abc_hit_and_sliding");
-  await el("play-art").click();
-  await el("dock").waitFor({timeout:180000});
-  await p.waitForFunction(()=>window.qaArt.room()?.nextArt>0&&window.qaArt.room().game.time>.4);
-  console.log("Stage",await el("active").textContent());
-  await el("back").click();
+  await p.locator("#sp-play.ready").waitFor({timeout:120000});
+  assert.equal(await p.locator('[id^="survivor-preview-"]').count(),0);
+  const manifest=JSON.parse(readFileSync(resolve(root,"assets/manifest.json"),"utf8"));
+  const bodies=Object.values(manifest.characters.bodies).flatMap(row=>Object.values(row)).filter(v=>v.json?.startsWith("advanced/"));
+  const effects=Object.values(manifest.advancedJobs).flatMap(job=>Object.values(job.skills)).flatMap(skill=>skill.effects);
+  assert.ok(bodies.length&&effects.length);
   const result=await p.evaluate(async()=>{
     const {re,Ta,xt}=window.qaArt, failed=[];
     let poses=0,bodies=0,count=0;
     for(const [id,sexes] of Object.entries(re.manifest.characters.bodies)){
-      if(!sexes.m?.json.startsWith("advanced/"))continue;
-      for(const gender of ["m","f"]){
+      for(const [gender,bodySpec] of Object.entries(sexes)){
+        if(!bodySpec.json?.startsWith("advanced/"))continue;
         const {body,head}=await Ta(id,{gender,hair:1,hairColor:0,cloth:0},{});
         if(!head||!body.canvas.getContext("2d").getImageData(0,0,body.canvas.width,body.canvas.height).data.some(Boolean))failed.push(id);
         for(const a of Object.values(body.actions)){
@@ -113,8 +84,8 @@ try {
     return {bodies,poses,count,failed};
   });
   console.log(result);
-  assert.equal(result.bodies,40);
-  assert.equal(result.count,558);
+  assert.equal(result.bodies,bodies.length);
+  assert.equal(result.count,effects.length);
   assert.deepEqual(result.failed,[]);
   assert.deepEqual(errors,[]);
 } finally {await browser.close();server.close()}

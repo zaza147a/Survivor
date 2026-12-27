@@ -389,29 +389,7 @@ export const expeditionQA = {
   await page.locator("#sp-play").click();
   if(await page.locator("#cloud-guest").isVisible())await page.locator("#cloud-guest").click();
   await page.getByRole("button", {name: "建立", exact: true}).waitFor();
-  const preview=await page.evaluate(()=>{
-    const body=document.querySelector("#survivor-preview-body");
-    const skills=document.querySelector("#survivor-preview-visual");
-    const initial=body.value, rows={};
-    for(const option of body.options){
-      body.value=option.value;
-      body.dispatchEvent(new Event("change"));
-      rows[option.value]=[option.text,...Array.from(skills.options,o=>o.value)];
-    }
-    body.value=initial;
-    body.dispatchEvent(new Event("change"));
-    return rows;
-  });
-  for(const [id,entries] of Object.entries(preview)){
-    assert.ok(entries[0]&&entries.length>1,id);
-  }
-  for(const [id,key] of Object.entries({professor:"pf_doublecasting",whitesmith:"ws_carttermination",
-    clown:"cg_arrowvulcan",troubadour:"tr_fugue_des_fleches",elemental_master:"em_diamond_storm",
-    meister:"mt_overdrive_protocal",night_watch:"nw_only_one_bullet"})){
-    assert.ok(preview[id]?.includes(key),id+" "+key);
-  }
-  assert.ok(!preview.clown.includes("dc_uglydance"));
-  console.log("PREVIEW_JOBS_OK",Object.keys(preview).length);
+  assert.equal(await page.locator('[id^="survivor-preview-"]').count(),0);
   await page.getByRole("button", {name: "建立", exact: true}).click();
   await page.locator("#cc-name").fill("遠征驗收");
   await page.locator("#cc-ok").click();

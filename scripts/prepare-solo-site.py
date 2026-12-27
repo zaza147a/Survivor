@@ -2748,7 +2748,7 @@ function survivorOriginalMvpBrain(enemy){
         ('bV(),ec||G4(),', 'Eo({lang:"zh-TW"}),bV(),survivorMount(),'),
         ('function coffeeEligible(g){return eligibleSkillIds(g,we,VE(g.classDef.id,g.loadout.learned))}',
          'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}'),
-        ('ve("loading");const r=z1.create(Es);', 've("loading");survivorMountSkillPreview();const r=z1.create(Es);'),
+        ('ve("loading");const r=z1.create(Es);', 've("loading");survivorRegisterSourceSkills();const r=z1.create(Es);'),
         ('function coffeeJobGate(job){', 'function coffeeJobGate(job){if(survivorStarterJob(job.id))return;'),
         ('function dC(a){return Pt().unlocks.includes(a)}',
          'function dC(a){return survivorStarterJob(a)||Pt().unlocks.includes(a)}'),
@@ -3719,7 +3719,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "isSpecialDrop(e.ref)?[]:Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js", "survivor-detail-panel.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
@@ -4027,7 +4027,7 @@ if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
     source = replace_section(source, 'const f=e.def.ranged;if(f&&!c.dead', '}netSpawn(e,t,s,n,o,i,r)', '')
     source = renewal_only_combat(source)
     source = replace_once(source, 'hq as qn,hr as uq,hs as hq,ht as pq,', '')
-    source = replace_section(source, 'let o=Date.now();const i=window.setInterval(()=>{Date.now()-o<AV', 've("loading");survivorMountSkillPreview()', """
+    source = replace_section(source, 'let o=Date.now();const i=window.setInterval(()=>{Date.now()-o<AV', 've("loading");survivorRegisterSourceSkills()', """
 let o=Date.now();
 const i=window.setInterval(()=>{
   if(Date.now()-o>=AV)Gt.fail("載入時間較長，按此重試");
@@ -5093,9 +5093,7 @@ for (const [id, node] of Object.entries(Js)) {
 .dr-forms .ro-btn[aria-pressed=true]{background:#20528b;color:white;box-shadow:inset 0 -3px #f1b755}
 .dr-forms small{flex-basis:100%;color:#44638a;line-height:1.45}
 </style></head>""")
-    preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
-    html = replace_once(html, "</body>", preview + "\n</body>")
-    button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">技能試玩與職業外觀</button>'
+    button = ""
     html = replace_once(html,'<b>Prontera</b><small>Plaza de la fuente</small>','<b>天津</b><small>城門大街</small>')
     if cloud_url:
         html = html.replace('#presets, #mailbox,','#presets,')
@@ -5103,7 +5101,7 @@ for (const [id, node] of Object.entries(Js)) {
         html = replace_once(html, 'id="mb-claim" hidden>Recoger', 'id="mb-claim" hidden>領取附件')
         html = replace_once(html, 'id="mb-close">Cerrar', 'id="mb-close">關閉')
         html = html.replace('#lobby-online, #party-frame,','#lobby-online,').replace('#trade, #party-wait,','#trade,')
-        button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔</button>' + button
+        button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔</button>'
         slot_info = '<div id="slot-info" class="info-panel"></div>'
         html = replace_once(html, slot_info, slot_info + '<button class="ro-btn" type="button" id="cloud-settings">雲端存檔</button>')
         html = replace_once(html, '角色、裝備和進度儲存在目前使用的瀏覽器。', '登入後自動比對本機與雲端進度。')
@@ -5795,7 +5793,7 @@ def pack_startup(client: Path):
             for action in sprite["actions"].values():
                 if not isinstance(action.get("sounds"), dict):
                     raise ValueError(f"Missing sprite sound mapping: {path}")
-            paths.add(str(Path(path).parent / sprite["image"]))
+            paths.add((Path(path).parent / sprite["image"]).as_posix())
 
     packs = []
     def flush(entries):
@@ -5808,6 +5806,8 @@ def pack_startup(client: Path):
 
     entries, size = [], 0
     for path in sorted(paths):
+        if "\\" in path:
+            raise ValueError(f"Non-URL startup key: {path}")
         raw = (root / path).read_bytes()
         if path.endswith(".json"):
             value = json.loads(raw)
@@ -6067,7 +6067,7 @@ def main():
     source = replace_section(source,'va("stg-gs").innerHTML=', 'svCoreTrainingEntry(a),', '')
     source = replace_section(source,',y=(I,P=0)=>`<span class="gs">', ',p=I=>{const P=kn(I)', '')
     source = replace_section(source,'const i=t.gs??n.reduce(', 'Ms("ins-head").innerHTML=', '')
-    source = replace_section(source,'`<br>🔧 ${d("Personaje de pruebas:',':"";Ve("cc-jobinfo")','`<br>技能試玩角色，附贈傳說裝備並可自由配點。`')
+    source = replace_section(source,'`<br>🔧 ${d("Personaje de pruebas:',':"";Ve("cc-jobinfo")','`<br>測試角色，附贈傳說裝備並可自由配點。`')
     for fragment in (
         '<span class="slot-gs">${m(P)}</span>', '<span class="slot-gs">${Xo(q,s.job)}</span>',
         '<small>GS ${Wl(Ce,t.job)}</small>', '${y(X)}', '${y(pe,pe-P)}',

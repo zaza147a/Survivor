@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-export async function testPlanner(browser,base){
+export async function testPlanner(browser,base,serve=null){
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:"zh-TW"});
+  if(serve)await page.route("**/*",serve);
   const errors=[];
   page.on("requestfailed",request=>{
     if(request.resourceType()==="image")console.warn("PLANNER_IMAGE_REQUEST",request.url(),request.failure()?.errorText);

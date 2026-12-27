@@ -114,10 +114,13 @@ assert.ok(!source.includes("towerkeeper") && !source.includes("tk-reset"));
 assert.ok(!readFileSync(new URL("index.html",output),"utf8").includes('id="towerkeeper"'));
 assert.ok(!/無限塔(?!奧群卡)|魔物終結塔/.test(wikiPage));
 assert.match(wikiPage,/無盡之塔與首領技能間隔/);
+for(const file of ['index.html','talents.html','build/main-B5fPZH1M.js']){
+  assert.doesNotMatch(readFileSync(new URL(file,output),"utf8"),/survivor-preview-|survivorPreviewCharacter|survivorMountSkillPreview|skills=demo/);
+}
 const boot = source.lastIndexOf('LV().catch(');
 const end = source.indexOf(';export{', boot);
 assert.ok(boot >= 0 && end > boot, 'Could not locate browser bootstrap');
-source = source.slice(0, boot) + 'Promise.resolve()' + source.slice(end);
+source = source.slice(0, boot) + 'Promise.resolve()' + source.slice(end) + "\n" + readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8");
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -8232,7 +8235,7 @@ const summary=[
 const pending=[
   "條件式被動已測觸發條件及前置，瀏覽器視聽表現仍需獨立驗收",
   "已記錄各級延遲傷害與異常，隨機事件的長期分布仍待比對",
-  "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
+  "正式瀏覽器的動畫、音效、木樁操作與完整遠征",
 ];
 const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackRanks&&!missingFxRows.length&&!missingFxFiles.length&&!missingFxPreloads.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));

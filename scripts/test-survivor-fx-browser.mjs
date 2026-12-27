@@ -38,7 +38,7 @@ try{
      .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
      .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
      .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
-   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n"+upper+"\nwindow.probe="+probe.toString()});
+   await route.fulfill({contentType:"text/javascript",body:client+"\n"+readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8")+adapters+"\n"+upper+"\nwindow.probe="+probe.toString()});
  });
  await p.goto("http://localhost/index.html",{waitUntil:"domcontentloaded"});
  await p.waitForFunction(()=>window.probe!==undefined);

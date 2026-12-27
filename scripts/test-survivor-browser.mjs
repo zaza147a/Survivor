@@ -3,8 +3,11 @@ import {testPlanner} from './test-survivor-planner.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
-import {chromium} from 'playwright';
-const url=process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
+import {createRequire} from 'node:module';
+import {resolve,sep} from 'node:path';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const localRoot=process.argv[2]?resolve(process.argv[2]):null;
+const url=localRoot?'http://localhost/':process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
 const out=process.env.SURVIVOR_QA_OUTPUT??'browser-evidence';
 const expectedTargets={
  ro_pr_turnundead:'zombie',magnus_exorcismus:'zombie',signum_crucis:'zombie',
@@ -44,9 +47,10 @@ const requiredSounds={
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
 };
 mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const mobilePerf=process.env.SURVIVOR_MOBILE_PERF==="1";
 const page=await browser.newPage({...(mobilePerf?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}}),locale:'zh-TW'});
+page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,320))});
 const cdp=mobilePerf?await page.context().newCDPSession(page):null;
 const heaps=[];
 // Software WebGL can delay even DOM reads while a large effect is rendering.
@@ -147,10 +151,31 @@ page.on('response',response=>{
  else if(activeSkill&&(phase==='entry'||phase==='combat')) loadedAssets.add(new URL(asset).pathname);
 });
 try{
- if(shard===0)await testPlanner(browser,url);
- await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded',timeout:90000});
+ const serve=route=>{
+   const u=new URL(route.request().url()),file=resolve(localRoot,"."+(u.pathname==="/"?"/index.html":u.pathname));
+   if(u.origin!==new URL(url).origin||!file.startsWith(localRoot+sep))return route.abort();
+   if(u.pathname==="/gate/status")return route.fulfill({json:{ok:true}});
+   return route.fulfill({path:file});
+ };
+ if(localRoot)await page.context().route("**/*",serve);
+ if(shard===0)await testPlanner(browser,url,localRoot?serve:null);
+ // The regression arena exists only in Playwright's intercepted response.
+ const fixture=name=>readFileSync(new URL("./test-fixtures/"+name,import.meta.url),"utf8");
+ const room=fixture("actors.js")+fixture("skill-room.js");
+ await page.route(/\/build(?:-[0-9a-f]+)?\/main-B5fPZH1M\.js$/,async route=>{
+   const res=localRoot?null:await route.fetch();
+   const source=localRoot?readFileSync(resolve(localRoot,"."+new URL(route.request().url()).pathname),"utf8"):await res.text();
+   const init="survivorRegisterSourceSkills();const r=z1.create(Es);";
+   assert.ok(source.includes(init));
+   const hook="survivorRegisterSourceSkills();document.body.insertAdjacentHTML('beforeend',"+JSON.stringify(fixture("skill-room.html"))+");survivorMountSkillPreview();const r=z1.create(Es);";
+   await route.fulfill({response:res??undefined,contentType:'text/javascript',body:source.replace(init,()=>hook)+"\n"+room});
+ });
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
  const panel=page.locator('#survivor-preview-panel'),job=page.locator('#survivor-preview-job');
- await panel.waitFor({state:'visible',timeout:120000});
+ await panel.waitFor({state:'visible',timeout:120000}).catch(async error=>{
+   console.error('ARENA_STARTUP',(await page.locator('body').innerText()).slice(0,220),evidence.errors.slice(0,2));
+   throw error;
+ });
  await page.waitForFunction(()=>document.querySelectorAll('#survivor-preview-job option').length>1,{},{timeout:120000});
  const jobs=await job.locator('option').evaluateAll(xs=>xs.map(x=>({id:x.value,name:x.textContent})).filter(x=>x.id));
  const all=new Map();
@@ -229,7 +254,11 @@ try{
    phase='entry';
    await page.locator('#survivor-preview-start').click();
    const dock=page.locator('#survivor-preview-dock');
-   await dock.waitFor({state:'visible',timeout:120000});
+   await page.waitForFunction(()=>{
+     const notice=document.getElementById("survivor-preview-notice")?.textContent;
+     return !document.getElementById("survivor-preview-dock")?.hidden||(notice&&!notice.startsWith("正在載入"));
+   },null,{timeout:120000});
+   assert.ok(await dock.isVisible(),await page.locator("#survivor-preview-notice").innerText());
    phase='combat';
    await page.locator('#survivor-preview-speed').selectOption('3');
    phase='meter-ready';
@@ -324,7 +353,7 @@ try{
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';
      await capture('failed-'+id);
-     await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded'});
+     await page.goto(url,{waitUntil:'domcontentloaded'});
      await panel.waitFor({state:'visible',timeout:120000});
    }
    writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));

@@ -84,7 +84,7 @@ const server=createServer((req,res)=>{
  const file=resolve(root,"."+(path==="/" ? "/index.html":path));
  if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
  res.setHeader("Content-Type",types[extname(file)]??"application/octet-stream");
- res.end(path.endsWith("/main-B5fPZH1M.js")?readFileSync(file,"utf8")+fixture:readFileSync(file));
+ res.end(path.endsWith("/main-B5fPZH1M.js")?readFileSync(file,"utf8")+"\n"+readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8")+fixture:readFileSync(file));
 });
 server.listen(0,"127.0.0.1");
 await once(server,"listening");

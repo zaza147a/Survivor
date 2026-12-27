@@ -185,7 +185,7 @@ const upperPrerequisites={
  WM_RANDOMIZESPELL:"僅能解除其他玩家的高級合奏",PR_MAGNIFICAT:"未開放 SP 回復",MG_SRECOVERY:"未開放 SP 回復",NJ_NINPOU:"未開放 SP 回復",
  WM_SONG_OF_MANA:"未開放 SP 回復",DC_UGLYDANCE:"限有 SP 的敵方玩家",MO_ABSORBSPIRITS:"未開放 SP 與氣彈吸取",
  CH_SOULCOLLECT:"已按滿氣彈計算，不消耗氣彈",BS_REPAIRWEAPON:"未開放裝備損壞",
- WZ_ESTIMATION:"技能試玩可手動查詢魔物情報",CG_MARIONETTE:"需其他隊員",WM_DEADHILLHERE:"需倒地的隊員",
+ WZ_ESTIMATION:"戰鬥中可手動查詢附近魔物情報",CG_MARIONETTE:"需其他隊員",WM_DEADHILLHERE:"需倒地的隊員",
  CG_SPECIALSINGER:"單人合奏已允許自由移動",BD_ADAPTATION:"常駐演奏無需中止，請在出戰前調整",
  CG_HERMODE:"需攻城地圖及隊員",WM_SOUND_OF_DESTRUCTION:"需有演奏狀態的敵方玩家",
  WM_MELODYOFSINK:"限敵方玩家",WM_BEYOND_OF_WARCRY:"限敵方玩家",WM_SATURDAY_NIGHT_FEVER:"限敵方玩家",

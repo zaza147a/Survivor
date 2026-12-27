@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 24
       - name: Test solo settings, movement, and save transfer
-        run: node --test scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
+        run: node --test scripts/test-survivor-enchant.mjs scripts/test-survivor-gate.mjs scripts/test-survivor-cloud.mjs scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-footprints.mjs scripts/test-survivor-capsule.mjs
       - name: Verify Auth migrations in disposable PostgreSQL
         run: |
           npm install --ignore-scripts --no-save --package-lock=false --prefix "$RUNNER_TEMP/invites" @electric-sql/pglite@0.3.14

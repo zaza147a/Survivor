@@ -2489,12 +2489,15 @@ export function christmasActive(at=Date.now()){
   return at>=Date.parse("2026-12-25T17:40:00+08:00")&&at<Date.parse("2026-12-29T00:00:00+08:00");
 }
 const christmasCosts={skin:300,prize:100,card:200,drop:10,gum:20};
-export function christmasRedeem(wallet,kind,id,{skins,cards,create},at=Date.now()){
+export function christmasRedeem(wallet,kind,id,{skins,cards,create,quantity=1},at=Date.now()){
   if(!christmasShopOpen(at))throw Error("聖誕活動未開放");
-  const state={...wallet.capsuleState},event={...state.christmas26},cost=christmasCosts[kind];
+  const state={...wallet.capsuleState},event={...state.christmas26};
+  const candy=kind==="drop"||kind==="gum";
+  if(!Number.isSafeInteger(quantity)||quantity<1||(!candy&&quantity!==1))throw Error("兌換數量異常");
+  const cost=christmasCosts[kind]*quantity;
   const next={...wallet,capsuleState:state};
-  if(!Number.isInteger(cost)||!Number.isSafeInteger(event.count)||event.count<cost)throw Error("聖誕雪花不足");
-  if(kind!=="gum"&&kind!=="drop"){
+  if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(event.count)||event.count<cost)throw Error("聖誕雪花不足");
+  if(!candy){
     if(event[kind])throw Error("本帳號已兌換");
     event[kind]=true;
   }
@@ -2516,7 +2519,7 @@ export function christmasRedeem(wallet,kind,id,{skins,cards,create},at=Date.now(
     }
   }else{
     const key=kind==="prize"?1001256:kind;
-    state.bag={...state.bag,[key]:(state.bag?.[key]??0)+1};
+    state.bag={...state.bag,[key]:(state.bag?.[key]??0)+quantity};
     if(!Number.isSafeInteger(state.bag[key]))throw Error("材料數量異常");
   }
   event.count-=cost;
@@ -2605,7 +2608,12 @@ function capsuleTown(initial="draw"){
   #mvp-machine .snow-results button{display:flex;align-items:center;text-align:left;gap:8px;overflow-wrap:anywhere}
   #mvp-machine .snow-results button:disabled{opacity:1;color:#526589;background:#f9fbff;cursor:default}
   #mvp-machine .snow-results img{width:40px;height:48px;object-fit:contain;flex:none}
-  #mvp-machine [data-page=christmas] input{position:sticky;top:0;z-index:1}
+  #mvp-machine [data-page=christmas] input[type=search]{position:sticky;top:0;z-index:1}
+  #mvp-machine .snow-results .snow-order{display:grid;gap:10px;min-width:0}
+  #mvp-machine .snow-quantity{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+  #mvp-machine .snow-quantity input{text-align:center;min-width:0}
+  #mvp-machine .snow-order button{justify-content:center}
+  #mvp-machine .snow-order > button:not(:disabled){background:#30599f;color:white;font-weight:600}
   #mvp-machine nav{display:flex;overflow-x:auto;gap:6px;padding:8px 14px;border-bottom:1px solid #ccd8ef;background:#e7eefb}
   #mvp-machine nav button{font-weight:700;border-color:transparent;background:transparent}
   #mvp-machine nav button[aria-pressed=true]:enabled,#mvp-machine [data-filters] button[aria-pressed=true]{background:#365cb0;color:white;border-color:#365cb0}
@@ -2744,7 +2752,8 @@ function capsuleTown(initial="draw"){
         b.onclick=()=>{kind=k;limit=36;input.value="";msg.textContent="";render()};
         tools.append(b);
       }
-      input.hidden=["drop","gum"].includes(kind);
+      const candy=kind==="drop"||kind==="gum";
+      input.hidden=candy;
       const rows=kind==="skin"?skins.all.map(s=>[s.sprite,d(s.name),s.mvp?"MVP":"普通"]):
         kind==="card"?[...cards].map(id=>[id,Tc(jt(id)),"王卡"]):
         kind==="prize"?choices.map(x=>[x.id,x.name,category(x)]):[[kind,capsuleSupplies[kind],"補給袋"]];
@@ -2768,15 +2777,39 @@ function capsuleTown(initial="draw"){
         copy.append(node("small",group+" · "+(owned?"已取得":event[kind]?"已兌換":count<christmasCosts[kind]?"尚缺 "+(christmasCosts[kind]-count)+" 片":"點選兌換")));
         b.append(copy);
         b.disabled=!!(owned||event[kind]||count<christmasCosts[kind]||!christmasShopOpen());
+        let quantity=1;
+        if(candy){
+          const unit=christmasCosts[kind],max=Math.floor(count/unit);
+          const order=node("div","","snow-order"),controls=node("div","","snow-quantity");
+          const amount=node("input"),all=node("button","最大"),summary=node("span");
+          amount.type="number";amount.inputMode="numeric";amount.min="1";amount.max=String(max);
+          amount.value=max?"1":"";amount.disabled=all.disabled=max<1;
+          amount.setAttribute("aria-label",name+"兌換數量");
+          const update=()=>{
+            quantity=amount.valueAsNumber;
+            const valid=Number.isSafeInteger(quantity)&&quantity>0&&quantity<=max;
+            summary.textContent=!max?"尚缺 "+(unit-count)+" 片聖誕雪花":valid?
+              "使用 "+unit*quantity+" 片雪花，剩餘 "+(count-unit*quantity)+" 片":"請輸入 1 至 "+max+" 的整數";
+            b.textContent="兌換"+name+(valid?" × "+quantity:"");
+            b.disabled=!valid||!christmasShopOpen();
+          };
+          amount.oninput=update;
+          all.onclick=()=>{amount.value=String(max);update()};
+          controls.append(node("span","數量"),amount,all);
+          order.append(controls,summary,b);
+          items.append(order);
+          update();
+        }else items.append(b);
         b.onclick=()=>{
-          if(!window.confirm("使用 "+christmasCosts[kind]+" 片聖誕雪花兌換「"+name+"」？"+(input.hidden?"":"本帳號此類限一次。")))return;
+          if(!b.isConnected||b.disabled)return;
+          if(!window.confirm("使用 "+christmasCosts[kind]*quantity+" 片聖誕雪花兌換「"+name+"」"+(candy?" × "+quantity+"？":"？本帳號此類限一次。")))return;
+          b.disabled=true;
           try{
-            const next=christmasRedeem(Pt(),kind,id,{skins,cards,create:item=>Lh(item.id,item.sockets)});
-            capsuleSave(next);refresh();msg.textContent="已兌換 "+name+" × 1";
+            const next=christmasRedeem(Pt(),kind,id,{skins,cards,quantity,create:item=>Lh(item.id,item.sockets)});
+            capsuleSave(next);refresh();msg.textContent="已兌換 "+name+" × "+quantity;
           }catch(e){msg.textContent=e.message}
           render();page.scrollTop=0;
         };
-        items.append(b);
       }
       if(!items.childElementCount)items.textContent="找不到符合的獎勵";
     }

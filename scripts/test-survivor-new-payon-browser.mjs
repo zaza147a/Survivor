@@ -20,7 +20,7 @@ const server=createServer((req,res)=>{
   }
   res.setHeader("Content-Type",types[extname(file)]??"application/octet-stream");
   if(!path.endsWith("/main-B5fPZH1M.js"))return res.end(readFileSync(file));
-  const source=readFileSync(file,"utf8");
+  const source=readFileSync(file,"utf8")+"\n"+readFileSync(new URL("./test-fixtures/actors.js",import.meta.url),"utf8");
   res.end((cloud?source:source.replace('return typeof survivorCloud==="undefined"?null:survivorCloud;',
     'return window.qaCloud??null;'))+`
 window.qaPlayer=()=>{

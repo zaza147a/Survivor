@@ -1,65 +1,5 @@
-// The source catalog is embedded by the solo build. Keep existing Survivor skill IDs.
-const survivorSkillFx = {
-  water: "str_waterhit", earth: "str_stonecurse", fire: "str_firehit",
-  wind: "str_windhit1", poison: "str_invenom", holy: "str_holyhit",
-  dark: "str_devil", ghost: "str_bubble1", undead: "str_devil",
-};
-
-function survivorJobFamily(job) {
-  const row=survivorSkillTree.jobs[job];
-  return row?[...row.inherits,job]:[];
-}
-function survivorSourceJobPool(job) {
-  return [...new Set(survivorJobFamily(job).flatMap(id => survivorSkillCatalog.byJob[id] ?? []))];
-}
-
-function survivorJobPool(job, gender) {
-  return survivorSourceJobPool(job, gender).filter(id => we[id] && survivorRenewalAllowed(id));
-}
-
-function survivorCatalogJobPool(job, gender) {
-  const source = survivorSourceJobPool(job, gender);
-  const family = survivorJobFamily(job);
-  const native = VE(job, []).map(row => row.id);
-  const talents = Object.values(It).filter(node => family.includes(node.job))
-    .flatMap(node => [node.learn, node.start?.skill]);
-  return [...new Set([...source, ...native, ...talents])].filter(id => we[id] && !survivorSkillCatalog.removed.includes(id));
-}
-
-function survivorEligibleSkills(game) {
-  const ids = survivorJobPool(game.classDef.id, game.look?.look?.gender);
-  const allowed = new Set(ids);
-  const context = {...game, loadout: {...game.loadout,
-    learned: game.loadout.learned.filter(id => allowed.has(id))}};
-  return eligibleSkillIds(context, we, ids.map(id => ({id}))).filter(id => allowed.has(id));
-}
-
-function survivorMoveSkill(game, x, y, amount) {
-  const player = game.player;
-  const length = Math.hypot(x, y);
-  if (length < 1 || !game.walk) return;
-  const distance = Math.min(amount, length);
-  const [px, py] = game.walk.resolveSwept(player.x, player.y,
-    player.x + x * distance / length, player.y + y * distance / length);
-  if(!survivorSkillLandingSafe(game,px,py))return false;
-  player.x = px;
-  player.y = py;
-}
-
-function survivorRegisterSourceSkills() {
-  for (const [id, skill] of Object.entries(survivorSkillCatalog.ported)) {
-    const template = we.bash;
-    const icon = id.slice(3);
-    we[id] = {...template, id, name: skill.name, icon: re.icons.has(icon) ? icon : template.icon,
-      coffeeKind: "normal", rank: skill.rank, maxLevel: skill.rank};
-  }
-  if(typeof survivorRegisterHigh==="function")survivorRegisterHigh();
-  survivorApplyRenewalDefinitions(we);
-  survivorRegisterWeaponRules(we);
-}
-
+// Isolated browser regression harness, injected by test-survivor-browser.mjs.
 let survivorPreview = null;
-const survivorPreviewJobs = [...Wt, ...za.filter(job => job.rank === 2)];
 const survivorPreviewLimit = 3;
 const survivorPreviewTargets = {
   ro_pr_turnundead: "zombie",
@@ -70,50 +10,12 @@ const survivorPreviewTargets = {
   estin: "lunatic",
 };
 
-function survivorPreviewCharacter(form, skills = []) {
-  const id = form;
-  const c = {...OI(id, true), id: "skill-preview", name: "技能試玩", job: id, slot: 0,
-    look: {gender: form === "dancer" ? "f" : "m", hair: 1, hairColor: 0, cloth: 0}};
-  // Level 1 lacks HP for Ki Explosion and can deal zero damage after
-  // TWRO magic defense. Raise just these trial characters, never saved jobs.
-  if (skills.some(id => ["ro_mo_balkyoung", "flaming_petals", "ro_nj_hyousensou",
-    "ro_nj_kaensin", "ro_nj_hyousyouraku", "esma", "magnus_exorcismus"].includes(id))) {
-    c.level = Math.max(c.level, 30);
-  }
-  return c;
-}
-
-function survivorEquipPreviewWeapons(character, skills) {
-  const restrictions = skills.map(id=>we[id]?.weapons).filter(Boolean);
-  const needsShield = skills.some(id=>we[id]?.needsShield);
-  if (!restrictions.length && !needsShield) return true;
-  const accepts = item => !!item && survivorJobCanEquip(character,item) &&
-    skills.every(id=>survivorSkillGearFits(we[id],item.wtype,needsShield,item.id)) && (!needsShield || !Vo(item));
-  const current = character.inventory.find(item=>item.uid===character.equipped.weapon);
-  if (!accepts(current && Ae[current.itemId])) {
-    const weapon = Object.values(Ae).find(item=>item.slot==="weapon"&&accepts(item));
-    if (!weapon) return false;
-    const instance = Lh(weapon.id,weapon.cardSlots);
-    character.inventory.push(instance);
-    character.equipped.weapon=instance.uid;
-    if (Vo(weapon)) delete character.equipped.shield;
-  }
-  if (needsShield && !Dc(character)) {
-    const shield = Object.values(Ae).find(item=>item.slot==="shield"&&survivorJobCanEquip(character,item));
-    if (!shield) return false;
-    const instance = Lh(shield.id,shield.cardSlots);
-    character.inventory.push(instance);
-    character.equipped.shield=instance.uid;
-  }
-  return true;
-}
-
 function survivorPreviewElement(id) {
   return document.getElementById("survivor-preview-" + id);
 }
 
 function survivorMountSkillPreview() {
-  survivorRegisterSourceSkills();
+
   const panel = survivorPreviewElement("panel");
   const job = survivorPreviewElement("job");
   const search = survivorPreviewElement("search");
@@ -131,7 +33,7 @@ function survivorMountSkillPreview() {
     group.append(new Option(La(entry, "m"), entry.id));
   }
   job.append(base, second);
-  survivorMountArtPreview();
+
   function updateSelection() {
     count.textContent = "已選 " + selected.size + "／" + survivorPreviewLimit + " 招";
     start.disabled = selected.size === 0 || !!survivorPreview;
@@ -151,18 +53,18 @@ function survivorMountSkillPreview() {
       const info = we[id];
       const name = survivorRenewal[id]?.name ?? survivorLegacySkillNames[id] ?? d(info.name);
       if (filter && !name.toLowerCase().includes(filter) && !id.includes(filter)) continue;
-      const button = coffeeElement("button", null, "survivor-preview-card");
+      const button = svCoreElement("button", null, "survivor-preview-card");
       button.type = "button";
       button.dataset.skill = id;
       const icon = document.createElement("img");
       const source = re.icons.get(info.icon);
       if (source) icon.src = source;
       icon.alt = "";
-      const text = coffeeElement("span");
-      text.append(coffeeElement("strong", name), coffeeElement("small", survivorRenewalDescription(id)));
+      const text = svCoreElement("span");
+      text.append(svCoreElement("strong", name), svCoreElement("small", survivorRenewalDescription(id)));
       const tag = info.kind === "passive" ? "被動" : "主動";
       const status = tag;
-      button.append(icon, text, coffeeElement("small", status, "survivor-preview-tag"));
+      button.append(icon, text, svCoreElement("small", status, "survivor-preview-tag"));
       button.onclick = () => {
         if(!survivorRenewalAllowed(id))return;
         if (selected.has(id)) selected.delete(id);
@@ -182,7 +84,7 @@ function survivorMountSkillPreview() {
   job.onchange = () => { selected.clear(); draw(); };
   search.oninput = draw;
   survivorPreviewElement("close").onclick = () => { panel.hidden = true; };
-  survivorPreviewElement("entry").onclick = show;
+
   start.onclick = async () => {
     start.disabled = true;
     notice.textContent = "正在載入場地和角色素材…";
@@ -195,12 +97,12 @@ function survivorMountSkillPreview() {
       updateSelection();
     }
   };
-  if (new URLSearchParams(location.search).get("skills") === "demo") show();
+  show();
 }
 
-async function survivorStartPreview(form, skills, reopen, visual=null) {
+async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
-  if((!visual&&!skills.length) || skills.some(id=>!survivorRenewalAllowed(id))) throw new RangeError("請選擇可試玩的技能。");
+  if(!skills.length || skills.some(id=>!survivorRenewalAllowed(id))) throw new RangeError("請選擇可試玩的技能。");
   const c = survivorPreviewCharacter(form, skills);
   const targetId = skills.map(id => survivorPreviewTargets[id]).find(Boolean) ?? "poring";
   if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
@@ -214,10 +116,9 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
     c.roSkills = {...c.roSkills, peco: 1};
   }
-  if(visual)c.look.gender=visual.sex;
-  const gear = visual?{}:Qs(c);
+  const gear = Qs(c);
   const room = {speed: 1, rewardSettings: {}, game: null};
-  survivorPreview = coffeeTraining = room;
+  survivorPreview = svCoreTraining = room;
   const dock = survivorPreviewElement("dock");
   const telemetry = survivorPreviewElement("meter");
   telemetry.textContent = "";
@@ -235,7 +136,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
       control.onchange = null;
     }
     room.game?.destroy();
-    survivorPreview = coffeeTraining = null;
+    survivorPreview = svCoreTraining = null;
     dock.hidden = true;
     document.getElementById("splash").hidden = false;
     reopen();
@@ -259,12 +160,11 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
     // str() starts loading but returns data synchronously; await its actual texture promise.
     const poisonReact = skills.includes("ro_as_poisonreact");
     const skillAssets = [...survivorCombatEffectAssets(new Set(skills))];
-    if(visual?.fx)skillAssets.push(visual.fx);
     await Promise.all(skillAssets.map(survivorPrepareArt));
     const impactStrs = skillAssets.filter(fx => re.strs.has(fx));
     const [sheets] = await Promise.all([
-      Ta(visual?.body??Cn(c), c.look, gear), re.loadMap("endless"),
-      re.loadSheets([...new Set([...eW(coffeeTrainingScript(targetId)), "fx_angelwing", "fx_angelfeather",
+      Ta(Cn(c), c.look, gear), re.loadMap("endless"),
+      re.loadSheets([...new Set([...eW(svCoreTrainingScript(targetId)), "fx_angelwing", "fx_angelfeather",
         ...skillAssets.filter(fx => re.sheets.has(fx))])]),
       Promise.all(impactStrs.map(async fx => {
         re.str(fx);
@@ -282,7 +182,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
     loadout.learned=[...new Set([...(loadout.learned??[]),...skills])];
     loadout.survivorEstimation=skills.includes("ro_wz_estimation");
     loadout.survivorRelocation=skills.includes("ro_mo_bodyrelocation");
-      const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, coffeeTrainingId);
+      const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, svCoreTrainingId);
     game.look = {look: c.look, equip: gear};
     game.charExp = new Iw(c, {count: 1});
     game.perksLeft = {reroll: 0, reroll_card: 0, banish: 0, banish_up: 0, focus: 0};
@@ -301,10 +201,10 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
     // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
     if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_mo_tripleattack","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
-    coffeePlaceTargets(game, targetId);
+    svCorePlaceTargets(game, targetId);
     if (skills.includes("sight") || skills.includes("ruwach")) {
       const {x, y} = game.player;
-      const concealed = game.enemies.find(enemy => enemy.coffeeDummy &&
+      const concealed = game.enemies.find(enemy => enemy.svCoreDummy &&
         Math.abs(enemy.x - x) <= 32 && Math.abs(enemy.y - y) <= 48);
       if (!concealed) throw Error("偵測技能試玩缺少近距離目標");
       concealed.survivorConcealedUntil = game.time + 20;
@@ -332,11 +232,9 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
     for(const kind of ["wind","converter","arrow"]){const selector=survivorPreviewElement("attack-element-"+kind);const change=selector.onchange;selector.onchange=()=>{change?.();if(survivorPreview===room&&basicWeapon)basicWeapon.timer=0;};}
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、") +
       " · 目標：" + d(Xe[targetId].name);
-    if(visual)survivorPreviewElement("active").textContent=visual.label;
     for(const control of dock.querySelectorAll("button,select")){
       if(!control.id.endsWith("-back")&&control!==speed){
-        if(visual)control.hidden=true;
-        else if(["survivor-preview-hit","survivor-preview-level"].includes(control.id))control.hidden=false;
+        if(["survivor-preview-hit","survivor-preview-level"].includes(control.id))control.hidden=false;
       }
     }
     speed.onchange = () => { room.speed = Number(speed.value); };
@@ -374,15 +272,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
         if (!react?.boost || react.until <= game.time) basicWeapon.timer = 1e8;
       }
       game.advance(ticker.deltaMS * room.speed / 1000);
-      if(visual&&game.time>=(room.nextArt??0)){
-        survivorShowArt(game,visual);
-        room.nextArt=game.time+2.5;
-      }
       game.renderWorld();
-      if(visual){
-        telemetry.textContent=visual.fx?"特效展示 · 每 2.5 秒重播":"被動技能 · 外觀展示";
-        return;
-      }
       if ((room.nextUpdate ?? -1) > game.time) return;
       const measured = skills.includes("abracadabra") ? new Set([...skills, ...Object.keys(survivorHindsightRequirements)]) : skills;
       const damageBySkill = Object.fromEntries(Array.from(measured, id => {
@@ -392,7 +282,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
       const damage = Object.values(damageBySkill).reduce((sum, amount) => sum + amount, 0);
       telemetry.dataset.damageBySkill = JSON.stringify(damageBySkill);
       if (skills.includes("ro_ht_freezingtrap") || skills.includes("venom_dust")) {
-        const targets = game.enemies.filter(enemy => enemy.coffeeDummy && !enemy.dead && !enemy.removed);
+        const targets = game.enemies.filter(enemy => enemy.svCoreDummy && !enemy.dead && !enemy.removed);
         telemetry.dataset.targetStatuses = JSON.stringify({
           total: targets.length,
           frozen: targets.filter(enemy => enemy.freezeUntil > game.time).length,

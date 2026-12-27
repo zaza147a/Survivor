@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');
 
  if(file.endsWith('soul_linker-JI7_ZzFw.js'))return res.end(fs.readFileSync(file,'utf8')+'\nwindow.drPd=Pd;');
- if(file.endsWith('main-B5fPZH1M.js'))return res.end(fs.readFileSync(file,'utf8')+'\n;window.qa={ig,gauntletCooldownPreview,upperProfile,survivorUsesSupportChannel,survivorIndependentCooldown,survivorUpperCast,survivorRenewal,xt,drEffect,drProfile,capsulePierce,drIceSkillBonus,drStacks,observeMagic:fn=>{const orig=survivorTaiwanMagicDamage;survivorTaiwanMagicDamage=(g,e,hit,rate)=>{fn(hit,rate);return orig(g,e,hit,rate)};return ()=>{survivorTaiwanMagicDamage=orig}},survivorPreloadCombatEffects,survivorRenderSkillTree,Ao,Pd:window.drPd,drPanel,survivorWeaponRecords,re,Ta,Es:()=>Es,Cn,Oc,Is,yg,drRows,survivorPreviewCharacter,survivorConfiguredAttackRanks,Iw,svCorePlaceTargets,svCoreTrainingId,svCoreTrainingScript,activate:r=>{svCoreTraining=r},eW,Ae,survivorJobCanEquip};');
+ if(file.endsWith('main-B5fPZH1M.js'))return res.end(fs.readFileSync(file,'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'test-fixtures/actors.js'),'utf8')+'\n;window.qa={ig,gauntletCooldownPreview,upperProfile,survivorUsesSupportChannel,survivorIndependentCooldown,survivorUpperCast,survivorRenewal,xt,drEffect,drProfile,capsulePierce,drIceSkillBonus,drStacks,observeMagic:fn=>{const orig=survivorTaiwanMagicDamage;survivorTaiwanMagicDamage=(g,e,hit,rate)=>{fn(hit,rate);return orig(g,e,hit,rate)};return ()=>{survivorTaiwanMagicDamage=orig}},survivorPreloadCombatEffects,survivorRenderSkillTree,Ao,Pd:window.drPd,drPanel,survivorWeaponRecords,re,Ta,Es:()=>Es,Cn,Oc,Is,yg,drRows,survivorPreviewCharacter,survivorConfiguredAttackRanks,Iw,svCorePlaceTargets,svCoreTrainingId,svCoreTrainingScript,activate:r=>{svCoreTraining=r},eW,Ae,survivorJobCanEquip};');
  fs.createReadStream(file).pipe(res);
 });
 const start=async()=>{
@@ -25,8 +25,8 @@ const start=async()=>{
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,250))});
  p.on('response',r=>{if(r.status()===404)console.log('missing',r.url().slice(0,125))});
  await p.addInitScript(()=>{const orig=window.fetch;window.fetch=(u,o)=>String(u).includes('.supabase.co/')?Promise.resolve(Response.json([])):orig(u,o);localStorage.setItem('survivor-cloud.session.testproject.supabase.co',JSON.stringify({id:'qa',login:'qa',email:'tester@players.survivor.invalid',access:'qa',refresh:'qa',expires:Date.now()+3600000}));});
- await p.goto(url+'/?skills=demo',{waitUntil:'domcontentloaded'});
- await p.locator('#survivor-preview-toggle-art').waitFor({timeout:150000});
+ await p.goto(url+'/',{waitUntil:'domcontentloaded'});
+ await p.locator('#sp-play.ready').waitFor({timeout:150000});
  console.log('ready');
 const timingAudit=JSON.parse(fs.readFileSync(path.join(__dirname,"survivor-druid-audit.json"),"utf8"));
 const coverage=await p.evaluate(audit=>{
@@ -225,7 +225,7 @@ for(const [num,ok,damage,dx,ex,root] of motion){
 
 const artResult=await p.evaluate(async()=>{
  const q=window.qa;
- document.getElementById("survivor-preview-panel").hidden=true;
+
  const c=q.survivorPreviewCharacter('druid');
  const pane=document.createElement('div');
  pane.id='proof';
@@ -350,7 +350,7 @@ assert.deepEqual(fxCheck,{unique:76,loaded:71,failed:[]});
 
 const results=await p.evaluate(async()=>{
  const q=window.qa;
- document.getElementById("survivor-preview-panel").hidden=true;
+
  const samples=[
  ["wolf",null,99,"m",[6524,6529,6526,6525,6531,6533]],
  ["raptor","karnos",200,"f",[6531,6533,6536,6555,6524,6526]],

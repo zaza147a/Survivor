@@ -231,6 +231,42 @@ def pack_mesh(mesh):
     return None
 
 
+def share_identical_assets(root):
+    """Share bytes inside this immutable output only, preserving every asset URL."""
+    groups = {}
+    for directory, _, files in os.walk(root):
+        for name in files:
+            if Path(name).suffix not in {".webp", ".png", ".jpg", ".bin", ".pack"}:
+                continue
+            path = Path(directory) / name
+            size = path.stat().st_size
+            if size >= 4096:
+                groups.setdefault(size, []).append(path)
+    saved = linked = 0
+    for size, files in groups.items():
+        if len(files) < 2:
+            continue
+        seen = {}
+        for path in sorted(files):
+            data = path.read_bytes()
+            canonical = seen.setdefault(hashlib.sha256(data).digest(), path)
+            if canonical == path or canonical.read_bytes() != data or canonical.samefile(path):
+                continue
+            # Keep the original if the filesystem does not support hard links.
+            temp = path.with_name(path.name + ".dedup")
+            try:
+                os.link(canonical, temp)
+            except OSError:
+                continue
+            try:
+                os.replace(temp, path)
+            finally:
+                temp.unlink(missing_ok=True)
+            linked += 1
+            saved += size
+    print("SHARED_ASSETS", linked, saved, flush=True)
+
+
 def pack(output):
     root = output / "assets"
     if output == Path(__file__).resolve().parents[1] / "client" or not (output / "talents.html").is_file():
@@ -306,6 +342,7 @@ def pack(output):
     manifest.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     for src in converted:
         src.unlink()
+    share_identical_assets(root)
     print("LOSSLESS_RGBA", len(converted), "files verified, bytes saved", totals, flush=True)
 
 

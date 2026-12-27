@@ -44,6 +44,23 @@ function survivorLoadSteps(tracks){
     re.str(id);
   }
 }
+// Only the currently rendered style can retry. No timer survives a scene change.
+function survivorStepsReady(tracks){
+  let ready=true;
+  for(const track of tracks){
+    const entry=re.strs.get(track.id);
+    if(entry?.data.ready)continue;
+    ready=false;
+    if(!entry||entry.loading||track.retries>=3)continue;
+    const now=performance.now();
+    track.retryAt??=now+500*2**(track.retries??0);
+    if(now<track.retryAt)continue;
+    track.retryAt=null;
+    track.retries=(track.retries??0)+1;
+    re.str(track.id);
+  }
+  return ready;
+}
 function survivorSetCosmetic(input){
   const key=input.dataset.cosmetic;
   if(!["footprint","damageStyle","criticalBackdrop"].includes(key))return;
@@ -84,6 +101,7 @@ function survivorRenderSteps(game){
     game.fxLayer.addChildAt(layer,0);
     game.survivorSteps=s={style,layer,tracks,marks:[],x:p.x,y:p.y,at:now,travel:0,last:-1,side:0};
   }
+  if(!s.ready)s.ready=survivorStepsReady(s.tracks);
   const elapsed=Math.max(0,now-s.at),dx=p.x-s.x,dy=p.y-s.y,dist=Math.hypot(dx,dy);
   const large=style==="panda"||style==="candy"||style==="pink"||style==="victory";
   const stride=Math.max(large?70:47,Be.fxQuality==="high"?0:Be.fxQuality==="mid"?63:85);
@@ -92,7 +110,7 @@ function survivorRenderSteps(game){
   if(!p.moving||p.dead||dist>145||elapsed>.6)s.travel=0;
   else if(dist>0){
     s.travel+=dist;
-    if(s.travel>=stride&&now-s.last>=.16&&s.tracks.every(t=>re.strs.get(t.id)?.data.ready)){
+    if(s.travel>=stride&&now-s.last>=.16&&s.ready){
       s.travel%=stride;
       s.last=now;
       // The world FX plane is composited over the actor. Leave space for
