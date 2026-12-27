@@ -106,6 +106,7 @@ try{
  assert.ok(report.emitted.TR_NIPELHEIM_REQUIEM?.str_tr_nipelheim_requiem_0,"missing requiem");
  for(const id of ["str_wz_vermilion_0","fx_firepillar","fx_fireball","str_firewall1"])
    assert.ok(report.frames[id]?.monster&&report.frames[id].distinct>1,"missing monster animation "+id);
+ assert.ok(report.frames.str_so_psychic_wave_0?.monster&&report.frames.str_so_psychic_wave_0.distinct>1,"monster Psychic Wave");
  for(const [key,shot] of Object.entries(report.projectiles)){
    assert.ok(shot.finished&&shot.visibleFrames>0&&(!["MG_FROSTDIVER","WZ_FROSTNOVA","WZ_STORMGUST","NPC_STORMGUST2"].includes(key)||shot.crystalScales>1),key+JSON.stringify(shot));
  }
@@ -167,6 +168,48 @@ async function probe(checkAlpha){
  survivorMount();
  const ids=Object.keys(survivorRenewal);
  const assets=survivorCombatEffectAssets(new Set(ids));
+ // Check the final packed images too. Additive blending on a light ground
+ // can hide bad alpha that becomes visible when the layer is composited.
+ async function readSheet(path,name){
+   const image=new Image();
+   image.src=new URL(name,new URL(path,location.href)).href;
+   await image.decode();
+   const ctx=new OffscreenCanvas(image.width,image.height).getContext("2d");
+   ctx.drawImage(image,0,0);
+   return ctx;
+ }
+ for(const [id,layer,tex,check] of [
+   ["str_so_psychic_wave_0",2,2,"rim"],["str_so_psychic_wave_0",2,3,"rim"],
+   ["str_abc_deft_stab_0",0,0,"rim"],["str_ab_judex_7",0,0,"rim"],
+   ["str_shc_impact_crater_0",3,0,"rim"],["str_mt_summon_abr_infinity_0",2,0,"rim"],
+   ["str_rl_hammer_of_god_0",6,0,"beam"],["str_ko_jyumonjikiri_0",2,0,"beam"],
+   ["str_rl_heat_barrel_0",0,0,"beam"],["str_sj_solarburst_0",1,0,"beam"],
+   ["str_sr_flashcombo_0",16,0,"beam"],["str_rl_richs_coin_0",0,0,"beam"]
+ ]){
+   const path="assets/"+re.manifest.advancedEffects[id];
+   const ctx=await readSheet(path,(await (await fetch(path)).json()).layers[layer].tex[tex]);
+   const {width:w,height:h}=ctx.canvas,rgba=ctx.getImageData(0,0,w,h).data;
+   let clear=0,peak=0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const a=rgba[4*(y*w+x)+3];
+     if((!x||!y||x===w-1||y===h-1)&&!a)clear++;
+     peak=Math.max(peak,a);
+   }
+   const fraction=clear/(2*w+2*h-4);
+   if(fraction<(check==="beam" ? .005 : 1)||peak<(check==="beam" ? 240 : 40))
+     throw Error(id+" "+check+" clear "+fraction+" peak "+peak);
+ }
+ for(const id of ["fx_magicbullet","fx_rapidshower","fx_spread","fx_tracking","fx_tripleaction","fx_particle1"]){
+   const path="assets/"+re.manifest.sprites[id],sheet=await (await fetch(path)).json();
+   const ctx=await readSheet(path,sheet.image);
+   for(const n of id==="fx_spread"?[0,12,24,36]:[0]){
+     const [x,y,w,h]=sheet.frames[n],rgba=ctx.getImageData(x,y,w,h).data;
+     if(id==="fx_particle1"){
+       if(!rgba[4*(Math.floor(h/2)*w+Math.floor(w/2))+3]||rgba[3]||rgba[4*Math.floor(w/2)+3])
+         throw Error("particle center or rim");
+     }else if(w!==2||h!==2||rgba.some(Boolean))throw Error(id+" placeholder "+n);
+   }
+ }
  const bySkill={},hitSegments={},castChecks=window.castChecks={};
  for(const id of ids){
    const s=survivorRenewal[id];
@@ -213,11 +256,7 @@ async function probe(checkAlpha){
  if(checkAlpha)for(const [id,index] of [["str_wl_crimsonrock_3",0],["str_abc_abyss_strike_5",0],["str_gn_cartcannon_6",1]]){
    const path="assets/"+re.manifest.advancedEffects[id];
    const smoke=(await (await fetch(path)).json()).layers[index].tex[0];
-   const image=new Image();
-   image.src=new URL(smoke,new URL(path,location.href)).href;
-   await image.decode();
-   const w=image.width,h=image.height,ctx=new OffscreenCanvas(w,h).getContext("2d");
-   ctx.drawImage(image,0,0);
+   const ctx=await readSheet(path,smoke),{width:w,height:h}=ctx.canvas;
    const rgba=ctx.getImageData(0,0,w,h).data;
    let core=0;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
