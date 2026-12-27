@@ -4562,6 +4562,12 @@ function verifyCopiedMagic(){
   assert.equal(q.survivorReproduceRank(c,"ro_dk_servantweapon"),0);
   const load=q.yg(c);
   assert.equal(load.survivorShadowSpell.id,"coldbolt");
+  const comet={...c,plagiarismSkill:null,reproduceSkill:"ro_wl_comet",shadowSpellSkill:"ro_wl_comet"};
+  assert.equal(q.yg(comet).survivorAttackRanks.ro_wl_comet,5);
+  assert.deepEqual(q.survivorShadowOptions(comet),[]);
+  assert.equal(q.yg(comet).survivorShadowSpell,null);
+  assert.equal(q.yg({...comet,plagiarismSkill:"firebolt"}).survivorShadowSpell.id,"firebolt");
+  load.survivorCastRules={coldbolt:{disabled:true}};
   assert.equal(load.survivorAttackRanks.firebolt,10);
   assert.equal(load.survivorAttackRanks.coldbolt,10);
   const game=new q.Is(app,q.Oc(c),{},load,events,"prontera");
@@ -4574,8 +4580,40 @@ function verifyCopiedMagic(){
     assert.ok(game.survivorPermanentSkills.has("ro_sc_autoshadowspell"));
     assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>.15),false);
     assert.equal(q.survivorShadowProc(game,enemy,{...hit,survivorSecondary:true},10,()=>0),false);
+    const basic=game.weapons.find(w=>w.id===game.basicAttack),copied=game.weapons.find(w=>w.id==="coldbolt");
+    assert.equal(game.survivorCanAttack(copied),false);
     const original=game.damageEnemy.bind(game),tasks=[],hits=[];
     game.schedule=(_,go)=>tasks.push(go);
+    game.loadout.survivorShadowSpell={id:"ro_wl_comet",rank:5};
+    assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>0),false);
+    assert.equal(tasks.length,0);
+    game.loadout.survivorShadowSpell=options[1];
+    const amounts=[];
+    game.damageEnemy=(target,n,h)=>{assert.equal(h.src,"coldbolt");amounts.push(n)};
+    const procDamage=()=>{
+      tasks.length=amounts.length=0;
+      assert.ok(q.survivorShadowProc(game,enemy,hit,10,()=>0));
+      for(const go of tasks)go();
+      assert.equal(amounts.length,7);
+      return amounts[0];
+    };
+    const before=procDamage(),basicUp={...basic.up},copiedUp={...copied.up};
+    assert.ok(before>0);
+    basic.up.dmg+=1;
+    assert.equal(procDamage(),before);
+    copied.up.dmg+=1;
+    copied.timer=30;
+    const boosted=procDamage();
+    assert.ok(boosted>before);
+    assert.equal(copied.timer,30);
+    assert.equal(copied.survivorCastRank,undefined);
+    tasks.length=amounts.length=0;
+    copied.fire(game,{kind:"enemy",e:enemy});
+    for(const go of tasks)go();
+    assert.equal(amounts.length,10);
+    assert.equal(amounts[0],boosted);
+    Object.assign(basic.up,basicUp);Object.assign(copied.up,copiedUp);
+    tasks.length=0;
     game.damageEnemy=(e,n,h)=>{hits.push(h.src);original(e,n,h)};
     for(const option of options){
       game.loadout.survivorShadowSpell=option;
@@ -4596,8 +4634,8 @@ function verifyCopiedMagic(){
       game.time=0;enemy.x=game.player.x+26;enemy.y=game.player.y;game.rebuildGrid();
       const id=Object.keys(q.survivorRenewal).find(id=>q.survivorRenewal[id].key===key);
       assert.ok(id,key);
-      const option=q.survivorShadowOptions(key==="WL_COMET"?{...c,plagiarismSkill:null,reproduceSkill:id}:{...c,plagiarismSkill:id,reproduceSkill:null})[0];
-      if(key==="WL_COMET"){assert.equal(option.rank,5);assert.equal(option.slot,"繁殖");assert.equal(q.survivorShadowOptions({...c,plagiarismSkill:id,reproduceSkill:null}).length,0)}
+      const option=q.survivorShadowOptions({...c,plagiarismSkill:id,reproduceSkill:null})[0];
+      assert.ok(!q.survivorRenewal[id].upper,key);
       assert.ok(option,key);
       hits.length=tasks.length=0;
       game.loadout.survivorShadowSpell=option;

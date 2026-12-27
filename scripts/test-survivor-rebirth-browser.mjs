@@ -585,6 +585,11 @@ async function fight(tier){
   const weapons=g.weapons.map(w=>w.id);
   const visible={};
   for(const w of g.weapons)if(w.id!==g.basicAttack)w.timer=1e8;
+  if(tier===5){
+    if(load.survivorShadowSpell||load.survivorAttackRanks.ro_wl_comet!==5)throw Error("Comet must be active only");
+    const comet=g.weapons.find(w=>w.id==="ro_wl_comet");
+    comet.timer=0;
+  }
   const initial=g.addFx;
   g.addFx=a=>{
    const key=a.capeKey;

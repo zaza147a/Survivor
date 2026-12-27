@@ -343,9 +343,12 @@ test("per-character cast intervals and priority are independent from card settin
  const key="survivor-solo.automation.v1";
  const prefs=readSoloSettings(memoryStorage({[key]:JSON.stringify({castRules:{
    "hero-mage":{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2},bad:{priority:1.1,interval:-3}},
-   "other-mage":{firebolt:{interval:10}}}})}));
+   "other-mage":{firebolt:{interval:10}},
+   rogue:{firebolt:{disabled:true},coldbolt:{disabled:true,priority:2,interval:4},basic:{disabled:true},bad:{disabled:"true"}}
+ }})}));
  assert.deepEqual(prefs.castRules["hero-mage"],{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2,interval:0}});
  assert.equal(prefs.castRules["other-mage"].firebolt.interval,10);
+ assert.deepEqual(prefs.castRules.rogue,{firebolt:{priority:0,interval:0,disabled:true},coldbolt:{priority:2,interval:4,disabled:true}});
  assert.deepEqual(prefs.skillRules,{});
 });
 

@@ -37,7 +37,8 @@ function normalizeCastRules(value) {
       if (!validId(id) || !record(rule) || id === "__proto__") continue;
       const priority = Number.isSafeInteger(rule.priority) && rule.priority > 0 ? rule.priority : 0;
       const interval = Number.isFinite(rule.interval) && rule.interval > 0 ? rule.interval : 0;
-      if (priority || interval) clean[id] = {priority, interval};
+      const disabled = id !== "basic" && rule.disabled === true;
+      if (priority || interval || disabled) clean[id] = {priority, interval, ...(disabled ? {disabled:true} : {})};
     }
     if (Object.keys(clean).length) result[key] = clean;
   }

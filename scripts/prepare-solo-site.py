@@ -3380,7 +3380,7 @@ function survivorRenderSkillTree(character,save){
       const choices=survivorShadowOptions(character),r=learned.ro_sc_autoshadowspell;
       pick("自動魅影唸咒",choices.length?choices.map(o=>[o.id,o.slot+" · "+survivorRenewal[o.id].name+" · 記憶 Lv."+o.memoryRank+" · 自詠 Lv."+o.rank]):[["","尚無可觸發的法術"]],character.shadowSpellSkill,id=>save({...character,shadowSpellSkill:id}));
       const hint=document.createElement("small");
-      hint.textContent=choices.length?"啟用輔助技能後，普攻命中有 "+(r===10?15:30-2*r)+"% 機率施放選定法術。可在上方選擇兩招不同法術再切換。":"請先在抄襲或繁殖選擇可觸發的法術，例如火箭術。";
+      hint.textContent=choices.length?"啟用輔助技能後，普攻命中有 "+(r===10?15:30-2*r)+"% 機率自詠選定的一、二轉法術。強化與該法術共用，取消主動施放仍可自詠。":"限可自詠的一、二轉法術，例如火箭術。繁殖的毀滅彗星只能主動施放。";
       section.append(hint);
     }
     root.insertBefore(section,supportSection);
@@ -4962,6 +4962,8 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-trees .ore-row[data-skill-key] {height:auto;white-space:normal}
         #cp-trees .survivor-tree-effect {display:block;margin:4px 0;color:#344d72;font-size:12px;font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
         .solo-cast-settings {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;padding:5px 8px;background:#edf4ff;border-radius:6px;color:#23457c}
+        .solo-skill-grid .solo-cast-settings input[type=checkbox] {width:18px;height:18px;accent-color:#28569e}
+        .solo-skill-grid .solo-cast-settings label:has(input:disabled) {opacity:.58}
         .solo-cast-settings label {display:inline-flex;align-items:center;gap:5px;font-weight:600}
         .solo-skill-grid .solo-cast-settings input {width:4.4rem;font-weight:400}
         .solo-aspects { grid-column:2/-1;color:#254582; }

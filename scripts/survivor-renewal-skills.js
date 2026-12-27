@@ -4689,7 +4689,7 @@ function survivorApplyRenewalDefinitions(registry) {
 
 // rAthena db/re IsAutoShadowSpell, restricted to registered copied spells.
 // Pandas 292be125 skill_select_menu and battle_weapon_attack exclude Holy Light and Magnus.
-const survivorShadowKeys=new Set("WL_COMET AL_HEAL MG_COLDBOLT MG_FIREBALL MG_FIREBOLT MG_FIREWALL MG_FROSTDIVER MG_LIGHTNINGBOLT MG_NAPALMBEAT MG_SOULSTRIKE MG_THUNDERSTORM WZ_EARTHSPIKE WZ_FIREPILLAR WZ_FROSTNOVA WZ_HEAVENDRIVE WZ_JUPITEL WZ_METEOR WZ_SIGHTRASHER WZ_STORMGUST WZ_VERMILION WZ_WATERBALL".split(" "));
+const survivorShadowKeys=new Set("AL_HEAL MG_COLDBOLT MG_FIREBALL MG_FIREBOLT MG_FIREWALL MG_FROSTDIVER MG_LIGHTNINGBOLT MG_NAPALMBEAT MG_SOULSTRIKE MG_THUNDERSTORM WZ_EARTHSPIKE WZ_FIREPILLAR WZ_FROSTNOVA WZ_HEAVENDRIVE WZ_JUPITEL WZ_METEOR WZ_SIGHTRASHER WZ_STORMGUST WZ_VERMILION WZ_WATERBALL".split(" "));
 function survivorShadowOptions(c){
  const level=c.roSkills?.ro_sc_autoshadowspell;
  if(c.job!=="rogue"||!Number.isInteger(level)||level<1||level>10||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return [];
@@ -4721,7 +4721,12 @@ function survivorShadowProc(game,enemy,hit,damage,random=ge){
    const w=we[id].create();
    w.survivorCastRank=level;
    w.survivorShadowProc=true;
-   w.mod=()=>shadowBasicMod(game);
+   // Share the carried spell's upgrades, never its cast, cooldown or selected rank.
+   const carried=game.weapons.find(other=>other.id===id);
+   if(carried){
+     w.up={...carried.up};
+     w.mod=()=>carried.mod(game);
+   }
    const target=skill.target==="Self"?game.player:enemy;
    w.fire(game,{kind:skill.target==="Self"?"self":"enemy",e:target});
  });

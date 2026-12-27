@@ -125,6 +125,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    if(kind==="upperPassive"){
      if(row.druid){
        if(g.stats.ext.upper?.druid?.[row.druid]!==max)throw Error("form passive "+key);
+     }else if(key==="GN_REMODELING_CART"){
+       // This passive changes Cart Tornado's formula, not a flat character stat.
+       const bonus=50*max+Math.floor((8000+500*max)/(150-Math.min(g.stats.str,120)));
+       if(upperProfile(g,survivorUpperData.GN_CART_TORNADO,1).ratio!==(200+bonus)/100)throw Error("cart weight");
      }else{
        const [field,n]=Object.entries(upperBuff[key])[0];
        if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);

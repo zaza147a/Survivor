@@ -55,6 +55,30 @@ function verifyGenetic(q,app,events,base){
    }
  }
  console.log("GENETIC_SWORD_OK",36);
+
+ const cart="ro_gn_remodeling_cart";
+ assert.equal(q.survivorRenewal[cart].kind,"upperPassive");
+ let cannon;
+ for(let rank=1;rank<=5;rank++){
+   const c=learnJobSkill(q.survivorHighTree(config),structuredClone(config),"GN_REMODELING_CART",rank,true);
+   const load=q.yg(c),g=new q.Is(app,q.Oc(c),{},load,events,"prontera");
+   try{
+     assert.equal(load.survivorPassiveRanks[cart],rank);
+     const desc=q.survivorTreeEffect(cart,rank);
+     assert.ok(desc.includes("提高 "+50*rank+" 個百分點")&&desc.includes("滿載重量 "+(8000+500*rank)));
+     assert.ok(desc.includes("手推車加農砲固定按改良 Lv.5")&&!desc.includes("僅作學習前置"));
+     const ratio=(key,lv)=>q.upperProfile(g,q.survivorUpperData[key],lv).ratio;
+     const shots=Array.from({length:5},(_,i)=>ratio("GN_CARTCANNON",i+1));
+     cannon??=shots;
+     assert.deepEqual(shots,cannon);
+     for(const str of [1,119,120,150]){
+       g.stats.str=str;
+       const bonus=50*rank+Math.floor((8000+500*rank)/(150-Math.min(str,120)));
+       for(let lv=1;lv<=10;lv++)assert.equal(ratio("GN_CART_TORNADO",lv),(200*lv+bonus)/100);
+     }
+   }finally{g.destroy()}
+ }
+ console.log("GENETIC_CART_OK",5);
 }
 
 const dummyConfig={Race:"Formless",Size:"Medium",Element:"Neutral",ElementLevel:1,Defense:0,MagicDefense:0,Res:0,Mres:0};

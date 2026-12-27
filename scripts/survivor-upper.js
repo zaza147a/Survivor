@@ -212,7 +212,6 @@ const upperPrerequisites={
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
 
- GN_REMODELING_CART:"推車傷害採計算機的改良 Lv.5 預設，實際學習等級用於解鎖技能",
  ...Object.fromEntries(["GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
   "GN_MANDRAGORA","GN_ILLUSIONDOPING","BO_BIONICS_M"].map(key=>[key,"尚未開放此技能的戰鬥效果"])),
@@ -299,7 +298,7 @@ const upperBuff={
 
  MI_RUSH_WINDMILL:{windmill:1},MI_ECHOSONG:{echoSong:1},
  EM_SPELL_ENCHANTING:{spellEnchant:1},EM_MAGIC_BOOK_M:{magicBook:1},EM_ELEMENTAL_INTEGRATION:{integration:1},
- GN_TRAINING_SWORD:{geneticSword:1},
+ GN_TRAINING_SWORD:{geneticSword:1},GN_REMODELING_CART:{},
  NC_MADOLICENCE:{madoLicense:1},NC_TRAININGAXE:{axeTraining:1},NC_MAINFRAME:{mainframe:1},
  MT_D_MACHINE:{defenseDevice:1},PF_DOUBLECASTING:{doubleBolt:1},MT_TWOAXEDEF:{twoAxe:1},MT_ABR_M:{study:1},MT_SUMMON_ABR_BATTLE_WARIOR:{abrWarrior:1},MT_SUMMON_ABR_DUAL_CANNON:{abrDual:1},MT_SUMMON_ABR_INFINITY:{abrInfinity:1},
  RL_RICHS_COIN:{},SO_SPELLFIST:{spellFist:1},NW_GRENADE_FRAGMENT:{fragment:1},NW_AUTO_FIRING_LAUNCHER:{launcher:1},NW_P_F_I:{pfi:1},NW_GRENADE_MASTERY:{study:1},NW_INTENSIVE_AIM:{aimCount:10},NW_HIDDEN_CARD:{hiddenCard:1},NW_TACTICAL_REPOSITIONING:{},
@@ -542,6 +541,7 @@ function survivorUpperDescription(s,r){
   case "HN_SELFSTUDY_TATICS":return "被動。P.ATK +"+r+"。基礎倍率增加的百分點依施放技能等級計算。雙重怪物互擊、連續盾擊衝撞、螺旋擊刺Max 每級 +"+3*r+"，巨型音速投擲每級 +"+5*r+"。渦輪風刃、高階怒爆固定 +"+15*r+"。";
   case "HN_SELFSTUDY_SOCERY":return "被動。S.MATK +"+r+"。以下為施放技能每級增加的倍率百分點。隕石術猛擊 +"+5*r+"，雷鳴術風暴、新霜凍術 +"+3*r+"，地獄毀滅、念力連擊攻擊、地面重力首擊 +"+4*r+"，地面重力追擊 +"+2*r+"。";
   case "SKE_SKY_MASTERY":return "被動。以下為施放技能每級增加的倍率百分點。天地一陽、天晨一陽、天陽、天地一月、天晨一月、晨月、天命落星、天星、天星地行 +"+5*r+"。天地萬星 +"+3*r+"，天氣神陽 +"+7*r+"，天氣神月 +"+9*r+"。";
+  case "GN_REMODELING_CART":return "被動。手推車龍捲風的基礎倍率提高 "+50*r+" 個百分點，另以滿載重量 "+(8000+500*r)+" ÷（150 − STR）取整數加成，STR 最高計 120。手推車加農砲固定按改良 Lv.5 計算，不隨本技能等級變動。";
   case "WM_LESSON":return "被動。重金屬音樂基礎倍率增加 "+60*r+" 個百分點，巨大共鳴每擊增加 "+50*r+" 個百分點（推估）。月光小夜曲 MATK、回音之歌 DEF 與朝風車突擊 ATK 各再 +"+r+"，戀人交響樂的 MDEF 加成再 +"+r+"%。塞壬之音、沉睡搖籃曲成功率各增加 "+2*r+" 個百分點。SP 回復未開放。";
  }
  const special={
@@ -701,7 +701,7 @@ function survivorUpperDescription(s,r){
   if(k==="HN_GROUND_GRAVITATION")parts.push("首擊後每 0.5 秒追擊一次，共 10 次，依自學魔法等級加成");
   if(k==="HN_METEOR_STORM_BUSTER")parts.push("共 "+(r===10?7:1+Math.floor(upperDuration(s,r)*2))+" 顆，分別計算落下與爆炸，依自學魔法等級加成");
   if(k==="HN_JACK_FROST_NOVA")parts.push("首擊後爆炸 "+Math.min(10,r+2)+" 次，依自學魔法等級加成");
-  if(k==="WL_COMET")parts.push("繁殖可選。命中後魔法中毒 20 秒，屬性傷害 +50%");
+  if(k==="WL_COMET")parts.push("繁殖可選，僅能主動施放，無法由自動魅影唸咒觸發。命中後魔法中毒 20 秒，屬性傷害 +50%");
   if(k==="WL_SOULEXPANSION"||k==="WL_DRAINLIFE")parts.push("等級調整前另加 INT");
   if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
   if(k==="WL_CHAINLIGHTNING")parts.push("風屬性，首擊於等級調整後 +800%，每次跳躍減少 100 個百分點。每 0.65 秒於 7 × 7 格內跳躍，單一存活目標 4 擊，最多 "+(4+r)+" 擊");
@@ -755,7 +755,8 @@ function survivorUpperDescription(s,r){
  if(windhawkFields.has(k))parts.push("每 0.5 秒攻擊範圍內敵人，基礎持續 "+upperDuration(s,r)+" 秒");
  else if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
- if(k==="SC_AUTOSHADOWSPELL"||k==="ABC_FROM_THE_ABYSS")parts.push("自詠與追擊沿用普攻的傷害、範圍強化，觸發頻率隨普攻速度提升");
+ if(k==="ABC_FROM_THE_ABYSS")parts.push("自詠與追擊沿用普攻的傷害、範圍強化，觸發頻率隨普攻速度提升");
+ if(k==="SC_AUTOSHADOWSPELL")parts.push("限抄襲、繁殖可選的一、二轉指定法術。自詠與主動施放共用該法術的強化，普攻強化另計。關閉主動施放仍可自詠");
  if(k==="SC_AUTOSHADOWSPELL")parts.push("普攻命中 "+(r===10?15:30-2*r)+"% 機率施放選定複製法術，上限 Lv."+Math.floor((r+5)/2)+" 且不超過複製等級");
  if(k==="SC_REPRODUCE")parts.push("可另選一項允許繁殖的技能，不含轉生、四轉及魔物專用技能。記憶等級取繁殖與原技能等級上限的較低者，最高 Lv.10，仍需符合裝備限制");
  if(k==="ABC_HIT_AND_SLIDING")parts.push("後退 "+r+" 格，持弓改為遠距離，基礎 "+3500*r+"% + POW × 3");
