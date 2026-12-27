@@ -316,26 +316,73 @@ const fxCheck=await p.evaluate(async()=>{
  }));
  const unique=new Set(imgs);
  const loaded=[],failed=[];
+ // Pixi adds RGB and alpha on a transparent canvas above the map. An opaque
+ // black tile still hides the map even if the sprite uses additive blending.
+ const app=q.Es(),renderer=app.renderer,gl=renderer.gl;
+ const stage=new app.stage.constructor(),size=128,pixels=new Uint8Array(size*size*4);
+ function checkComposite(anim,key,frame){
+   anim.t=(frame+.001)*1000/anim.data.fps;
+   anim.update(0);
+   stage.addChild(anim.view);
+   const b=anim.view.getLocalBounds(),scale=(size-8)/Math.max(1,b.width,b.height);
+   stage.scale.set(scale/renderer.resolution);
+   stage.position.set((size/2-(100+b.x+b.width/2)*scale)/renderer.resolution,
+     renderer.screen.height-(size/2+(100+b.y+b.height/2)*scale)/renderer.resolution);
+   renderer.render({container:stage,clear:true,clearColor:[0,0,0,0]});
+   gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+   stage.removeChild(anim.view);
+   // Wind strokes and cracks really are black. Look for a filled patch
+   // rather than summing dark pixels scattered across the frame.
+   let lit=0,run=0;
+   const heights=new Uint8Array(size);
+   for(let i=0;i<pixels.length;i+=4){
+     const peak=Math.max(pixels[i],pixels[i+1],pixels[i+2]);
+     if(peak>12)lit++;
+     const x=(i/4)%size;
+     heights[x]=pixels[i+3]>60&&peak<15?heights[x]+1:0;
+     run=heights[x]>=8?(x?run+1:1):0;
+     if(run>=8)throw Error(key+" black block at frame "+frame);
+   }
+   if(!lit)throw Error(key+" invisible at frame "+frame);
+ }
  for(let n=0;n<keys.length;n+=6){
   await Promise.all(keys.slice(n,n+6).map(async key=>{
    const data=q.re.str(key);
    await q.re.strs.get(key).loading;
    if(!data.ready){failed.push(key);return}
+   if(key==="str_drfx_typhoon_wing_7x7_bottom"){
+    const {frame,source}=data.layers[1].tex[0],{x,y,width:w,height:h}=frame;
+    const ctx=new OffscreenCanvas(w,h).getContext("2d");
+    ctx.drawImage(source.resource,x,y,w,h,0,0,w,h);
+    const rgba=ctx.getImageData(0,0,w,h).data;
+    let shadow=0;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+     const a=rgba[4*(j*w+i)+3];
+     if((!i||!j||i===w-1||j===h-1)&&a)throw Error(key+" shadow border "+a);
+     shadow=Math.max(shadow,a);
+    }
+    if(shadow<150)throw Error(key+" missing shadow");
+   }
    const anim=q.xt(key,100,100,1);
    if(!anim){failed.push(key);return}
-   let visible=false;
-   for(let frame=0;frame<=data.maxKey+1;frame++){
-    anim.update(1000/data.fps);
+   let visible=false,bestFrame=0,bestArea=0;
+   for(let frame=0;frame<=anim.end;frame++){
+    anim.t=(frame+.001)*1000/data.fps;anim.update(0);
+    let area=0;
     for(const sprite of anim.sprites){
      if(!sprite?.visible||!(sprite.alpha>0))continue;
      if(!Number.isFinite(sprite.width+sprite.height+sprite.rotation)||sprite.alpha>1)throw Error("pose "+key);
      if(sprite.width>0&&sprite.height>0)visible=true;
+     area+=sprite.width*sprite.height*sprite.alpha;
     }
+    if(area>bestArea){bestArea=area;bestFrame=frame}
    }
+   checkComposite(anim,key,bestFrame);
    if(!visible)failed.push(key);else loaded.push(key);
    anim.view.destroy({children:true});
   }));
  }
+ stage.destroy();
  return {unique:unique.size,loaded:loaded.length,failed,imgs};
 });
 for(const file of fxCheck.imgs){

@@ -11,7 +11,7 @@ from io import BytesIO
 from pathlib import Path
 import sys
 
-from PIL import Image, features
+from PIL import Image, ImageChops, features
 
 
 def pack_portraits(root, catalog):
@@ -93,6 +93,51 @@ def pack_wav(path):
     target.write_bytes(packed)
     path.unlink()
     return target, len(raw) - len(packed)
+
+
+def pack_druid_effect(path):
+    """Prepare the packed STR light layers for Pixi's transparent combat canvas."""
+    meta = json.loads(path.read_bytes())
+    modes = [set() for _ in meta["textures"]]
+    for layer in meta["layers"]:
+        # Only base keys choose the blend mode. A frame may be shared by layers.
+        blends = {key[20] for key in layer["keys"] if key[1] == 0}
+        for index in layer["tex"]:
+            modes[index].update(blends)
+    sheet = path.with_suffix(".webp")
+    with Image.open(sheet) as source:
+        atlas = source.convert("RGBA")
+    fixed = 0
+    for index, ((x, y, w, h), blends) in enumerate(zip(meta["textures"], modes)):
+        # Typhoon Wing's black wind shadow carries 1–5/255 alpha all the way
+        # to its border. Fade just that pedestal, preserving the dark strokes.
+        if path.stem == "typhoon_wing_7x7_bottom" and index == 1 and blends == {0}:
+            tile = atlas.crop((x, y, x + w, y + h))
+            alpha = tile.getchannel("A")
+            if alpha.getextrema()[0] > 0:
+                tile.putalpha(alpha.point(lambda a: round(a * max(0, min(1, (a - 5) / 12)))))
+                atlas.paste(tile, (x, y))
+                fixed += 1
+            continue
+        if blends != {2}:
+            continue
+        tile = atlas.crop((x, y, x + w, y + h))
+        if tile.getextrema()[3] != (255, 255):
+            continue
+        red, green, blue, _ = tile.split()
+        peak = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        # Match prepare-skill-fx's black border test inside the atlas gutter.
+        borders = [(0, 0, w, 1), (0, h-1, w, h), (0, 1, 1, h-1), (w-1, 1, w, h-1)]
+        dark = sum(sum(peak.crop(box).histogram()[:25]) for box in borders)
+        if dark < .6 * (2*w + 2*h - 4):
+            continue
+        # The RGB already represents emitted light. Recover straight RGBA so
+        # GPU premultiplication preserves that light without occluding the map.
+        atlas.paste(Image.merge("RGBa", (red, green, blue, peak)).convert("RGBA"), (x, y))
+        fixed += 1
+    if fixed:
+        atlas.save(sheet, "WEBP", lossless=True, exact=True, method=2)
+    return fixed
 
 
 def pack_effects(root, catalog, pool):
@@ -306,6 +351,9 @@ def pack(output):
                 catalog["packedMeshes"][key] = name
                 totals["terrain"] += delta
         totals["effects"] = pack_effects(root, catalog, pool)
+        druid = [root / "druid/effects" / (key + ".json") for key in catalog["druidEffects"]]
+        fixed = list(pool.map(pack_druid_effect, druid))
+        print("DRUID_FX_ALPHA", sum(fixed), "textures in", sum(map(bool, fixed)), "atlases", flush=True)
         totals["sounds"] = 0
         sounds = catalog["sounds"]
         for path in sorted(set(sounds.values())):
