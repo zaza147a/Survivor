@@ -1,9 +1,9 @@
 // Staging catalog only. Missing level requirements and armor grades stay null until verified.
 // LT IDs are conversion targets, never eligible for the initial pool.
 export const baseGear = Object.freeze([
-  Object.freeze({"id":480830,"name":"邪魂雙刃","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"忍者系列"}),
-  Object.freeze({"id":480894,"name":"黑硝煙披風","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"全職業"}),
-  Object.freeze({"id":480944,"name":"天機掌握披掛","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"jobs":"拳聖系列"}),
+  Object.freeze({"id":480830,"name":"邪魂雙刃","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"gradable":true,"jobs":"忍者系列"}),
+  Object.freeze({"id":480894,"name":"黑硝煙披風","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"gradable":true,"jobs":"全職業"}),
+  Object.freeze({"id":480944,"name":"天機掌握披掛","slot":"披肩","sockets":1,"level":150,"defense":0,"armorLevel":2,"gradable":true,"jobs":"拳聖系列"}),
   Object.freeze({"id":490810,"name":"繽紛結晶戒指","slot":"飾品","sockets":1,"level":150,"defense":0,"armorLevel":1,"jobs":"全職業"}),
   Object.freeze({"id":460118,"name":"大天使庇佑之盾","slot":"盾牌","sockets":1,"level":150,"defense":30,"armorLevel":1,"jobs":"初學者系列"}),
   Object.freeze({"id":460112,"name":"奧丁恩惠盾牌","slot":"盾牌","sockets":1,"level":130,"defense":200,"armorLevel":1,"jobs":"全職業"}),
@@ -44,8 +44,8 @@ export const baseGear = Object.freeze([
   Object.freeze({"id": 480154, "name": "魔鬼惡火斗篷", "slot": "披肩", "sockets": 1, "level": 130, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
   Object.freeze({"id": 480153, "name": "豔陽沙礫斗篷", "slot": "披肩", "sockets": 1, "level": 100, "defense": 30, "armorLevel": null, "jobs": "全職業"}),
   Object.freeze({"id": 480088, "name": "烏爾蒂奧聖魔法斗篷", "slot": "披肩", "sockets": 1, "level": 130, "defense": 20, "armorLevel": null, "jobs": "全職業"}),
-  Object.freeze({"id": 470291, "name": "占星師黎明戰靴", "slot": "靴子", "sockets": 1, "level": 190, "defense": 20, "armorLevel": 2, "jobs": "全職業"}),
-  Object.freeze({"id": 470290, "name": "波洛西礦山戰靴", "slot": "靴子", "sockets": 0, "level": 230, "defense": 45, "armorLevel": 2, "jobs": "全職業"}),
+  Object.freeze({"id": 470291, "name": "占星師黎明戰靴", "slot": "靴子", "sockets": 1, "level": 190, "defense": 20, "armorLevel": 2, "gradable": true, "jobs": "全職業"}),
+  Object.freeze({"id": 470290, "name": "波洛西礦山戰靴", "slot": "靴子", "sockets": 0, "level": 230, "defense": 45, "armorLevel": 2, "gradable": true, "jobs": "全職業"}),
   Object.freeze({"id": 470120, "name": "機械鋁合金改造靴", "slot": "靴子", "sockets": 1, "level": 100, "defense": 50, "armorLevel": null, "jobs": "全職業"}),
   Object.freeze({"id": 470440, "name": "神龍戰靴", "slot": "靴子", "sockets": 1, "level": 100, "defense": 50, "armorLevel": 1, "jobs": "全職業"}),
   Object.freeze({"id": 22071, "name": "尼羅河貴族高跟鞋", "slot": "靴子", "sockets": 1, "level": 1, "defense": 7, "armorLevel": 1, "jobs": "全職業"}),

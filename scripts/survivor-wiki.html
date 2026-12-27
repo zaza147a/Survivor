@@ -346,7 +346,7 @@ function itemPage(r){
  return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
  title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+affixSummary(r.affixSlots,id)+(recipe?slotSummary(recipe):'')+
- (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 '+(r.fragments??1)+' 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
+ (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「改造」分頁。可精煉裝備須先精煉至 +10，不可精煉裝備免此限制。使用 '+esc(db.gear[r.from].name)+' 和 '+(r.fragments??1)+' 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。'+(r.gradable?'精煉至 +10 以上並卸下後，可在忽克連的「評級」逐階升至 A 階。':'')+'</p>':'')+
  (r.vtShop?title('取得方式')+'<p>天津卡片回收員 → 販賣卡片 · 每張 200,000,000 Zeny</p>':r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function enchantPage(r){

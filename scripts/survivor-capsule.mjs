@@ -2405,9 +2405,19 @@ function conversionRequiresRefine(item){
 function conversionBlocked(item){
   return conversionRequiresRefine(item)&&(!Number.isInteger(item.refine)||item.refine<10);
 }
+const capsuleGradableIds=new Set([...baseGear,...ltGear].filter(g=>g.gradable&&g.armorLevel===2).map(g=>g.id));
+function capsuleGradePlan(item){
+  if(["morocc","garnet","asprika"].includes(frontierById[item.itemId]?.series))return null;
+  if(!Number.isInteger(item.refine)||item.refine<10)return null;
+  const index=capsuleGrades.indexOf(item.equipmentGrade??"");
+  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||capsuleGradableIds.has(item.itemId)))return null;
+  return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
+}
 function capsulePlan(item,design,grading=false){
+  // An explicit grade request must never select a conversion or spend its materials.
+  if(grading)return capsuleGradePlan(item);
   const options=frontierRecipes(item.itemId);
-  if(!grading&&options.length){
+  if(options.length){
     const target=design==null?options[0]:options.find(t=>t.id===design);
     return target?{target,frontier:true,cost:0,label:"改造為 "+target.name+" · 精煉 +10 以上，免材料"}:null;
   }
@@ -2422,11 +2432,7 @@ function capsulePlan(item,design,grading=false){
     const cost=target.fragments??1;
     return {target,cost,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · "+cost+" 顆伊美樂心臟能量碎片"};
   }
-  if(["morocc","garnet","asprika"].includes(frontierById[item.itemId]?.series))return null;
-  if(!Number.isInteger(item.refine)||item.refine<10)return null;
-  const index=capsuleGrades.indexOf(item.equipmentGrade??"");
-  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291,480894].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
-  return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
+  return capsuleGradePlan(item);
 }
 export function capsuleUpgrade(wallet,uid,worn,design){
   const matches=wallet.inventory.filter(x=>x.uid===uid);

@@ -1651,6 +1651,23 @@ try{
        const w=Pt(),item=w.inventory.find(i=>i.itemId===700121);
        return [item?.refine,item?.safe,item?.cards?.[0],item?.equipmentGrade,w.zeny];
      },
+     capeGradePreview(itemId){
+       const job=itemId===480944?"star_gladiator":"ninja";
+       const item={...Lh(itemId,1),owner:id,refine:20,cards:[4593],safe:true};
+       const inventory=[item,{...Lh(itemId,1),owner:id,refine:9,cards:[null]}];
+       const c={...survivorPreviewCharacter(job),id,level:265,jobLevel:60,starterGiven:true,
+         record:{runs:0,wins:0,totalKills:0},equipped:{},inventory};
+       sd([c]);Yo({inventory,cards:{},materials:{},zeny:190000000});
+       WU(id,()=>{});
+       return item.uid;
+     },
+     capeGradeResult(uid){
+       const w=Pt(),item=w.inventory.find(x=>x.uid===uid);
+       return [item.itemId,item.refine,item.safe,item.cards,item.equipmentGrade,w.zeny];
+     },
+     gradeCandidates(ids){
+       return ids.filter(itemId=>capsulePlan({itemId,refine:20},null,true)?.grade==="D");
+     },
      minePreview(refine=14){
        const item={...Lh(28771,2),owner:id,refine,cards:[4005,null],safe:true};
        const c={...survivorPreviewCharacter("assassin"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"assassin",upperJob:"shadow_cross",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
@@ -1871,6 +1888,34 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.dimensionResult()),[12,true,4005,"A",123]);
    console.log("DIMENSION_SMITH_OK");
  };
+ async function checkCapeGrading(){
+   for(const [itemId,name,width] of [[480944,"天機掌握披掛",1280],[480830,"邪魂雙刃",390]]){
+     await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const uid=await p.evaluate(itemId=>qa.capeGradePreview(itemId),itemId);
+     await p.locator('#smith-tabs [data-mode="grade"]').click();
+     const eligible=p.locator("#smith-list .cand");
+     for(const [grade,zeny] of [["D",180000000],["C",150000000],["B",100000000],["A",0]]){
+       assert.equal(await eligible.count(),1,name+" +20 → "+grade);
+       assert.equal(await eligible.getAttribute("data-uid"),uid);
+       assert.ok((await eligible.innerText()).includes(name));
+       await eligible.click();
+       const go=p.locator("#smith-go");
+       assert.equal(await go.innerText(),"升至 "+grade+" 階");
+       await go.click();
+       await p.locator("#npc-options").getByText("確認評級",{exact:true}).click();
+       assert.deepEqual(await p.evaluate(uid=>qa.capeGradeResult(uid),uid),[itemId,20,true,[4593],grade,zeny]);
+     }
+     assert.equal(await eligible.count(),0);
+     console.log("CAPE_GRADE_OK",name,width);
+   }
+   const db=JSON.parse(readFileSync(resolve(root,"wiki.html"),"utf8").split('id="data">')[1].split("</script>")[0]);
+   const ids=Object.keys(db.gear).map(Number);
+   const expected=ids.filter(id=>db.gear[id].gradable);
+   assert.deepEqual(await p.evaluate(ids=>qa.gradeCandidates(ids),ids),expected);
+   console.log("GRADING_CATALOG_OK",ids.length,expected.length);
+ }
  async function checkMineConversion(){
    await open();
    await p.addStyleTag({content:"#splash{display:none!important}"});
@@ -2364,6 +2409,8 @@ try{
    assert.equal(claims,1);
    assert.deepEqual(errors,[]);
    console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
+ }else if(process.argv.includes("--grade")){
+   await checkCapeGrading();
  }else if(process.argv.includes("--offline")){
    await open();
    await p.evaluate(()=>qa.berserkNotice(true));
@@ -2479,6 +2526,9 @@ try{
    await p.addStyleTag({content:"#splash{display:none!important}"});
    assert.deepEqual(await p.evaluate(()=>qa.wizardOptions()),[4,4,2,2,4]);
    console.log("CLIMAX_MENU_OK");
+   await checkCapeGrading();
+   await open();
+   await p.addStyleTag({content:"#splash{display:none!important}"});
    await verifyBow();
    await checkMineConversion();
    await open();

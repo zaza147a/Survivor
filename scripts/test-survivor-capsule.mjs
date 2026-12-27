@@ -751,7 +751,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
       assert.ok(Object.values(fx).some(o=>Object.keys(o).length&&o!==fx.extra)||Object.keys(fx.extra).some(k=>k!=="pen")||refine<4,row.name);
     }
   }
-  for(const id of [470291,470290,480894,400980,510192])grade(start(id));
+  for(const id of [470291,470290,480894,480944,480830,400980,510192])grade(start(id));
   for(const id of [490669,490804,490704,420323,1101])assert.throws(()=>capsuleUpgrade(start(id),uid,worn));
 });
 test("LT recovery, shield sets, traits and shadow cape boundaries",()=>{
@@ -1900,6 +1900,53 @@ test("VT headgear thresholds are independent and use the hosting item",()=>{
   }
  }
 });
+import prizeDescriptions from "./survivor-capsule-info.json" with {type:"json"};
+test("MVP base prizes with their own D–A effects can be graded without conversion",()=>{
+  const worn=new Set(),uid="cape";
+  const start=(itemId,refine)=>({zeny:190000000,capsuleState:{bag:{1001256:10}},
+    inventory:[{itemId,uid,refine,safe:true,cards:[4005],owner:"test",enchantments:[null,7]}]});
+  const grade=w=>capsuleUpgrade(w,uid,worn,"grade");
+  for(const {id,name,gradable,armorLevel} of baseGear){
+    const described=/D\s*階/.test(prizeDescriptions[id][0]);
+    assert.equal(!!gradable,described,name);
+    const w=start(id,20),snapshot=structuredClone(w);
+    if(!described){
+      assert.throws(()=>grade(w),/無法再提升/,name);
+      assert.deepEqual(w,snapshot);
+      continue;
+    }
+    assert.equal(armorLevel,2);
+    assert.throws(()=>grade(start(id,9)),/無法再提升/);
+    assert.equal(grade(start(id,10)).inventory[0].equipmentGrade,"D");
+    assert.throws(()=>capsuleUpgrade(w,uid,new Set([uid]),"grade"),/卸下/);
+    let current=w;
+    for(const [rank,cost] of [["D",1e7],["C",3e7],["B",5e7],["A",1e8]]){
+      assert.throws(()=>grade({...current,zeny:cost-1}),/不足/);
+      const next=grade(current);
+      assert.equal(next.zeny,current.zeny-cost);
+      assert.deepEqual(next.capsuleState,snapshot.capsuleState);
+      assert.deepEqual(next.inventory[0],{...snapshot.inventory[0],equipmentGrade:rank});
+      current=next;
+      if(![480944,480830].includes(id))continue;
+      const {affinity,extra}=capsuleGearEffects({level:285,capsuleRanks:{
+        ro_ske_sky_mastery:10,ro_ss_kagegari:10,ro_ss_kagenomai:10
+      }},[{slot:"garment",inst:current.inventory[0]}],{});
+      assert.equal(affinity.damageElement.all,12);
+      assert.equal(affinity.damageSize?.all,["A","B"].includes(rank)?12:undefined);
+      if(id===480944){
+        assert.equal(extra.shadowResPierce,rank==="D"?undefined:10);
+        assert.equal(extra.cooldowns?.SKE_STAR_LIGHT_KICK,rank==="A"?-300:undefined);
+      }else{
+        assert.equal(extra.cooldowns?.SS_KAGEGISSEN,rank==="D"?undefined:-200);
+        assert.equal(!!extra.noSizeFix,rank==="A");
+      }
+    }
+    assert.equal(current.zeny,0);
+    assert.throws(()=>grade({...current,zeny:2e8}),/無法再提升/);
+    assert.deepEqual(w,snapshot);
+  }
+});
+
 test("grade requires +10 even for direct upgrade requests",()=>{
  for(const refine of [0,9,10,11]){
    const wallet={inventory:[{uid:"cap",itemId:490818,refine}],zeny:1e7};
