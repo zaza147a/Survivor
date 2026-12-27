@@ -1455,6 +1455,11 @@ function survivorSharedAttackInterval(game){
   return seconds===null?Infinity:seconds/(1+survivorRunAspdRate(game)/100);
 }
 function survivorAttachRecovery(game){
+  game.survivorShowGuard=()=>{
+    if(!game.fxRoom?.())return;
+    const fx=survivorCombatMessage("guard",game.player,95);
+    if(fx)game.addFx(fx);
+  };
   game.survivorSlugLands=(enemy,rank)=>{
     const monster=survivorOriginalMonster(enemy),attacker=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
     if(!monster||!attacker?.complete||capsulePerfectHit(game,ge))return true;
@@ -1469,7 +1474,7 @@ function survivorAttachRecovery(game){
     const defender=survivorMvpEffectiveDefender(game,enemy,monster);
     const chance=renewalRankedSkillHitChance(attacker.hit,defender.flee,rank);
     if(chance===null||capsulePerfectHit(game,ge)||ge()<chance)return true;
-    if(game.fxRoom?.())game.addFx(hd(ze("fx_miss",enemy.x,enemy.y-50,{add:!1,ms:600}),50));
+    if(game.fxRoom?.())game.addFx(survivorCombatMessage("miss",enemy,50));
     return false;
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>{
@@ -2232,7 +2237,13 @@ function survivorCardLines(id){
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
     source = replace_section(source, "function Ha(a){return a>=1e6?", "class gR{",
+                             "const survivorMessageTracks="+(ROOT/"client/assets/cosmetics/message-tracks.json").read_text(encoding="utf8")+";\n"+
+                             (ROOT/"scripts/survivor-cosmetics.js").read_text(encoding="utf8")+"\n"+
                              (ROOT/"scripts/survivor-damage-display.js").read_text(encoding="utf8")+"\nfunction Ha(a){return survivorCompactDamage(a,true)}")
+    source = replace_once(source, 'this.placeOverlay(),', 'this.placeOverlay(),survivorRenderSteps(this),')
+    source = replace_once(source, 'game:["damageNumbers",', 'game:["damageNumbers","damageStyle","criticalBackdrop","footprint",')
+    source = replace_once(source, 'rn("straightNumbers",', 'survivorCosmeticRows()+rn("straightNumbers",')
+    source = replace_once(source, 't.dataset.check&&(Eo(', 'if(t.dataset.cosmetic)return survivorSetCosmetic(t);t.dataset.check&&(Eo(')
     source = replace_once(source, "const l=new jP(e,t,s,n,o,i,r);",
                           "const l=o===pM?new jP(e,t,s,n,o,i,r):new SurvivorDamageNumber(e,t,s,n,o,i*2,r);")
     source = replace_once(source, 'const C=this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f);',
@@ -2669,7 +2680,8 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,(!s&&t&&petHurt(this,l,survivorNormal||survivorAttackKind==="weapon"||survivorRanged&&survivorAttackKind==null,ge)),survivorCardOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
-    source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null&&survivorAvoidance!=="hit")){this.addFx(hd(ze("fx_miss"')
+    source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss",n.x,n.y-95,{add:!1,ms:600}),95));',
+                          'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null&&survivorAvoidance!=="hit")){this.addFx(survivorCombatMessage(survivorAvoidance,n,95));')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round(survivorIncomingWeaponDefense(this,t,e)*(1-y)))')
     source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorBindBasicInterval(this,b);if(b)survivorWrapPaceCards(b);survivorAttachRecovery(this);')
@@ -2797,7 +2809,7 @@ function survivorOriginalMvpBrain(enemy){
          'if(!s){e*=survivorSongResistance(this.stats,element)*survivorProvidenceResistance(this.stats,element,renewalMonsterRecord(t,survivorMonsterCatalog,survivorMonsterMapping));'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;if(!this.survivorCanHit(e))return;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(s.survivorFistRatio)t=Math.max(1,Math.round(this.stats.matk*s.survivorFistRatio));if(!s.final&&!s.survivorSecondary&&s.src&&this.hiddenUntil>this.time)survivorEndHiding(this);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);if(!this.stats.ext?.upper?.overMax)t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;'),
+         'damageEnemy(e,t,s){var M,E,$;if(!this.survivorCanHit(e))return;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(s.survivorFistRatio)t=Math.max(1,Math.round(this.stats.matk*s.survivorFistRatio));if(!s.final&&!s.survivorSecondary&&s.src&&this.hiddenUntil>this.time)survivorEndHiding(this);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(survivorCombatMessage("miss",e,50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);if(!this.stats.ext?.upper?.overMax)t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;'),
         ('upgradeChoices(){const e=[];', 'upgradeChoices(hand=[]){const e=[];'),
         ('const s=t.rollUpgrade(this);s&&e.push', 'const s=survivorRollVariant(this,t,hand);s&&e.push'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
@@ -4469,7 +4481,8 @@ for (const [id, node] of Object.entries(Js)) {
       }""")
     source += "\n"+(ROOT/"scripts/survivor-druid-art.js").read_text("utf8")
     source = replace_once(source, 'str(e){const a=this.strs.get(e);if(a){',
-                          'str(e){const a=this.strs.get(e);if(a){if(a.drAtlas)return drFxData(a);')
+                          'str(e){const a=this.strs.get(e);if(a){if(a.drAtlas||a.stepAtlas)return drFxData(a);')
+    source = replace_once(source, 'damageNumbers:!0,straightNumbers:', 'damageNumbers:!0,damageStyle:"default",criticalBackdrop:"red",footprint:"off",straightNumbers:')
     shared.write_text(source, encoding="utf-8")
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
@@ -4866,6 +4879,8 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-card-dialog header button {min-width:78px;min-height:40px}
         #solo-options-pane {padding:12px 16px;min-height:0;flex:1;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:6px}
         .solo-settings-controls {display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+        #opt-body .survivor-look-setting {gap:8px}
+        #opt-body .survivor-look-setting select {font:inherit;font-weight:600;color:#204882;min-width:0;width:9em;max-width:44%;padding:6px;border:1px solid #a9bfe8;border-radius:7px;background:#f7faff}
         #solo-card-dialog .opt-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:0;gap:6px;min-height:40px;font-size:14px}
         #solo-card-dialog #solo-card-kind {flex:none;gap:6px;margin:2px 0}
         #solo-card-dialog #solo-card-kind button {flex:1;min-height:44px;font-size:16px}
@@ -5168,6 +5183,9 @@ for (const [id, node] of Object.entries(Js)) {
         else:
             raise RuntimeError("Missing Druid icon "+k)
     asset_catalog["druidEffects"] = sorted(p.stem for p in (client/"assets/druid/effects").glob("*.json"))
+    for font in ("classic","digits","han"):
+        asset_catalog["sprites"]["ui_damage_"+font] = f"cosmetics/{font}.json"
+    asset_catalog["sprites"]["ui_footprints"] = "cosmetics/feet.json"
 
     asset_catalog["advancedEffects"] = advanced["str"]
     asset_catalog["advancedJobs"] = advanced["jobs"]

@@ -73,7 +73,9 @@ function drOrder(p,t,c,f){
 // Keep the same state object throughout preload and render. No separate copy per frame.
 function drFxData(entry){
  if(!entry.loading&&!entry.data.ready){
-  const url=Ys+"druid/effects/"+entry.drAtlas;
+  const url=Ys+(entry.stepAtlas?"cosmetics/"+entry.stepAtlas:"druid/effects/"+entry.drAtlas);
+  // releaseScene walks every loaded STR and evicts these texture URLs.
+  entry.urls=[[url+".webp"]];
   entry.loading=Promise.all([fetch(url+".json").then(res=>{
    if(!res.ok)throw Error(url+" "+res.status);
    return res.json();
@@ -85,7 +87,7 @@ function drFxData(entry){
      af:k[12],ani:k[13]===6?2:k[13],d:k[14],a:k[15],c:k.slice(16,20),add:k[20]===2}))
    }));
    Object.assign(entry.data,{fps:meta.fps,maxKey:meta.max_key,layers,ready:true});
-  }).catch(error=>{entry.loading=null;console.warn("德魯伊特效載入失敗",url,error)});
+  }).catch(error=>{entry.loading=null;console.warn("特效載入失敗",url,error)});
  }
  return entry.data;
 }

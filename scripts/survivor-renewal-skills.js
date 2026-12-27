@@ -3347,6 +3347,7 @@ function survivorAutoGuardBlock(game, attacker, physical, random = Math.random) 
     game.applyStatus(attacker, {src: "ro_cr_shrink", stun: survivorRenewal.ro_cr_shrink.duration2 / 1000, stunChance: .5});
   }
   coffeePlayImpact(game, game.player, "str_guardstance");
+  game.survivorShowGuard?.();
   return true;
 }
 
