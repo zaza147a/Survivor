@@ -205,7 +205,7 @@ for(let r=1;r<=5;r++){
  const chosen=api.drTargets(field,rankRows[6605],field.player,192,r);
  assert.equal(chosen.length,5+r);assert.equal(chosen[0].x,50);assert.equal(chosen[1].x,80);
 }
-for(const e of [{x:180,y:0,immune:true},{x:180,y:0,def:{boss:true}},{x:180,y:0,survivorDummyHits:0}]){
+for(const e of [{x:180,y:0,immune:true},{x:180,y:0,def:{boss:true}},{x:180,y:0,survivorDummyRecord:{}}]){
  api.drOnHit(field,rankRows[6605],1,e);assert.equal(e.x,180);assert.equal(e.survivorAnkleUntil,undefined);
 }
 const caught={x:180,y:0};

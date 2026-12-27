@@ -213,7 +213,7 @@ const upperPrerequisites={
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
 
  GN_REMODELING_CART:"推車傷害採計算機的改良 Lv.5 預設，實際學習等級用於解鎖技能",
- ...Object.fromEntries(["GN_TRAINING_SWORD","GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
+ ...Object.fromEntries(["GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
   "GN_MANDRAGORA","GN_ILLUSIONDOPING","BO_BIONICS_M"].map(key=>[key,"尚未開放此技能的戰鬥效果"])),
  ...Object.fromEntries(["GN_CHANGEMATERIAL","GN_MIX_COOKING","GN_S_PHARMACY","BO_BIONIC_PHARMACY"]
@@ -299,6 +299,7 @@ const upperBuff={
 
  MI_RUSH_WINDMILL:{windmill:1},MI_ECHOSONG:{echoSong:1},
  EM_SPELL_ENCHANTING:{spellEnchant:1},EM_MAGIC_BOOK_M:{magicBook:1},EM_ELEMENTAL_INTEGRATION:{integration:1},
+ GN_TRAINING_SWORD:{geneticSword:1},
  NC_MADOLICENCE:{madoLicense:1},NC_TRAININGAXE:{axeTraining:1},NC_MAINFRAME:{mainframe:1},
  MT_D_MACHINE:{defenseDevice:1},PF_DOUBLECASTING:{doubleBolt:1},MT_TWOAXEDEF:{twoAxe:1},MT_ABR_M:{study:1},MT_SUMMON_ABR_BATTLE_WARIOR:{abrWarrior:1},MT_SUMMON_ABR_DUAL_CANNON:{abrDual:1},MT_SUMMON_ABR_INFINITY:{abrInfinity:1},
  RL_RICHS_COIN:{},SO_SPELLFIST:{spellFist:1},NW_GRENADE_FRAGMENT:{fragment:1},NW_AUTO_FIRING_LAUNCHER:{launcher:1},NW_P_F_I:{pfi:1},NW_GRENADE_MASTERY:{study:1},NW_INTENSIVE_AIM:{aimCount:10},NW_HIDDEN_CARD:{hiddenCard:1},NW_TACTICAL_REPOSITIONING:{},
@@ -554,6 +555,7 @@ function survivorUpperDescription(s,r){
   MT_SUMMON_ABR_BATTLE_WARIOR:"常駐。揮斧重擊傷害加倍，未開放獨立攻擊。",
   NC_MADOLICENCE:"ATK +"+15*r+"。場內可切換魔導機甲並記憶。",
   NC_MAINFRAME:"搭乘魔導機甲時 DEF +"+(20+20*r)+"。",
+  GN_TRAINING_SWORD:"被動。裝備單手劍或短劍時，熟練 ATK +"+10*r+"，命中 +"+3*r+"。",
   NC_TRAININGAXE:"斧頭 HIT +"+3*r+"，鈍器 HIT +"+2*r+"。",
   MT_TWOAXEDEF:"裝備雙手斧依敵人體型減少承受傷害。",
   EM_MAGIC_BOOK_M:"裝備書籍時，對火、水、風、地、毒屬性目標魔法傷害 +"+r+"%。",
@@ -1847,8 +1849,13 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   const abyss=key==="ABC_FROM_THE_ABYSS", bonus=abyss?shadowBasicMod(g).dmg:0;
   const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100*(1+bonus)));
   const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144*survivorAreaScale(g,{mod:shadowBasicMod}))]):[e];
-  for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
+  let primaryDamage;
+  for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y))){
+   const dealt=g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100,bonus):{})});
+   if(t===e)primaryDamage=dealt;
+  }
+  return primaryDamage;
  };
  if(x.launcher){
   const n=x.launcher;
@@ -1924,9 +1931,8 @@ function upperSummon(g,key,r,proc,target){
  const ratio=((magic?150+650*r:600+850*r)+5*(ctx.traitValues?.[magic?"SPL":"POW"]??0))*upperLevel(g)/100;
  const numbers=new WeakMap();
  const strike=()=>{
-  const hp=target?.hp,dummy=target?.survivorDummyHits;
-  proc(key,ratio,magic,magic?"neutral":survivorEndowedWeaponElement(g,"neutral"),numbers);
-  if(target&&g.fxLayer&&(target.hp<hp||target.survivorDummyHits>(dummy??0)))
+  const dealt=proc(key,ratio,magic,magic?"neutral":survivorEndowedWeaponElement(g,"neutral"),numbers);
+  if(target&&g.fxLayer&&dealt>0)
    survivorOptionalImpact(g,target,survivorVariantArt(key)?.hit);
  };
  strike();
@@ -2268,8 +2274,6 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  // Snapshot cast modifiers before consuming stacks. Race and distance are per target.
  const crowRank=k==="GC_DARKCROW"?r:k==="SHC_FATAL_SHADOW_CROW"?(ctx.upperRanks?.ro_gc_darkcrow??0):0;
  const wounded=crowRank?new Set():null;
- // World bosses keep full HP. Only settled damage from this cast can mark them.
- if(wounded&&g.towerRun?.world)hit.survivorCrowTargets=wounded;
  const profiles=new Map(),normal=upperProfile(g,s,r);
  if(k==="ABC_PHANTOM_DAGGER"&&ge()<.15*r)normal.hits=4;
  if(k==="ABC_FRENZY_SHOT"&&ge()<r/20)normal.hits=3;
@@ -2410,39 +2414,40 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
    if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
-   const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
+   const hpBefore=e.hp;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
-   apply();
-   if(s.druid&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&!controlled.has(e)){
+   // A follow-up can hit the same enemy in this call. Only count the direct strike.
+   const dealt=apply(),landed=dealt>0;
+   if(s.druid&&landed&&!controlled.has(e)){
     controlled.add(e);drOnHit(g,s,r,e);
    }
    if(index>0&&(chain||k==="ABC_CHASING_SHOT")&&g.fxLayer&&g.fxRoom?.(true)&&
-      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+      landed){
     const sub=survivorVariantArt(k)?.hitsub;
     if(sub&&re.strs.get(sub)?.data.ready)survivorUpperImpact(g,e,sub);
    }
    if(k==="WL_HELLINFERNO"&&index===1&&g.fxLayer&&g.fxRoom?.(true)&&
-      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+      landed){
     const sub=survivorVariantArt(k)?.sub;
     if(sub&&re.strs.get(sub)?.data.ready)survivorUpperImpact(g,e,sub);
    }
    if(k==="GN_CARTCANNON"&&!cannonExploded&&g.fxLayer&&g.fxRoom?.(true)&&
-      (e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))){
+      landed){
     const explosion=survivorVariantArt(k)?.explosion;
     if(explosion){cannonExploded=true;survivorUpperImpact(g,center,explosion)}
    }
    // One cue per target in this strike sequence, including training dummies.
-   if(shown&&!shown.has(e)&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0))&&
+   if(shown&&!shown.has(e)&&landed&&
       g.fxRoom()&&re.strs?.get(hitArt)?.data.ready){
     shown.add(e);
     survivorUpperImpact(g,e,hitArt);
    }
-   if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&(e.hp<hpBefore||e.survivorDummyHits>(dummyHits??0)))
+   if(k==="DK_SERVANT_W_SIGN"&&!e.dead&&!e.removed&&landed)
    {
     (e.upperEffects??={})[k]={until:g.time+upperDuration(s,r),r};
     if(g.fxLayer)survivorOptionalImpact(g,e,survivorVariantArt(k)?.down);
    }
-   if(e.hp<hpBefore&&!e.dead&&!e.removed){
+   if(landed&&!e.dead&&!e.removed){
     if(k==="SP_SHA"&&!survivorEnemyStatusImmune(e))e.upperShaUntil=g.time+upperDuration(s,r);
     if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")survivorGunBleeding(g,e,r,108,ge,s.id,k==="SU_SCRATCH"?(70+10*r)/100:.1);
     if(k==="RL_H_MINE"&&!s.detonate&&e===primary)(e.upperEffects??={}).RL_H_MINE={until:g.time+50,r};
@@ -2452,24 +2457,24 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
      if(m&&ge()*100<base+upperLevel(g)-Math.trunc(m.Agi*base/100)-m.Luk-m.Level)(e.upperEffects??={}).fourWeapon={until:g.time+30,r};
     }
    }
-   if(k==="AB_ADORAMUS"&&e.hp<hpBefore)cardinalAdoramus(g,e,r);
-   if(k==="IQ_BROKENHEAVEN"&&e.hp<hpBefore){
+   if(k==="AB_ADORAMUS"&&landed)cardinalAdoramus(g,e,r);
+   if(k==="IQ_BROKENHEAVEN"&&landed){
     e.judgementBrandUntil=g.time+5;
     if(normal.hits===2&&drainLeft>0){
-     const heal=Math.min(drainLeft,Math.floor((hpBefore-Math.max(0,e.hp))*.03*r));
+     const heal=Math.min(drainLeft,Math.floor(Math.min(hpBefore,dealt)*.03*r));
      if(heal)g.healPlayer(heal);
      drainLeft-=heal;
     }
    }
-   if(["SS_KAGEGARI","SS_FUUMASHOUAKU","SS_KUNAIWAIKYOKU","SS_ANTENPOU"].includes(k)&&e.hp<hpBefore&&!e.dead)e.nightmareUntil=g.time+5;
+   if(["SS_KAGEGARI","SS_FUUMASHOUAKU","SS_KUNAIWAIKYOKU","SS_ANTENPOU"].includes(k)&&landed&&!e.dead)e.nightmareUntil=g.time+5;
    if(twice&&!e.dead&&!e.removed)apply();
    if(g.mirages&&["SS_KAGENOMAI","SS_KUNAIWAIKYOKU","SS_SEKIENHOU","SS_REIKETSUHOU","SS_RAIDENPOU","SS_KINRYUUHOU","SS_ANTENPOU"].includes(k)){
     for(const m of g.mirages)if(m.until>g.time&&!e.dead&&!e.removed&&(!g.walk?.lineClear||g.walk.lineClear(m.x,m.y,e.x,e.y)))
      g.damageEnemy(e,Math.max(1,Math.round(.3*amount*(1+(mod.dmg??0)))),{...hit,...components,fromX:m.x,fromY:m.y,part:"海市蜃樓",survivorSecondary:true,...(s.magic?survivorMagicComponents(.3*ratio,mod.dmg??0):{})});
    }
    if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
-   if(k==="WL_COMET"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits)&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
-   if(k==="WL_FROSTMISTY"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits))e.mistyFrostUntil=g.time+10;
+   if(k==="WL_COMET"&&landed&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
+   if(k==="WL_FROSTMISTY"&&landed)e.mistyFrostUntil=g.time+10;
    if(bolt&&index+1<4+r){
     const choices=g.enemiesInRadius(e.x,e.y,96*Math.SQRT2).filter(t=>t!==e&&!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
      Math.max(Math.abs(t.x-e.x),Math.abs(t.y-e.y))<=96&&(!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)));
@@ -2479,20 +2484,20 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
      bolt=next;strike(index+1);
     });
    }
-   if(k==="WL_DRAINLIFE"&&e.hp<hpBefore&&ge()*100<70+5*r)g.healPlayer(Math.floor((hpBefore-Math.max(0,e.hp))*(5+5*r)/100));
+   if(k==="WL_DRAINLIFE"&&landed&&ge()*100<70+5*r)g.healPlayer(Math.floor(Math.min(hpBefore,dealt)*(5+5*r)/100));
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot
    // amplify one another, and misses alone never leave a wound.
-   if(k==="MT_RUSH_QUAKE"&&e.hp<hpBefore)e.rushQuakeUntil=g.time+30;
-   if(k==="SR_EARTHSHAKER"&&e.hp<hpBefore)e.earthShakerUntil=g.time+5;
-   if(k==="IQ_OLEUM_SANCTUM"&&e.hp<hpBefore)e.upperOil={rank:r,until:g.time+upperDuration(s,r)};
+   if(k==="MT_RUSH_QUAKE"&&landed)e.rushQuakeUntil=g.time+30;
+   if(k==="SR_EARTHSHAKER"&&landed)e.earthShakerUntil=g.time+5;
+   if(k==="IQ_OLEUM_SANCTUM"&&landed)e.upperOil={rank:r,until:g.time+upperDuration(s,r)};
    if(wounded){
-    if(e.hp<hpBefore)wounded.add(e);
+    if(landed)wounded.add(e);
     if(index===Math.max(hits,1)-1&&wounded.has(e))e.upperCrow={rank:crowRank,until:g.time+upperDuration(s,r)};
    }
-   if(survivorEnemyStatusImmune(e))continue;
-   if(k==="GN_HELLS_PLANT"&&e.hp<hpBefore)survivorGunBleeding(g,e,r,20,ge,s.id,(5+5*r)/100);
+   if(!landed||survivorEnemyStatusImmune(e))continue;
+   if(k==="GN_HELLS_PLANT")survivorGunBleeding(g,e,r,20,ge,s.id,(5+5*r)/100);
    if(k==="RA_WUGBITE"||k==="WH_SOLIDTRAP")e.stunUntil=g.time+1+.4*r;
    if(k==="WH_SWIFTTRAP"||k==="DK_DRAGONIC_PIERCE")e.slowUntil=g.time+3;
 
@@ -2655,7 +2660,7 @@ function frontierAfterCast(g,k,e){
  if((radiant===986817||radiant===986717)&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
  if(e&&((radiant===600088&&k==="DK_SERVANT_W_CLEAVE")||(b===600091&&learned("DK_SERVANTWEAPON")>=5&&["DK_HACKANDSLASHER","DK_STORMSLASH"].includes(k))))
   upperSummon(g,"DK_SERVANTWEAPON",b===600091?4:3,(key,ratio,magic,element,numbers)=>{
-   if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
+   if(!e.dead&&!e.removed)return g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
   },e);
  if(depth&&e){
   const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
@@ -2761,7 +2766,7 @@ function frontierAfterCast(g,k,e){
   case "dragon_knight":
    if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)
     upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
-     if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
+     if(!e.dead&&!e.removed)return g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
     },e);
    break;
   case "shadow_cross":if(k==="SHC_SAVAGE_IMPACT")strike("SHC_CROSS_SLASH",4);break;

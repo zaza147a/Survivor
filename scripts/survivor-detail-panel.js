@@ -6,7 +6,7 @@ function survivorDetailRows(stats){
   // source so the layout never has to guess from a translated skill name.
   const put=(page,label,n,unit="%",school="physical",group="base",caption=label,total=false)=>{
     const value=Math.round(n*100)/100;
-    if(!Number.isFinite(value)||!value)return;
+    if(!Number.isFinite(value)||(!value&&!total))return;
     const row=[label,value,unit];
     if(page===0)row.push({school,group,caption,total});
     pages[page].push(row);
@@ -25,6 +25,7 @@ function survivorDetailRows(stats){
     }
   }
   put(0,"裝備 ATK",ctx.equipAtk,"");put(0,"其他 MATK",ctx.otherMatk,"","magic");
+  put(0,"單手劍熟練 ATK",ext.renewalDerived?.geneticSwordAtk,"");
   const rune=ext.runePower??0;
   put(0,"ATK 加成",(r.atkRate??0)+(ext.highAtkRate??0));put(0,"MATK 加成",r.matkRate,"%","magic");
   const rangeBonus=rune+survivorNoboruRangeBonus(ext);
@@ -112,6 +113,7 @@ function survivorAttackDetails(rows){
   }
   let html='<div class="sv-values sv-attack">';
   if(rows.some(row=>row[3].total))html+='<small>同組有「全部」時，各項數值已包含這筆加成。</small>';
+  if(rows.some(row=>/^無視 M?DEF /.test(row[3].group)))html+='<small>無視 DEF、MDEF 顯示加總值，對同一目標各自最高生效 100%。</small>';
   for(const [school,{name,icon,groups}] of Object.entries(schools)){
     if(!groups)continue;
     html+='<section class="sv-school sv-'+school+'" aria-label="'+name+'"><strong class="sv-school-name">'+

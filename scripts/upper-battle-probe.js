@@ -1,5 +1,9 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
-window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
+window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
+ // Exercise a successful roll for chance controls, center random ground effects on the target.
+ const rolls={CG_TAROTCARD:.12,KO_MAKIBISHI:.5,SU_CN_METEOR:.5,KO_ZENKAI:.05,SO_ARRULLO:.05,
+  TR_ROKI_CAPRICCIO:.06,TR_NIPELHEIM_REQUIEM:.06,WM_LULLABY_DEEPSLEEP:.05,WM_VOICEOFSIREN:.05,
+  KO_GENWAKU:.05,NC_ANALYZE:.05,PF_MINDBREAKER:.05,SP_SOULCURSE:.05};
  const base=route==="ninja_f"?"ninja":route;
  const emperor=base==="star_gladiator",parent=secondParents[base],job=emperor?third:base;
  const advanced=!!parent&&!emperor&&base!=="soul_linker";
@@ -7,7 +11,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const c=survivorPreviewCharacter(base);
    if(route==="ninja_f")c.look.gender="f";
    const progress=parent?{[parent]:{level:50,skills:{}}}:{};
-   progress[base]={level:base==="super_novice"?99:["ninja","gunslinger"].includes(base)?70:50,skills:{}};
+   progress[base]={level:base==="super_novice"?99:base==="summoner"?60:["ninja","gunslinger","druid"].includes(base)?70:50,skills:{}};
    return {...c,emperor,advanced,level:tier===4?285:200,
      rebirthJob:advanced?base:undefined,rebirths:advanced?1:0,upperJob:tier===4?fourth:emperor?undefined:third,
      jobLevel:tier===4?65:70,priorJobLevel:progress[base].level,[advanced?"highProgress":"jobProgress"]:progress};
@@ -20,6 +24,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
   if(boss&&survivorRenewal[id].kind!=="attack")continue;
   let g;
   try{
+   setRoll(rolls[key]);
    const c=make(tier),tree=survivorHighTree(c);
    let learned=learnJobSkill(tree,c,key,max,true);
    if(learned&&survivorUpperData[key]?.mado&&tier===4)learned=learnJobSkill(tree,learned,"NC_MADOLICENCE",1,true)??learned;
@@ -32,6 +37,16 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(!survivorUpperData[key]){
      if(route!=="super_novice"||learned.jobProgress[base].skills[id]!==max||!we[id])throw Error("inherited "+id);
      result.push([key,"inherited"]);continue;
+   }
+   const row=survivorUpperData[key];
+   if(row.druid){
+     const form=[6538,6541,6544].includes(row.druid)?({6538:"ice",6541:"wind",6544:"earth"})[row.druid]:row.form;
+     if(drForms[form]?.[1]){
+       const formId=drForms[form][1];
+       if(!learned.roSkills?.[formId])learned=learnJobSkill(tree,learned,survivorRenewal[formId].key,1,true);
+       if(!learned?.roSkills?.[formId])throw Error("missing form "+form);
+       learned.druidForm=form;
+     }
    }
    if(key==="KO_MUCHANAGE")learned.stats={...learned.stats,dex:120,luk:120};
    const allowed=survivorUpperData[key].weaponTypes;
@@ -68,7 +83,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
    // full rotation at max rank, including Tetra and its four prerequisite branches.
-   if(key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
+   if(key==="SP_SWHOO"||key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(["SR_TIGERCANNON","SR_RAMPAGEBLASTER"].includes(key))load.survivorSupportRanks.fury=5;
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    if(key==="SS_FOUR_CHARM")load.survivorSupportRanks={ro_ko_kahu_enten:1,[id]:max};
@@ -108,8 +123,12 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      result.push([key,"permanent"]);continue;
    }
    if(kind==="upperPassive"){
-     const [field,n]=Object.entries(upperBuff[key])[0];
-     if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);
+     if(row.druid){
+       if(g.stats.ext.upper?.druid?.[row.druid]!==max)throw Error("form passive "+key);
+     }else{
+       const [field,n]=Object.entries(upperBuff[key])[0];
+       if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);
+     }
      result.push([key,"passive"]);continue;
    }
    if(!g.weapons.some(w=>w.id===id))g.addWeapon(id,false);
@@ -166,10 +185,13 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    })[key];
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
-   g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
+   g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const dealt=original(enemy,value,meta);if(meta?.src===id&&dealt>0){hit++;damage+=dealt}return dealt};
    let healed=false;
-   const healing=["SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
+   const healing=["KR_NATURE_PROTECTION","SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
    if(healing||key==="SOA_TOTEM_OF_TUTELARY")g.hp=1;
+   if(key==="KR_NATURE_PROTECTION"&&g.player.sprite&&!g.player.sprite.sheets?.body)g.player.sprite.sheets={body:{actions:{tree:true}}};
+   // Keep prerequisite attacks from spending the souls needed by the skill under test.
+   if(key==="SP_SWHOO")upperSpiritEnergy(g).count=5;
    let totemFirstTick=Infinity,totemStartHp=0;
    if(key==="AB_CLEARANCE")e.survivorMvpAgiUntil=80;
    if(key==="AB_SILENTIUM")g.auditStatusRoll=()=>0;
@@ -233,7 +255,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    }
    result.push([key,kind,casts,hit,damage,max]);
   }catch(err){result.push([key,"FAIL",max,String(err),err.stack?.split("\n")[1]])}
-  finally{g?.destroy()}
+  finally{setRoll(undefined);g?.destroy()}
  }
  return result;
 };

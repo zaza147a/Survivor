@@ -2014,6 +2014,8 @@ function survivorWeaponMasteryBonus(ext) {
   const context = ext?.renewalLoadout;
   if (context?.dualWield) return 0;
   switch (context?.weaponType) {
+    case "1hSword":
+    case "Dagger": return ext.renewalDerived?.geneticSwordAtk ?? 0;
     case "Fist":
     case "Knuckle": return 3 * survivorTenRank(ext.renewalIronHand);
     case "Book": return 3 * survivorTenRank(ext.renewalAdvancedBook);
@@ -3899,9 +3901,8 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time||!(game.hp>200))return false;
   const mod=weapon.mod(game);
   game.hp-=200;
-  const before=target.hp;
-  game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk)});
-  if(target.hp<before||target.dead){
+  const dealt=game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk)});
+  if(dealt>0){
     const half=32*survivorAreaScale(game,weapon);
     for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*half)){
       if(e===target||e.dead||e.removed||survivorEnemyStatusImmune(e)||Math.abs(e.x-target.x)>half||Math.abs(e.y-target.y)>half)continue;

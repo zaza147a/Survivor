@@ -129,6 +129,8 @@ def renewal_damage_engine(source):
 
 # Register drops independently of playable jobs.
 MINE_WEAPONS = json.loads((ROOT / "scripts/survivor-mine-weapons.json").read_text())
+# This catalog also holds clock tower weapons, which retain ordinary quality.
+MINE_SPECIAL_IDS = {str(i) for w in MINE_WEAPONS.values() if w.get("plan") for i in (w["fromId"], w["id"])}
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
 JOB_LABELS = {"druid":"德魯伊","summoner":"召喚師","super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
@@ -2012,6 +2014,13 @@ function survivorRefreshRenewalStats(stats){
   if(context.weaponType==="Whip")stats.ext.additionalCri+=10*(stats.ext.renewalDanceLesson??0);
   if(context.weaponType==="Mace"||context.weaponType==="2hMace")stats.ext.additionalCri+=10*(stats.ext.renewalMaceCrit??0);
   if(stats.ext.upper||stats.ext.sight)survivorUpperDerived(stats,context);
+  // Renewal battle.cpp 1c330583, GN_TRAINING_SWORD. The panel has the loadout
+  // but no running passive cards. Keep mastery separate from weapon/equip ATK.
+  const swordRank=context.upperRanks?.ro_gn_training_sword;
+  if(swordRank&&!context.dualWield&&["1hSword","Dagger"].includes(context.weaponType)){
+    stats.ext.renewalDerived.hit+=3*swordRank;
+    stats.ext.renewalDerived.geneticSwordAtk=10*swordRank;
+  }
   stats.ext.renewalDerived.flee+=stats.ext.highFlee??0;
   if(stats.ext.highDefense!==undefined){
     stats.ext.renewalDerived.hardDef=Math.floor(stats.ext.renewalDerived.hardDef*stats.ext.highDefense);
@@ -3985,9 +3994,12 @@ if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
 let y=survivorRaidDamage(e,survivorBeforeReduction,this);
-if(!h&&y>0&&this.towerRun?.world&&this.towerRun.boss===e)s.survivorCrowTargets?.add(e);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
 ''')
+    # Return only this hit's settled damage. HP can be frozen (training/world)
+    # and nested attacks may deal other damage before this call returns.
+    source = replace_once(source, 'this.events.onBosses(this.bosses)}stealMorale(e,t){',
+                          'this.events.onBosses(this.bosses);return y}stealMorale(e,t){')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')
     source = replace_section(source, 'function YO(a,e,t,s,n,o,i){', 'function F2(a)', '')
@@ -5338,7 +5350,9 @@ for (const [id, node] of Object.entries(Js)) {
             description.extend(MINE_WEAPONS[str(item_id)]["desc"].splitlines())
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
-        if str(item_id) not in capsule_info:
+        if str(item_id) in MINE_SPECIAL_IDS:
+            description.append("特殊裝備，無稀有度與隨機詞條。")
+        elif str(item_id) not in capsule_info:
             description.append("實際能力依裝備品質、詞條及已實裝效果計算。")
         entry["description"] = description
     # Translate audited unconditional card bonuses only. Never interpret a conditional

@@ -706,7 +706,7 @@ test("frontier weapons stay out of draws, grade and refine are independent",()=>
 
 import {ltGear} from "./survivor-tw-gacha.mjs";
 import {capsuleUpgrade} from "./survivor-capsule.mjs";
-import {isCapsuleEquipment} from "./survivor-solo-controls.mjs";
+import {isCapsuleEquipment,isSpecialDrop,autoSellRunLoot} from "./survivor-solo-controls.mjs";
 test("fragment jackpot and secondary use distinct reset rules",()=>{
   const start={...wallet,capsuleState:{misses:148}};
   const one=capsuleDraw(start,1001256,1,null,()=>.005);
@@ -949,6 +949,17 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
   assert.equal(plans.length,19);
   const bases=new Set(plans.map(t=>t.fromId));
   assert.equal(bases.size,18);
+  for(const id of bases){
+    const drop={id,refine:0};
+    assert.ok(isSpecialDrop(id)&&isCapsuleEquipment(id));
+    assert.equal(autoSellRunLoot([drop],5,()=>1).count,0);
+    assert.equal(autoSellRunLoot([drop],5,()=>1,0,null,true).count,1);
+    assert.equal(autoSellRunLoot([{...drop,safe:true}],5,()=>1,0,null,true).count,0);
+  }
+  for(const {id} of plans)assert.ok(isCapsuleEquipment(id)&&!isSpecialDrop(id));
+  for(const id of Object.keys(weapons).map(Number)){
+    if(!bases.has(id)&&!weapons[id].plan)assert.ok(!isCapsuleEquipment(id),"Clock tower "+id);
+  }
   assert.equal(new Set(plans.map(t=>t.plan)).size,19);
   const pools=enemies.filter(t=>t.MineWeapons||t.MinePlans);
   assert.equal(pools.length,16);

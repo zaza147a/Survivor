@@ -257,6 +257,7 @@ function towerPanel(){
   panel.style.cssText="position:fixed;inset:0;margin:auto;padding:18px;width:min(460px,94vw);max-height:88dvh;overflow:auto;border:2px solid #7493cc;border-radius:16px;color:#263e72;background:#f6f9ff;box-sizing:border-box;line-height:1.6";
   const style=document.createElement("style");
   style.textContent=".infinite-tower::backdrop{background:#10204388}.infinite-tower h3{margin:4px 0 10px;color:#204891}.infinite-tower label,.infinite-tower li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #dce6ff}.infinite-tower select{max-width:60%;min-height:34px;color:#193a78}.infinite-tower button{background:#315ca7;color:white;border:0;border-radius:8px;padding:8px 14px;margin:4px;cursor:pointer}.infinite-tower ol{padding:0}.infinite-tower button:disabled{opacity:.55}";
+  style.textContent+=".infinite-tower .world-podium{padding:0;margin:0 0 14px;background:#fff;border:1px solid #dce6ff;border-radius:10px}.world-podium li:last-child{border-bottom:0}.world-podium .place{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-weight:700;background:#f9df92;color:#704b0c}.world-podium li:nth-child(2) .place{background:#e2e9f4;color:#44587b}.world-podium li:nth-child(3) .place{background:#f5d9c1;color:#804528}.world-podium .hero{flex:1;min-width:0;overflow-wrap:anywhere}.world-podium .score{max-width:53%;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#214e9a}";
   panel.append(style);
   panel.onclose=()=>panel.remove();
   document.body.append(panel);
@@ -279,6 +280,25 @@ function worldBossProfile(id){
   row.append(portrait,details);
   return row;
 }
+function worldPodium(previousLeaders){
+  const list=document.createElement("ol");
+  list.className="world-podium";
+  list.setAttribute("aria-label","上週前三名");
+  for(let pos=1;pos<=3;pos++){
+    const entry=previousLeaders?.find(row=>row.position===pos);
+    const line=document.createElement("li"),place=coffeeElement("span",String(pos));
+    place.className="place";
+    line.append(place);
+    if(entry){
+      const hero=coffeeElement("span",entry.hero+" · "+entry.job);
+      const score=coffeeElement("strong",worldNumber(entry.cleared)+" DPS");
+      hero.className="hero";score.className="score";
+      line.append(hero,score);
+    }
+    list.append(line);
+  }
+  return list;
+}
 function worldLobby(c,worldB=false){
   if(coffeeTraining||document.querySelector(".infinite-tower"))return;
   const panel=towerPanel(),client=towerClient(),content=coffeeElement("div","讀取本週首領…");
@@ -291,6 +311,7 @@ function worldLobby(c,worldB=false){
     content.replaceChildren(worldBossProfile(board.boss),
       coffeeElement("div","本週最高 "+worldNumber(board.best)+" DPS"+(board.position?" · 第 "+board.position+" 名":"")),
       coffeeButton("入場設定",()=>{panel.close();void towerEnter(c,board)}),
+      coffeeElement("h3","上週前三名"),worldPodium(board.previousLeaders),
       coffeeElement("h3","本週 DPS · 前 100 名"),list);
     for(const row of board.leaders)list.append(coffeeElement("li",row.position+"　"+row.hero+" · "+row.job+"　"+worldNumber(row.cleared)+" DPS"));
   }).catch(()=>content.textContent="暫時無法讀取本週首領，請稍後重試。");

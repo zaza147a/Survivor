@@ -1920,6 +1920,7 @@ test("Attack status dispatch covers poison, bleed, conditional slow and splash s
         hits.push({enemy, hit});
         enemy.hp -= amount;
         hit.afterHit?.(this, enemy, options.noDamage ? 0 : amount);
+        return options.noDamage ? 0 : amount;
       },
       applyStatus: (enemy, hit) => statuses.push({enemy, hit}),
     };
@@ -4198,7 +4199,7 @@ test("Steel Body reduces damage and allows only basic attacks while active",()=>
 
 test("Ki Explosion damages only primary target, controls nearby ordinary monsters and costs HP",()=>{
  const target={x:10,y:0,hp:1000,def:{}},near={x:20,y:0,def:{}},boss={x:20,y:0,def:{boss:true}},hits=[],statuses=[];
- const game={time:0,hp:500,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,near,boss],damageEnemy:(e,d,h)=>{hits.push({d,h});e.hp-=d;},applyStatus:(e,h)=>statuses.push({e,h})};
+ const game={time:0,hp:500,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,near,boss],damageEnemy:(e,d,h)=>{hits.push({d,h});e.hp-=d;return d;},applyStatus:(e,h)=>statuses.push({e,h})};
  const w={id:"ro_mo_balkyoung",element:"neutral",mod:()=>({dmg:0})};
  assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),true);assert.equal(game.hp,300);assert.equal(hits[0].d,800);assert.equal(hits[0].h.survivorWeaponRange,"melee");assert.equal(hits[0].h.survivorWeaponFrontShare,.4);assert.equal(hits[0].h.survivorWeaponBaseAtk,100);assert.equal(statuses.length,1);assert.equal(statuses[0].e,near);assert.equal(statuses[0].h.stun,4.5);
  game.hp=200;assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),false);

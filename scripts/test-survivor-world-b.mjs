@@ -28,12 +28,17 @@ test("世界 B 伺服器權限、共用週首領、分榜與只記最高分",asy
     await db.exec(weekly.slice(0,weekly.indexOf("create function survivor_private.week_score(")));
     await db.exec("grant usage on schema survivor_private to authenticated");
     await db.exec(sql("survivor-world-b.sql"));
+    await db.exec(weekly.slice(weekly.indexOf("create function public.survivor_week_board("),weekly.indexOf("create function public.survivor_week_score(")));
+    await db.exec("revoke all on function survivor_private.week_board(text),public.survivor_week_board(text) from public,anon; grant execute on function survivor_private.week_board(text),public.survivor_week_board(text) to authenticated");
+    await db.exec(sql("survivor-world-podium.sql"));
     const query=async text=>(await db.query("select "+text+" as value")).rows[0].value;
     assert.equal(await query("(select count(*)::int from pg_proc where pronamespace='public'::regnamespace and proname like 'survivor_world_b_%' and not prosecdef)"),2);
     const board=()=>query("public.survivor_world_b_board()");
     const score=(week,n,id="c1")=>query("public.survivor_world_b_score('"+week+"','"+id+"','測試','劍士',"+n+")");
     const original=await query("survivor_private.week_board('world')");
     const {week}=original;
+    assert.deepEqual(original.previousLeaders,[]);
+    assert.equal("previousLeaders" in await query("public.survivor_week_board('tower')"),false);
     await db.exec("set role anon;set test.session='invalid'");
     await assert.rejects(board);
     await assert.rejects(score(week,300));
@@ -64,5 +69,41 @@ test("世界 B 伺服器權限、共用週首領、分榜與只記最高分",asy
     assert.deepEqual(await query("survivor_private.week_board('world')"),original);
     await db.exec("update survivor_private.week_mvp set settled=true");
     await assert.rejects(score(week,600));
+
+    // A and B have separate scores. Weekly rollover must use exactly the
+    // preceding Monday, even for a sparse board or a week with no scores.
+    const world=()=>query("public.survivor_week_board('world')");
+    await db.exec(`
+      insert into auth.users values(md5('third')::uuid),(md5('fourth')::uuid),(md5('zero')::uuid);
+      insert into survivor_private.week_scores(week_start,arena,player,cid,hero,job,score,achieved)
+      select '${week}'::date,arena,md5(name)::uuid,name,name,'法師',score,'2026-12-01'::date+n
+      from (values ('world','second',800,2),('world','hero',800,1),('world','third',600,1),
+         ('world','fourth',500,1),('world','zero',0,1),('tower','third',9999,1)) as t(arena,name,score,n);
+      insert into survivor_private.world_b_scores(week_start,player,cid,hero,job,score)
+        values ('${week}',md5('zero')::uuid,'zero','zero','劍士',0);
+      create or replace function survivor_private.arena_week() returns date language sql stable
+        set search_path='' as $$select current_setting('test.monday')::date$$;
+      select set_config('test.monday',('${week}'::date+7)::text,false);
+      set role authenticated;
+    `);
+    const a=await world(),b=await board();
+    assert.deepEqual(a.previousLeaders,[
+      {hero:"hero",job:"法師",cleared:800,position:1},
+      {hero:"second",job:"法師",cleared:800,position:2},
+      {hero:"third",job:"法師",cleared:600,position:3}
+    ]);
+    assert.deepEqual(b.previousLeaders,[
+      {hero:"測試",job:"劍士",cleared:700,position:1},
+      {hero:"測試",job:"劍士",cleared:500,position:2}
+    ]);
+    for(const current of [a,b]){
+      assert.deepEqual(current.leaders,[]);
+      assert.equal(current.best,0);
+      assert.equal(current.position,null);
+    }
+    assert.equal("previousLeaders" in await query("public.survivor_week_board('tower')"),false);
+    await db.exec(`select set_config('test.monday',('${week}'::date+14)::text,false)`);
+    assert.deepEqual((await world()).previousLeaders,[]);
+    assert.deepEqual((await board()).previousLeaders,[]);
   }finally{await db.close()}
 });

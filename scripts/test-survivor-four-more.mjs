@@ -175,7 +175,7 @@ test("Flicker spends each trap only once including immune damage scaling",()=>{
  const g={stats:{dex:150},player:{x:0,y:0},time:1};
  const targets=[false,true].map(immune=>({immune,hp:100000,upperEffects:{RL_B_TRAP:{r:5,until:7}}}));
  g.enemiesInRadius=()=>targets;
- g.damageEnemy=(e,n)=>{e.hp-=n};
+ g.damageEnemy=(e,n)=>{e.hp-=n;return n};
  const previous=ctx.survivorEnemyStatusImmune;
  ctx.survivorEnemyStatusImmune=e=>e.immune;
  try{

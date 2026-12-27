@@ -114,7 +114,7 @@ function drShift(g,actor,from,distance){
 }
 function drOnHit(g,s,r,e){
  const n=s.druid;
- if(n!==6557&&n!==6605||e.survivorDummyHits!=null||!survivorSageOrdinaryTarget(g,e)||survivorEnemyStatusImmune(e))return;
+ if(n!==6557&&n!==6605||e.survivorDummyRecord||!survivorSageOrdinaryTarget(g,e)||survivorEnemyStatusImmune(e))return;
  const p=g.player;
  if(n===6557)drShift(g,e,p,32*(r>=8?4:r>=5?3:2));
  else{

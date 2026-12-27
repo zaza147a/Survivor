@@ -159,7 +159,7 @@ function setup(key,ex){
   g.charExp.level=level;g.loadout.survivorPassiveRanks={};
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],schedule:(t,f)=>queue.push([t,f]),
-   damageEnemy:(_,n,h)=>{hits.push([n,h.element]);e.hp-=n}});
+   damageEnemy:(_,n,h)=>{hits.push([n,h.element]);e.hp-=n;return n}});
   helpers.ge=()=>chance;
   upperStrike(g,{mod:()=>({})},s,s.max,[e],{x:e.x,y:e.y},96,e);
   if(dead)e.dead=true;
@@ -487,8 +487,8 @@ for(const key of ["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","DK_DRAGONIC_BREATH"
   Object.assign(g.stats,{atk:100,matk:100,atkRanged:100});
   Object.assign(g,{player:{x:0,y:0},fxRoom:()=>true,enemiesInRadius:()=>targets,damageEnemy:e=>{
    if(e===targets[0])e.hp--;
-   if(e===targets[1])e.survivorDummyHits=(e.survivorDummyHits??0)+1;
-   // Third target takes no damage.
+   // The second target is immortal. The third takes no damage.
+   return e===targets[2]?0:1;
   }});
   upperStrike(g,{mod:()=>({})},s,s.max,targets,targets[0],120,targets[0]);
   assert.deepEqual(seen,[[40,art],[80,art]]);
@@ -621,7 +621,7 @@ for(const [key,mult] of [["HN_HIGH_MAGNUM_BREAK",2],["HN_WIND_CUTTER_TURBO",2.2]
 let split=1,casts=0;
 helpers.survivorDisplaySplitHit=(_,parts,apply)=>{
  const prior=split;
- try{split=parts;apply()}finally{split=prior}
+ try{split=parts;return apply()}finally{split=prior}
 };
 for(const key of Object.keys(upperAttack)){
  const s=rows[key];
@@ -636,7 +636,7 @@ for(const key of Object.keys(upperAttack)){
   const e={Level:103,Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>key.startsWith("AG_")||key.startsWith("WL_")},
-   damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
+   healPlayer(){},damageEnemy(_,n,h){if(h.survivorSecondary)extra.push(n);else events.push([n,split]);return n}});
   if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
   const ref=expected[id],count=key==="ABC_PHANTOM_DAGGER"?4:ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
@@ -728,7 +728,7 @@ helpers.survivorPhysicalRanged=id=>id==="bow";
 {
  const g=setup("IQ_OLEUM_SANCTUM",false),e={x:32,y:0,hp:1e7},plain={...e};
  Object.assign(g.stats,{atk:100,atkRanged:100});
- Object.assign(g,{player:{x:0,y:0},damageEnemy(target,n){target.hp-=n}});
+ Object.assign(g,{player:{x:0,y:0},damageEnemy(target,n){target.hp-=n;return n}});
  const cast=(key,targets)=>upperStrike(g,{mod:()=>({})},rows[key],5,targets,e,128,e);
  cast("IQ_OLEUM_SANCTUM",[e]);
  assert.equal(e.upperOil.until,8);
@@ -765,7 +765,7 @@ for(let r=1;r<=5;r++){
  for(const boss of [false,true]){
   const g=setup("GC_DARKCROW",false),e={x:5,y:0,hp:1e6,Class:boss?"Boss":"Normal"},hits=[];
   Object.assign(g,{basicAttack:"dagger",player:{x:0,y:0},damageEnemy(t,n,h){
-   const damage=upperOutgoing(g,t,h,n);hits.push(damage);t.hp-=damage;
+   const damage=upperOutgoing(g,t,h,n);hits.push(damage);t.hp-=damage;return damage;
   }});
   Object.assign(g.stats,{atk:100,atkRanged:100});
   const cast=key=>upperStrike(g,{mod:()=>({})},rows[key],r,[e],e,0,e);
@@ -781,7 +781,7 @@ for(let r=1;r<=5;r++){
   g.time+=20;assert.equal(hit("dagger"),100);
   delete e.upperCrow;
   g.damageEnemy=()=>{};cast("GC_DARKCROW");assert.equal(e.upperCrow,undefined);
-  g.damageEnemy=(t,n)=>{t.hp-=n};
+  g.damageEnemy=(t,n)=>{t.hp-=n;return n};
   cast("SHC_FATAL_SHADOW_CROW");assert.equal(e.upperCrow,undefined);
   g.stats.ext.renewalLoadout.upperRanks={ro_gc_darkcrow:r};
   cast("SHC_FATAL_SHADOW_CROW");
@@ -828,7 +828,7 @@ helpers.survivorBuffBlocksRefresh=()=>false;
 }
 for(let rank=1;rank<=5;rank++){
  const g={time:1,player:{x:0,y:0},stats:{maxHp:10000,atk:300,dex:60,ext:{upper:{elbow:rank,lightningWalk:rank}}},charExp:{level:125,jobLevel:70},
- hp:10000,survivorRenewalBuffs:new Map(),recomputeStats(){},damageEnemy(e,n){e.hp-=n},healPlayer(n){this.hp+=n}};
+ hp:10000,survivorRenewalBuffs:new Map(),recomputeStats(){},damageEnemy(e,n){e.hp-=n;return n},healPlayer(n){this.hp+=n}};
  const e={x:160,y:0,hp:10000};
  const hit=(range,magic=false)=>upperIncoming(g,e,100,magic,true,range,!magic,"neutral");
  const arm=k=>g.survivorRenewalBuffs.set(rows[k].id,{until:10});
@@ -1027,7 +1027,7 @@ for(const k of ["WL_TETRAVORTEX","AG_ROCK_DOWN"]){
  Object.assign(g.stats,{atk:100,atkRanged:100});
  Object.assign(g,{player:{x:0,y:0},priorityEnemies:()=>mobs,
   enemiesInRadius:(x,y,r)=>mobs.filter(t=>Math.hypot(t.x-x,t.y-y)<=r),
-  damageEnemy:(e,n)=>{hits.push(e);e.hp-=n}});
+  damageEnemy:(e,n)=>{hits.push(e);e.hp-=n;return n}});
  const oldStrs=helpers.re.strs;
  helpers.survivorDashLanding=()=>({x:32,y:0});
  helpers.re.strs=new Map();

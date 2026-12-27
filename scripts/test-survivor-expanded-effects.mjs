@@ -27,7 +27,7 @@ function setup(){
  const g={player:{x:0,y:0},hp:8000,time:0,stats:{dex:100,luk:100,atk:500,matk:500,maxHp:10000,regen:10,
  ext:{renewalLoadout:{level:200,jobLevel:60,mainWeapon:{itemId:1},upperRanks:{ro_wm_lesson:10,dagger_throwing:1}},upper:{fireCharm:1},renewalFrontAtk:{melee:200}}},
  charExp:{level:200,jobLevel:60},enemies:[e],priorityEnemies:()=>[e],enemiesInRadius:()=>[e],survivorRenewalBuffs:new Map(),
- queue:[],schedule(d,f){this.queue.push([d,f]);},damageEnemy(t,n,h){assert.ok(Number.isFinite(n));t.hp-=n;this.lastHit=h;},healPlayer(n){this.hp+=n;}};
+ queue:[],schedule(d,f){this.queue.push([d,f]);},damageEnemy(t,n,h){assert.ok(Number.isFinite(n));t.hp-=n;this.lastHit=h;return n;},healPlayer(n){this.hp+=n;}};
  return {g,e};
 }
 for(const key of batch)test("expanded "+key,()=>{
