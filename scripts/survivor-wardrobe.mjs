@@ -208,7 +208,12 @@ async function costumePanel(c,view,render,preview,cur,cmp,list,title){
  const prev=button(bar,"‹",()=>{view.page--;show()}),status=document.createElement("span");bar.append(status);
  const next=button(bar,"›",()=>{view.page++;show()});
  function show(){
-   const query=search.value.trim().toLowerCase(),matches=all.filter(([k,[name]])=>(name+" "+k).toLowerCase().includes(query));
+   const query=search.value.trim().toLowerCase().replaceAll("/","／");
+   const matches=all.filter(([k,[name]])=>{
+     // A shared stone can be searched by either class, including the 石II suffix.
+     const alias=isStone?name.replace(/／[^／]+?石/,"石"):"";
+     return (name+" "+k+" "+alias).toLowerCase().includes(query);
+   });
    const pages=Math.max(1,Math.ceil(matches.length/24));
    view.page=Math.max(0,Math.min(view.page||0,pages-1));
    prev.disabled=view.page===0;next.disabled=view.page>=pages-1;status.textContent=(view.page+1)+"/"+pages;

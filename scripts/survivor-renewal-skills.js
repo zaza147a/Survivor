@@ -1917,7 +1917,7 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
   const mod=weapon.mod(game);
   const hits=survivorRenewalValue(skill.hits,rank);
   const damage=Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*hits*(1+mod.dmg));
-  const half=((skill.unitLayout??0)+.5) * 32 * survivorAreaScale(game, skill);
+  const half=((skill.unitLayout??0)+.5) * 32 * survivorAreaScale(game, weapon);
   const enemies=weapon.id==="earth_spike"?[target]:game.enemiesInRadius(x,y,Math.SQRT2*half);
   for(const enemy of new Set(enemies)){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
@@ -1932,7 +1932,7 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
 // Frost Nova uses the player's own position and original level, not the run upgrade rank.
 function survivorFrostNovaAttack(game, weapon, skill, rank) {
   const {x,y}=game.player;
-  const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
+  const half=(skill.area+.5) * 32 * survivorAreaScale(game, weapon);
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const freezeChance=(rank*5+33)/100;
@@ -2492,7 +2492,7 @@ function survivorFaithResistance(stats, element) {
 
 function survivorSightRasherAttack(game, weapon, skill, rank) {
   const {x,y}=game.player;
-  const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
+  const half=(skill.area+.5) * 32 * survivorAreaScale(game, weapon);
   const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   if(!enemies.length)return false;
   game.survivorSightUntil=0;
@@ -4721,12 +4721,7 @@ function survivorShadowProc(game,enemy,hit,damage,random=ge){
    const w=we[id].create();
    w.survivorCastRank=level;
    w.survivorShadowProc=true;
-   // Share the carried spell's upgrades, never its cast, cooldown or selected rank.
-   const carried=game.weapons.find(other=>other.id===id);
-   if(carried){
-     w.up={...carried.up};
-     w.mod=()=>carried.mod(game);
-   }
+   w.mod=()=>shadowBasicMod(game);
    const target=skill.target==="Self"?game.player:enemy;
    w.fire(game,{kind:skill.target==="Self"?"self":"enemy",e:target});
  });

@@ -478,12 +478,7 @@ export function renewalRestoreWeaponCooldown(weapon,state){
 export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  game.survivorWeaponStep=dt;
  const weapons=[...game.weapons], basic=[],attacks=[],other=[];
- // Skip normal casts only. Keep the weapon in the loadout for upgrades and triggered attacks.
- const rules=game.loadout?.survivorCastRules;
- for(const w of weapons){
-  if(w.id===game.basicAttack)basic.push(w);
-  else if(!rules?.[w.id]?.disabled)(isAttack(w.id)?attacks:other).push(w);
- }
+ for(const w of weapons){if(w.id===game.basicAttack)basic.push(w);else if(isAttack(w.id))attacks.push(w);else other.push(w);}
  const update=w=>{
   const before=game.survivorAttackReadyAt;
   w.update(dt,game);
@@ -493,6 +488,7 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
   if(w.id!==game.basicAttack)game.survivorLastSupport=index<0;
   if(index>=0)game.survivorAttackCursor=(index+1)%attacks.length;
  };
+ const rules=game.loadout?.survivorCastRules;
  const manualBasic=!!rules?.basic?.priority;
  const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting&&!game.survivorSupportChannel?.(w.id));
  if(basicFirst)basic.forEach(update);
@@ -517,9 +513,7 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
 // Casts only block other actions on the same channel.
 export function renewalCanUseAttackChannel(game,weapon,isAttack){
  const key=weapon.id===game.basicAttack?"basic":weapon.id;
- const rule=game.loadout?.survivorCastRules?.[key];
- if(key!=="basic"&&rule?.disabled)return false;
- const interval=rule?.interval;
+ const interval=game.loadout?.survivorCastRules?.[key]?.interval;
  if(interval&&game.time+1e-9<(game.survivorLastCast?.[key]??-Infinity)+interval)return false;
  const support=game.survivorSupportChannel;
  if(support?.(weapon.id)){

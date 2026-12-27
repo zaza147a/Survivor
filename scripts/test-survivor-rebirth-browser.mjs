@@ -1852,8 +1852,16 @@ try{
      await click("[data-costume=hat_hans_18574]");
      await click("#costume-choice button:has-text('穿戴')");
      await click("#costume-current button:has-text('附魔石')");
-     await click('[data-costume="攻擊石(頭上)"]');
+     for(const name of ["搞笑藝人石II","冷豔舞姬石II","浪姬舞者石II","宮廷樂師石II"]){
+       await modal.locator("input").fill(name);
+       assert.equal(await modal.locator(".costume-grid button").count(),1,name);
+     }
+     await click('[data-costume="浪姬舞者／宮廷樂師石II(頭上)"]');
+     assert.match(await modal.locator("#costume-choice").textContent(),/舞台禮儀每級/);
+     assert.ok(await modal.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+     await p.screenshot({path:resolve(root,"..","performer-stone-"+width+".png")});
      await click("#costume-choice button:has-text('插入')");
+     assert.equal((await p.evaluate(()=>qa.outfit())).stones.head_top,"浪姬舞者／宮廷樂師石II(頭上)");
      await choosePart("garment");
      await click(".costume-grid button:first-child");
      await click("#costume-choice button:has-text('穿戴')");
@@ -1863,6 +1871,13 @@ try{
      await p.screenshot({path:resolve(root,"..","wardrobe-"+width+".png")});
      const [look,hats,robe]=await p.evaluate(()=>qa.fashionArt());
      assert.ok(look.head_top&&look.garment&&hats&&robe);
+     await click("#costume-current button:has-text('附魔石')");
+     for(const name of ["天籟頌者石II","樂之舞靈石II"]){
+       await modal.locator("input").fill(name);
+       assert.equal(await modal.locator(".costume-grid button").count(),1,name);
+     }
+     await click('[data-costume="天籟頌者／樂之舞靈石II(披肩)"]');
+     assert.match(await modal.locator("#costume-choice").textContent(),/混聲烙印每級/);
      await click("#costume-current button:has-text('雙重石')");
      await click('.costume-grid button:first-child');
      await click("#costume-choice button:has-text('插入')");

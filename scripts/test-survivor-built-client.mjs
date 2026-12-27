@@ -3076,6 +3076,48 @@ function verifyStartingCombatAndMonsterStats() {
     const original={...q.ds};
     try{
       Object.assign(q.ds,storage);
+      for(const [job,upper,passive,attack] of [
+        ["bard","troubadour","ro_ba_musicallesson","ro_ba_musicalstrike"],
+        ["dancer","trouvere","ro_dc_dancinglesson","ro_dc_throwarrow"]
+      ]){
+        const artist={...paceCharacter(q,job,upper),level:240,jobLevel:60,equipped:{},inventory:[],
+          roSkills:{[passive]:10,[attack]:5,ro_wm_lesson:9,ro_wm_sircleofnature:5,ro_wm_frigg_song:4,
+            ro_wm_reverberation:5,ro_tr_stage_manner:5,ro_tr_rhythmshooting:4,ro_tr_soundblend:3}};
+        const loadStones=(head,cloak)=>{
+          const stones=head?{head_top:head+"(頭上)",head_mid:head+"(頭中)",head_low:head+"(頭下)",garment:cloak+"(披肩)"}:{};
+          const routes={["high:"+job+":"+job]:{stones}};
+          data.set(q.Ir,JSON.stringify({inventory:[],capsuleState:{wardrobe:{[artist.id]:routes}}}));
+          return q.survivorRenewalLoadout(artist);
+        };
+        const first="搞笑藝人／冷豔舞姬石",second="浪姬舞者／宮廷樂師石",last="天籟頌者／樂之舞靈石";
+        const plain=loadStones(),physical=loadStones(first,second),magic=loadStones(first+"II",second+"II");
+        const stage=loadStones(second,last),wave=loadStones(second+"II",last+"II");
+        assert.equal(physical.equipAtk-plain.equipAtk,20);
+        assert.equal(physical.castHeal.fixedMs,500);
+        assert.equal(physical.skillWeapons.skills[q.survivorRenewal[attack].key],20);
+        assert.equal(physical.skillWeapons.skills.WM_SEVERE_RAINSTORM,30);
+        assert.equal(magic.affinityRates.magicAttackElement.neutral,5);
+        assert.equal(magic.skillWeapons.skills.WM_REVERBERATION,25);
+        assert.equal(stage.skillWeapons.cast-plain.skillWeapons.cast,9);
+        assert.equal(stage.castHeal.fixedMs,400);
+        assert.equal(stage.traits.patk-plain.traits.patk,3);
+        assert.equal(stage.damageRates.rangedDamage,8);
+        assert.equal(stage.affinityRates.damageElement.all,15);
+        assert.equal(wave.affinityRates.magicAttackElement.all,6);
+        assert.equal(wave.affinityRates.magicDamageElement.all,10);
+        assert.equal(wave.affinityRates.magicDamageSize.all,6);
+        assert.equal(wave.skillWeapons.skills.WM_METALICSOUND,20);
+        assert.equal(wave.skillWeapons.skills.TR_RHYTHMICAL_WAVE,15);
+        for(const [load,id,delta] of [[physical,"ro_wm_severe_rainstorm",1],
+          [stage,"ro_wm_severe_rainstorm",.5],[stage,"ro_wm_metalicsound",.5],
+          [loadStones(second+"II",second),"ro_wm_severe_rainstorm",1],
+          [loadStones(second+"II",second+"II"),"ro_wm_metalicsound",.5]]){
+          const cd=ctx=>q.survivorIndependentCooldown({stats:{ext:{renewalLoadout:ctx}}},{id,rank:5});
+          assert.ok(cd(plain)>0,id);
+          assert.equal(cd(load),Math.max(0,cd(plain)-delta),id);
+        }
+        console.log("PERFORMER_STONES_OK",upper);
+      }
       {
         const novice={...structuredClone(forms.find(x=>x.upperJob==="hyper_novice")),id:"costume-test",level:240,jobLevel:60,
           equipped:{},inventory:[],roSkills:{ro_nv_breakthrough:5,ro_nv_transcendence:5,ro_nv_helpangel:1}};
@@ -4567,6 +4609,7 @@ function verifyCopiedMagic(){
   assert.deepEqual(q.survivorShadowOptions(comet),[]);
   assert.equal(q.yg(comet).survivorShadowSpell,null);
   assert.equal(q.yg({...comet,plagiarismSkill:"firebolt"}).survivorShadowSpell.id,"firebolt");
+  // An old save cannot suppress normal casts after the toggle is retired.
   load.survivorCastRules={coldbolt:{disabled:true}};
   assert.equal(load.survivorAttackRanks.firebolt,10);
   assert.equal(load.survivorAttackRanks.coldbolt,10);
@@ -4581,7 +4624,7 @@ function verifyCopiedMagic(){
     assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>.15),false);
     assert.equal(q.survivorShadowProc(game,enemy,{...hit,survivorSecondary:true},10,()=>0),false);
     const basic=game.weapons.find(w=>w.id===game.basicAttack),copied=game.weapons.find(w=>w.id==="coldbolt");
-    assert.equal(game.survivorCanAttack(copied),false);
+    assert.ok(game.survivorCanAttack(copied));
     const original=game.damageEnemy.bind(game),tasks=[],hits=[];
     game.schedule=(_,go)=>tasks.push(go);
     game.loadout.survivorShadowSpell={id:"ro_wl_comet",rank:5};
@@ -4599,20 +4642,40 @@ function verifyCopiedMagic(){
     };
     const before=procDamage(),basicUp={...basic.up},copiedUp={...copied.up};
     assert.ok(before>0);
-    basic.up.dmg+=1;
-    assert.equal(procDamage(),before);
     copied.up.dmg+=1;
     copied.timer=30;
-    const boosted=procDamage();
-    assert.ok(boosted>before);
+    assert.equal(procDamage(),before);
     assert.equal(copied.timer,30);
     assert.equal(copied.survivorCastRank,undefined);
     tasks.length=amounts.length=0;
     copied.fire(game,{kind:"enemy",e:enemy});
     for(const go of tasks)go();
     assert.equal(amounts.length,10);
-    assert.equal(amounts[0],boosted);
+    assert.ok(amounts[0]>before);
+    Object.assign(copied.up,copiedUp);
+    basic.up.dmg+=1;
+    assert.ok(procDamage()>before);
+    tasks.length=amounts.length=0;
+    copied.fire(game,{kind:"enemy",e:enemy});
+    for(const go of tasks)go();
+    assert.equal(amounts[0],before);
     Object.assign(basic.up,basicUp);Object.assign(copied.up,copiedUp);
+    const nova=Object.keys(q.survivorRenewal).find(id=>q.survivorRenewal[id].key==="WZ_FROSTNOVA");
+    const radius=area=>{
+      const mod=basic.mod,find=game.enemiesInRadius;
+      let reach=0;
+      try{
+        game.loadout.survivorShadowSpell={id:nova,rank:5};
+        basic.mod=()=>({area,dmg:0,hit:{}});
+        game.enemiesInRadius=(x,y,r)=>{reach=r;return []};
+        tasks.length=0;
+        assert.ok(q.survivorShadowProc(game,enemy,hit,10,()=>0));
+        for(const go of tasks)go();
+        assert.ok(reach>0);
+        return reach;
+      }finally{basic.mod=mod;game.enemiesInRadius=find}
+    };
+    assert.equal(radius(1),2*radius(0));
     tasks.length=0;
     game.damageEnemy=(e,n,h)=>{hits.push(h.src);original(e,n,h)};
     for(const option of options){
@@ -4649,6 +4712,46 @@ function verifyCopiedMagic(){
  console.log("COPY_MAGIC_OK both slots and both tiers");
 }
 verifyCopiedMagic();
+// Abyss Square checks the caster's position on each of the ten pulses.
+{
+ const id="ro_abc_abyss_square";
+ const actor={...paceCharacter(q,"rogue","abyss_chaser"),level:240,jobLevel:60,roSkills:{[id]:5}};
+ const g=new q.Is(app,q.Oc(actor),{},q.yg(actor),events,"prontera");
+ try{
+   const enemy=g.spawnEnemy("poring",1,false,{x:g.player.x+24,y:g.player.y});
+   g.walk.lineClear=()=>true;g.fxRoom=()=>false;g.rebuildGrid();
+   enemy.hp=enemy.maxHp=1e9;
+   const w=q.we[id].create();
+   w.survivorBaseRank=w.survivorCastRank=5;
+   function trial(inside){
+     const tasks=[],times=[];
+     const move=t=>{g.time=t;g.player.x=enemy.x-(t<inside?24:192)};
+     move(0);
+     g.schedule=(dt,go)=>tasks.push([g.time+dt,go]);
+     let total=0;
+     g.damageEnemy=(e,raw,hit)=>{
+       assert.equal(e,enemy);assert.equal(hit.src,id);
+       const n=q.survivorTargetDamage(g,e,{raw,hit,critical:false}).damage;
+       assert.ok(n>0);times.push(Math.round(g.time*1000));total+=n;return n;
+     };
+     w.fire(g,{kind:"enemy",e:enemy});
+     for(let i=0;tasks.length;i++){
+       assert.ok(i<200);tasks.sort((a,b)=>a[0]-b[0]);
+       const [at,go]=tasks.shift();move(at);go();
+     }
+     const pulses=[...new Set(times)];
+     assert.equal(pulses.length,10);
+     assert.deepEqual(pulses.map(t=>t-pulses[0]),Array.from({length:10},(_,i)=>i*300));
+     return [times.length,total];
+   }
+   q.setRoll(.5);
+   const outside=trial(0),inside=trial(4),half=trial(1.35);
+   assert.equal(outside[0],10);
+   assert.deepEqual(inside,[20,2*outside[1]]);
+   assert.deepEqual(half,[15,1.5*outside[1]]);
+   console.log("ABYSS_SQUARE_OK",outside,inside,half);
+ }finally{q.setRoll(undefined);g.destroy()}
+}
 function verifySmartTerrain(game){
  const w=24,h=24,size=q.ta,at=i=>(i+.5)*size;
  const walk=Object.assign(Object.create(Object.getPrototypeOf(game.walk)),{

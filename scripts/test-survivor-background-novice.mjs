@@ -138,3 +138,71 @@ test("class stones respect slots, learned rank steps and cloak identity",()=>{
  assert.equal(run("月影忍者石","疾風忍者石",{ro_ss_tokedasu:5}).extra.cast,15);
  assert.equal(run("妖術師石","元素支配者石",{ro_em_spell_enchanting:5}).affinity.magicDamageElement.all,15);
 });
+
+test("performer stones: all head rows against each cloak, including empty combinations",()=>{
+ const env={costumeJobs:JSON.parse(src("costume-stones.json"))},wardrobe=src("wardrobe.mjs");
+ runInNewContext(wardrobe.slice(0,wardrobe.indexOf("async function costumeIcon")).replace("export function costumeChange","function costumeChange"),env);
+ const first="搞笑藝人／冷豔舞姬石",second="浪姬舞者／宮廷樂師石",last="天籟頌者／樂之舞靈石";
+ const cloaks=[second,second+"II",last,last+"II"],heads=[first,first+"II",second,second+"II"];
+ const slots=["head_top","head_mid","head_low"],suffix=["(頭上)","(頭中)","(頭下)"];
+ const apply=(stones,ranks)=>{const fx={};env.costumeApply(stones,fx,ranks);return JSON.parse(JSON.stringify(fx))};
+ const bag={raidMaterials:{1001253:16}},c={id:"performer"},route="high:dancer:dancer";
+ for(const name of cloaks)env.costumeChange(bag,c,route,"garment",name+"(披肩)",true);
+ for(const name of heads)slots.forEach((slot,i)=>env.costumeChange(bag,c,route,slot,name+suffix[i],true));
+ assert.equal(bag.raidMaterials[1001253],0);
+ assert.throws(()=>env.costumeChange(bag,c,route,"head_top",second+"(披肩)",true),/部位/);
+ assert.equal(bag.capsuleState.wardrobe[c.id][route].stones.head_low,second+"II(頭下)");
+ const rain="WM_SEVERE_RAINSTORM",metal="WM_METALICSOUND",echo="WM_REVERBERATION";
+ const archery=n=>({BA_MUSICALSTRIKE:n,DC_THROWARROW:n});
+ for(const [lesson,attack] of [["ro_ba_musicallesson","ro_ba_musicalstrike"],["ro_dc_dancinglesson","ro_dc_throwarrow"]]){
+   for(const n of [0,1,2,3,4,5,9,10]){
+     const lv=Math.min(n,5),pairs=Math.floor(lv/2),study=5*Math.floor(n/2);
+     const ranks={[lesson]:n,[attack]:lv,ro_wm_lesson:n,ro_wm_sircleofnature:lv,ro_wm_frigg_song:lv,
+       ro_wm_reverberation:lv,ro_tr_stage_manner:lv,ro_tr_rhythmshooting:lv,ro_tr_soundblend:lv};
+     for(const cape of [null,...cloaks]){
+       const a=cape===second,b=cape===second+"II",p=cape===last,m=cape===last+"II";
+       for(const head of heads){
+         const stones=Object.fromEntries(slots.map((s,i)=>[s,head+suffix[i]]));
+         if(cape)stones.garment=cape+"(披肩)";
+         const expected={},skills={},cd={};
+         const add=(category,key,value)=>{if(value)(expected[category]??={})[key]=value};
+         const affinity=(key,value,element="all")=>add("affinity",key,value?{[element]:value}:0);
+         if(a)skills[rain]=15;
+         if(b)skills[echo]=15;
+         if(p)add("rates","rangedDamage",2*lv);
+         let magic=m?2*lv:0;
+         if(head===first){
+           add("extra","atk",2*n);
+           Object.assign(skills,archery(20),{CG_ARROWVULCAN:20});
+           if(a){skills[rain]+=15;cd[rain]=-1000;add("extra","fixed",500)}
+         }else if(head===first+"II"){
+           Object.assign(skills,archery(15),{CG_ARROWVULCAN:15});
+           affinity("magicAttackElement",lv,"neutral");
+           if(b){skills[echo]+=10;skills[metal]=20}
+         }else if(head===second){
+           add("extra","cast",n);add("extra","fixed",100*lv);
+           if(lv)cd[rain]=cd[metal]=-100*lv;
+           if(a){skills[rain]+=15;affinity("damageSize",15)}
+           if(b){skills[metal]=15;skills[echo]+=15;magic+=15}
+           if(p){
+             affinity("damageElement",3*lv);add("special","patk",3);
+             skills.TR_ROSEBLOSSOM=10;skills.TR_RHYTHMSHOOTING=15;
+           }
+         }else{
+           if(study||a)skills[rain]=study+(a?35:0);
+           if(study)skills[metal]=study;
+           affinity("damageSize",3*pairs);affinity("magicDamageSize",3*pairs);
+           add("extra","fixed",100*lv);
+           if(a){cd[rain]=-1000;add("rates","rangedDamage",10)}
+           if(b){skills[metal]=20+study;cd[metal]=-500;magic+=5}
+           if(m){affinity("magicDamageElement",2*lv);skills.TR_METALIC_FURY=10;skills.TR_RHYTHMICAL_WAVE=15}
+         }
+         if(magic)(expected.affinity??={}).magicAttackElement={...expected.affinity.magicAttackElement,all:magic};
+         if(Object.keys(skills).length)add("extra","skills",skills);
+         if(Object.keys(cd).length)add("extra","cooldowns",cd);
+         assert.deepEqual(apply(stones,ranks),expected,[lesson,n,head,cape].join(" "));
+       }
+     }
+   }
+ }
+});

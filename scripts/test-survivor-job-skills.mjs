@@ -1409,20 +1409,6 @@ test('attack skill priority rotates equal skills and allows basic fallback',()=>
 });
 
 import {renewalCanUseAttackChannel} from './survivor-renewal-stats.mjs';
-test("trigger-only weapons stay equipped without claiming a cast or blocking basic attacks",()=>{
- const updated=[],weapons=["atk","firebolt","coldbolt","heal"].map(id=>({id,update(){updated.push(id)}}));
- const game={weapons,time:1,basicAttack:"atk",loadout:{survivorCastRules:{
-  firebolt:{disabled:true,priority:1},heal:{disabled:true},basic:{disabled:true}
- }}};
- const isAttack=id=>id.endsWith("bolt");
- renewalPriorityWeaponUpdate(game,.1,isAttack);
- assert.deepEqual(updated,["coldbolt","atk"]);
- assert.deepEqual(weapons.map(w=>renewalCanUseAttackChannel(game,w,isAttack)),[true,false,true,false]);
- updated.length=0;
- game.loadout.survivorCastRules.firebolt.disabled=false;
- renewalPriorityWeaponUpdate(game,.1,isAttack);
- assert.deepEqual(updated,["firebolt","coldbolt","atk"]);
-});
 test('a single active attack cast owns the channel; support remains independent',()=>{
  const basic={id:'atk_basic'},first={id:'first',casting:{}},second={id:'second'},support={id:'support'};
  const game={time:0,basicAttack:basic.id,weapons:[basic,first,second,support]};

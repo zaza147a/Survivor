@@ -522,25 +522,6 @@ function survivorCastEditor(character,id,name,reset){
   const key=survivorSupportPreferenceKey(character);
   const editor=document.createElement("div");
   editor.className="solo-cast-settings";
-  const save=patch=>{
-    const current=survivorCastRules(character);
-    const rules={...current,[id]:{...current[id],...patch}};
-    survivorUi.update({castRules:{...survivorUi.preferences.castRules,[key]:rules}});
-    reset.hidden=false;
-  };
-  const active=document.createElement("input");
-  active.type="checkbox";
-  active.checked=id==="basic"||!survivorCastRules(character)[id]?.disabled;
-  if(id!=="basic"){
-    const label=document.createElement("label");
-    active.setAttribute("aria-label",name+" 主動施放");
-    active.onchange=()=>{
-      save({disabled:!active.checked});
-      for(const field of editor.querySelectorAll("input[type=number]"))field.disabled=!active.checked;
-    };
-    label.append(active,"主動施放");
-    editor.append(label);
-  }
   for(const [field,title] of [["priority","施放優先"],["interval","最短間隔"]]){
     const label=document.createElement("label"),input=document.createElement("input");
     input.type="number";
@@ -549,11 +530,13 @@ function survivorCastEditor(character,id,name,reset){
     input.inputMode=field==="priority"?"numeric":"decimal";
     input.placeholder="自動";
     input.value=survivorCastRules(character)[id]?.[field]||"";
-    input.disabled=!active.checked;
     input.setAttribute("aria-label",name+" "+title);
     input.onchange=()=>{
-      save({[field]:input.valueAsNumber});
+      const current=survivorCastRules(character);
+      const rules={...current,[id]:{...current[id],[field]:input.valueAsNumber}};
+      survivorUi.update({castRules:{...survivorUi.preferences.castRules,[key]:rules}});
       input.value=survivorCastRules(character)[id]?.[field]||"";
+      reset.hidden=false;
     };
     label.append(title,input);
     if(field==="interval")label.append("秒");
@@ -561,7 +544,7 @@ function survivorCastEditor(character,id,name,reset){
   }
   return editor;
 }
-const survivorCastHelp="展開技能可取消「主動施放」，保留攜帶、強化和原有觸發效果。施放優先 1 最高，留空自動。最短間隔從施放成功後起算，仍需等冷卻與共通延遲。下次進場生效。";
+const survivorCastHelp="施放優先 1 最高，留空自動。最短間隔從施放成功後起算，仍需等冷卻與共通延遲。下次進場生效。";
 
 function survivorRenderSupportOptions(character,game,help,panel,list,reset,rerender=survivorRenderSkillOptions){
   const key=survivorSupportPreferenceKey(character);
@@ -737,8 +720,6 @@ function survivorCardOverview(list,kind,character){
       const marked=row.querySelector('.solo-star[aria-pressed=true]'), banned=row.classList.contains("solo-banished");
       row.querySelector(".solo-expand").dataset.rank=row.querySelector("input[type=number]").value+(marked?" ★":"")+(banned?" 放逐":"");
       const sel=filter.value,carry=row.querySelector(".solo-carry input");
-      const active=row.querySelector(".solo-cast-settings input[type=checkbox]");
-      if(carry?.checked&&active)carry.nextElementSibling.textContent=active.checked?(kind==="support"?"已攜帶":"攜帶 Lv.1"):"不主動";
       const matches=sel==="all"||(sel==="on"&&carry?.checked)||(sel==="off"&&carry&&!carry.checked)
         ||(sel==="star"&&row.querySelector('.solo-star[aria-pressed=true]'))
         ||(sel==="allowed"&&!row.classList.contains("solo-banished"))||(sel==="banned"&&row.classList.contains("solo-banished"));
@@ -2077,7 +2058,6 @@ function survivorTimingRows(game,weapon){
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);
   }
   const rule=game.loadout?.survivorCastRules?.[weapon.id];
-  if(rule?.disabled)return [rows[0],["主動施放","關閉，保留觸發效果"]];
   if(rule?.priority)rows.push(["施放優先",rule.priority]);
   if(rule?.interval)rows.push(["最短間隔",format(rule.interval)]);
   rows.push(["獨立延遲",independent>0?format(independent):"無"],
