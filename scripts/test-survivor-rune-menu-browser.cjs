@@ -58,11 +58,38 @@ async function check(browser,width){
  assert.equal(await page.locator('[name=customDummy]').count(),0);
  await page.route('https://wiki.test/',route=>route.fulfill({contentType:'text/html',path:resolve(process.argv[2],'wiki.html')}));
  await page.goto('https://wiki.test/#runes');
- assert.equal(await page.locator('.rune-odds b').count(),6);
- await page.selectOption('#filter','風鷹狩獵者');
- await page.fill('#query','微風恐懼');
+ const cards=page.locator('.r-grid a');
+ const tab=name=>page.locator('.r-tabs').getByText(name,{exact:true}).click();
+ const checkWidth=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.ok(await page.locator('aside').isHidden());
+ assert.equal(await cards.count(),140);
+ await checkWidth();
+ if(width<=600)await page.selectOption('.r-job-select','風鷹狩獵者');
+ else await page.locator('.r-jobs').getByText('風鷹狩獵者').click();
+ await page.locator('.r-jobs [aria-current]').filter({hasText:'風鷹狩獵者'}).waitFor({state:'attached'});
+ assert.equal(await cards.count(),8);
+ assert.deepEqual(await cards.first().locator('.r-skill').allTextContents(),['主技能漸進狙擊','核心符文機關弩']);
+ await page.fill('.r-search input','微風恐懼');
+ assert.equal(await cards.count(),1);
+ await cards.first().click();
+ await page.locator('article h3').filter({hasText:'可搭配的輔助'}).waitFor();
+ await checkWidth();
  await page.locator('article').getByText('擴散',{exact:true}).click();
  await page.locator('article h3').filter({hasText:'可搭配的核心'}).waitFor();
+ for(const [name,n] of [['攻擊輔助',109],['防禦核心',4],['光環',24],['光環輔助',6],['玩法與洗孔',4]]){
+  await tab(name);
+  await page.locator('.r-tabs [aria-current]').filter({hasText:new RegExp('^'+name+'$')}).waitFor();
+  await page.waitForFunction(n=>document.querySelectorAll('.r-grid a').length===n,n);
+  await checkWidth();
+  if(name==='防禦核心'){
+   await cards.first().click();
+   await page.getByText('可搭配的防禦輔助').waitFor();
+  }
+ }
+ await cards.first().click();
+ await page.locator('.rune-odds').waitFor();
+ assert.equal(await page.locator('.rune-odds b').count(),6);
+ await tab('玩法與洗孔');
  await page.locator('article').getByText('自創木樁與最高 DPS').click();
  await page.locator('article').getByText(/99.995%/).waitFor();
  assert.deepEqual(errors,[]);

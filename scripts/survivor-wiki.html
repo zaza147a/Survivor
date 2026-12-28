@@ -118,9 +118,29 @@ img[src*="capsule/9801"]{mix-blend-mode:multiply;filter:contrast(1.06);backgroun
 .slot-summary.affix-summary li b{font-variant-numeric:tabular-nums}
 .affix-summary>div{flex-wrap:wrap}
 .affix-summary>div span{font-size:14px}
-.rune-links{display:flex;flex-wrap:wrap;gap:7px}
-.rune-links a,.rune-odds div{padding:7px 10px;background:#f2f6ff;color:#234484;border:1px solid #c9daf4;border-radius:7px;overflow-wrap:anywhere}
-.rune-links a:hover,.rune-links a:focus{background:#deebff}
+main.r-catalog{display:block}
+.r-catalog aside{display:none}
+.r-tabs,.r-jobs,.r-search,.r-skill{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.r-tabs,.r-search{margin-bottom:16px}
+.r-tabs a,.r-jobs a{border:1px solid #ceddf0;border-radius:7px;padding:6px 12px;color:#244576;text-align:center}
+.r-tabs a{font-weight:bold;flex:auto}
+.r-job-select{display:none}
+.r-jobs a{font-size:14px;padding:4px 9px}
+.r-catalog a:hover,.r-catalog a:focus-visible{border-color:#377aca;background:#edf5ff}
+.r-catalog a[aria-current]{background:#215793;color:white;border-color:#215793}
+.r-search{margin-top:16px;gap:12px}
+.r-search input{flex:1;max-width:480px;font-size:16px}
+.r-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,315px),1fr));gap:12px}
+.r-grid a,.r-focus{display:flex;flex-direction:column;gap:6px;color:#243d61;border:1px solid #d3e0f0;border-radius:10px;padding:15px;overflow-wrap:anywhere}
+.r-grid strong,.r-focus strong{font-size:19px;color:#122e56}
+.r-skill{display:grid;grid-template-columns:68px 1fr;line-height:1.45}
+.r-skill span{font-size:13px;color:#526480}
+.r-skill b{color:#884b02;font-size:17px}
+.r-grid p{font-size:15px;line-height:1.6}
+.r-grid small{margin-top:auto;padding-top:6px;color:#17589d;font-weight:bold;font-size:14px}
+.r-back{display:inline-block;margin-bottom:10px;color:#215793}
+.r-focus{background:#f2f7ff;margin-bottom:12px}
+@media(max-width:600px){.r-tabs,.r-jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.r-tabs a,.r-jobs a{padding:6px 1px;font-size:14px}.r-jobs{display:none}.r-job-select{display:block;width:100%}.r-catalog article{padding:12px}.r-search input{font-size:14px}}
 .rune-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:5px;text-align:center}
 .rune-odds b{display:block}
 </style>
@@ -162,16 +182,71 @@ function thumb(r){
 }
 const latest=Object.values(db.updates)[0];
 $('.bulletin').innerHTML='<b>最新消息</b><strong>'+esc(latest.name)+'</strong><small>'+esc(latest.date)+' ›</small>';
-function runePage(r){
- const lines=items=>'<ul class="release-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- const links=keys=>'<div class="rune-links">'+keys.map(k=>'<a href="'+route('runes',k)+'">'+esc(db.runes[k].name)+'</a>').join('')+'</div>';
- let html='<div class="release-meta">'+esc(summary('runes',r))+'</div><h2>'+esc(r.name)+'</h2>';
- if(r.tags)html+='<p>'+esc(r.tags.join(' · '))+'</p>';
- html+=lines(r.desc);
- if(id==='start')html+='<h3>每次洗孔機率</h3><div class="rune-odds">'+[30,25,20,15,8,2].map((n,i)=>'<div>'+(i+1)+' 孔<b>'+n+'%</b></div>').join('')+'</div>';
- if(r.mods)html+='<h3>可搭配的防禦輔助</h3>'+lines(r.mods);
- if(r.related)html+='<h3>'+(r.kind?'可搭配的輔助':'可搭配的核心')+' · '+r.related.length+'</h3>'+links(r.related);
- return html+'<h3>玩法說明</h3>'+links(['start','dummy','rewards','rules'].filter(k=>k!==id));
+const runeGroups={core:'攻擊核心',support:'攻擊輔助',def:'防禦核心',aura:'光環',mod:'光環輔助',help:'玩法與洗孔'};
+const runeGroup=k=>k.includes('-')?k.split('-')[0]:'help';
+const runeJobs=[...new Set(Object.values(db.runes).filter(r=>r.kind).map(r=>r.slot))];
+function runeTitle(r){
+ if(!r.kind)return '<strong>'+esc(r.name)+'</strong>';
+ const [skill,core]=r.name.split(' · ');
+ return '<div class="r-skill"><span>主技能</span><strong>'+esc(skill)+'</strong></div><div class="r-skill"><span>核心符文</span><b>'+esc(core)+'</b></div>';
+}
+function runeChoices(keys){
+ if(!keys.length)return '<p class="muted">沒有符合的選項，請更換職業或關鍵字。</p>';
+ const groups=new Map();
+ for(const k of keys){
+  const r=db.runes[k],job=r.kind?r.slot:'';
+  if(!groups.has(job))groups.set(job,[]);
+  const action=r.kind?'查看相容輔助':r.related?'查看適用核心':r.mods?'查看防禦輔助':'';
+  const count=(r.related||r.mods)?.length;
+  const text=runeGroup(k)==='help'?'':r.desc.slice(0,r.slot==='光環'?2:1).map(x=>'<p>'+esc(x)+'</p>').join('');
+  groups.get(job).push('<a href="'+route('runes',k)+'">'+runeTitle(r)+text+(action?'<small>'+action+'（'+count+'） →</small>':'')+'</a>');
+ }
+ return [...groups].map(([job,cards])=>(job?'<h3>'+esc(job)+' · '+cards.length+' 個核心</h3>':'')+'<div class="r-grid">'+cards.join('')+'</div>').join('');
+}
+function showRunes(key,part){
+ const detail=Object.hasOwn(db.runes,key),r=detail?db.runes[key]:null;
+ const group=detail?runeGroup(key):Object.hasOwn(runeGroups,key)?key:'core';
+ const job=detail?r?.kind?r.slot:'':runeJobs.find(j=>encodeURIComponent(j)===part)||'';
+ const keys=Object.keys(db.runes).filter(k=>runeGroup(k)===group);
+ const link=g=>'#runes/'+g;
+ const jobLink=j=>link('core')+(j?'/'+encodeURIComponent(j):'');
+ document.title=(r?.name||runeGroups[group])+' · 技能符文 · Survivor Wiki';
+ let html='<div class="r-tabs">'+entries(runeGroups).map(([g,label])=>'<a href="'+link(g)+'" '+(g===group?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
+ if(!detail&&group==='core'){
+  html+='<h3>選擇職業</h3><select class="r-job-select" aria-label="選擇職業">'+['',...runeJobs].map(j=>'<option value="'+esc(j)+'" '+(j===job?'selected':'')+'>'+esc(j||'全部職業')+'</option>').join('')+'</select>';
+  html+='<div class="r-jobs">'+['',...runeJobs].map(j=>'<a href="'+jobLink(j)+'" '+(j===job?'aria-current="true"':'')+'>'+esc(j||'全部職業')+'</a>').join('')+'</div>';
+ }
+ if(detail){
+  html+='<a class="r-back" href="'+(job?jobLink(job):link(group))+'">← '+esc(job||runeGroups[group])+'選項</a>';
+  html+='<div class="r-focus">'+runeTitle(r)+'<p>'+esc(r.desc[0])+'</p></div>';
+  if(r.kind)html+='<p>技能分類　'+esc(r.tags.join('、'))+'</p><p>出招建議　'+esc(r.desc[1])+'</p>';
+  else html+=r.desc.slice(1).map(x=>'<p>'+esc(x)+'</p>').join('');
+  if(key==='start')html+='<h3>每次洗孔機率</h3><div class="rune-odds">'+[30,25,20,15,8,2].map((n,i)=>'<div>'+(i+1)+' 孔<b>'+n+'%</b></div>').join('')+'</div>';
+  if(r.mods)html+='<h3>可搭配的防禦輔助</h3><ul class="release-list">'+r.mods.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  if(r.related)html+='<h3>'+(r.kind?'可搭配的輔助':'可搭配的核心')+'</h3>';
+ }
+ const options=r?.related||(!detail?keys.filter(k=>!job||db.runes[k].slot===job):[]);
+ if(options.length){
+  const hint=group==='help'?'':(r?.kind||!detail&&group==='support')?'搜尋輔助名稱或效果':(r?.related||group==='core')?'搜尋主技能、核心符文或效果':'搜尋名稱或效果';
+  if(hint)html+='<div class="r-search"><input type="search" aria-label="'+hint+'" placeholder="'+hint+'"><small role="status"></small></div>';
+  html+='<div id="r-choices"></div>';
+ }
+ page.innerHTML=html;
+ const selectJob=$('.r-job-select');
+ if(selectJob)selectJob.onchange=()=>{location.hash=jobLink(selectJob.value)};
+ if(!options.length)return;
+ const search=$('.r-search input');
+ function render(){
+  const q=search?.value.trim().toLowerCase()||'';
+  const matches=options.filter(k=>{
+   const item=db.runes[k];
+   return [item.name,item.slot,...item.desc,...(item.tags||[]),...(item.mods||[])].join(' ').toLowerCase().includes(q);
+  });
+  if(search)$('.r-search small').textContent=matches.length+' / '+options.length+' 項';
+  $('#r-choices').innerHTML=runeChoices(matches);
+ }
+ if(search)search.oninput=render;
+ render();
 }
 function updates(r){
  const rows=entries(db.updates),pos=rows.findIndex(([key])=>key===id);
@@ -577,8 +652,9 @@ function syncFilters(){
  query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
- let [t,k]=location.hash.slice(1).split('/');
+ let [t,k,part]=location.hash.slice(1).split('/');
  if(!tabs.includes(t))t='maps';
+ const runeKey=k;
  if(!Object.hasOwn(db[t],k))k=Object.keys(db[t])[0];
  const changed=type!==t;
  type=t;id=k;
@@ -586,6 +662,14 @@ function draw(){
  const r=db[type][id];
  document.title=r.name+' · Survivor Wiki';
  $('nav').innerHTML=entries(labels).map(([key,name])=>'<a class="'+(key===type?'active':'')+'" href="#'+key+'">'+name+'</a>').join('');
+ $('main').classList.toggle('r-catalog',t==='runes');
+ if(t==='runes'){
+   const active=$('nav .active');
+   $('nav').scrollLeft=active.offsetLeft-$('nav').offsetLeft-30;
+   if(changed)gearSource.value=weaponType.value='';
+   showRunes(runeKey,part);
+   return;
+ }
  if(changed){
    facet='';query.value='';
    const options=[...new Set(links.filter(l=>l.t===type).flatMap(l=>l.tags).filter(Boolean))];
@@ -601,14 +685,14 @@ function draw(){
  if(!matchesStage(r))facet='';
  syncFilters();
  list(false,!changed);
- page.innerHTML=({updates,runes:runePage,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
+ page.innerHTML=({updates,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
 query.oninput=()=>{if(!facetOptions[type]&&type!=='enchants'&&type!=='gear'&&type!=='runes')filter.value='';syncFilters();list(type==='runes')};
 gearSource.onchange=()=>{syncFilters();list()};
 filter.onchange=()=>{weaponType.value='';syncFilters();list(!!facetOptions[type]||type==='enchants'||type==='runes')};
 weaponType.onchange=()=>{filter.value='武器';syncFilters();list()};
-function resetFilters(){facet='';gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
+function resetFilters(){if(type==='runes')return;facet='';gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
 $('nav').onclick=resetFilters;
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
