@@ -1,5 +1,6 @@
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
 // --core-only removes supports, --six covers all attack-slot supports,
+// --compare-core also runs the same seed without the core, comparing real events and status changes.
 // --links checks each eligible core against the actual damage pipeline and a cooling-down weapon.
 // --dual tests the enemy threshold with two six-socket skills.
 // Set IDS=13,26 to reproduce individual cases. No combat callbacks are
@@ -31,7 +32,8 @@ export function checkJobs(q,app,events){
   for(const k of row.allow)if(k!=="觸"&&p.length<6&&q.runePair(row,p+k))p+=k;
   assert.equal(p.length,6);return p;
  };
- const isolated=process.argv.includes("--core-only");
+ const compare=process.argv.includes("--compare-core");
+ const isolated=compare||process.argv.includes("--core-only");
  const presets=process.argv.includes("--presets");
  const six=process.argv.includes("--six");
  assert.ok([isolated,dual,six,audit].filter(Boolean).length<=1);
@@ -62,14 +64,15 @@ export function checkJobs(q,app,events){
  for(const row of q.runeCatalog){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
   if(audit&&!targets[row.id])continue;
-  let baselineHits;
+  let baselineHits,control;
   const partner=dual&&q.runeCatalog[pairs[row.id]-1];
   if(dual&&!partner)continue;
   const otherIds=partner?partner.keys.map(key=>registry.find(([,v])=>v.key===key)[0]):[];
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const speed of [1,3]){
+  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
+   const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -140,7 +143,7 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},
+   if(run)q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},
     ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
    game.god=!audit;game.expNext=1e12;
    game.spawnHold=true;
@@ -229,7 +232,7 @@ export function checkJobs(q,app,events){
      game.god=false;
      game.hurtPlayer(game.stats.maxHp*.45,boss,false,undefined,true,false);
      game.god=true;
-     shield=game.runes.shield-game.upperBarrier;
+     shield=(game.runes?.shield??0)-game.upperBarrier;
     }
     if(id===114&&game.spiritTotem&&!transfers){game.spiritTotem.x=game.player.x+300;transfers++}
     if(!audit&&id===66&&wound&&!successor){
@@ -266,6 +269,24 @@ export function checkJobs(q,app,events){
     assert.ok(cycle.length>=6,JSON.stringify(cycle));
     console.log("rotation",pair,speed,triggerIds,cycle.length);
    }
+   const observed={trace,transfers,shield,wound,totem:game.spiritTotem?.x,crow:!!successor?.upperCrow?.moved};
+   if(!run){
+    assert.ok(!game.runes&&steps===ticks*2&&game.state==='playing');
+    control={observed,direct,echo,heals,lightPhysical,lightMagic,second,events:trace.length};
+    game.destroy();
+    continue;
+   }
+   const changed=compare&&JSON.stringify(observed)!==JSON.stringify(control.observed);
+   // These effects run in native combat handlers outside runeHit().
+   if(compare)switch(id){
+    case 7:assert.ok(!control.direct&&direct>0);break;
+    case 13:assert.ok(!control.echo&&shield>0&&echo===4);break;
+    case 35:assert.ok(!control.echo&&echo>=3&&echo%3===0);break;
+    case 52:assert.ok(!control.lightPhysical&&!control.lightMagic&&lightPhysical&&lightMagic);break;
+    case 66:assert.ok(!control.observed.crow&&observed.crow);break;
+    case 73:assert.ok(!control.second&&copy&&second);break;
+    case 114:assert.ok(control.observed.transfers<2&&transfers===2&&heals>control.heals);break;
+   }
    const state=game.runes;
    const effect=dual?!!(firstReady&&secondReady&&direct&&secondHits&&state.second?.id===partner.id&&
     state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,
@@ -280,12 +301,12 @@ export function checkJobs(q,app,events){
     assert.equal(state.link?.p.includes("殊"),pair.includes("殊"));
     assert.ok(!state.link.p.includes("觸"));
    }
-   const ok=!!((!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
+   const ok=!!((!compare||changed)&&(!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
     Math.abs(game.time-ticks/30)<.1&&(audit?auditHits.length:effect));
    if(speed===1)reference=trace;
    else assert.deepEqual(trace,reference,'battle event sequence '+id+' '+pair);
    const casts=trace.filter(x=>x[1]==="cast").length;
-   const record={id,...(audit?{cd:baseCD,remaining:natural.timer,verified:auditHits.length,sample:auditHits[0],supports:state.link.p}:{}),...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
+   const record={id,...(compare?{changed,without:[control.direct,control.echo,control.heals,control.events]}:{}),...(audit?{cd:baseCD,remaining:natural.timer,verified:auditHits.length,sample:auditHits[0],supports:state.link.p}:{}),...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }

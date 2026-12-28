@@ -1154,3 +1154,174 @@ test('四欄自動洗孔達標即停，僅最後一次結果調整輔助',()=>{
   assert.throws(()=>q.runeCraft({},'c',plan,slot,()=>0,1,6),/工匠石不足/);
  }
 });
+
+// Direct damage is fixed at 100. Only damage delivered through the scheduled
+// settlement path counts. Exercise both an isolated target and a crowd.
+for(const row of q.runeCatalog.filter(row=>row.pattern)){
+ test('核心 '+row.id+' '+row.skill+' / '+row.pattern,()=>{
+  const {g,e,hits,drain}=setup();
+  const r=g.runes={mode:'runeField',id:row.id,ids:new Set(['a']),p:'',count:0,last:-Infinity,units:[]};
+  const others=Array.from({length:5},(_,i)=>({...e,x:10+i*6}));
+  let enemies=[e];
+  g.enemiesInRadius=(x,y,d)=>enemies.filter(t=>Math.hypot(t.x-x,t.y-y)<=d);
+  const cast=(expected,total=1,repeat=false)=>{
+   hits.length=0;
+   const c={primary:e,total,center:e,radius:96};
+   const orb=row.pattern==='淵球';
+   for(let i=0;i<total;i++){
+    const h={src:'a',runeCast:c,runeIndex:i,runeOrb:orb,survivorSecondary:orb};
+    q.runeHit(g,e,h,100);
+    if(repeat)q.runeHit(g,e,h,100);
+   }
+   drain();
+   assert.deepEqual(hits.map(x=>x.d).sort((a,b)=>a-b),expected.slice().sort((a,b)=>a-b));
+   for(const {h,t,d} of hits){
+    assert.ok(h.runeEcho&&h.final&&enemies.includes(t));
+    assert.equal(q.runeHit(g,t,h,d),d);
+   }
+   drain();assert.equal(hits.length,expected.length);
+  };
+  switch(row.pattern){
+   case '墓陣':cast([80,80,80],10,true);cast([],2);break;
+   case '淵球':cast([],4);cast([70,70],5,true);break;
+   case '潮汐':cast([40,40,40,40],10,true);break;
+   case '追刃':cast([35]);cast([35,35]);break;
+   case '校準':cast([30]);cast([75]);break;
+   case '聖痕':cast([]);g.time+=8.1;cast([]);g.time+=7.9;cast([95]);cast([]);break;
+   case '接力':cast([30]);g.time=3;r.second={ids:new Set(['b']),last:2};cast([90]);g.time=6;cast([30]);break;
+   case '殘像':cast([35,35],3);break;
+   case '共鳴':cast([35]);cast([35]);enemies.push(...others);cast([80,80,80,80]);break;
+   case '冰裂':cast([35]);e.freezeUntil=g.time+1;cast([75]);break;
+   default:{
+    const [solo,group]={
+     圍獵:[[45,45],[45,45]],折射:[[65],[45,45]],跳電:[[20,20,20],[35,35,35]],
+     環斬:[[35,35],[35,35,35,35]],震央:[[70],[70,35,35,35,35]],
+     伏雷:[[60],[60,60,60,60]],火種:[[45],[45,45,45,45]],餘震:[[50],[50,50,50,50]]
+    }[row.pattern];
+    cast(solo,3);enemies.push(...others);cast(group,3);
+    assert.equal(new Set(hits.map(x=>x.t)).size,group.length);
+    if(['圍獵','折射','跳電'].includes(row.pattern))assert.ok(hits.every(x=>x.t!==e));
+   }
+  }
+ });
+}
+
+test('四個防禦核心不裝輔助時的基準值、機率邊界、分期與到期',()=>{
+ const make=core=>{
+  const {g}=setup();q.runeEquip(g,hero,{defense:{core,pair:''}});
+  assert.equal(g.runeDefense.core,core);return g;
+ };
+ const a=make('盾');
+ assert.equal(q.runeAvoid(a,'roll',()=>.25),false);
+ assert.ok(q.runeAvoid(a,'roll',()=>.24999));
+ assert.equal(a.runeDefense.shield,40);
+ for(let i=0;i<8;i++)q.runeAvoid(a,'block');
+ assert.equal(q.runeMitigate(a,300,true,false),100);
+ assert.equal(q.runeMitigate(a,300,true,false),300);
+ const b=make('幻');
+ assert.equal(q.runeAvoid(b,'roll',()=>.15),false);
+ assert.ok(q.runeAvoid(b,'roll',()=>.14999));
+ b.time=2.99;assert.equal(q.runeMitigate(b,100,true,false),60);
+ assert.equal(q.runeMitigate(b,100,true,false),100);
+ q.runeAvoid(b,'dodge');b.time=6;
+ assert.equal(q.runeMitigate(b,100,true,false),100);
+ for(const [core,edge,amount,paid,seconds,debt] of [['血',500,700,620,4,60],['壁',200,600,400,3,200]]){
+  const g=make(core);
+  assert.equal(q.runeMitigate(g,edge,true,false),edge);
+  assert.equal(g.runeDefense.debt.size,0);
+  g.hp-=q.runeMitigate(g,amount,true,false);
+  assert.equal(g.hp,1000-paid);
+  assert.equal(g.runeDefense.debt.size,seconds*2);
+  for(g.time=.5;g.time<=seconds;g.time+=.5)q.runeDefenseTick(g);
+  q.runeDefenseTick(g);assert.equal(g.hp,1000-paid-debt);
+  assert.equal(g.runeDefense.debt.size,0);
+ }
+});
+
+// [core, casts, pulses per cast, damage per echo, echo count]. Check the
+// settled hits, including summons and delayed volleys, without supports.
+for(const [id,casts,total,amount,count=1] of [
+ [29,1,1,35,2],[34,1,1,25,3],[36,1,2,50],[43,1,1,20,2],[45,1,1,40],[48,1,1,50,4],
+ [63,7,1,100],[65,1,1,50],[74,1,1,40],[80,1,1,50],[82,3,1,80],[83,3,1,80],
+ [107,1,1,5,10],[118,3,1,50],[122,1,4,100],[133,1,1,150],
+ ...[31,59,70,91,102,115,116,137,139].map(id=>[id,1,id===139?3:id===31?2:1,150]),
+ [2,3,1,60],[3,5,1,100,2],[4,1,5,100,2],[6,6,1,100,3],[9,1,1,35],
+ [10,1,4,100],[11,2,1,100],[12,3,1,100],[14,2,1,50],[15,1,1,35],
+ [16,1,2,20,4],[17,3,1,70],[18,2,1,40],[19,14,1,100,3],[20,1,1,30],
+ [21,1,1,12,6],[22,1,7,100],[23,1,5,200],[24,2,1,45],[27,2,1,50],
+ [30,2,1,40],[32,4,1,100],[33,2,1,40,3],[37,1,1,30],[38,3,1,20,8],
+ [39,3,1,25,4],[40,3,1,50],[41,1,4,100,2],[42,16,1,100,4],[44,3,1,100,3],
+ [46,2,1,25,3],[47,1,4,40],[49,2,1,100],[50,1,2,50,2],[51,3,1,80],
+ [54,3,1,50,3],[55,3,1,100],[56,2,1,25],[57,1,1,15],[58,1,1,8,9],
+ [60,3,1,50],[61,1,1,100],[62,5,1,100,2],[64,1,5,150],[68,2,3,100],
+ [69,2,1,100],[71,2,3,50],[72,1,5,100,4],[75,4,1,20,8],[76,2,1,50],
+ [77,2,1,50],[78,1,1,100,3],[79,2,1,50],[81,6,1,100,2],[84,1,1,15,3],
+ [85,5,1,100,3],[86,3,1,100],[87,2,1,40],[88,1,1,25,2],[89,1,1,15],
+ [90,4,1,40],[92,3,1,100,6],[93,1,1,20,2],[95,1,1,100],[97,1,1,35],
+ [98,1,1,30],[99,1,6,100],[100,1,6,50,2],[101,3,1,30,2],[103,3,1,70],
+ [104,2,1,50],[105,3,1,80],[106,7,1,100,3],[109,2,1,50],[110,2,1,20,4],
+ [111,3,1,25,4],[112,1,1,100],[113,2,1,25,3],[117,2,1,30,3],[119,2,1,100],
+ [120,1,1,40],[121,1,1,20,3],[124,3,1,20,6],[125,2,1,45],[126,2,1,25,4],
+ [127,1,1,35],[128,1,1,40],[129,5,1,100,3],[130,1,1,25,2],[132,1,4,50,4],
+ [134,2,1,100],[135,1,1,20,3],[136,2,1,15,3],[138,2,1,25,3],[140,1,1,30]
+]){
+ test('原有核心 '+id+' '+q.runeCatalog[id-1].name,()=>{
+  const {g,e,hits,drain}=setup();
+  g.enemiesInRadius=()=>[e];g.priorityEnemies=()=>[e];
+  g.runes={mode:'runeField',id,ids:new Set(['a']),p:'',count:0,last:-Infinity,units:[]};
+  if(id===29)g.stacks={bolt:3};
+  if(id===65){e.newPoison='toxin';g.loadout.survivorConsumables={poison:'toxin'}}
+  if(id===80)e.stunUntil=1;
+  if(id===107)g.stacks={SKE_SEVENTH_KICK:1};
+  if(id===133)g.runes.cats=3;
+  for(let i=0;i<casts;i++){
+   const c={primary:e,total,center:e,radius:96};
+   for(let j=0;j<total;j++){
+    const direct=q.runeHit(g,e,{src:'a',runeCast:c,runeIndex:j},100);
+    // The aimed ray settles as the direct hit. Only the other seven are echoes.
+    if([31,59,70,91,102,115,116,137,139].includes(id))assert.equal(direct,j===total-1?75:100);
+   }
+   drain();
+   if(i+1<casts)assert.equal(hits.length,0);
+  }
+  assert.deepEqual(hits.map(x=>x.d),Array(count).fill(amount));
+  assert.ok(hits.every(x=>x.t===e&&x.h.runeEcho));
+ });
+}
+
+for(const id of [1,5,8,25,26,28,53,67,94,96,108,123,131]){
+ test('條件核心 '+id+' '+q.runeCatalog[id-1].name,()=>{
+  const {g,e,hits,drain}=setup();
+  const r=g.runes={mode:'runeField',id,ids:new Set(['a','b']),p:'',count:0,last:-Infinity,units:[]};
+  const fire=(h={},acc)=>q.runeHit(g,e,{src:'a',...h},100,acc);
+  const times=(n,fn)=>{for(let i=0;i<n;i++)fn()};
+  const check=(...values)=>{drain();assert.deepEqual(hits.map(x=>x.d),values)};
+  switch(id){
+   case 1:fire();check(700);assert.equal(hits[0].h.src,'b');break;
+   case 5:
+    g.stats.ext.upper={vigor:1};
+    times(4,()=>q.runeBloodShadow(g,e,true));q.runeBloodShadow(g,e,false);
+    fire({src:'atk'});check();q.runeBloodShadow(g,e,true);fire({src:'atk'});check(40);break;
+   case 8:times(9,()=>fire({survivorSecondary:true}));check(100,100,100,100);break;
+   case 26:times(4,()=>fire({survivorFistRatio:1}));check(35,35,35);break;
+   case 28:
+    times(3,()=>{r.integration=true;fire({survivorElementalBoltKey:'fire'})});
+    check(100,100,100,100);break;
+   case 67:
+    g.stats.ext.renewalDoubleAttack=true;
+    times(3,()=>fire({src:'atk'},{profile:{hits:2},chain:false}));check(100);break;
+   case 25:case 94:case 123:{
+    const c={weapon:{id:'a'},hosts:[e],radius:96};
+    times(5,()=>assert.ok(q.runeTargets(g,c,[],1).includes(e)));
+    if(id===25)assert.equal(q.runeTargets(g,c,[],1).length,0);
+    break;
+   }
+   case 53:case 131:
+    g.hp=100;times(3,()=>q.runeHeal(g,id,100));
+    g.hp=id===53?500:700;q.runeTick(g);assert.equal(r.heal,50);
+    g.hp--;const before=g.hp;q.runeTick(g);q.runeTick(g);assert.equal(g.hp,before+50);break;
+   case 96:times(3,()=>fire());check();fire();check(33,33,34);break;
+   case 108:fire();assert.equal(e.survivorAnkleUntil,.3);break;
+  }
+ });
+}
