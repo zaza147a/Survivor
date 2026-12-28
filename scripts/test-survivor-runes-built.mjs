@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -23,6 +23,14 @@ source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceA
 // route divisor. All weapon aim, cast, damage and buff code runs normally.
 source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
  'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
+// Capture the amounts on both sides of the actual hit pipeline, before raid reduction.
+if(process.argv.includes("--links")){
+ const start="const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);";
+ const end=":direct.value;";
+ assert.ok(source.includes(start)&&source.indexOf(end)>source.indexOf(start));
+ source=source.replace(start,"const linkInput=runeValue;"+start)
+  .replace(end,end+"if(this.linkAudit)this.linkAudit(s,e,linkInput,direct.value,runeValue,f);");
+}
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));

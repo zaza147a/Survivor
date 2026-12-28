@@ -1131,7 +1131,7 @@ function survivorCriticalChance(game,enemy,hit,monster=null,mode="skill"){
     if(!(enemy.survivorCurseUntil>game.time))cri-=target?.RequiredCri!=null?target.RequiredCri-100:(target?.Luk??0)/5;
     if(enemy.survivorSleepUntil>game.time)cri*=2;
   }
-  if(game.runes)cri+=100*runeGemCrit(game,runeSkill(game,hit.src));
+  if(game.runes)cri+=100*runeGemCrit(game,hit.runeLink??runeSkill(game,hit.src));
   if(game.runeAura)cri+=15*runeAura(game,"準");
   return Math.max(0,Math.min(10000,Math.floor(cri*100+1e-8)))/10000;
 }
@@ -4016,7 +4016,7 @@ function bV(){
     source = replace_section(source, 'const n=this.stats,o=s.final===!0;let i=',
                              'e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=y)', '''
 const n=this.stats,h=t<=0,r=e.guardUntil>this.time,g=50*(e.def.scale??1);
-const runeSpell=this.runes&&(s.survivorAttackKind==="magic"||s.survivorAttackKind==="singleMagic")&&runeSkill(this,s.src);
+const runeSpell=this.runes&&(s.survivorAttackKind==="magic"||s.survivorAttackKind==="singleMagic")&&(s.runeLink??runeSkill(this,s.src));
 let f=!runeSpell&&!h&&!s.final&&(survivorFusionCritical(this,s)||(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s))));
 const attack={hit:s,raw:t,accuracy:survivorAccuracy,critical:f};
 let {damage:survivorSettled,elementRate:u}=survivorTargetDamage(this,e,attack);

@@ -26,13 +26,17 @@ function runeLink(c,row,v,mode){
  const skill=survivorRenewal[id];
  const target=runeCatalog.find(x=>x.job===row.job&&x.keys.includes(skill.key));
  // Skills without a core can still use generic hit and matching type supports.
- const tags=target?.tags??["傷害",skill.magic?"魔法":"攻擊",skill.magic?"法術":skill.ranged?"遠距":"近戰",
+ const projectile=we[id].tags?.includes("projectile")||typeof survivorArrowIds!=="undefined"&&survivorArrowIds.has(id);
+ const ranged=skill.ranged||survivorPhysicalRanged(id)||projectile;
+ const tags=target?.tags??["傷害",skill.magic?"魔法":"攻擊",skill.magic?"法術":ranged?"遠距":"近戰",
+  ...(projectile?["投射物"]:[]),
   ...(skill.area?["範圍"]:[]),...(skill.element==="Weapon"?["武器屬性"]:[])];
  const p=[...v.pair].filter(k=>{
   if("觸連印獵蓄推速普猛七繼".includes(k))return false;
   if(target)return target.allow.includes(k)&&!(target.tags.includes("法術")&&"暴率球載".includes(k)&&!v.pair.includes("咒"));
   return runeGemRules[k]?.[0].split(" ").some(t=>tags.includes(t))||
-   "響雙破刃溢斬盛危先決擴".includes(k)||tags.includes("範圍")&&"聚廣爆".includes(k);
+   "響雙破刃溢斬盛危先決擴".includes(k)||tags.includes("近戰")&&"擊步殘".includes(k)||
+   tags.includes("投射物")&&"短遠返裂彈環穿星多".includes(k)||tags.includes("範圍")&&"聚廣爆".includes(k);
  }).join("");
  return {id:0,skill:id,rank,p,tags,mode,ids:new Set([id]),count:0,last:-Infinity,units:[]};
 }
@@ -615,7 +619,7 @@ function runeGemElement(g,r,e,h,random=ge){
 // recompute target affinity and status separately. Echoes never re-enter.
 function runeGemDefense(g,amount){
  const states=runeStates(g);
- if(states.some(x=>x.fortify>g.time))amount*=.85;
+ if(states.some(x=>x.fortify>g.time||x.link?.fortify>g.time))amount*=.85;
  if(states.some(x=>x.p.includes("衛")&&x.units.some(u=>u.end>g.time)))amount*=.88;
  return Math.ceil(amount);
 }
@@ -1131,14 +1135,17 @@ function runeProtection(g,r,spare){
   if(key)g.survivorPlayerStatuses[key]=0;
  }
 }
+function runeShadowStep(g,r){
+ if(!r.p.includes("步")||r.stepped||r.stepCheck>g.time)return;
+ r.stepCheck=g.time+.1;
+ if(!runeNear(g,g.player,96).length)r.stepped=true;
+}
 function runeTick(g){
  if(g.hp<=0)return;
  for(const r of runeStates(g)){
  if(r.id===60)runeLoss(g,survivorSkillMaxHp(g.stats)-survivorSkillCurrentHp(g));
- if(r.p.includes("步")&&!r.stepped&&!(r.stepCheck>g.time)){
-  r.stepCheck=g.time+.1;
-  if(!runeNear(g,g.player,96).length)r.stepped=true;
- }
+ runeShadowStep(g,r);
+ if(r.link)runeShadowStep(g,r.link);
  if(r.heal&&g.hp<g.stats.maxHp*(r.id===131?.7:.5)){g.healPlayer(r.heal);r.heal=0}
  if(r.reserve>=1&&g.hp<g.stats.maxHp*.4){g.healPlayer(Math.floor(r.reserve));r.reserve=0}
  }

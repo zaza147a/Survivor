@@ -1,5 +1,6 @@
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
 // --core-only removes supports, --six covers all attack-slot supports,
+// --links checks each eligible core against the actual damage pipeline and a cooling-down weapon.
 // --dual tests the enemy threshold with two six-socket skills.
 // Set IDS=13,26 to reproduce individual cases. No combat callbacks are
 // manually fired. The fixture supplies gear, positioning and resource states.
@@ -19,7 +20,10 @@ export function checkJobs(q,app,events){
  const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
   77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
  // Triggered attacks are learned but not placed in the ordinary attack queue.
+ const audit=process.argv.includes("--links");
  const links={29:30,135:134,136:137,137:136};
+ const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,119:118,129:130,134:135,135:134,136:137,137:136};
+ if(audit)assert.deepEqual(q.runeCatalog.filter(x=>x.allow.includes("觸")).map(x=>x.id),Object.keys(targets).map(Number));
  const fill=row=>{
   let p=row.suggest[0];
   for(const k of row.allow)if(k!=="觸"&&p.length<6&&q.runePair(row,p+k))p+=k;
@@ -27,7 +31,7 @@ export function checkJobs(q,app,events){
  };
  const isolated=process.argv.includes("--core-only");
  const six=process.argv.includes("--six");
- assert.ok([isolated,dual,six].filter(Boolean).length<=1);
+ assert.ok([isolated,dual,six,audit].filter(Boolean).length<=1);
  const layouts=new Map();
  if(six){
   // Prioritize gems with the fewest legal hosts. Validate every slot with
@@ -54,20 +58,22 @@ export function checkJobs(q,app,events){
  const registry=Object.entries(q.survivorRenewal);
  for(const row of q.runeCatalog){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
+  if(audit&&!targets[row.id])continue;
+  let baselineHits;
   const partner=dual&&q.runeCatalog[pairs[row.id]-1];
   if(dual&&!partner)continue;
   const otherIds=partner?partner.keys.map(key=>registry.find(([,v])=>v.key===key)[0]):[];
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const pair of dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:row.suggest)for(const speed of [1,3]){
+  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:row.suggest)for(const speed of [1,3]){
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    // The engine has a separate combat generator, independent of Math.random.
    q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
-   const id=row.id, mado=q.survivorRenewal[ids[0]].mado;
-   const extras={
+   const id=row.id, mado=(audit&&id===81)||q.survivorRenewal[ids[0]].mado;
+   const extras={...(audit?{30:"ro_wh_calamitygale",103:"ro_ske_enchanting_sky"}:{}),
     6:'ro_dk_servantweapon',
     9:'ro_ig_attack_stance',
     11:'ro_ig_attack_stance',
@@ -86,13 +92,13 @@ export function checkJobs(q,app,events){
     107:'ro_ske_enchanting_sky',
     109:'ro_sp_soulcollect',
     112:'ro_soa_talisman_of_black_tortoise',
-    134:'ro_dr_werewolf',
+    134:'ro_dr_werewolf ro_at_alpha_phase',
     135:'ro_dr_werewolf ro_at_alpha_phase',
     136:'ro_dr_wereraptor ro_at_apex_phase',
     137:'ro_dr_wereraptor ro_at_apex_phase'
    };
    const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
-   const linked=pair.includes("觸")?q.runeCatalog[links[id]-1]:null;
+   const linked=pair.includes("觸")?q.runeCatalog[(audit?targets:links)[id]-1]:null;
    const triggerId=linked?registry.find(([,v])=>v.key===linked.keys[0])[0]:undefined;
    const c=q.survivorPreviewCharacter(job,skills);
    const ranks=Object.fromEntries(skills.map(k=>[k,q.survivorRenewal[k]?.max??5]));
@@ -101,7 +107,7 @@ export function checkJobs(q,app,events){
    if(job==="druid")c.druidForm=q.survivorRenewal[ids[0]].form;
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
-   const equip=q.survivorEquipPreviewWeapons(c,skills);
+   const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,triggerId]:skills);
    const load=q.yg(c);
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
@@ -113,11 +119,43 @@ export function checkJobs(q,app,events){
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
    q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,triggerId},
     ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
-   game.god=true;game.expNext=1e12;
-   game.spawnHold=true;game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;
+   game.god=!audit;game.expNext=1e12;
+   game.spawnHold=true;
+   if(!audit){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
+   // Fatal Shadow Crow has a 60 s cooldown. Allow several natural crit rolls.
+   const ticks=audit&&id===66?27000:linked?1800:dual?900:id===73?1500:600;
+   const auditHits=[];
+   let natural,baseCD;
+   if(audit){
+    natural=q.we[triggerId].create();
+    natural.survivorBaseRank=c.roSkills[triggerId];
+    natural.timer=ticks/30+2;
+    // Compare a linked physical crit roll with an ordinary cast of the same
+    // skill. The other slot must neither supply nor suppress the linked bonus.
+    if(id===30){
+     const hit={src:triggerId};
+     const crit=link=>q.survivorCriticalChance(game,null,{...hit,runeLink:link});
+     const baseline=crit();
+     assert.ok(baseline<.85);
+     assert.ok(Math.abs(crit(game.runes.link)-baseline-.15)<1e-8);
+     game.runes.second={ids:new Set([triggerId]),p:"率"};
+     assert.ok(Math.abs(crit()-baseline-.15)<1e-8);
+     assert.equal(crit({...game.runes.link,p:""}),baseline);
+     delete game.runes.second;
+    }
+    baseCD=q.survivorIndependentCooldown(game,natural);
+    game.weapons.push(natural);
+    game.linkAudit=(h,e,input,direct,output,critical)=>{
+     if(!h.runeLink||h.survivorSecondary||h.final||h.runeEcho)return;
+     assert.equal(h.src,triggerId);
+     assert.equal(direct,Math.round(input*.7),id+" linked multiplier");
+     assert.equal(output,Math.max(1,Math.round(direct*(pair.includes("殊")?1.25:1))),id+" rare hunter");
+     auditHits.push([input,direct,output]);
+    };
+   }
    const boss=game.spawnBoss(r.bosses[[10,14,49].includes(id)?0:2],game.player.x+1,game.player.y);
+   if(audit){boss.damage=0;boss.busyUntil=Infinity;boss.update=()=>{}} // stationary training target
    if(id===109)game.spiritEnergy={count:5,at:0};
-   const ticks=linked?1800:dual?900:id===73?1500:600;
    const trace=[];
    const commit=game.survivorCommitAttack.bind(game);
    game.survivorCommitAttack=weapon=>{trace.push([steps,"cast",weapon.id]);return commit(weapon)};
@@ -163,7 +201,7 @@ export function checkJobs(q,app,events){
      shield=game.runes.shield-game.upperBarrier;
     }
     if(id===114&&game.spiritTotem&&!transfers){game.spiritTotem.x=game.player.x+300;transfers++}
-    if(id===66&&wound&&!successor){
+    if(!audit&&id===66&&wound&&!successor){
      successor=game.spawnBoss(r.bosses[1],game.player.x+16,game.player.y);
      boss.hp=1;
     }
@@ -174,8 +212,10 @@ export function checkJobs(q,app,events){
      if(steps===ticks+600)firstReady=game.runes.prefer===game.runes;
     }
     const away=[25,94,123].includes(id)&&activeCast?.started&&steps%120>=30&&steps%120<80;
-    boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;
-    steps++;tick(dt);if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
+    boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;
+    steps++;tick(dt);
+    if(audit)assert.ok(Math.abs(natural.timer-(ticks/30+2-game.time))<1e-6,id+" timer drift at "+steps);
+    if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
    };
    for(let i=0;i<ticks;i+=speed)game.advance(speed/30);
    const state=game.runes;
@@ -183,12 +223,21 @@ export function checkJobs(q,app,events){
     state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,
     28:state?.units.length,52:lightPhysical&&lightMagic,53:heals,66:successor?.upperCrow?.moved?1:0,25:transfers,94:transfers,123:transfers,67:state?.basics&&echo,
     73:copy&&second,114:transfers===2&&heals,131:heals})[id]??(direct&&echo);
+   if(audit){
+    assert.equal(q.survivorIndependentCooldown(game,natural),baseCD);
+    const rawHits=auditHits.map(([input,direct])=>[input,direct]);
+    if(!baselineHits)baselineHits=rawHits;
+    else assert.deepEqual(rawHits,baselineHits,id+" linked hits before support");
+    assert.ok(Math.abs(natural.timer-2)<1e-6,[id,game.state,game.hp,game.time,natural.timer].join(" ")+" original weapon timer");
+    assert.equal(state.link?.p.includes("殊"),pair.includes("殊"));
+    assert.ok(!state.link.p.includes("觸"));
+   }
    const ok=!!((!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
-    Math.abs(game.time-ticks/30)<.1&&effect);
+    Math.abs(game.time-ticks/30)<.1&&(audit?auditHits.length:effect));
    if(speed===1)reference=trace;
    else assert.deepEqual(trace,reference,'battle event sequence '+id+' '+pair);
    const casts=trace.filter(x=>x[1]==="cast").length;
-   const record={id,...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
+   const record={id,...(audit?{cd:baseCD,remaining:natural.timer,verified:auditHits.length,sample:auditHits[0],supports:state.link.p}:{}),...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }
@@ -201,7 +250,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,dual?42:isolated||six?280:560);
+ if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:dual?42:isolated||six?280:560);
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));

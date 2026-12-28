@@ -13,12 +13,12 @@ const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,run
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
  zo:()=>[],Dc:()=>false,survivorAutoHealingIds:new Set(),
  survivorLearnedRanks:(c,w,s,accept)=>Object.fromEntries(Object.entries(c.learned??{}).filter(([k])=>accept(k))),
- we:{a:{create(){}},b:{create:()=>({aim:g=>g.priorityEnemies()[0],fire(g,t){
+ we:{arrow:{tags:["projectile"],create(){}},a:{create(){}},b:{create:()=>({aim:g=>g.priorityEnemies()[0],fire(g,t){
   assert.equal(this.survivorCastRank,4);
   g.schedule(.05,()=>g.damageEnemy(t,100,{src:"b",survivorAttackKind:"weapon"}));
  }})}},
  upperNames:{test:'風鷹狩獵者'},survivorKnownRanks:()=>({a:5,b:5}),
- survivorRenewal:{a:{key:'WH_FRAGMENT_BOLT'},b:{key:'WH_HAWKBOOMERANG'}},
+ survivorRenewal:{arrow:{key:'AC_DOUBLE'},a:{key:'WH_FRAGMENT_BOLT'},b:{key:'WH_HAWKBOOMERANG'}},
  survivorAttackCard:()=>true,survivorAutomaticSupport:no,ke:(g,e,area,delay,cb)=>cb()
 });
 const hero={newPayonEnabled:true,level:285,upperJob:'test'};
@@ -401,6 +401,42 @@ test('暴擊時施放獨立指定技能，沿用相容輔助，延遲命中一�
  assert.equal(q.runeLink(c,q.runeCatalog[30],{...plan.one,triggerId:'a'}),undefined);
  assert.equal(q.runeLink({...c,learned:{}},q.runeCatalog[30],plan.one),undefined);
  for(const id of [135,136,137])assert.ok(q.runePair(q.runeCatalog[id-1],'觸'));
+});
+test('串接技能分開蓄掠影，護體只減一次，非核心箭矢可使用投射輔助',()=>{
+ const {g,e,hits,drain}=setup(),mode='runeField';
+ const link={mode,id:0,ids:new Set(['b']),p:'步堡',tags:['近戰'],count:0,last:-Infinity};
+ const r=g.runes={mode,id:3,ids:new Set(['a']),p:'觸步堡',link};
+ g.enemiesInRadius=()=>[];q.runeTick(g);
+ assert.ok(link.stepped&&r.stepped);
+ const h={src:'b',runeLink:link,survivorAttackKind:'weapon'};
+ const d=q.runeDirect(g,e,h,1000,false);
+ assert.equal(q.runeHit(g,e,h,d.value),700);
+ assert.ok(r.stepped&&!link.stepped);
+ drain();assert.deepEqual(hits.map(x=>x.d),[280]);
+ assert.equal(q.runeGemDefense(g,100),85);
+ r.fortify=1;assert.equal(q.runeGemDefense(g,100),85);
+ g.time=3;assert.equal(q.runeGemDefense(g,100),100);
+ const v=q.runeLink({learned:{arrow:3}},q.runeCatalog[28],{pair:'觸返多率連',triggerId:'arrow'},mode);
+ assert.equal(v.p,'返多');
+});
+test('串接殘響沿用已扣減的基準，延遲追擊不再套用 70% 或觸發另一欄',()=>{
+ const {g,e,hits,drain}=setup(),mode='runeField';
+ const link={mode,id:0,ids:new Set(['b']),p:'響殊',tags:['攻擊'],count:0,last:-Infinity};
+ const second={mode,id:32,ids:new Set(['b']),p:'短暴',count:0,last:-Infinity};
+ g.runes={mode,id:31,ids:new Set(['a']),p:'觸響殊',link,second};
+ e.def.boss='mvp';
+ const h={src:'b',runeLink:link,survivorAttackKind:'weapon'};
+ for(let i=0;i<3;i++){
+  const direct=q.runeDirect(g,e,h,1000,true);
+  assert.equal(direct.value,700);
+  assert.equal(q.runeHit(g,e,h,direct.value),875);
+ }
+ drain();
+ assert.equal(second.count,0);assert.equal(hits.length,1);
+ const echo=hits[0];
+ assert.equal(echo.d,Math.round(875*.45));
+ assert.equal(q.runeHit(g,e,echo.h,echo.d),echo.d);
+ assert.equal(q.runeDirect(g,e,echo.h,echo.d,true).value,echo.d);
 });
 test('受傷觸發保留法術主擊，逾期、反覆觸發與減傷',()=>{
  const {g,e,drain,hits}=setup();
