@@ -2384,7 +2384,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
  const fieldTime=archFieldSeconds(s,r,climax);
  const runeCast=g.runes&&runeFor(g,s.id)&&!w.survivorExtraTarget&&!w.survivorShadowProc&&!w.survivorEquipmentProcRank?
-  {primary,fieldPulse,total:Math.max(1,ticks),center:{x:center.x,y:center.y},radius,weapon:w}:null;
+  {primary,fieldPulse,startDistance:primary?Math.hypot(primary.x-g.player.x,primary.y-g.player.y):undefined,total:Math.max(1,ticks),center:{x:center.x,y:center.y},radius,weapon:w}:null;
  const periodic=!!(fieldTime||gravity||bombard||s.field||k==="IG_CROSS_RAIN"||s.tickMs&&s.target==="Ground");
  const runeSpeed=(runeCast&&runeFor(g,s.id,"刻")?.5:1)*(periodic&&g.runeAura?1-.3*runeAura(g,"時"):1);
  if(g.runes&&k.startsWith("EM_")&&(runeBy(g,22)||runeBy(g,27))&&(periodic||s.pulses)){

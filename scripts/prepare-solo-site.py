@@ -2182,7 +2182,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'const f=!!e.def.boss;if(this.runes)runeKill(this,e);if(this.runeAura&&!e.def.boss&&runeAura(this,"魂"))this.runeAura.souls=Math.min(20,this.runeAura.souls+1);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+                          'const f=!!e.def.boss;if(this.runes)runeKill(this,e,e.runeDirectKill===true);if(this.runeAura&&!e.def.boss&&runeAura(this,"魂"))this.runeAura.souls=Math.min(20,this.runeAura.souls+1);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -2294,7 +2294,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'const i=Math.max(1,Math.round(t));this.logDamage(s,n,i,e.hp),e.hp-=i',
                           'const i=survivorRaidDamage(e,Math.max(1,Math.round(t)),this);this.logDamage(s,n,i,e.hp),e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=i),e.hp-=i')
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
-                          'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(y>0){survivorQueueSpread(this,e,s,y,attack);survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=e.deepSleepUntil=e.sirenUntil=0;if(e.upperEffects){delete e.upperEffects.WM_VOICEOFSIREN;delete e.upperEffects.WM_LULLABY_DEEPSLEEP;}survivorClearStone(this,e);}const p=s.combo')
+                          'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(e.hp<=0&&e.runeMarks)e.runeDirectKill=!h&&!s.runeEcho&&!s.survivorSecondary&&!s.survivorFireExtra&&!s.survivorEquipmentProc;if(y>0){survivorQueueSpread(this,e,s,y,attack);survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=e.deepSleepUntil=e.sirenUntil=0;if(e.upperEffects){delete e.upperEffects.WM_VOICEOFSIREN;delete e.upperEffects.WM_LULLABY_DEEPSLEEP;}survivorClearStone(this,e);}const p=s.combo')
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')

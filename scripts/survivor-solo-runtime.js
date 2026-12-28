@@ -1051,7 +1051,8 @@ function survivorContinue(clock){
 // A hidden page timer can be batched for a minute, including the retry countdown.
 function survivorWake(clock,delay,resume=survivorPump){
   const current=()=>resume===survivorPump?clock===survivorClock:clock===survivorRetryWake;
-  if(document.hidden&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
+  // A retry countdown can cross into a throttled tab after settlement.
+  if((document.hidden||resume!==survivorPump)&&!survivorShouldAutoPause()&&!clock.failed&&typeof Worker==="function"){
     try{
       if(!clock.worker){
         const url=URL.createObjectURL(new Blob([

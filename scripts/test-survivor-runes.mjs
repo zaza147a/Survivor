@@ -709,7 +709,7 @@ for(const [key,d,n] of [['返',350,1],['裂',200,1],['彈',200,4],['環',300,1],
  });
 for(const [key,n,d] of [
  ['響',3,[450]],['雙',1,[600]],['破',3,[450]],['影',3,[550]],['殘',2,[400]],['弦',1,[400]],
- ['步',1,[400]],['刃',2,[360]],['斬',1,[400]],['齊',1,[630]],['霧',1,[1000,1000]],
+ ['步',1,[400]],['刃',2,[120,120,120]],['斬',1,[400]],['齊',1,[630]],['霧',1,[1000,1000]],
  ['域',1,[400,400]],['界',3,[1000]],['溢',2,[250]],['擴',1,[425]],['擊',1,[490,630]],['詠',1,[750]]
 ])test('輔助施放 '+q.runeSupports[key][0],()=>{
  const {g,e,other,cast,values}=encounter(13,key);
@@ -876,5 +876,101 @@ test('一次跨多個盾量門檻，先受擊或先攻擊都逐段反震',()=>{
   if(!first){assert.deepEqual(values(),[]);cast()}
   assert.deepEqual(values(),[300,300,300,300]);
   cast();assert.deepEqual(values(),[]);
+ }
+});
+
+// Exercise each registered support in a compatible slot. Derived damage,
+// misses and hits from the other weapon may not create a second proc.
+for(const key of Object.keys(q.runeSupports))test('特殊條件隔離 '+key+' '+q.runeSupports[key][0],()=>{
+ const row=q.runeCatalog.find(x=>x.allow.includes(key)&&
+   (q.runePair(x,key)||q.runePair(x,'咒'+key)));
+ assert.ok(row,key);
+ const p=q.runePair(row,key)?key:'咒'+key;
+ const {g,e,values,r}=encounter(row.id,p);
+ for(const h of [{runeEcho:true},{survivorFireExtra:true},{survivorEquipmentProc:true}]){
+  const hit={...h,src:'a',survivorAttackKind:'magic'};
+  assert.equal(q.runeHit(g,e,hit,100),100);
+  assert.equal(q.runeDirect(g,e,hit,100,false,()=>0).value,100);
+  assert.equal(q.runeCull(g,e,hit,900),900);
+ }
+ assert.equal(q.runeHit(g,e,{src:'a'},0),0);
+ assert.equal(q.runeHit(g,e,{src:'b'},100),100);
+ assert.equal(q.runeDirect(g,e,{src:'b',survivorAttackKind:'magic'},100,false,()=>0).value,100);
+ assert.equal(r.count,0);assert.deepEqual(values(),[]);
+ g.script={};
+ assert.equal(q.runeHit(g,e,{src:'a'},100),100);
+ assert.deepEqual(values(),[]);
+});
+test('特殊條件 穿透依原生同段去重，不受目標處理順序影響',()=>{
+ for(const reverse of [true,false]){
+  const {g,e,other,values}=encounter(15,'穿');
+  const c={primary:e,total:2};
+  const targets=[e,other];if(reverse)targets.reverse();
+  for(const t of targets)q.runeHit(g,t,{src:'a',runeCast:c,runeIndex:0},1000);
+  assert.deepEqual(values(),[]);
+ }
+ const x=encounter(15,'穿');x.other.x=-32;x.cast(1);assert.deepEqual(x.values(),[350]);
+});
+test('特殊條件 狙擊鎖起手，收刀只釋放一次，五印不把落空算進上限',()=>{
+ const {g,e}=encounter(13,'遠'),c={primary:e,total:2};
+ e.x=160;
+ assert.equal(q.runeHit(g,e,{src:'a',runeCast:c},100),150);
+ e.x=1;
+ assert.equal(q.runeHit(g,e,{src:'a',runeCast:c,runeIndex:1},100),150);
+ const x=encounter(13,'刃');x.cast(4);x.g.time=.749;x.cast(4);
+ assert.deepEqual(x.values(),[120,120]);
+ const y=encounter(13,'印'),cast={primary:y.e,total:7};
+ for(let i=3;i<7;i++)q.runeHit(y.g,y.e,{src:'a',runeCast:cast,runeIndex:i},100);
+ assert.equal(y.r.marks,3);
+});
+test('特殊條件 獵殺排除間接擊殺與過期標記，首領同敵需連三輪',()=>{
+ for(const [direct,at,timer] of [[false,1,1],[true,6,1],[true,5.99,0]]){
+  const {g,e,cast,values}=encounter(13,'獵');cast();g.time=at;
+  q.runeKill(g,e,direct);values();assert.equal(g.weapons[0].timer,timer);
+ }
+ const x=encounter(13,'獵');x.e.def.boss='mvp';
+ x.cast(6);x.cast(6);x.values();assert.equal(x.g.weapons[0].timer,1);
+ x.cast(6);x.values();assert.equal(x.g.weapons[0].timer,0);
+});
+test('特殊條件 隨敵領域的吸引、內圈、散場採用移動後座標',()=>{
+ const {g,e,other,values}=encounter(13,'移吸界霧');
+ const c={primary:e,total:3,radius:64,center:{x:300,y:0},anchor:e};
+ for(let i=0;i<3;i++)q.runeHit(g,e,{src:'a',runeCast:c,runeIndex:i},1000);
+ assert.equal(other.x,e.x);assert.deepEqual(values(),[1000,1000,1000]);
+});
+test('特殊條件 機率門檻、抗性免疫、三體到期、易傷和暈眩',()=>{
+ for(const [p,el] of [['焰','Fire'],['寒','Water'],['雷','Wind']]){
+  const {g,e,r}=encounter(15,p);
+  for(const [a,v] of [[0,1],[50,1.6],[90,1/.9],[100,1],[150,1]]){
+   e.rates={[el]:a};
+   assert.ok(Math.abs(q.runeGemElement(g,r,e,{element:el})-v)<1e-8);
+  }
+ }
+ const {g,e,r}=encounter(31,'輪');
+ const elem=element=>q.runeGemElement(g,r,e,{element});
+ assert.equal(elem('Fire'),1);assert.equal(elem('Fire'),1);
+ assert.equal(elem('Water'),1.15);assert.equal(elem('Earth'),1.3);assert.equal(elem('Wind'),1.45);
+ g.time=4;assert.equal(elem('Water'),1);
+ for(const [k,chance,field] of [['盲',.2,'blindUntil'],['暈',.15,'stunUntil']]){
+  r.p=k;q.runeGemHit(g,r,e,{},100,{},()=>chance);
+  assert.equal(e[field],undefined);
+  q.runeGemHit(g,r,e,{},100,{},()=>chance-.001);
+  assert.ok(e[field]>g.time);
+ }
+});
+test('特殊條件 冷卻前後、滿層、斷招及換敵',()=>{
+ for(const [k,cd,d] of [['震',1,[650,650]],['幻',2,Array(4).fill(250)],['拳',1.5,[]],['取',.5,[]]]){
+  const {g,e,r,values}=encounter(31,k);g.hp=500;
+  const hit=t=>{g.time=t;return q.runeGemHit(g,r,e,{src:'a'},1000,{})};
+  assert.equal(hit(0),k==='拳'?1800:1000);assert.equal(hit(cd-.001),1000);
+  assert.equal(hit(cd),k==='拳'?1800:1000);assert.deepEqual(values(),[...d,...d]);
+  if(k==='取')assert.equal(g.hp,520);
+ }
+ for(const k of ['點','術','狂']){
+  const {g,e,r,other}=encounter(31,k);
+  const hit=t=>Math.round(q.runeGemHit(g,r,t,{src:'a'},100,{}));
+  for(let i=0;i<12;i++){g.time+=.31;hit(e)}
+  assert.equal(hit(e),k==='狂'?130:136);
+  g.time+=3;assert.equal(hit(other),k==='狂'?103:100);
  }
 });

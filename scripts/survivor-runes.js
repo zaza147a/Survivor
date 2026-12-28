@@ -466,7 +466,7 @@ function runeNova(g,r,enemy,id,raw,aim=enemy){
  pass(a,false);
  if(r.p.includes("返"))runeLater(g,r,.35,()=>pass(g.player,true));
 }
-function runeMissile(g,r,e,id,raw,star){
+function runeMissile(g,r,e,id,raw,star,landed){
  const p=r.p;
  if(star){
   const wire=r.id===139?r.wire:null;
@@ -499,9 +499,13 @@ function runeMissile(g,r,e,id,raw,star){
  }
  if(p.includes("穿")){
   const x=e.x-g.player.x,y=e.y-g.player.y;
-  const line=near.filter(t=>(t.x-e.x)*x+(t.y-e.y)*y>0&&Math.abs((t.x-e.x)*y-(t.y-e.y)*x)<32*Math.hypot(x,y)).slice(0,3);
-  for(const t of line)runeRepeat(g,r,t,id,raw*.4);
-  if(!line.length)runeRepeat(g,r,e,id,raw*.2);
+  const line=near.filter(t=>(t.x-e.x)*x+(t.y-e.y)*y>0&&Math.abs((t.x-e.x)*y-(t.y-e.y)*x)<32*Math.hypot(x,y));
+  // Resolve after the native target loop, regardless of primary ordering.
+  const pierce=()=>{
+   for(const t of line.filter(t=>!landed?.has(t)).slice(0,3))runeRepeat(g,r,t,id,raw*.4);
+   if(!near.length)runeRepeat(g,r,e,id,raw*.2);
+  };
+  if(landed)runeLater(g,r,.001,pierce);else pierce();
  }
 }
 // Cast-wide counters advance only on the primary. "total" is the actual
@@ -720,7 +724,14 @@ function runeHit(g,e,h,raw,accuracy){
  raw*=runeInitialRate(cast.zones?p:p.replace("爆",""),star,missile,index===0);
  if(p.includes("聚"))raw*=1.45;
  if(!h.final||n===58)raw=runeGemHit(g,r,e,h,raw,cast);
- const distance=Math.hypot(e.x-g.player.x,e.y-g.player.y);
+ let landed;
+ if(p.includes("穿")&&missile){
+  const pulses=cast.pierced??=new Map();
+  landed=pulses.get(index);
+  if(!landed){landed=new Set();pulses.set(index,landed)}
+  landed.add(e);
+ }
+ const distance=p.includes("遠")?(cast.startDistance??=Math.hypot(e.x-g.player.x,e.y-g.player.y)):0;
  const scale=1+Number(p.includes("短"))+
   (p.includes("遠")?Math.min(10,Math.floor(distance/32))*.1:0);
  const value=Math.max(1,runeVitalDamage(g,e,p,raw*scale));
@@ -757,7 +768,8 @@ function runeHit(g,e,h,raw,accuracy){
   if(r.overflow){runeRepeat(g,r,e,src,Math.min(raw*.5,r.overflow));r.overflow=0}
  }
  const hit=(factor,delay=.01)=>runeRepeat(g,r,e,src,raw*factor,delay,true);
- if(p.includes("印")&&index<3){
+ if(p.includes("印")&&(cast.brandHits??0)<3){
+  cast.brandHits=(cast.brandHits??0)+1;
   if(r.brand!==e&&runeLive(r.brand))r.marks=0;
   r.brand=e;r.marks=(r.marks??0)+1;
   if(r.marks>=5){r.marks=0;runeReset(g,r,cast,src)}
@@ -772,7 +784,10 @@ function runeHit(g,e,h,raw,accuracy){
  }
  if(cast.double)hit(.6,.15);
  if(p.includes("影")&&r.count%3===0)hit(.55);
- if(p.includes("刃")&&r.count>1)hit(Math.min(3,Math.floor(cast.elapsed/.25))*.12);
+ if(first&&p.includes("刃")&&r.count>1){
+  const blades=Math.min(3,Math.floor(cast.elapsed/.25));
+  for(let i=0;i<blades;i++)hit(.12,.01+i*.04);
+ }
  if(p.includes("齊")){
   cast.same=first?e:cast.same;
   if(cast.same===e)cast.num=(cast.num??0)+1;
@@ -793,13 +808,15 @@ function runeHit(g,e,h,raw,accuracy){
   }
   if(zones.includes(cast.echoZone))for(const t of runeNear(g,cast.echoZone,cast.radius||80))runeRepeat(g,r,t,src,raw*.4,.08);
  }
- if(p.includes("界")&&cast.radius&&Math.hypot(g.player.x-cast.center.x,g.player.y-cast.center.y)<=cast.radius){
+ const fieldCenter=cast.anchor??cast.origin??cast.center??e;
+ if(p.includes("界")&&fieldCenter&&cast.radius&&Math.hypot(g.player.x-fieldCenter.x,g.player.y-fieldCenter.y)<=cast.radius){
   r.inside=(r.inside??0)+1;if(r.inside%3===0)hit(1);
  }
  if(p.includes("霧")&&end){
   const seen=new Set();
+  const mistCenter={x:fieldCenter.x,y:fieldCenter.y};
   const mist=i=>{
-   for(const t of runeNear(g,cast.center,cast.radius||80)){
+   for(const t of runeNear(g,mistCenter,cast.radius||80)){
     if(seen.has(t))continue;
     seen.add(t);runeRepeat(g,r,t,src,raw);
     if(seen.size>=5)return;
@@ -809,9 +826,9 @@ function runeHit(g,e,h,raw,accuracy){
   mist(0);
  }
  if(p.includes("吸")&&(first||index===Math.floor(total/2))){
-  for(const t of runeNear(g,cast.center,cast.radius||80)){
+  for(const t of runeNear(g,fieldCenter,cast.radius||80)){
    if(survivorEnemyStatusImmune(t)){runeRepeat(g,r,t,src,raw*.5);continue}
-   const dx=cast.center.x-t.x,dy=cast.center.y-t.y,s=Math.min(1,32/(Math.hypot(dx,dy)||1));
+   const dx=fieldCenter.x-t.x,dy=fieldCenter.y-t.y,s=Math.min(1,32/(Math.hypot(dx,dy)||1));
    if(g.spawnable(t.x+dx*s,t.y+dy*s)){t.x+=dx*s;t.y+=dy*s}
   }
  }
@@ -822,7 +839,7 @@ function runeHit(g,e,h,raw,accuracy){
   runeRepeat(g,r,e,src,raw*.4*runeAura(g,"投"),.15,true);
  if(!missile&&p.includes("環"))runeOrbit(g,r,e,src,raw*.3,2,3);
  if(missile&&(star||/[返裂彈穿環多]/.test(p)))
-  runeMissile(g,r,e,src,n===45?raw*.4:raw,star);
+  runeMissile(g,r,e,src,n===45?raw*.4:raw,star,landed);
  runeCore(g,r,cast,e,src,raw,index,first,end,hit,h);
  return value;
 }
@@ -1064,11 +1081,11 @@ function runeTick(g){
  if(r.reserve>=1&&g.hp<g.stats.maxHp*.4){g.healPlayer(Math.floor(r.reserve));r.reserve=0}
  }
 }
-function runeKill(g,e){
+function runeKill(g,e,direct=true){
  if(e.runeDagger?.dagger===e){e.runeDagger.dagger=null;e.runeDagger.stack=1}
  if(e.runeLife>g.time&&g.hp>0){delete e.runeLife;g.healPlayer(Math.ceil(g.stats.maxHp*.01))}
  const states=runeStates(g),r=runeBy(g,66);
- for(const mark of e.runeMarks?.values()??[])if(states.includes(mark.r)&&mark.until>g.time)runeReset(g,mark.r,mark.cast,mark.src);
+ for(const mark of e.runeMarks?.values()??[])if(direct&&states.includes(mark.r)&&mark.until>g.time)runeReset(g,mark.r,mark.cast,mark.src);
  if(r&&e.upperCrow?.until>g.time&&!e.upperCrow.moved){
   const wound=e.upperCrow;
   runeLater(g,r,.01,()=>{

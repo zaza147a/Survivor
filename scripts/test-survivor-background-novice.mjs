@@ -206,3 +206,23 @@ test("performer stones: all head rows against each cloak, including empty combin
    }
  }
 });
+
+test('foreground countdown survives hiding the tab and a late fallback cannot retry twice',async()=>{
+ const runtime=src('solo-runtime.js');
+ let worker,timeout,now=0,starts=0;
+ const env={W:{stageId:'prontera',script:{}},document:{hidden:false,getElementById:()=>({})},
+  Be:{autoPause:true},survivorUi:{preferences:{retry:true}},performance:{now:()=>now},
+  st:()=>({id:'hero'}),gi:()=>true,cl(){},ve(){},Zi(){starts++},
+  Blob,URL,Worker:class{
+   constructor(){worker=this}
+   postMessage(ms){this.ms=ms}
+   terminate(){this.closed=true}
+  },setTimeout(f){timeout=f;return 1},clearTimeout(){}};
+ runInNewContext("let survivorRetryTarget={game:W,characterId:'hero',remaining:1},survivorRetryTimer=0;const survivorRetryTotals=new WeakMap();"+
+  runtime.slice(runtime.indexOf("const survivorRetrySeconds="),runtime.indexOf("// Captain, map picker")),env);
+ env.survivorScheduleRetry();
+ assert.equal(worker.ms,2000);
+ env.document.hidden=true;now=2000;
+ worker.onmessage();await timeout();worker.onmessage();
+ assert.equal(starts,1);assert.ok(worker.closed);
+});
