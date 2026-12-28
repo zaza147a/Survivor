@@ -233,6 +233,40 @@ function petMachine(panel,refresh,node,row,message=""){
  status.textContent=message;searchPets();show();refresh();
 }
 
+// Keep the selected skin's timing, dimensions and pivot on the follower only.
+const survivorPetSources=new Map([
+ ["raid_3426","eddga"],["raid_3427","osiris"],["raid_3428","phreeoni"],
+ ["raid_3429","orc_hero"],["raid_3430","tao_gunka"],
+ ["raid_3659","necromancer"],["raid_3000","necromancer"],
+ ["raid_2996","twpet_xm_celine_kimi"],["raid_20621","pet_hd_raid_20620"],
+ ["raid_2188","pet_hd_raid_2187"],["raid_2190","pet_hd_raid_2189"]
+]);
+function survivorPetSource(key){
+ const hd="pet_hd_"+key;
+ return survivorPetSources.get(key)??(re.sheetInfo(hd)?hd:key);
+}
+function survivorFitPetSkin(sprite,id){
+ const key=id.slice(5);
+ if(survivorPetSource(key)===key)return;
+ // Draw translucent followers after opaque actors without writing depth through smoke or shadows.
+ const translucent=["raid_3029","raid_2022","raid_20536","raid_2476"].includes(key);
+ const original=re.sheetInfo(key),refresh=sprite.refresh;
+ sprite.refresh=function(){
+  refresh.call(this);
+  const dirs=original.action(this.actionName).dirs;
+  const frame=dirs[this.dir%dirs.length][this.lastFrame];
+  this.width=frame.orig.width;
+  this.height=frame.orig.height;
+  this.anchor.copyFrom(frame.defaultAnchor);
+ };
+ const play=sprite.play;
+ sprite.play=function(...args){
+  play.apply(this,args);
+  if(translucent)this.soft=true;
+  this.act={...this.act,delay:original.action(this.actionName).delay};
+ };
+ sprite.play("idle",true,true);
+}
 function survivorSkinPool(){
  return petSkinCatalog(Xe,survivorMonsterCatalog,survivorMonsterMapping,key=>{
   const sheet=re.sheetInfo(key);

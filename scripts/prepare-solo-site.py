@@ -5711,6 +5711,10 @@ for (const [id, node] of Object.entries(Js)) {
         if not (assets.parent / path).is_file():
             raise ValueError("Missing pet sprite: " + sprite)
         asset_catalog["sprites"][sprite] = path
+    for sheet in sorted((assets.parent / "sprites").glob("pet_hd_*.json")):
+        if not sheet.with_suffix(".png").is_file() or sheet.stem[7:] not in asset_catalog["sprites"]:
+            raise ValueError("Incomplete follower sprite: " + sheet.stem)
+        asset_catalog["sprites"][sheet.stem] = "sprites/" + sheet.name
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Keep existing bookmarks, but use the same data and validator as the character panel.
@@ -6004,8 +6008,8 @@ function z_(id,seconds){
     source = replace_once(source, "function Aa(a){", "function Aa(a){if(Object.hasOwn(petBook,a))return petBook[a].name;")
     source = replace_section(source, "function Zn(a){", "const z5=new Set", "function Zn(a){return a.pet&&mg(a.pet)?a.pet:null}")
     source = replace_section(source, "function oo(a,e=Ln())", "function Wo(a)", "function oo(a){const skin=a&&survivorPetLook();return skin?'skin:'+skin:a}")
-    source = replace_once(source, "function Wo(a){", "function Wo(a){if(a.startsWith('skin:'))return a.slice(5);if(Object.hasOwn(petBook,a))return petBook[a].sprite;")
-    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "this.sprite.scale.set(e.startsWith('skin:')?1:(((l=$n[n])==null?void 0:l.scale)??.9))")
+    source = replace_once(source, "function Wo(a){", "function Wo(a){if(a.startsWith('skin:'))return survivorPetSource(a.slice(5));if(Object.hasOwn(petBook,a))return petBook[a].sprite;")
+    source = replace_once(source, "this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)", "e.startsWith('skin:')?survivorFitPetSkin(this.sprite,e):this.sprite.scale.set(((l=$n[n])==null?void 0:l.scale)??.9)")
     source = replace_once(source, "function fg(a){", "function fg(a){if(a.startsWith('skin:'))return re.sheetInfo(a.slice(5))?a:null;if(Object.hasOwn(petBook,a))return a;")
     source = replace_once(source,"new JH(this,this.pet,oo(n.pet))","new JH(this,this.pet,n.pet)")
     source = replace_section(source, "function U5(a,e){", "const sI=xw/2", "function U5(){return 0}")

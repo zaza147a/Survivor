@@ -10,6 +10,42 @@ const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json",".webp":"image/webp"};
 const fixture=`
 
+window.qaPetSkinFrames=async()=>{
+ let checked=0,upgraded=0;
+ for(const {sprite:id} of survivorSkinPool().all){
+  const sheet=re.sheetInfo(id),first=sheet.action("idle").dirs[0][0];
+  if(first.orig.width!==2*first.frame.width||first.orig.height!==2*first.frame.height)continue;
+  const name="skin:"+id,source=survivorPetSource(id);
+  if(source!==id)upgraded++;
+  if(Wo(name)!==source)throw Error("wrong preload "+id);
+  await re.loadSheets([source]);
+  const pet=new M1(name,0,0);
+  try{
+   for(const x of [0,130]){
+    pet.update(.1,x,0);
+    const actor=pet.sprite,action=x?"walk":"idle",original=sheet.action(action);
+    const art=re.sheet(source).action(action);
+    if(id==="raid_3029"&&!actor.soft)throw Error("smoke depth "+action);
+    if(actor.actionName!==action||actor.act.delay!==original.delay)throw Error("timing "+id);
+    for(const [dir,row] of original.dirs.entries()){
+     if(row.length!==art.dirs[dir].length)throw Error("frame count "+id);
+     for(const [i,frame] of row.entries()){
+      actor.dir=dir;actor.time=(i+.5)*original.delay;actor.refresh();
+      // Existing full-resolution monster sheets can trim up to three transparent edge pixels.
+      if(source!==id&&(actor.texture.frame.width<frame.orig.width-3||actor.texture.frame.height<frame.orig.height-3))
+       throw Error("undersized follower source "+id+" "+action+" "+dir+" "+i);
+      if(actor.texture!==art.dirs[dir][i]||Math.abs(actor.width-frame.orig.width)>.001||
+         Math.abs(actor.height-frame.orig.height)>.001||actor.anchor.x!==frame.defaultAnchor.x||
+         actor.anchor.y!==frame.defaultAnchor.y)throw Error("monster frame "+id+" "+action+" "+dir+" "+i);
+      checked++;
+     }
+    }
+   }
+  }finally{pet.destroy()}
+ }
+ if(upgraded<62)throw Error("missing follower upgrades "+upgraded);
+ return {checked,upgraded};
+};
 window.qaPetCombat=()=>{
  const ctx={complete:true},queue=[];
  const g={stats:{int:10,matk:30,maxHp:1000,ext:{renewalLoadout:ctx}},state:"playing",hp:50,player:{},time:2,
@@ -99,6 +135,7 @@ try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   await page.locator("#sp-play.ready").waitFor({timeout:45000});
   await page.evaluate(()=>window.qaPetCombat());
+  if(size.width>720)console.log("PET_MONSTER_FRAMES",await page.evaluate(()=>window.qaPetSkinFrames()));
   await page.evaluate(()=>window.qaPetSetup());
   await page.click('#mvp-machine [data-tab="pets"]');
   const old=await page.evaluate(()=>qaLegacy());
