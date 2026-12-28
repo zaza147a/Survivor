@@ -97,10 +97,12 @@ export async function checkJobs(q,app,events,zone){
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
   for(const variant of background?[5]:naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
+  for(const baseSeed of balance?(process.env.BALANCE_SEED??"19000").split(",").map(Number):[19000])
   for(const pair of balance?balance(row):variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of balance||background?[3]:compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
-   let seed=(balance?Number(process.env.BALANCE_SEED??19000):19000)+row.id;
+   assert.ok(Number.isSafeInteger(baseSeed));
+   let seed=baseSeed+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    // The engine has a separate combat generator, independent of Math.random.
    q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
@@ -202,7 +204,7 @@ export async function checkJobs(q,app,events,zone){
    game.spawnHold=true;
    if(!audit&&!naturalGearRun){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
    if(balance){
-    try{measureBalance(q,game,row,ids,pair,zone,r)}
+    try{measureBalance(q,game,row,ids,pair,zone,r,baseSeed)}
     finally{game.destroy()}
     continue;
    }

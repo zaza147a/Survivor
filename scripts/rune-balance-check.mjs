@@ -1,5 +1,5 @@
 // node scripts/test-survivor-runes-built.mjs <site> --jobs --balance
-// IDS=17,31 restricts cores. BALANCE_SEED sets the base seed. For retests,
+// IDS=17,31 restricts cores. BALANCE_SEED sets comma-separated base seeds. For retests,
 // BALANCE_PAIRS can name a JSON file of {coreId: [supportStrings]}.
 // Only instrument the disposable test bundle. Never change player saves.
 import assert from 'node:assert/strict';
@@ -23,6 +23,8 @@ export function instrumentBalance(source){
  patch('let runeValue=survivorBeforeReduction;', 'let runeValue=this.rateProbe?Math.round(t*(f?renewalCriticalMultiplier(0):1)):survivorBeforeReduction;');
  const spell='critical=chance>0&&random()<chance;';
  patch(spell,spell+'if(g.rateProbe){if(chance>0)g.spellReady=true;critical=chance>0;}');
+ const scale='const rate=runeCoreRate(r.id,r.p);';
+ patch(scale,scale+'if(g.rateProbe)g.scaledHit=h;');
  const damage='let y=survivorRaidDamage(e,e.runeGuard?';
  patch(damage,'if(this.rateProbe)this.rateProbe(e,s,runeValue,f);'+damage);
  return source;
@@ -83,7 +85,7 @@ export function balanceConfigs(q,file=process.env.BALANCE_PAIRS){
  };
 }
 
-export function measureBalance(q,game,row,ids,pair,zone,route){
+export function measureBalance(q,game,row,ids,pair,zone,route,baseSeed){
  const id=row.id,base=5000;
  game.survivorCustomPerks={mode:zone,level:95,autoElement:false};
  assert.equal(q.gauntletActive(game)?.level,95);
@@ -117,18 +119,25 @@ export function measureBalance(q,game,row,ids,pair,zone,route){
  if(id===310)game.quickDraw={e:boss,until:game.time+1.5};
  if([109,153,285].includes(id))game.spiritEnergy={count:5,at:0};
  if(pair.includes("觸"))assert.ok(game.runes.link,"invalid trigger "+id);
- let total=0,hits=0,spell=0,crit=0;
+ let total=0,scaled=0,hits=0,spell=0,crit=0;
  game.rateProbe=(e,h,n,f)=>{
   if(e!==boss||!(n>0))return;
   if(!h.runeLink&&!game.runes.ids.has(h.src)&&!h.runeEcho&&!(id===73&&['firebolt','coldbolt'].includes(h.src))&&
    !(h.src===game.basicAttack&&row.tags.includes('普攻')))return;
+  if(game.scaledHit===h)scaled+=n;
+  game.scaledHit=null;
   total+=n;
   hits++;
   if(f)crit++;
   if(h.survivorAttackKind==='magic'||h.survivorAttackKind==='singleMagic')spell++;
  };
+ // Optional ceiling scenario. Replenish prerequisites in the test only.
+ const ready=process.env.BALANCE_READY==="1";
  for(let i=0;i<600;i++){
-  boss.x=game.player.x+1;
+  if(ready&&id===310)game.quickDraw={e:boss,until:game.time+1.5};
+  if(ready&&[109,153,285].includes(id))game.spiritEnergy={count:5,at:game.time};
+  // Follow the retreat from the opposite side to avoid a map boundary.
+  boss.x=game.player.x+(id===257&&Object.values(timed)[0]?.at.length%2?-1:1);
   boss.y=game.player.y;
   boss.maxHp=1e14;
   boss.hp=5e13;
@@ -142,5 +151,5 @@ export function measureBalance(q,game,row,ids,pair,zone,route){
  }));
  const pct=+(total*100/base/game.time).toFixed(3);
  console.log('RATE',JSON.stringify([id,pair,pct,hits,ids.some(k=>q.survivorSkillCanCrit(k)),spell,
-  !!game.spellReady,crit,game.time,game.stats.atk,game.stats.matk,total,cadence,game.runes.link?.skill,game.runes.link?.casts]));
+  !!game.spellReady,crit,game.time,game.stats.atk,game.stats.matk,total,cadence,game.runes.link?.skill,game.runes.link?.casts,scaled,ready,baseSeed]));
 }
