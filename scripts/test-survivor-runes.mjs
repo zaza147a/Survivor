@@ -8,6 +8,9 @@ const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','ru
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
 const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+ survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
+ survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
+ survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
  renewalCanonicalElement:x=>x,ge:()=>.2,upperBreath:()=>1000,upperActive:(g,k)=>!!g.active?.[k],upperStacks:(g,k)=>g.stacks?.[k]??0,survivorIndependentCooldown:()=>1,
  survivorOriginalMonster:e=>e.rates,survivorOutgoingRate:(g,k,t)=>t[k],survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
@@ -132,6 +135,24 @@ test('格擋、側移、突進與破盾',()=>{
  assert.equal(q.runeGuard(g,e,{runeReturn:true},100),100);
  e.runeKind=1;g.time=15;q.runeEnemyAction(g,e);assert.equal(Math.abs(e.y),64);
  e.runeKind=2;g.time=30;q.runeEnemyAction(g,e);assert.equal(g.hp,990);
+});
+test('秘能爆發只在首段前後兩點播放原技能與範圍圈，阻擋與特效上限各自生效',()=>{
+ const {g,e}=setup();
+ const cast={weapon:g.weapons[0],center:e,radius:96,total:2,rank:5,primary:e};
+ g.runes={mode:'runeField',id:30,ids:new Set(['a']),p:'爆'};
+ g.fxLayer={};g.fxRoom=()=>true;g.visuals=[];
+ q.runeTargets(g,cast,[e],0);
+ q.runeTargets(g,cast,[e],1);
+ assert.deepEqual(g.visuals,[[-71,0,'WH_FRAGMENT_BOLT@5'],[-71,0,96],[73,0,'WH_FRAGMENT_BOLT@5'],[73,0,96]]);
+ assert.equal(cast.zones.get(e),3);
+ g.visuals=[];g.fxRoom=()=>false;
+ q.runeTargets(g,cast,[e],0);
+ assert.equal(cast.zones.get(e),3);
+ assert.equal(g.visuals.length,0);
+ g.fxRoom=()=>true;g.walk.lineClear=(x,y,x2)=>x2>=0;
+ q.runeTargets(g,cast,[e],0);
+ assert.equal(cast.zones.get(e),2);
+ assert.deepEqual(g.visuals,[[73,0,'WH_FRAGMENT_BOLT@5'],[73,0,96]]);
 });
 test('秘能爆發三圈可交疊、集中效應獨立相乘，重疊不增加計數',()=>{
  const {g,e,hits,drain}=setup();

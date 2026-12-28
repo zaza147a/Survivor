@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -49,6 +49,33 @@ const empty=q.Mn.EMPTY,dirs=Array.from({length:8},()=>Array(128).fill(empty));
 q.re.sheet=()=>({loaded:true,textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})});
 q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=JSON.parse(fs.readFileSync(root+'/assets/manifest.json'));
 q.Is.prototype.setStageMood=()=>{};
+{
+ const player={x:0,y:0},e={x:160,y:0,hp:1,def:{}};
+ const fx=[],queue=[],r={mode:'runeField',id:31,p:'返'};
+ const g={player,runes:r,script:{survivorRaid:q.runeRoute('runeField'),survivorExpedition:{customRaid:true,runeZone:'runeField'}},
+  fxRoom:()=>true,addFx:f=>fx.push(f),world3d:{project:(x,y)=>({x,y})},
+  schedule:(delay,fn)=>queue.push([delay,fn]),enemiesInRadius:()=>[],survivorCanHit:()=>true};
+ const point=f=>[Math.round(f.anchor.x),Math.round(f.anchor.y)];
+ q.runeMissile(g,r,e,'a',100,true);
+ assert.equal(fx.length,8);
+ for(const f of fx){assert.deepEqual(point(f),[0,0]);assert.equal(f.update(40),false);assert.equal(f.update(300),true)}
+ const ends=fx.splice(0).map(point);
+ assert.equal(new Set(ends.map(String)).size,8);
+ player.y=90;
+ queue.find(([d])=>d===.35)[1]();
+ assert.deepEqual(fx.map(point),ends);
+ for(const f of fx){assert.equal(f.update(300),true);assert.deepEqual(point(f),[0,90])}
+ fx.length=0;
+ q.runeMissile(g,r,e,'a',100,false);
+ e.x=320;
+ queue.find(([d])=>d===.3)[1]();
+ assert.equal(fx.length,1);assert.deepEqual(point(fx[0]),[160,0]);
+ fx[0].update(300);assert.deepEqual(point(fx[0]),[0,90]);
+ g.fxRoom=()=>false;
+ q.runeMissile(g,r,e,'a',100,true);
+ assert.equal(fx.length,1);
+ console.log('RUNE_NOVA_RETURN_FX_OK');
+}
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
 function run(zone,speed,dual=false,spell=null){
  const r=q.runeRoute(zone),stage=r.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';

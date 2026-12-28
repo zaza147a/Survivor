@@ -423,7 +423,11 @@ function runeTargets(g,cast,list,index){
    const offset=sign*cast.radius*.75;
    const point={x:center.x+Math.cos(a)*offset,y:center.y+Math.sin(a)*offset};
    if(g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,point.x,point.y))continue;
-   if(index===0&&g.fxRoom?.())survivorSpreadRing(g,point,cast.radius,0x956eff,320);
+   if(index===0&&g.fxRoom?.()){
+    const skill=survivorRenewal[cast.weapon.id];
+    if(skill&&g.fxLayer)survivorOptionalImpact(g,point,survivorUpperArt(skill,g,cast.rank));
+    if(g.fxRoom())survivorSpreadRing(g,point,cast.radius,0x956eff,320);
+   }
    for(const t of new Set(runeNear(g,point,cast.radius))){
     if(Math.hypot(t.x-point.x,t.y-point.y)<=cast.radius)counts.set(t,(counts.get(t)??0)+1);
    }
@@ -532,6 +536,31 @@ function runeSummon(g,r,t,src,power,duration,cap,interval=1){
 }
 const runeStars=new Set([31,59,70,91,102,115,116,137,139]);
 const runeCurve=[0,1,1.65,2.1,2.4,2.62,2.79,2.91,3];
+// Visual only. Snapshot both ends at the same instant as the hit test.
+function runeFlightFx(g,from,to,back){
+ if(!g.fxRoom?.()||!g.world3d?.project||!g.addFx)return;
+ const x=from.x,y=from.y,dx=to.x-x,dy=to.y-y;
+ const distance=Math.hypot(dx,dy);
+ if(!(distance>0))return;
+ const start=g.world3d.project(x,y),end=g.world3d.project(to.x,to.y);
+ const color=back?0xffbb53:0x65ddff;
+ const sprite=new no()
+  .poly([-34,0,-5,-6,8,0,-5,6]).fill({color,alpha:.36})
+  .poly([-26,0,-3,-3,7,0,-3,3]).fill(color)
+  .poly([-12,0,0,-2,6,0,0,2]).fill(0xffffff);
+ sprite.rotation=Math.atan2(end.y-start.y,end.x-start.x);
+ const view=new be(),anchor={x,y};
+ view.addChild(sprite);
+ const duration=Math.min(290,Math.max(125,distance/1.6));
+ let elapsed=0;
+ g.addFx({view,anchor,upright:true,lift:40,update(ms){
+  elapsed+=ms;
+  const t=Math.min(1,elapsed/duration);
+  anchor.x=x+dx*t;anchor.y=y+dy*t;
+  view.alpha=Math.min(1,(1-t)*5);
+  return t>=1;
+ }});
+}
 function runeNova(g,r,enemy,id,raw,aim=enemy){
  const a={x:g.player.x,y:g.player.y},dir=Math.atan2(aim.y-a.y,aim.x-a.x);
  const dist=Math.hypot(enemy.x-a.x,enemy.y-a.y);
@@ -541,6 +570,7 @@ function runeNova(g,r,enemy,id,raw,aim=enemy){
  const ends=rays.map(([vx,vy])=>({x:a.x+reach*vx,y:a.y+reach*vy}));
  const masks=new Map([[enemy,1]]);
  const pass=(origin,back)=>{
+  for(const end of ends)runeFlightFx(g,back?end:origin,back?origin:end,back);
   const range=reach+64+Math.hypot(origin.x-a.x,origin.y-a.y);
   const targets=new Set([...runeNear(g,origin,range),enemy]);
   for(const e of targets){
@@ -573,6 +603,7 @@ function runeMissile(g,r,e,id,raw,star,landed){
  else if(p.includes("返")){
   const end={x:e.x,y:e.y};
   runeLater(g,r,.3,()=>{
+   runeFlightFx(g,end,g.player,true);
    const vx=end.x-g.player.x,vy=end.y-g.player.y;
    const near=new Set(runeNear(g,g.player,Math.hypot(vx,vy)+64));
    for(const target of near){
