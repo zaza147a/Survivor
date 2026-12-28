@@ -67,11 +67,11 @@ function customTownRegister(id){
   const town=ce,owner=customPlayer();
   const valid=()=>town===ce&&pc===id&&owner===customPlayer()&&st(id)?.newPayonEnabled===true;
   const portals=[
-    ["customGate","npc_princess","渡橋使者","極限連戰",c=>survivorOpenRaidPicker(c,(hero,stage)=>{
+    ["customGate","npc_princess","渡橋使者","極限連戰與符文區",c=>runeSelect(c,(hero,stage)=>{
       if(valid())Hg(hero,stage);
-    },gauntletRaid())],
+    },valid)],
     ["customWorld","npc_guard","世界首領 B 使者","挑戰世界首領 B",c=>worldLobby(c,true)],
-    ["customMedals","npc_jeweler","勳章強化師","勳章強化",()=>gauntletUpgrades(id,valid)]
+    ["customMedals","npc_jeweler","勳章強化師","勳章與技能符文",()=>gauntletUpgrades(id,valid)]
   ];
   for(const [key,sprite,name,action,open] of portals){
     if(!owner||!valid()||town.customPlayerId!==owner)customRemoveGate(town,key);

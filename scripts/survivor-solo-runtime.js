@@ -1186,7 +1186,10 @@ function survivorSettle(game, characterId, abandoned, won) {
   survivorStopClock();
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
   survivorOfferOffline(game,characterId,canRetry&&won);
-  if(game.script?.survivorRaid?.custom){
+  if(game.script?.survivorExpedition?.runeZone){
+    const route=game.script.survivorRaid;
+    va("go-title").textContent=route.name+(!won||abandoned?" · 未通關":route.bossOnly?" · 晶核、勳章、工匠石各 ×1":" · 符文砂 ×"+(5+Math.floor(Math.max(0,game.kills-game.mvpsKilled.length)/20)));
+  }else if(game.script?.survivorRaid?.custom){
     va("go-title").textContent=won&&!abandoned?"極限連戰通關 · 極限勳章 × 1":"極限連戰 · 擊倒 "+game.mvpsKilled.length+" / 15";
   }
   const log=game.survivorLoot;
@@ -1438,7 +1441,7 @@ function survivorOpenRaidPicker(character,depart,privateRaid){
   select.value="raid";
   select.closest("label").style.display="none";
   document.querySelector("#stages .ro-title").textContent="副本連戰";
-  if(!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
+  if(privateRaid?.reward||!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
   select.onchange();
 }
 function survivorMapPicker(character,onChange,privateRaid){
@@ -1504,7 +1507,7 @@ function survivorMapPicker(character,onChange,privateRaid){
         button.className="stg-card stg-match";
         button.dataset.map=raid.sourceId;
         title.textContent=raid.name+" · "+raid.bosses.length+" 連戰";
-        line.textContent="通關 "+material+" × 1 · 持有 "+(Pt().raidMaterials?.[raid.material]??0);
+        line.textContent=raid.reward??"通關 "+material+" × 1 · 持有 "+(Pt().raidMaterials?.[raid.material]??0);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1513,7 +1516,7 @@ function survivorMapPicker(character,onChange,privateRaid){
           picker.maps=all.map((_,i)=>i===stage?[map]:[]);
           picker.finalId=raid.bosses.at(-1);
           picker.raid=raid;
-          exchange.hidden=!!raid.bossOnly;
+          exchange.hidden=!!(raid.bossOnly||raid.custom);
           exchange.textContent=raid.name+" · 王卡 5 換 1";
           exchange.onclick=()=>survivorRaidExchangeDialog(raid);
           onChange(picker.maps,true);
@@ -1671,9 +1674,9 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const frontier=maps[0].id!=="shadow_only"&&survivorAreas[maps[0]?.id]?.reduction===99&&!survivorAreas[maps[0].id].previewRegularDrops;
   const showRegular=maps.length===1&&survivorAreas[maps[0].id]?.previewRegularDrops;
   const namedIds=info.named.map(row=>row.id);
-  const loot=raid?.custom?shadowMaterialIcon(raid.material)+" "+jo(survivorRaidMaterials[raid.material])+" × 1":survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
+  const loot=raid?.reward?raid.reward:raid?.custom?shadowMaterialIcon(raid.material)+" "+jo(survivorRaidMaterials[raid.material])+" × 1":survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
   const bosses=info.named.map(({id,kind,map},i)=>`<div class="stg-boss ${kind}" data-mob="${id}"${raid?.custom?' data-loot-map="gauntlet"':""}>
-    <span class="stg-boss-face">${survivorMapFace(id)}</span><b>${jo(d(Xe[id].name))}</b>
+    <span class="stg-boss-face">${survivorMapFace(id)}</span><b>${jo(raid?.titles?.[i]??d(Xe[id].name))}</b>
     <small>${raid?.custom?"第 "+(i+1)+" 波":kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?.custom?"減傷 "+gauntletReductionLabel:raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
   const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${survivorMapFace(id,40)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
@@ -1683,7 +1686,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，"+shadowPool.length+" 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">${raid?.bossOnly?"深層首領 · 入場直接連戰":"終局首領 · 10 分鐘"}</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?.custom?"每隻 MVP 各計時 10 分鐘，逾時技能預告逐漸縮短、範圍逐漸擴大。擊倒後重新計時。無小怪、無局內強化，擊倒 15 隻即通關。":raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?.reward?"正面格擋、側閃與突進。僅通關結算，無一般卡裝掉落。":raid?.custom?"每隻 MVP 各計時 10 分鐘，逾時技能預告逐漸縮短、範圍逐漸擴大。擊倒後重新計時。無小怪、無局內強化，擊倒 15 隻即通關。":raid?.bossOnly?"無小怪、無局內強化。每隻 MVP 有 22% 機率掉落一件裝備（共 22 件，每件 1%），無品質、精煉 +0，不受掉寶加成影響。每層擊敗 MVP 獲得 1 顆 MVP 轉蛋，通關獲得黑炎龍 × 1。":raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     ${raid?.bossOnly?"":`<div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>`}
     ${loot.length?`<div class="stg-sec"><div class="box-title">${raid?.custom?"通關獎勵":maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物固定 0.1% 隨機一把，不受掉寶加成影響":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
@@ -1756,7 +1759,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     dialog.querySelector(".diff-sliders")?.remove();
     dialog.querySelector("[data-bank]")?.closest(".diff-bank")?.remove();
     dialog.querySelector('[data-out="bank"]')?.remove();
-    document.getElementById("npc-name").textContent="極限連戰 · 入場設定";
+    document.getElementById("npc-name").textContent=sources[0].raid.name+" · 入場設定";
     document.querySelector("#npc-options .primary").textContent="開始挑戰";
     maps.disabled=true;
   }
@@ -1764,6 +1767,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
     difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
+    if(source.raid?.reward){dropRow.textContent=source.raid.reward;return}
     if(source.raid?.custom){
       dropRow.innerHTML=`<strong><span>全程減傷 ${gauntletReductionLabel}</span>
         <span>${shadowMaterialIcon(gauntletMedal)}通關獲得極限勳章 × 1</span></strong>
@@ -1797,7 +1801,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   for(const source of sources){
     const range=[...new Set(source.range)].join("–");
     const mvps=source.mvps.map(id=>d(Xe[id].name)).join("、");
-    maps.append(new Option(custom?"極限連戰 · 15 波 MVP":source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
+    maps.append(new Option(custom?source.raid.name:source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
   }
   if(sources.some(row=>row.id===saved?.sourceId))maps.value=saved.sourceId;
   const update=()=>{
@@ -1814,6 +1818,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     if(source.raid){
       maps.dataset.raid="1";
       if(source.raid.custom)maps.dataset.customRaid="1";
+      if(source.raid.reward)maps.dataset.runeZone=source.raid.routeId;
       boss.value=source.mvps.at(-1);
       boss.disabled=true;
     }
@@ -1821,7 +1826,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
     preview.textContent=(survivorAreas[source.id]?.mvpExtraReduction&&source.mvps.length?"高難地圖 · 全圖減傷 99% · MVP 合計 99.9% · ":survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.bioCard?"次元進階 · 全怪物減傷 99.99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
-    if(source.raid)preview.textContent=(source.raid.bossOnly?"入場直接連戰 · ":"10 分鐘後連戰 · ")+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
+    if(source.raid)preview.textContent=(source.raid.bossOnly?"入場直接連戰 · ":"10 分鐘後連戰 · ")+(source.raid.titles??source.mvps.map(id=>d(Xe[id].name))).join(" → ");
     refreshPity();
     refreshDrops();
     remember();
@@ -1850,7 +1855,7 @@ function survivorReadExpeditionOptions(){
   const source=document.getElementById("solo-expedition-source");
   if(!source)return undefined;
   const finalId=document.getElementById("solo-expedition-final").value;
-  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{}),...(source.dataset.customRaid?{customRaid:true}:{})};
+  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{}),...(source.dataset.customRaid?{customRaid:true}:{}),...(source.dataset.runeZone?{runeZone:source.dataset.runeZone}:{})};
 }
 
 function survivorShowMonsterInfo(game,info){

@@ -31,8 +31,15 @@ function gauntletAward(wallet,count){
   if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(next))throw Error("極限勳章數量超出範圍");
   return {...wallet.raidMaterials,[gauntletMedal]:next};
 }
+const runeSettlements=new WeakSet();
 function gauntletSettle(result){
   // Called behind the same single-settlement guard as ordinary raids.
+  if(result.runeZone){
+    if(runeSettlements.has(result))return null;
+    const next=runeReward(result,Pt());
+    if(next){Yo(next);runeSettlements.add(result)}
+    return null;
+  }
   if(result.win&&!result.skipped){
     const {bosses}=gauntletRaid();
     if(result.raidFinal===bosses.at(-1)&&bosses.every(id=>result.mvps?.includes(id))){
@@ -80,6 +87,7 @@ function gauntletPerks(w,id){
 function gauntletMode(game){
   const run=game.towerRun,raid=game.script?.survivorRaid;
   if(run)return !raid&&run.world===true&&run.worldB===true?"worldB":null;
+  if(raid?.custom&&game.script?.survivorExpedition?.runeZone)return runeZone(game)??null;
   return raid?.routeId==="gauntlet"&&raid.custom===true&&
     game.script.survivorExpedition?.customRaid===true?"gauntlet":null;
 }
@@ -88,6 +96,7 @@ function gauntletActive(game){
   return p?.mode&&p.mode===gauntletMode(game)?p:null;
 }
 function gauntletApply(game,id){
+  if(typeof runeAttach==="function")runeAttach(game,id);
   const mode=gauntletMode(game);
   if(!mode){delete game.survivorCustomPerks;return}
   game.survivorCustomPerks={...gauntletPerks(Pt(),id),mode};
@@ -147,7 +156,7 @@ function gauntletUpgrades(id,valid){
     <header><b id="gm-title">勳章強化</b><button type="button" aria-label="關閉" class="gm-close">×</button></header>
     <div class="gm-body">
       <div class="gm-account"><strong>${jo(c.name)}</strong><span>${medal} 極限勳章 <b>${balance.toLocaleString()}</b></span></div>
-      <div class="gm-scope">僅限此角色在極限連戰、世界首領 B 使用</div>
+      <div class="gm-scope">僅限此角色在極限連戰、世界首領 B 與符文區使用</div>
       <section class="gm-auto">
         <span class="gm-icon">${icon("mild_wind")}</span>
         <div><h3>自動轉屬</h3><small>結算傷害時自動套用剋屬倍率</small></div>
@@ -176,6 +185,7 @@ function gauntletUpgrades(id,valid){
   el(".gm-close").onclick=()=>panel.close();
   el(".gm-back").onclick=()=>panel.close();
   panel.onclose=()=>panel.remove();
+  runeMenu(panel,id,valid);
   const save=async change=>{
     if(!valid()||!panel.open||panel.dataset.busy)return;
     panel.dataset.busy="1";message.textContent="儲存中…";
@@ -184,7 +194,7 @@ function gauntletUpgrades(id,valid){
       if(!panel.open)return;
       const current=Pt();
       if(JSON.stringify(gauntletPerks(current,id))!==JSON.stringify(p))throw Error("進度已變動，請重新開啟");
-      const next=gauntletPurchase(current,id,change);
+      const next=change.exchange?runeExchange(current):gauntletPurchase(current,id,change);
       Yo(next);
       const saved=Pt();
       if(gauntletMedals(saved)!==gauntletMedals(next)||JSON.stringify(gauntletPerks(saved,id))!==JSON.stringify(gauntletPerks(next,id)))
@@ -193,6 +203,12 @@ function gauntletUpgrades(id,valid){
       gauntletUpgrades(id,valid);
     }catch(e){message.textContent=e.message;delete panel.dataset.busy}
   };
+  const exchange=document.createElement("button");
+  exchange.type="button";
+  exchange.textContent="符文砂 "+(w.raidMaterials?.[980201]??0)+"/30 ＋ 封印晶核 "+(w.raidMaterials?.[980202]??0)+"/1 → 極限勳章 ×3";
+  exchange.disabled=!(c.level>=285&&w.raidMaterials?.[980201]>=30&&w.raidMaterials?.[980202]>=1);
+  exchange.onclick=()=>{if(confirm("消耗符文砂 30、封印晶核 1，兌換 3 枚極限勳章？"))save({exchange:true})};
+  el(".rune-menu").after(exchange);
   auto.textContent=p.autoElement?"已永久開啟":gauntletAutoCost+" 枚開啟";
   auto.disabled=p.autoElement||balance<gauntletAutoCost;
   auto.classList.toggle("gm-owned",p.autoElement);

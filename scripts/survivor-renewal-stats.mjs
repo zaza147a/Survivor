@@ -489,8 +489,9 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
   if(index>=0)game.survivorAttackCursor=(index+1)%attacks.length;
  };
  const rules=game.loadout?.survivorCastRules;
- const manualBasic=!!rules?.basic?.priority;
- const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting&&!game.survivorSupportChannel?.(w.id));
+ const preferred=game.runePreferred?.();
+ const manualBasic=!!rules?.basic?.priority||!!preferred;
+ const basicFirst=!preferred&&!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting&&!game.survivorSupportChannel?.(w.id));
  if(basicFirst)basic.forEach(update);
 
  const offset=attacks.length?(game.survivorAttackCursor??0)%attacks.length:0;
@@ -499,8 +500,13 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  // Alternate ready attacks and supports so a zero-cooldown aura cannot starve attacks.
  const queue=game.survivorLastSupport?[...casting,...fresh,...other]:[...other,...casting,...fresh];
  if(manualBasic)queue.push(...basic);
- if(rules){
-  const priority=w=>w.casting?0:rules[w.id===game.basicAttack?"basic":w.id]?.priority||Infinity;
+ if(rules||preferred){
+  const priority=w=>{
+   if(w.casting)return 0;
+   if(preferred?.first.has(w.id))return .25;
+   if(preferred?.fallback.has(w.id))return .5;
+   return rules?.[w.id===game.basicAttack?"basic":w.id]?.priority||Infinity;
+  };
   queue.sort((a,b)=>priority(a)-priority(b));
  }
  queue.forEach(update);

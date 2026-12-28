@@ -181,7 +181,8 @@ function survivorAreaScale(game, source) {
   const weapon = source?.mod ? source : game.weapons?.find(w =>
     typeof source === "string" ? w.id === source : source && survivorRenewal[w.id] === source);
   const local = game.skillMod && weapon?.mod ? weapon.mod(game).area ?? 0 : 0;
-  return Math.max(0, global * (1 + local));
+  const p=game.runes&&runeSkill(game,weapon?.id)?.p;
+  return Math.max(0, global * (1 + local))*(p&&p.includes("聚")?.7:1)*(p&&p.includes("廣")?1.4:1);
 }
 function survivorSpreadMeters(kind, basic, scale) {
   if (kind === "echo") return 2.5 * scale;
@@ -195,6 +196,7 @@ function survivorSpreadKind(game, hit) {
   if (!id || hit.survivorSecondary || hit.coffeeExtra || hit.coffeeUtility || hit.survivorFireExtra) return;
   if (id === game.basicAttack && id.startsWith("atk_") && !hit.part && !hit.final)
     return survivorProjectileBasics.has(id) ? "ranged" : "splash";
+  if ((game.script?.survivorRaid?.custom||game.towerRun?.worldB)&&gauntletMode(game))return;
   if (!survivorAttackCard(id) || (hit.part && !["技能","自動念咒","裝備自動詠唱"].includes(hit.part))) return;
   const skill = survivorRenewal[id];
   if (skill.magic || hit.survivorAttackKind === "magic" || id === "magnus_exorcismus") {
@@ -3347,6 +3349,7 @@ function survivorAutoGuardBlock(game, attacker, physical, random = Math.random) 
     game.applyStatus(attacker, {src: "ro_cr_shrink", stun: survivorRenewal.ro_cr_shrink.duration2 / 1000, stunChance: .5});
   }
   coffeePlayImpact(game, game.player, "str_guardstance");
+  if(game.runeDefense)runeAvoid(game,"block");
   game.survivorShowGuard?.();
   return true;
 }
@@ -4505,6 +4508,8 @@ function survivorRenewalWeapon(id, skill, create) {
     if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));
   };
+  const nativeReach=weapon.reach;
+  weapon.reach=g=>nativeReach(g)*(g.runes&&runeFor(g,id,"短")?.5:1);
   weapon.aim = game => {
     if(survivorBerserkBlocks(game,id)||game.survivorPermanentSkills?.has(id))return null;
     if(skill.upper)return survivorUpperAim(game,weapon,skill);
@@ -4712,7 +4717,15 @@ function survivorShadowProc(game,enemy,hit,damage,random=ge){
  if(!choice||!rank||!upperActive(game,"SC_AUTOSHADOWSPELL")||hit.src!==game.basicAttack||
     hit.survivorSecondary||hit.survivorEquipmentProc||hit.survivorFireExtra||hit.part||hit.final||
     hit.survivorRightLanded===false||!(damage>0)||enemy.dead||enemy.removed||enemy.hp<=0||game.player.dead)return false;
- if(random()*100>=(rank===10?15:30-2*rank))return false;
+ const rate=(rank===10?15:30-2*rank)/100;
+ const rune=game.runes&&runeBy(game,73);
+ const primary=rune?.id===73?runeRoll(game,73,rate,random):random()<rate;
+ if(rune?.id===73)for(const copy of rune.copies){
+  if(copy.id!==choice.id&&random()<rate/2)survivorCastCopy(game,enemy,copy,rank,true);
+ }
+ return primary&&survivorCastCopy(game,enemy,choice,rank,false);
+}
+function survivorCastCopy(game,enemy,choice,rank,secondary){
  const {id}=choice;
  const skill=survivorRenewal[id];
  if(!skill||!survivorShadowKeys.has(skill.key))return false;
@@ -4722,7 +4735,10 @@ function survivorShadowProc(game,enemy,hit,damage,random=ge){
    const w=we[id].create();
    w.survivorCastRank=level;
    w.survivorShadowProc=true;
-   w.mod=()=>shadowBasicMod(game);
+   w.mod=()=>{
+    const mod=shadowBasicMod(game);
+    return secondary?{...mod,dmg:((mod.dmg??0)+1)*.5-1}:mod;
+   };
    const target=skill.target==="Self"?game.player:enemy;
    w.fire(game,{kind:skill.target==="Self"?"self":"enemy",e:target});
  });
