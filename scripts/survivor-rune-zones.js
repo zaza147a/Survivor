@@ -82,12 +82,25 @@ function runeRoute(zone,code){
   bossOnly:!field,bosses:field?[pool[0]]:pool.slice(1,4),
   name:field?"裂隙採掘場":"三印封庫",material:field?runeDust:runeShard,
   titles:field?["裂隙監工"]:["鐵壁守門者","鏡步巡守","破陣獸王"],
-  reward:field?"通關得符文砂 5，每擊倒 20 隻小怪再加 1。":"連勝三王獲得封印晶核、極限勳章、工匠石各 ×1。"};
+  reward:field?"每秒保底 2,500 Zeny（最多 600 秒，套用局內加成）。通關得符文砂 5，每擊倒 20 隻小怪再加 1。":"每王 50 萬 Zeny（套用局內加成）。連勝三王獲得封印晶核、極限勳章、工匠石各 ×1。"};
 }
 function runeZone(g){
  const raid=g.script?.survivorRaid;
  if(!raid?.custom||!g.script.survivorExpedition?.customRaid)return;
  if(raid.routeId==="runeField"||raid.routeId==="runeVault")return raid.routeId;
+}
+// Called before killEnemy records this MVP in mvpsKilled (also restored on resume).
+function runeKillZeny(game,enemy){
+ const zone=runeZone(game);
+ if(!zone||game.script.survivorExpeditionVersion!==1||game.coop||game.replayMoves||game.serverDrops)return;
+ if(zone==="runeField"){
+  survivorMapZenyFloor(game,game.script.survivorExpedition.sourceId,game.scriptSecs());
+  return;
+ }
+ const {id,boss}=enemy.def;
+ if(boss!=="mvp"||!game.script.survivorRaid.bosses.includes(id)||game.mvpsKilled.includes(id))return;
+ const mult=game.stats.zenyMult;
+ survivorCreditZeny(game,Math.round(500000*(Number.isFinite(mult)?Math.max(0,mult):1)));
 }
 function runeSelect(c,depart,valid){
  if(c.level<285)return qe("渡橋使者","符文區需 Base 285。",[{label:"極限連戰",run:()=>valid()&&survivorOpenRaidPicker(c,depart,gauntletRaid())}]);

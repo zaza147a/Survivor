@@ -2182,7 +2182,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'const f=!!e.def.boss;if(this.runes)runeKill(this,e,e.runeDirectKill===true);if(this.runeAura&&!e.def.boss&&runeAura(this,"魂"))this.runeAura.souls=Math.min(20,this.runeAura.souls+1);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+                          'const f=!!e.def.boss;if(this.script?.survivorRaid?.custom)runeKillZeny(this,e);if(this.runes)runeKill(this,e,e.runeDirectKill===true);if(this.runeAura&&!e.def.boss&&runeAura(this,"魂"))this.runeAura.souls=Math.min(20,this.runeAura.souls+1);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -3984,7 +3984,7 @@ function bV(){
     source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(a,(groups,detailOnly)=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);if(detailOnly)c();else u()},privateRaid);const available=Ff(a,s),last=')
     source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o],finalId:picker.finalId},ve("stages"),e(We[o].id)')
     # Reuse the live progression, gear creation and pity path in a detached batch.
-    source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){if(e.customRaid)return gauntletSettle(e);')
+    source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){if(e.customRaid)return gauntletSettle(e,survivorSolo?a:null);')
     source = replace_once(source, 'YI(a);for(const c of survivorAutoSellLoot(a,e))',
                           'draft||YI(a);for(const c of survivorAutoSellLoot(a,e,draft))')
     source = replace_once(source, 'const runPity=survivorSettleMvpCards(a,e);',

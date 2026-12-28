@@ -115,6 +115,20 @@ test('全職業防禦、血量門檻、回盾上限、分期不重複',()=>{
   g.hp=e.hp=1000;assert.equal(q.runeVitalDamage(g,e,'先',100),150);
  }
 });
+test('符文區擊殺收入和材料同次結算，失敗保留擊殺收入，跳過不發',()=>{
+ wallet={zeny:123};
+ const actor={id:'test'},raid=q.runeRoute('runeVault');
+ const run={runeZone:'runeVault',mvps:raid.bosses,raidFinal:raid.bosses.at(-1),zeny:1700000,win:true};
+ q.gauntletSettle({...run,skipped:true},actor);
+ assert.equal(wallet.zeny,123);
+ q.gauntletSettle(run,actor);q.gauntletSettle(run,actor);
+ assert.equal(wallet.zeny,1700123);
+ assert.equal(wallet.raidMaterials[980203],1);
+ const loss={runeZone:'runeField',win:false,zeny:750000};
+ q.gauntletSettle(loss,actor);q.gauntletSettle(loss,actor);
+ assert.equal(wallet.zeny,2450123);
+ assert.equal(wallet.raidMaterials[980201],undefined);
+});
 test('通關、拒絕重複結算、兌換與不足',()=>{
  wallet={};
  for(const zone of ['runeField','runeVault']){

@@ -33,8 +33,11 @@ function survivorZenyBonus(clock,seconds){
   const bonus=clock.accrued+Math.max(0,Math.min(600,seconds)-clock.since)*clock.perSecond;
   return Number.isFinite(bonus)&&bonus>=0?bonus:0;
 }
+function survivorFloorZone(game,sourceId){
+  return game.script?.survivorRaid?.custom?runeZone(game)==="runeField":survivorZenyMaps.has(sourceId);
+}
 function survivorTrackZeny(game){
-  if(!survivorZenyMaps.has(game.script?.survivorExpedition?.sourceId)||
+  if(!survivorFloorZone(game,game.script?.survivorExpedition?.sourceId)||
      game.script.survivorExpeditionVersion!==1||game.coop||game.replayMoves||game.serverDrops)return;
   const mult=game.stats.zenyMult;
   const perSecond=Number.isFinite(mult)?2500*Math.max(0,mult-1):0;
@@ -46,11 +49,11 @@ function survivorTrackZeny(game){
   game.survivorZenyClock={since,perSecond,accrued:survivorZenyBonus(prev,since)};
 }
 function survivorMapZenyFloor(game,sourceId,seconds){
-  if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
+  if(!survivorFloorZone(game,sourceId)||!Number.isFinite(seconds))return;
   // Gross income survives chest purchases and checkpoint restores.
   const elapsed=Math.min(600,Math.max(0,Math.floor(seconds)));
   const target=Math.round((Math.max(1,elapsed)*2500+survivorZenyBonus(game.survivorZenyClock,elapsed))*survivorRewardFactor(game));
-  survivorEarnZeny(game,target-runZenyIncome(game));
+  survivorCreditZeny(game,target-runZenyIncome(game));
 }
 
 function survivorValidClearTime(time,source,mvps){

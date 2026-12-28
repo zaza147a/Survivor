@@ -902,6 +902,9 @@ function survivorMugTarget(game,enemy){
 }
 function survivorEarnZeny(game,amount){
   if(game.script?.survivorRaid?.custom)return;
+  survivorCreditZeny(game,amount);
+}
+function survivorCreditZeny(game,amount){
   if(!Number.isFinite(amount)||amount<=0)return;
   const balance=game.zeny??0;
   game.survivorEarnedZeny=(game.survivorEarnedZeny??balance)+amount;

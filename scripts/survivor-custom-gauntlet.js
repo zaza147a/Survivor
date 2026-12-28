@@ -32,11 +32,18 @@ function gauntletAward(wallet,count){
   return {...wallet.raidMaterials,[gauntletMedal]:next};
 }
 const runeSettlements=new WeakSet();
-function gauntletSettle(result){
+function gauntletSettle(result,character){
   // Called behind the same single-settlement guard as ordinary raids.
   if(result.runeZone){
     if(runeSettlements.has(result))return null;
-    const next=runeReward(result,Pt());
+    if(result.skipped||!["runeField","runeVault"].includes(result.runeZone))return null;
+    const w=Pt(),amount=result.zeny,balance=w.zeny??0;
+    let next=runeReward(result,w);
+    // Kills pay even on defeat. Commit currency and victory materials together.
+    if(character?.id&&character.id!=="dev"&&!character.dev&&Number.isSafeInteger(amount)&&amount>0&&
+       Number.isSafeInteger(balance)&&balance>=0&&Number.isSafeInteger(balance+amount)){
+      next={...(next??w),zeny:balance+amount};
+    }
     if(next){Yo(next);runeSettlements.add(result)}
     return null;
   }
