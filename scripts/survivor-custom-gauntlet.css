@@ -96,8 +96,29 @@
 .rune-menu .rune-presets {display:flex;gap:5px;flex-wrap:wrap}
 .rune-menu fieldset {min-width:0;margin:10px 0;padding:9px;border:1px solid #d5dff0;border-radius:8px}
 .rune-menu legend {color:#25479a;font-weight:bold}
-.rune-menu > button {width:100%}
-#gauntlet-upgrades .rune-aura details {margin:8px 0;border-top:1px solid #dbe4f7;padding-top:8px}
-#gauntlet-upgrades .rune-aura details label {grid-template-columns:20px minmax(0,1fr);align-items:start;line-height:1.5;cursor:pointer}
+.rune-actions button {width:100%}
+#gauntlet-upgrades .rune-aura .aura-list {margin:8px 0;border-top:1px solid #dbe4f7;padding-top:8px}
+#gauntlet-upgrades .rune-aura .aura-list label {grid-template-columns:20px minmax(0,1fr);align-items:start;line-height:1.5;cursor:pointer}
 #gauntlet-upgrades .rune-aura input[type="checkbox"] {width:16px;height:16px;margin:2px 0;accent-color:#305cc5}
 #gauntlet-upgrades .rune-aura [role="status"] {font-weight:bold;color:#264693}
+
+#gauntlet-upgrades {overscroll-behavior:contain;touch-action:pan-y;scroll-padding-top:94px}
+#gauntlet-upgrades header {position:sticky;top:0;z-index:4;height:40px}
+#gauntlet-upgrades .gm-tabs {position:sticky;top:40px;z-index:3;display:flex;gap:6px;padding:8px;background:#eaf1ff}
+#gauntlet-upgrades .gm-tabs button {flex:1;min-width:0;padding:6px 2px}
+#gauntlet-upgrades .gm-tabs [aria-pressed=true] {background:#315bb2;border-color:#204992;color:white}
+#gauntlet-upgrades[data-view=medals] .rune-menu,
+#gauntlet-upgrades:not([data-view=medals]) .gm-medals,
+#gauntlet-upgrades[data-view=skills] .rune-aura,
+#gauntlet-upgrades[data-view=aura] .rune-skills {display:none}
+#gauntlet-upgrades .rune-shop {padding:8px;border-radius:8px;background:#eef4ff;margin-bottom:10px}
+#gauntlet-upgrades .rune-shop div {display:flex;gap:5px;margin:6px 0}
+#gauntlet-upgrades .rune-shop input {width:0;min-width:0;flex:1;background:white;border:1px solid #aac0e5;border-radius:6px;padding:4px;font-size:16px}
+#gauntlet-upgrades .rune-shop button {padding:5px 7px}
+#gauntlet-upgrades .rune-actions {position:sticky;bottom:0;background:white;z-index:1;padding:4px 0}
+#gauntlet-upgrades .rune-actions button {background:#315bb2;color:white}
+#gauntlet-upgrades .rune-actions p:empty {display:none}
+#gauntlet-upgrades .rune-aura > p {position:sticky;top:94px;background:#f1f6ff;z-index:1;padding:5px;border-radius:6px;max-height:15dvh;overflow:auto}
+#gauntlet-upgrades .rune-aura .aura-list label {padding:7px 4px;margin:0;border-bottom:1px solid #ebeff9;touch-action:pan-y}
+#gauntlet-upgrades .rune-aura .aura-list label:has(:checked) {background:#eaf2ff;color:#164fb0}
+#gauntlet-upgrades .rune-presets button,#gauntlet-upgrades .gm-medals > button {white-space:normal;max-width:100%}

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),{resolve}=require('node:path');
 const read=file=>readFileSync(resolve(__dirname,'survivor-'+file),'utf8');
 async function check(browser,width){
- const page=await browser.newPage({viewport:{width,height:760}});
+ const page=await browser.newPage({hasTouch:width<600,viewport:{width,height:760}});
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
@@ -12,35 +12,75 @@ async function check(browser,width){
  await page.addScriptTag({content:['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones','training'].map(n=>read(n+'.js')).join('\n')+`
  const coffeeButton=()=>document.createElement("button");
  const hero={level:285,newPayonEnabled:true,upperJob:"mage",name:"QA"};
- let wallet={raidMaterials:{980203:4,980201:30,980202:1},customRunes:{c:{holes:{one:2,aura:2},one:{core:15,pair:'咒暴'}}}};
- const st=()=>hero,Pt=()=>wallet,Yo=v=>wallet=v,jo=String,shadowMaterialIcon=()=>"",re={icons:new Map()},we={};
+ let wallet={raidMaterials:{980203:4,980201:37,980202:1},customRunes:{c:{holes:{one:2,aura:2},one:{core:15,pair:'咒暴'}}}};
+ const st=()=>hero,Pt=()=>wallet,Yo=v=>{window.writes++;wallet=v},jo=String,shadowMaterialIcon=()=>"",re={icons:new Map()},we={};
  const survivorKnownRanks=()=>({}),upperNames={mage:'禁咒魔導士'},customAuthorize=async()=>true,survivorBossRaces={Formless:"無形"};
  const draws=[.999,0,.6,.81,.92];
  gauntletCooldownPreview=()=>[[],[]];
  runeRollHoles=(orig=>()=>orig(()=>draws.shift()))(runeRollHoles);
  gauntletUpgrades("c",()=>true);
- window.qaWallet=()=>wallet;
+ window.writes=0;window.qaWallet=()=>wallet;
  `});
  assert.deepEqual(errors,[]);
  const menu=page.locator('.rune-menu');
- await menu.locator(':scope > summary').click();
- await menu.locator('.rune-aura details').last().locator('summary').click();
- for(const [i,n] of [[0,6],[0,1],[1,3],[2,4],[-1,0],[3,5]]){
-  const button=i===-1?menu.locator(':scope > button').first():menu.locator('fieldset > button').nth(i);
+ const tabView=key=>page.locator('.gm-tabs [data-view='+key+']').click();
+ assert.ok(await menu.isHidden());
+ await tabView('skills');
+ assert.ok(await menu.locator('.rune-aura').isHidden());
+ await menu.locator('[aria-label="打王切換門檻"]').fill('8');
+ await tabView('aura');
+ const auras=menu.locator('.aura-list').first().locator('input');
+ assert.equal(await auras.count(),24);
+ if(width<600){
+  const client=await page.context().newCDPSession(page);
+  for(const [type,y] of [['touchStart',590],['touchMove',520],['touchMove',410],['touchMove',310],['touchEnd',0]]){
+   await client.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:175,y}]:[]});
+  }
+  await page.waitForFunction(()=>document.querySelector('dialog').scrollTop>50);
+  await client.detach();
+ }
+ await auras.last().check();
+ assert.ok(await auras.last().isChecked());
+ await auras.last().uncheck();
+ await auras.first().check();
+ await tabView('skills');
+ assert.equal(await menu.locator('[aria-label="打王切換門檻"]').inputValue(),'8');
+ const shop=menu.locator('.rune-shop'),qty=shop.locator('input'),buy=shop.locator('button').last();
+ for(const value of ['','0','1.5','4','-1']){
+  await qty.fill(value);assert.ok(await buy.isDisabled());
+ }
+ await shop.getByText('最大').click();
+ assert.equal(await qty.inputValue(),'3');
+ await buy.evaluate(b=>{b.click();b.click()});
+ await shop.getByText(/已兌換 3 顆/).waitFor();
+ assert.equal(await page.evaluate(()=>window.writes),1);
+ assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980201]),7);
+ assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980203]),7);
+ assert.ok(await buy.isDisabled());
+ await tabView('aura');
+ assert.ok(await auras.first().isChecked());
+ await tabView('skills');
+ for(const [i,n] of [[0,6],[0,1],[1,3],[2,4],[3,5]]){
+  if(i===3)await tabView('aura');
+  const button=menu.locator('fieldset > button').nth(i);
   await button.evaluate(b=>b.scrollIntoView({block:'center'}));
   const before=await button.boundingBox();
   await button.click();
-  await page.waitForFunction(()=>document.querySelector('dialog[open] .rune-menu[open]')&&!document.querySelector('dialog[data-busy]'));
+  await page.waitForFunction(()=>!document.querySelector('dialog[data-busy]'));
   const after=await button.boundingBox();
   assert.ok(Math.abs(before.y-after.y)<2,[i,before.y,after.y].join(' '));
-  if(n)assert.match(await menu.locator('legend').nth(i).innerText(),new RegExp(n+' 孔'));
-  assert.equal(await menu.locator('details[open]').count(),1);
+  assert.match(await menu.locator('legend').nth(i).innerText(),new RegExp(n+' 孔'));
+  assert.ok(await auras.first().isChecked());
  }
+ await menu.getByText('儲存符文與光環').click();
+ await menu.getByText('已儲存符文與光環').waitFor();
+ assert.ok(await auras.first().isChecked());
+ assert.ok(await page.evaluate(()=>{const d=document.querySelector('dialog');return d.scrollWidth<=d.clientWidth}));
  const wallet=await page.evaluate(()=>qaWallet());
  assert.equal(wallet.customRunes.c.one.pair,'咒');
- assert.equal(wallet.raidMaterials[980203],0);
- assert.equal(await menu.locator('fieldset > button:disabled').count(),4);
- assert.equal(await page.locator('.rune-menu + button').isDisabled(),true);
+ assert.equal(wallet.raidMaterials[980203],2);
+ assert.equal(await menu.locator('fieldset > button:disabled').count(),0);
+ assert.equal(await page.locator('.gm-medals > button').isDisabled(),true);
  await page.evaluate(()=>{document.querySelector('dialog').close();survivorDummyDialog(hero,null,true)});
  assert.ok(await page.locator('[name=customDummy]').isChecked());
  const reduction=page.locator('[name=dummyReduction]');

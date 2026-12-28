@@ -1115,3 +1115,16 @@ test('九個普攻核心可裝擴散，直接命中只擴一次，排除牆後�
   drain();assert.equal(hits.length,6);
  }
 });
+
+test('批量工匠石只扣整份符文砂，不改動角色符文，拒絕不足和溢位',()=>{
+ const w={raidMaterials:{980201:37,980203:4},customRunes:{c:{threshold:4}}};
+ for(const n of [1,2,3]){
+  const x=q.runeCraft(w,'c',null,'buy',Math.random,n);
+  assert.equal(x.raidMaterials[980201],37-n*10);
+  assert.equal(x.raidMaterials[980203],4+n);
+  assert.equal(x.customRunes,w.customRunes);
+ }
+ for(const n of [-1,0,1.5,4,NaN,Infinity,'2'])assert.throws(()=>q.runeCraft(w,'c',null,'buy',Math.random,n));
+ assert.throws(()=>q.runeCraft({raidMaterials:{980201:10,980203:Number.MAX_SAFE_INTEGER}},'c',null,'buy'));
+ assert.equal(w.raidMaterials[980201],37);
+});

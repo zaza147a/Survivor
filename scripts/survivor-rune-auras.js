@@ -51,13 +51,13 @@ function runeAuraConfig(v){
 function runeAuraMenu(box,plan,m,commit){
  const field=document.createElement("fieldset"),size=plan.holes.aura,v=plan.aura;
  field.className="rune-aura";
- field.innerHTML='<legend>光環 · '+size+' 孔</legend><button type="button">工匠石洗孔</button><p role="status"></p><details><summary>選擇光環</summary></details><details><summary>光環輔助</summary></details><label>血肉姿態<select><option>血</option><option>沙</option></select></label>';
+ field.innerHTML='<legend>光環 · '+size+' 孔</legend><button type="button">工匠石洗孔</button><p role="status"></p><div class="aura-list"><h3>選擇光環</h3></div><div class="aura-list"><h3>光環輔助</h3></div><label>血肉姿態<select><option>血</option><option>沙</option></select></label>';
  box.append(field);
  const wash=field.querySelector("button"),status=field.querySelector("p"),stance=field.querySelector("select");
  wash.disabled=!(m[runeStone]>=1);
  wash.onclick=()=>{if(confirm("消耗 1 顆工匠石並儲存全部配置，洗少會卸下後段輔助。若容量不足將停用光環。"))commit("aura")};
  stance.selectedIndex=v?.sand?1:0;
- const lists=field.querySelectorAll("details");
+ const lists=field.querySelectorAll(".aura-list");
  const picks=[runeAuras,runeAuraMods].map((catalog,i)=>Object.entries(catalog).map(([key,row])=>{
   const label=document.createElement("label"),check=document.createElement("input");
   check.type="checkbox";check.value=key;check.checked=!!(i?v?.pair:v?.core)?.includes(key);

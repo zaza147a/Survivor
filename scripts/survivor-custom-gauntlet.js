@@ -161,11 +161,16 @@ function gauntletUpgrades(id,valid){
   };
   const medal=shadowMaterialIcon(gauntletMedal);
   panel.innerHTML=`
-    <header><b id="gm-title">勳章強化</b><button type="button" aria-label="關閉" class="gm-close">×</button></header>
+    <header><b id="gm-title">勳章強化師</b><button type="button" aria-label="關閉" class="gm-close">×</button></header>
+    <div class="gm-tabs" role="group" aria-label="強化分類">
+      <button type="button" data-view="medals">勳章強化</button>
+      <button type="button" data-view="skills">技能符文</button>
+      <button type="button" data-view="aura">光環</button>
+    </div>
     <div class="gm-body">
       <div class="gm-account"><strong>${jo(c.name)}</strong><span>${medal} 極限勳章 <b>${balance.toLocaleString()}</b></span></div>
       <div class="gm-scope">僅限此角色在極限連戰、世界首領 B 與符文區使用</div>
-      <section class="gm-auto">
+      <div class="gm-medals"><section class="gm-auto">
         <span class="gm-icon">${icon("mild_wind")}</span>
         <div><h3>自動轉屬</h3><small>結算傷害時自動套用剋屬倍率</small></div>
         <button type="button" class="gm-buy"></button>
@@ -186,7 +191,7 @@ function gauntletUpgrades(id,valid){
         </details>
         <div class="gm-line gm-bill"><div><div class="gm-price"></div><small class="gm-left"></small></div><button type="button" class="gm-apply"></button></div>
       </section>
-      <footer><span role="status"></span><button type="button" class="gm-back">返回</button></footer>
+      <footer><span role="status"></span><button type="button" class="gm-back">返回</button></footer></div>
     </div>`;
   const el=selector=>panel.querySelector(selector);
   const message=el('[role="status"]'),auto=el(".gm-buy");
@@ -220,7 +225,16 @@ function gauntletUpgrades(id,valid){
   }
   refreshBalance();
   exchange.onclick=()=>{if(confirm("消耗符文砂 30、封印晶核 1，兌換 3 枚極限勳章？"))save({exchange:true})};
-  el(".rune-menu").after(exchange);
+  el(".gm-medals").prepend(exchange);
+  const tabs=panel.querySelectorAll(".gm-tabs button");
+  function show(view){
+    if(panel.dataset.busy)return;
+    panel.dataset.view=view;
+    for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.view===view));
+    panel.scrollTop=0;
+  }
+  for(const tab of tabs)tab.onclick=()=>show(tab.dataset.view);
+  show("medals");
   auto.textContent=p.autoElement?"已永久開啟":gauntletAutoCost+" 枚開啟";
   auto.disabled=p.autoElement||balance<gauntletAutoCost;
   auto.classList.toggle("gm-owned",p.autoElement);
