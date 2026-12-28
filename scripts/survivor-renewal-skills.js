@@ -182,7 +182,7 @@ function survivorAreaScale(game, source) {
     typeof source === "string" ? w.id === source : source && survivorRenewal[w.id] === source);
   const local = game.skillMod && weapon?.mod ? weapon.mod(game).area ?? 0 : 0;
   const p=game.runes&&runeSkill(game,weapon?.id)?.p;
-  return Math.max(0, global * (1 + local))*(p&&p.includes("聚")?.7:1)*(p&&p.includes("廣")?1.4:1);
+  return Math.max(0, global * (1 + local))*(game.runeAura?.sand?1+.25*runeAura(game,"肉"):1)*(p&&p.includes("聚")?.7:1)*(p&&p.includes("廣")?1.4:1);
 }
 function survivorSpreadMeters(kind, basic, scale) {
   if (kind === "echo") return 2.5 * scale;
@@ -4351,7 +4351,7 @@ function survivorSetSkillCastTime(weapon, skill){
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
     const statFactor=renewalVariableCastFactor(stats);
-    const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
+    const haste=Math.max(0,(game.runeAura?.ids?.includes("迅") ? .15*runeAura(game,"迅") : 0)+(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
     const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0)-[0,.05,.05,.07,.07,.1][stats.ext?.upper?.fairySoul??0]);
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;

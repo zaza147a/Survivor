@@ -19,6 +19,10 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceAll('coffeeUseJob','svCoreUseJob');
+// Fix only the custom spell roll and collect settlement values before the
+// route divisor. All weapon aim, cast, damage and buff code runs normally.
+source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
+ 'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,s.part,s.runePeriodic,s.survivorSecondary]);');
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));
@@ -29,25 +33,45 @@ q.re.sheet=()=>({loaded:true,textures:[empty],frames:[],action:()=>({delay:100,d
 q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=JSON.parse(fs.readFileSync(root+'/assets/manifest.json'));
 q.Is.prototype.setStageMood=()=>{};
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
-function run(zone,speed,dual=false){
+function run(zone,speed,dual=false,spell=null){
  const r=q.runeRoute(zone),stage=r.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
  const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
  const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
  q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
- const skills=dual?['ro_wh_fragment_bolt','ro_wh_galestorm']:['ro_wh_fragment_bolt'],c=q.survivorPreviewCharacter('hunter',skills);
- Object.assign(c,{advanced:true,rebirths:1,rebirthJob:'hunter',upperJob:'windhawk',level:285,newPayonEnabled:true,roSkills:Object.fromEntries(skills.map(k=>[k,5]))});
+ const job=spell?'wizard':'hunter';
+ const skills=spell?['ro_ag_crimson_arrow']:dual?['ro_wh_fragment_bolt','ro_wh_galestorm']:['ro_wh_fragment_bolt'],c=q.survivorPreviewCharacter(job,skills);
+ Object.assign(c,{advanced:true,rebirths:1,rebirthJob:job,upperJob:spell?'arch_mage':'windhawk',level:285,newPayonEnabled:true,roSkills:Object.fromEntries(skills.map(k=>[k,5]))});
  q.survivorEquipPreviewWeapons(c,skills);
  let load=q.yg(c);load.survivorAttackRanks={...c.roSkills};load.learned=skills;
  assert.equal(q.survivorKnownRanks(c,()=>true)[skills[0]],5);
  let game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,finalId:r.bosses.at(-1)}},events,stage);
- const choice={holes:{one:3,two:3,defense:3},threshold:0,one:{core:31,pair:'短返盛'},two:dual?{core:30,pair:'爆廣聚'}:null,defense:{core:'盾',pair:'固靈息'}};
+ const choice=spell?{holes:{one:2},one:{core:15,pair:spell.p},aura:{core:"狂準",pair:""}}:{holes:{one:3,two:3,defense:3},threshold:0,one:{core:31,pair:'短返盛'},two:dual?{core:30,pair:'爆廣聚'}:null,defense:{core:'盾',pair:'固靈息'}};
  q.runeEquip(game,{...c,level:284},choice);assert.equal(game.runes,undefined);
- q.runeEquip(game,c,choice);assert.equal(game.runes?.id,31);
+ q.runeEquip(game,c,choice);assert.equal(game.runes?.id,spell?15:31);
+ if(spell){
+  game.auditRoll=()=>spell.roll;
+  game.auditResults=[];
+  const ctx=game.stats.ext.renewalLoadout;
+  ctx.otherMatk=5000;game.stats.matk=5000;
+  ctx.traits={...ctx.traits,crate:999};
+  ctx.damageRates={...ctx.damageRates,criticalDamage:900};
+  game.stats.critMult=10;
+ }
+ if(spell)game.loadout.survivorCastRules={[skills[0]]:{priority:1}};
  game.god=true;game.expNext=1e12;
  const log=[],deal=game.damageEnemy.bind(game);
  game.damageEnemy=(e,n,h)=>{const d=deal(e,n,h);if(d>0&&e===boss)log.push([game.time,h.src,h.part,d]);return d};
  const boss=game.spawnBoss(r.bosses[dual?2:0],game.player.x+1,game.player.y);
  for(let j=0;j<200;j++)for(let tick=0;tick<speed;tick++){boss.x=game.player.x+1;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30)}
+ if(spell){
+  assert.ok(game.auditResults.some(x=>x[3]===skills[0]), "no spell landed");
+  for(const [before,after,crit,src] of game.auditResults){ if(src!==skills[0]){assert.equal(crit,false);continue}
+   assert.equal(crit,spell.factor>1);
+   assert.equal(after,Math.round(before*spell.factor));
+  }
+  console.log("arch_mage",spell.p,game.auditResults.filter(x=>x[3]===skills[0]).length,"hits x",spell.factor);
+  game.destroy();return;
+ }
  const hits=log.filter(v=>v[2]==='符文'&&v[1]===skills[0]).length;
  if(dual){
   assert.equal(game.runes.second.id,30);
@@ -74,4 +98,6 @@ function run(zone,speed,dual=false){
 }
 for(const zone of ['runeField','runeVault'])for(const speed of [1,3])run(zone,speed);
 run('runeVault',3,true);
+for(const [p,roll,factor] of [["",0,1],["咒",.6,1.4],["咒暴",.6,1.9],["咒暴",.9,1]])
+ run("runeVault",3,false,{p,roll,factor});
 process.exit(0);

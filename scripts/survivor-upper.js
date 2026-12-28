@@ -1618,6 +1618,7 @@ function upperDebuff(g,e,key,r,duration){
 }
 // db/re 1c330583: status.cpp SC_TALISMAN_OF_PROTECTION and skill.cpp UNT_TOTEM_OF_TUTELARY.
 function upperSpiritHealing(g){
+ if(g.runeAura)runeAuraTick(g);
  if(g.runeDefense)runeDefenseTick(g);
  if(g.runes)runeTick(g);
  const rank=g.stats?.ext?.upper?.protectionCharmRank,t=g.spiritTotem;
@@ -2380,7 +2381,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const fieldTime=archFieldSeconds(s,r,climax);
  const runeCast=g.runes&&runeFor(g,s.id)&&!w.survivorExtraTarget&&!w.survivorShadowProc&&!w.survivorEquipmentProcRank?
   {primary,total:Math.max(1,ticks),center:{x:center.x,y:center.y},radius,weapon:w}:null;
- const runeSpeed=runeCast&&runeFor(g,s.id,"刻")?.5:1;
+ const periodic=!!(fieldTime||gravity||bombard||s.field||k==="IG_CROSS_RAIN"||s.tickMs&&s.target==="Ground");
+ const runeSpeed=(runeCast&&runeFor(g,s.id,"刻")?.5:1)*(periodic&&g.runeAura?1-.3*runeAura(g,"時"):1);
  const strike=(index=0,repeatTargets=null)=>{
   if((fieldTime||bombard)&&g.player.dead)return;
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
@@ -2390,6 +2392,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   if(runeCast){
    runeCast.origin=catMeteor?{x,y}:origin;
    current=runeTargets(g,runeCast,current,index);
+   hit.runePeriodic=periodic&&!(index===0&&["AG_ASTRAL_STRIKE","AG_ALL_BLOOM","HN_GROUND_GRAVITATION"].includes(k));
    hit.runeCast=runeCast;hit.runeIndex=index;
   }
   for(const e of current){

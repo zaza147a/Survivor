@@ -1,6 +1,6 @@
 // Custom 285 only. The wallet stores ids, never caller-supplied coefficients.
 function runePair(row,p) {
- return typeof p==="string"&&p.length<=6&&new Set(p).size===p.length&&
+ return typeof p==="string"&&p.length<=6&&(!row.tags.includes("法術")||!/[載暴]/.test(p)||p.includes("咒"))&&new Set(p).size===p.length&&
   [...p].filter(k=>runeVitals.includes(k)).length<=1&&
   [...p].every(c=>row.allow.includes(c)&&runeSupports[c])&&
   !runeConflicts.some(pair=>[...pair].every(c=>p.includes(c)));
@@ -29,7 +29,7 @@ function runeBuild(g,c,v,mode){
  return {mode,id:row.id,p:v.pair,ids,copies:row.id===73?survivorShadowOptions(c):[],count:0,bonus:0,units:[],last:-Infinity};
 }
 const runeStone=980203;
-const runeSlots=["one","two","defense"];
+const runeSlots=["one","two","defense","aura"];
 function runeRollHoles(random=Math.random){
  const n=random()*100;
  return [30,55,75,90,98,100].findIndex(t=>n<t)+1;
@@ -41,6 +41,7 @@ function runePlan(v){
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
   const choice=v?.[k]??(k==="one"&&v?.core?v:null);
   plan[k]=typeof choice?.pair==="string"?{core:choice.core,pair:choice.pair.slice(0,plan.holes[k])}:null;
+  if(k==="aura"&&plan[k])plan[k].sand=choice.sand===true;
  }
  return plan;
 }
@@ -54,6 +55,10 @@ function runeCraft(wallet,id,plan,action,random=Math.random){
   m[runeStone]--;
   v.holes[action]=runeRollHoles(random);
   if(v[action])v[action].pair=v[action].pair.slice(0,v.holes[action]);
+  const entry=v[action];
+  if(action==="aura"&&entry){
+   try{runeAuraConfig(entry)}catch{entry.core=""}
+  }else if(runeCatalog[entry?.core-1]?.tags.includes("法術")&&!entry.pair.includes("咒"))entry.pair=entry.pair.replace(/[載暴]/g,"");
  }else if(action!=="save")throw Error("未知操作");
  return {...wallet,raidMaterials:m,customRunes:{...wallet.customRunes,[id]:v}};
 }
@@ -73,10 +78,11 @@ function runeOverlap(a,b){
  return !!a&&!!b&&(a.keys.some(k=>b.keys.includes(k))||runeBasicCores.has(a.id)&&runeBasicCores.has(b.id));
 }
 function runeEquip(g,c,v){
- delete g.runes;delete g.runeDefense;delete g.runePreferred;
+ delete g.runeAura;delete g.runes;delete g.runeDefense;delete g.runePreferred;
  const mode=gauntletMode(g);
  if(!mode||!c?.newPayonEnabled||!(c.level>=285))return;
- const {one,two,defense,threshold}=runePlan(v);
+ const {one,two,defense,threshold,aura}=runePlan(v);
+ if(aura)runeAuraAttach(g,aura,mode);
  if(runeDefenseValid(defense))g.runeDefense={mode,core:defense.core,p:defense.pair,shield:0,triggers:0,next:g.time+1,debt:new Map()};
  const a=runeRow(c,one),b=runeRow(c,two);
  for(const entry of [one,runeOverlap(a,b)?null:two]){
@@ -141,7 +147,8 @@ function runeMenu(panel,id,valid){
     const star=runeStars.has(key)||pair.includes("星");
     const rate=runeInitialRate(pair,star,true,true)*(pair.includes("聚")?1.45:1);
     const active=key===1?row.keys.every(k=>known.includes(k)):row.keys.some(k=>known.includes(k));
-    note.textContent=(active?"進場須符合技能與裝備條件。":"尚未學會或形態不符，僅儲存預設。")+
+    const spell=pair.includes("咒")?" 法術暴擊已解鎖，基礎機率 20%，暴擊倍率 "+(pair.includes("載")?100:pair.includes("暴")?190:140)+"%。":row.allow.includes("咒")?" 插入法術暴擊後可選暴擊傷害或元素超載。":"";
+    note.textContent=spell+(active?"進場須符合技能與裝備條件。":"尚未學會或形態不符，僅儲存預設。")+
       (rate!==1?"同段全觸發時初傷 "+Number((100*rate).toFixed(3))+"%":"");
    }
    for(const [i,{pick,text}] of fields.entries()){
@@ -154,7 +161,10 @@ function runeMenu(panel,id,valid){
     }
     pick.value=pair[i]??"";
     text.textContent=!pick.value?"":def?runeDefMods[pick.value]:runeSupports[pick.value].slice(1).join(" ");
-    pick.onchange=()=>show(read());
+    pick.onchange=()=>{
+     const next=read();
+     show(row?.tags.includes("法術")&&!next.includes("咒")?next.replace(/[載暴]/g,""):next);
+    };
    }
   };
   sel.onchange=()=>{
@@ -173,15 +183,17 @@ function runeMenu(panel,id,valid){
   sel.onchange();
   picks.push(()=>[slot,sel.value?{core:current(),pair:read()}:null]);
  }
+ const readAura=runeAuraMenu(box,plan,m,commit);
  const save=document.createElement("button"),status=document.createElement("p");
- save.type="button";save.textContent="儲存三套符文";status.setAttribute("role","status");box.append(save,status);
+ save.type="button";save.textContent="儲存符文與光環";status.setAttribute("role","status");box.append(save,status);
  save.onclick=()=>commit("save");
  async function commit(action){
   if(panel.dataset.busy||!valid())return;
   if(!input.checkValidity()||input.value===""){status.textContent="門檻請填 0～99 整數";return}
-  const v={holes:plan.holes,threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
+  const v={holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
   panel.dataset.busy="1";status.textContent="儲存中…";
   try{
+   runeAuraConfig(v.aura);
    const a=runeRow(c,v.one),b=runeRow(c,v.two);
    if(runeOverlap(a,b))throw Error("不可重複主技或同時選兩套普攻流");
    if(v.one&&!a||v.two&&!b||v.defense&&!runeDefenseValid(v.defense))throw Error("請調整符文組合");
@@ -302,7 +314,7 @@ function runeSummon(g,r,t,src,power,duration,cap,interval=1){
   if(unit.target){
    unit.index++;
    const plus=r.p.includes("伍")&&unit.index===1||r.p.includes("令")&&unit.index%3===0;
-   runeRepeat(g,r,unit.target,src,power*(plus?1.5:1));
+   runeRepeat(g,r,unit.target,src,power*(plus?1.5:1)*runeInfusion(g,unit.target,!survivorRenewal[src]?.magic,true));
   }
   if(g.time+interval<=unit.end+.05)runeLater(g,r,interval,strike);
   else if(r.p.includes("錨")&&unit.target)runeRepeat(g,r,unit.target,src,power*.5,.05,true);
@@ -371,8 +383,8 @@ function runeInitialRate(p,star,missile,first){
 }
 function runeVitalDamage(g,e,p,raw){
  const own=g.stats.maxHp,target=e.maxHp;
- const factor=p.includes("盛")&&own>0&&g.hp>=own?1.25:
-  p.includes("危")&&g.hp>0&&g.hp<=own*.3?1.6:
+ const factor=p.includes("盛")&&!runeAura(g,"赤")&&own>0&&g.hp>=own?1.25:
+  p.includes("危")&&g.hp>0&&runeLow(g)?1.6:
   p.includes("先")&&target>0&&e.hp>=target?1.5:
   p.includes("決")&&target>0&&e.hp<=target*.3&&!g.towerRun?.world?1.4:1;
  return Math.round(raw*factor);
@@ -503,6 +515,8 @@ function runeHit(g,e,h,raw,accuracy){
  if(index===0&&p.includes("擴")){
   for(const t of runeNear(g,e,64).filter(t=>t!==e).slice(0,6))runeRepeat(g,r,t,src,raw*.5);
  }
+ if(missile&&g.runeAura&&runeCatalog[n-1].tags.includes("投射物"))
+  runeRepeat(g,r,e,src,raw*.4*runeAura(g,"投"),.15,true);
  if(missile&&(star||/[返裂彈穿環多]/.test(p)))
   runeMissile(g,r,e,src,n===45?raw*.4:raw,star);
  runeCore(g,r,cast,e,src,raw,index,first,end,hit,h);

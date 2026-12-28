@@ -46,7 +46,7 @@ function runeMitigate(g,damage,physical,magic){
  const d=runeDefense(g);
  if(!d||damage<=0)return damage;
  const hp=g.stats.maxHp;
- if(d.p.includes("危")&&g.hp<=hp*.3)damage=Math.ceil(damage*.88);
+ if(d.p.includes("危")&&runeLow(g))damage=Math.ceil(damage*.88);
  if(physical&&d.p.includes("堅"))damage=Math.ceil(damage*.92);
  else if(magic&&d.p.includes("守"))damage=Math.ceil(damage*.9);
  if(d.core==="盾"){
@@ -76,7 +76,7 @@ function runeDefenseTick(g){
  if(!d||g.player.dead||g.hp<=0)return;
  if(d.p.includes("息")&&g.time>=d.next){
   d.next=g.time+1;
-  if(g.hp<g.stats.maxHp*.3)g.healPlayer(Math.floor(g.stats.maxHp*.01));
+  if(runeLow(g))g.healPlayer(Math.floor(g.stats.maxHp*.01));
  }
  let payment=0;
  for(const [at,value] of d.debt)if(at<=g.time*2){payment+=value;d.debt.delete(at)}

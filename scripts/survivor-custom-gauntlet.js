@@ -214,7 +214,7 @@ function gauntletUpgrades(id,valid){
   auto.classList.toggle("gm-owned",p.autoElement);
   auto.onclick=()=>save({autoElement:true});
   {
-    const level=el("input"),max=el(".gm-max"),apply=el(".gm-apply");
+    const level=el(".gm-slider input"),max=el(".gm-max"),apply=el(".gm-apply");
     const less=el(".gm-slider button:first-child"),more=el(".gm-slider button:last-child");
     // Preview only. A skill need not be equipped or learned at purchase time.
     const format=n=>Number(n.toFixed(4))+" 秒";

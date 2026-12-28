@@ -1128,6 +1128,7 @@ function survivorCriticalChance(game,enemy,hit,monster=null,mode="skill"){
     if(!(enemy.survivorCurseUntil>game.time))cri-=target?.RequiredCri!=null?target.RequiredCri-100:(target?.Luk??0)/5;
     if(enemy.survivorSleepUntil>game.time)cri*=2;
   }
+  if(game.runeAura)cri+=15*runeAura(game,"準");
   return Math.max(0,Math.min(10000,Math.floor(cri*100+1e-8)))/10000;
 }
 function survivorTraitRefine(traits,row,refine){
@@ -1443,7 +1444,7 @@ function survivorRunAspdRate(game){
   const native=game.weapons.find(w=>w.id===game.basicAttack);
   // Cards and chest haste are fractions. Convert 5% haste to 1% ASPD rate.
   const haste=(native?.mod(game)?.cd??0)+(game.stats.haste??0);
-  return Math.min(survivorRunAspdCap,Math.round(Math.max(0,haste)*20*1e8)/1e8);
+  return Math.min(survivorRunAspdCap,(game.runeAura?15*runeAura(game,"迅"):0)+Math.round(Math.max(0,haste)*20*1e8)/1e8);
 }
 function survivorSharedAttackInterval(game){
   let base=game.stats.ext?.renewalDerived?.equipmentAspd;
@@ -1480,6 +1481,7 @@ function survivorAttachRecovery(game){
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>{
     if(source?.def&&(source.def.boss==="mvp"||!["poison","bleeding","blind"].includes(status)))return false;
+    if(game.runeAura&&["freeze","stone","frozen","petrify"].includes(status)&&runeAura(game,"淨"))return false;
     if(status==="silence"&&game.stats.ext?.songLoki)return false;
     return renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
   };
@@ -1747,7 +1749,8 @@ function survivorPlayerDefense(game){
 }
 function survivorIncomingWeaponDefense(game,enemy,damage){
   damage=traitResistanceDamage(damage,game.stats.ext?.renewalLoadout?.traits?.res);
-  const derived=survivorAilmentStats(game,survivorPlayerDefense(game));
+  let derived=survivorAilmentStats(game,survivorPlayerDefense(game));
+  if(game.runeAura&&derived)derived={...derived,hardDef:Math.floor(derived.hardDef*(1+.4*runeAura(game,"定")))};
   const rank=game.stats.ext?.renewalDivineProtection;
   const extra=rank?survivorAcolyteMonsterBonus(survivorOriginalMonster(enemy),rank,game.stats.ext.renewalLoadout?.level,true):0;
   // NPC level 10 Provoke removes soft DEF and grants no attack bonus.
@@ -1762,6 +1765,11 @@ function survivorIncomingNormal(game,enemy){
   if(!monster)return null;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
   const attacker=enemy.survivorMvpQuickenUntil>game.time?{...original,hit:original.hit+60}:original;
+  if(game.runeAura){
+    if(runeAura(game,"雅")&&ge()<.15*runeAura(game,"雅"))return "miss";
+    if(runeAura(game,"旗")&&Math.hypot(enemy.x-game.player.x,enemy.y-game.player.y)<=192)
+      return renewalNormalAttackAvoidance({...attacker,hit:attacker.hit-40*runeAura(game,"旗")},derived,{luckyRoll:ge(),hitRoll:ge()});
+  }
   return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
 }
 function survivorExpeditionMonster(game,enemy){
@@ -1960,7 +1968,9 @@ function survivorRunPanelRows(stats,game){
   for(const key of traitKeys)attribute(key,ctx?.allocatedTraits?.[key],ctx?.traitValues?.[key]);
   if(def){
     for(const key of ["Def","Mdef"]){
-      const front=def["soft"+key],rear=def["hard"+key];
+      const front=def["soft"+key];
+      let rear=def["hard"+key];
+      if(key==="Def"&&game?.runeAura)rear=Math.floor(rear*(1+.4*runeAura(game,"定")));
       if(Number.isFinite(front)&&Number.isFinite(rear))rows.push([key.toUpperCase(),pair(front,rear)]);
     }
   }
@@ -1978,9 +1988,10 @@ function survivorStatusRows(stats,game=null){
       ["寶箱全屬性魔法傷害",(stats.ext?.chestMagic??0)/100],["寶箱近戰物理傷害",(stats.ext?.chestMelee??0)/100],
       ["寶箱遠距離物理傷害",(stats.ext?.chestRanged??0)/100],
       ["一般物品暴擊傷害",(stats.ext?.chestCritical??0)/100],["一般物品掉寶",stats.ext?.runDrop],["神器掉寶",stats.ext?.artifactDrop],
-      ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
+      ["變動詠唱速度",(stats.castHaste??0)+(game.runeAura?.ids ? .15*runeAura(game,"迅") : 0)],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
   }
+  if(game?.runes||game?.runeAura)runeAuraRows(game,rows);
   if(game&&stats.ext?.upper?.aimCount)rows.push(["瞄準層數",nightAimCount(game)]);
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
@@ -1992,7 +2003,13 @@ function survivorStatusRows(stats,game=null){
   if(data){
     for(const [label,key] of [["素質 ATK","statusAtk"],["素質 MATK","statusMatk"],["HIT","hit"],["FLEE","flee"],
       ["裝備 DEF","hardDef"],["素質 DEF","softDef"],["裝備 MDEF","hardMdef"],["素質 MDEF","softMdef"]]){
-      rows.push([label,data[key]]);
+      let value=data[key];
+      if(game?.runeAura){
+        if(key==="hit")value+=50*runeAura(game,"準");
+        if(key==="flee")value+=50*runeAura(game,"雅");
+        if(key==="hardDef")value=Math.floor(value*(1+.4*runeAura(game,"定")));
+      }
+      rows.push([label,value]);
     }
     rows.push(["CRI",Math.round(survivorCriticalBase(stats)*100)/100],["完全迴避",data.perfectFleeTenths/10]);
     const aspd=game?survivorEffectiveRunAspd(game):data.equipmentAspd;
@@ -2161,7 +2178,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'const f=!!e.def.boss;if(this.runes)runeKill(this,e);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+                          'const f=!!e.def.boss;if(this.runes)runeKill(this,e);if(this.runeAura&&!e.def.boss&&runeAura(this,"魂"))this.runeAura.souls=Math.min(20,this.runeAura.souls+1);if(renewalLoot&&!l&&!this.script?.survivorRaid?.custom){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -2259,7 +2276,7 @@ function survivorCardLines(id){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'if(c||u)this.fourDirection={x:c/Math.hypot(c,u),y:u/Math.hypot(c,u)};const g=(this.survivorPlayerStatuses?.curse>this.time?.25:1)*(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
+                          'if(c||u)this.fourDirection={x:c/Math.hypot(c,u),y:u/Math.hypot(c,u)};const g=(this.survivorPlayerStatuses?.curse>this.time?.25:1)*(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(this.runeAura?1+.15*runeAura(this,"迅"):1)*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
@@ -2671,13 +2688,14 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage,survivorAffinityApplied=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}const survivorIncomingSplit={element,applied:survivorAffinityApplied===true};if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e,ge,survivorIncomingSplit);e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
-                          'if(!s&&["singleMagic","magic"].includes(survivorAttackKind)&&this.chameleonUntil>this.time)return;const weaponHit=!s&&(survivorNormal||survivorAttackKind==="weapon");if(weaponHit&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;if(this.runeDefense&&t&&weaponHit&&e>0&&runeAvoid(this,"roll"))return;if(!s){e=upperIncoming(this,t,e,survivorAttackKind==="magic"||survivorAttackKind==="singleMagic",survivorNormal,survivorRanged,weaponHit,element);e=survivorRejectSword(this,t,e,weaponHit);if(this.runeState)e=survivorRuneShield(this,e);if(e<=0)return}let l=r();if(!s&&l>0&&["singleMagic","magic"].includes(survivorAttackKind)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2386)&&ge()<.01)this.chameleonUntil=this.time+2;for(const g of ns.hurt)')
+                          'if(!s&&["singleMagic","magic"].includes(survivorAttackKind)&&this.chameleonUntil>this.time)return;const weaponHit=!s&&(survivorNormal||survivorAttackKind==="weapon");if(weaponHit&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;if(!s&&t&&this.runeAura&&["magic","singleMagic"].includes(survivorAttackKind)&&runeStormBlock(this,t,e))return;if(this.runeDefense&&t&&weaponHit&&e>0&&runeAvoid(this,"roll"))return;if(!s){e=upperIncoming(this,t,e,survivorAttackKind==="magic"||survivorAttackKind==="singleMagic",survivorNormal,survivorRanged,weaponHit,element);e=survivorRejectSword(this,t,e,weaponHit);if(this.runeState)e=survivorRuneShield(this,e);if(e<=0)return}let l=r();if(!s&&l>0&&["singleMagic","magic"].includes(survivorAttackKind)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2386)&&ge()<.01)this.chameleonUntil=this.time+2;for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
                           'if(!s&&(survivorAttackKind==="singleMagic"||survivorAttackKind==="magic")){const resisted=traitResistanceDamage(e,this.stats.ext?.renewalLoadout?.traits?.mres);if(survivorIgnoreMdef)return Math.round(resisted*(1-y));const d=survivorPlayerDefense(this);const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(resisted,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
     # Osiris uses the native, persisted once-per-run revive counter.
     source = replace_once(source, 'this.hp<=0&&this.revivesUsed<this.stats.revives', 'this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives??0,this.stats.ext?.renewalLoadout?.cardSpecial?.osirisRevive?1:0)')
     source = replace_once(source, 'if(this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives',
                           'this.runeResolveDeath()}runeResolveDeath(){const n=this.player;var f;if(this.hp<=0&&this.runeDefense)this.runeDefense.debt.clear();if(this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives')
+    source = replace_once(source, 'this.hp=Math.min(this.stats.maxHp,this.hp+e);const s=Math.round(this.hp-t)', 'this.hp=Math.min(this.runeAura?runeHpCap(this):this.stats.maxHp,this.hp+e);const s=Math.round(this.hp-t)')
     # Remove the legacy Endure talent reflection from the incoming damage path.
     source = replace_once(source, 'const u=this.buffs.get("reduction");if(t&&!t.dead&&this.stats.endureReflect>0&&(u==null?void 0:u.skill)==="endure"&&u.until>this.time){const reflect=this.independentDamageScale("endure")*(coffeeEffects(this,"endure")?.damage??1);if(reflect>0){const g=Math.max(1,Math.round(e*this.stats.endureReflect*reflect*coffeeTargetMultiplier(this.stats,t.def.id)));this.logDamage("endure","Reflejo (talento)",g,t.hp),t.hp-=g,this.addNumber(g,t.x,t.y,50*(t.def.scale??1),16756832,1.4),t.hp<=0&&this.killEnemy(t)}}', '')
     # The shield is consumed once, including when a low-HP effect recalculates damage.
@@ -2685,7 +2703,7 @@ function survivorOriginalMvpBrain(enemy){
                           'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged&&survivorAttackKind!=="misc");l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
-    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(!s&&t&&this.runeDefense){l=runeMitigate(this,l,weaponHit,["magic","singleMagic"].includes(survivorAttackKind));if(l<=0)return}if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,(!s&&t&&petHurt(this,l,survivorNormal||survivorAttackKind==="weapon"||survivorRanged&&survivorAttackKind==null,ge)),survivorCardOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
+    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(!s&&t&&this.runeAura){l=runeAuraIncoming(this,l,weaponHit,element);if(l<=0)return}if(!s&&t&&this.runeDefense){l=runeMitigate(this,l,weaponHit,["magic","singleMagic"].includes(survivorAttackKind));if(l<=0)return}if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,(!s&&t&&petHurt(this,l,survivorNormal||survivorAttackKind==="weapon"||survivorRanged&&survivorAttackKind==null,ge)),survivorCardOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss",n.x,n.y-95,{add:!1,ms:600}),95));',
                           'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null&&survivorAvoidance!=="hit")){if(this.runeDefense&&t)runeAvoid(this,"dodge");this.addFx(survivorCombatMessage(survivorAvoidance,n,95));')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
@@ -3725,7 +3743,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "isSpecialDrop(e.ref)?[]:Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-rune-auras.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
@@ -3994,7 +4012,8 @@ function bV(){
     source = replace_section(source, 'const n=this.stats,o=s.final===!0;let i=',
                              'e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=y)', '''
 const n=this.stats,h=t<=0,r=e.guardUntil>this.time,g=50*(e.def.scale??1);
-const f=!h&&!s.final&&(survivorFusionCritical(this,s)||(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s))));
+const runeSpell=this.runes&&(s.survivorAttackKind==="magic"||s.survivorAttackKind==="singleMagic")&&runeSkill(this,s.src);
+let f=!runeSpell&&!h&&!s.final&&(survivorFusionCritical(this,s)||(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s))));
 const attack={hit:s,raw:t,accuracy:survivorAccuracy,critical:f};
 let {damage:survivorSettled,elementRate:u}=survivorTargetDamage(this,e,attack);
 if(!h&&!(survivorSettled>0))return;
@@ -4011,7 +4030,12 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
-const runeValue=this.runes&&!h&&!s.runeEcho?runeHit(this,e,s,survivorBeforeReduction,survivorAccuracy):survivorBeforeReduction;
+let runeValue=survivorBeforeReduction;
+if(!h&&!s.runeEcho&&(this.runes||this.runeAura)){
+ const direct=runeDirect(this,e,s,runeValue,f);
+ f=direct.critical;
+ runeValue=this.runes?runeHit(this,e,s,direct.value,survivorAccuracy):direct.value;
+}
 let y=survivorRaidDamage(e,e.runeGuard?runeGuard(this,e,s,runeValue):runeValue,this);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
 ''')

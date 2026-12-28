@@ -408,7 +408,7 @@ for(const row of runeCatalog)if(!runeBasicCores.has(row.id)&&/[聚域吸]/.test(
 // Gameplay tags describe eligibility, not RO damage type conversions.
 const runeTagIds={
  近戰:[3,4,5,6,7,8,11,26,33,51,52,54,55,56,57,58,61,62,63,64,65,66,67,68,69,76,79,80,81,88,95,96,103,104,105,106,107,108,117,119,121,124,128,129,134,135],
- 法術:[10,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,39,40,45,46,49,50,52,72,73,99,100,101,102,109,110,111,112,113,118,125,126,130,133,137,138,139,140],
+ 法術:[10,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,39,40,45,46,49,50,52,72,73,99,100,101,109,110,111,112,113,118,125,126,130,133,138,139,140],
  治療:[53,114,131],防護:[13],陷阱:[34,36,74,120,127]
 };
 runeSupports.擊=["多重打擊","近戰主動技首擊追加兩擊，各取扣減後的 70%、90%。","首擊 ×70%，追加不觸發其他符文，原敵死亡可轉移。"];
@@ -428,3 +428,19 @@ for(const row of runeCatalog){
 }
 runeSupports.猛=["連續猛擊","每四次直接普攻命中，對主敵追加一擊 60%。","不會再觸發普攻效果。"];
 for(const row of runeCatalog)if(runeBasicCores.has(row.id))row.allow+="猛";
+Object.assign(runeSupports,{
+ 咒:["法術暴擊","本招直接法術命中可暴擊，基礎機率 20%，傷害 140%，搭配暴擊傷害輔助為 190%。","不吃裝備 CRI、C.RATE 或暴傷。持續傷害與符文追擊不另擲骰。"],
+ 毀:["精準破壞","本招法術傷害 ×145%，不可暴擊。","與法術暴擊、元素超載互斥。"],
+ 載:["元素超載","法術暴擊不增加該擊暴傷，改為本招火、水、風、地傷害 ×140%，持續 4 秒。","需搭配法術暴擊，含觸發該擊。"],
+ 暴:["暴擊傷害","法術須先插法術暴擊，暴擊倍率由 140% 變為 190%。","物理暴擊傷害 ×150%，不解鎖暴擊。"]
+});
+runeConflicts.push("咒毀","載毀","載暴","毀暴");
+// Pure periodic fields cannot roll spell criticals. These IDs correspond to
+// skills with no initial direct strike in upperStrike.
+const runePeriodicCores=new Set([10,22,23,25,50,133]);
+const runePhysicalCritCores=new Set([3,4,6,7,29,30,31,32,55,56,61,64,66,71,77,81,85,89,90,93,96,103,119,129,134,135,136,137]);
+for(const row of runeCatalog){
+ if(runeBasicCores.has(row.id)||row.tags.some(t=>t==="治療"||t==="防護"))continue;
+ if(row.tags.includes("法術"))row.allow+=runePeriodicCores.has(row.id)?"毀":"咒毀暴載";
+ else if(runePhysicalCritCores.has(row.id))row.allow+="暴";
+}
