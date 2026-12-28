@@ -11,12 +11,18 @@ import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
-export function checkJobs(q,app,events,zone){
+import {backgroundRun,alternate} from "./rune-background-check.mjs";
+export async function checkJobs(q,app,events,zone){
  const naturalGearRun=process.argv.includes("--natural");
+ const background=process.argv.includes("--background");
+ if(background){
+  assert.ok(naturalGearRun,"--background requires --natural");
+  zone="runeField";
+ }
  // Holy attacks cannot damage the vault's last boss. Use the mine boss for these two pairs.
  if(naturalGearRun&&!zone){
-  checkJobs(q,app,events,'runeField');
-  checkJobs(q,app,events,'runeVault');
+  await checkJobs(q,app,events,'runeField');
+  await checkJobs(q,app,events,'runeVault');
   return;
  }
  zone??='runeVault';
@@ -30,7 +36,7 @@ export function checkJobs(q,app,events,zone){
  const isolation=naturalGearRun||process.argv.includes("--isolation");
  const dual=isolation||process.argv.includes("--dual");
  // One compatible attack pair per upper job. Add a second enemy midway.
- const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
+ const pairs=background?alternate:{2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
   77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
  // Triggered attacks are learned but not placed in the ordinary attack queue.
  const audit=process.argv.includes("--links");
@@ -78,7 +84,7 @@ export function checkJobs(q,app,events,zone){
  const selected=gear?crossGearRows(q):q.runeCatalog;
  for(const row of selected){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
-  if(naturalGearRun&&[10,49].includes(row.id)!==(zone==="runeField"))continue;
+  if(!background&&naturalGearRun&&[10,49].includes(row.id)!==(zone==="runeField"))continue;
   if(audit&&!targets[row.id])continue;
   let baselineHits,control;
   const partner=dual&&q.runeCatalog[pairs[row.id]-1];
@@ -87,8 +93,8 @@ export function checkJobs(q,app,events,zone){
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const variant of naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
-  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
+  for(const variant of background?[5]:naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
+  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of background?[3]:compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
@@ -152,6 +158,12 @@ export function checkJobs(q,app,events,zone){
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
    const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,...triggerIds]:skills);
    const checkGear=naturalGearRun?naturalGear(q,c,row,partner,skills,variant===6):gear&&equipCrossGear(q,c,row,skills,speed);
+   if(background){
+    const plan={holes:{one:6,two:6,defense:6},threshold:2,one:{core:id,pair},two:{core:partner.id,pair:stack(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}};
+    await backgroundRun(q,app,c,skills,plan,r,zone,mado);
+    results.push(id);
+    continue;
+   }
    const load=q.yg(c);
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
@@ -357,6 +369,7 @@ export function checkJobs(q,app,events,zone){
  }
  Math.random=originalRandom;
  q.hm(originalContext);
+ if(background){assert.equal(results.length,process.env.IDS?.split(",").length??21);return}
  for(let i=0;i<results.length;i+=2){
   const a=results[i],b=results[i+1];
   if(!['direct','echo','basic','copy','second','steps','heals','effect','shield','transfers','wound'].every(k=>a[k]===b[k])){

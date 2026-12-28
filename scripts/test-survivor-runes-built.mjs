@@ -47,7 +47,7 @@ if(process.argv.includes("--dummy")){
 if(process.argv.includes("--gear")||process.argv.includes("--natural")){
  const marker="const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);";
  assert.ok(source.includes(marker));
- source=source.replace("export const qrune={","const gearAudit={}; export const qrune={gearAudit,Ao,X5,survivorWeaponRecords,traitAllocation,shadowRoute,Ae,K5,Lh,Vo,survivorJobCanEquip,survivorSkillGearFits,costumeStones,")
+ source=source.replace("export const qrune={","const gearAudit={}; export const qrune={gearAudit,survivorChooseLevelCard,survivorChooseChestCard,runeBonus,Ao,X5,survivorWeaponRecords,traitAllocation,shadowRoute,Ae,K5,Lh,Vo,survivorJobCanEquip,survivorSkillGearFits,costumeStones,")
   .replace("shadowGear(Pt(),character)","shadowGear(gearAudit.wallet??Pt(),character)")
   .replace("costumeState(Pt(),character)","costumeState(gearAudit.wallet??Pt(),character)")
   .replace(marker,"gearAudit.onRate?.(damageSkillKey,skillRate,ctx);"+marker);
