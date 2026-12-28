@@ -2496,6 +2496,52 @@ function verifyStartingCombatAndMonsterStats() {
       const {equipmentIds,cardIds,resolvedCards,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
+    // Walk the public catalog, including items outside ordinary monster drops.
+    if(process.env.SURVIVOR_GEAR_AUDIT){
+      const report=[],failures=[];
+      const candidates=forms.map(c=>({...c,level:285,jobLevel:60}));
+      for(const [key,entry] of Object.entries(wiki.gear)){
+        const id=Number(key),def=q.Ae[id],row=q.survivorOriginalEquipment[id];
+        const rec={id,name:entry.name,steps:0,grades:[],changes:[]};
+        report.push(rec);
+        try{
+          assert.ok(def,'no client equipment definition');
+          const eligible=candidates.find(c=>q.Ao(c,def));
+          assert.ok(eligible,'no eligible class in fixture');
+          const c=structuredClone(eligible),item=gear(id);
+          c.inventory=[item];c.equipped={};
+          rec.job=c.upperJob||c.job;
+          const read=()=>{
+            const stats=q.K5(c);
+            for(const k of ['str','agi','vit','int','dex','luk','atk','def','flee','maxHp','critChance'])
+              assert.ok(Number.isFinite(stats[k]),k+' not finite');
+            return stats.ext.renewalDerived;
+          };
+          const initial=snapshot(c);
+          const slot=def.slot==='acc'?(row?.Locations?.Right_Accessory?'acc2':'acc1'):def.slot;
+          q.X5(c,item.uid,slot);
+          assert.ok(Object.values(c.equipped).includes(item.uid),'equip failed');
+          let previous;
+          for(let refine=0;refine<=(q.au(def)?20:0);refine++){
+            item.refine=refine;
+            const current=read();
+            if(refine&&!isDeepStrictEqual(current,previous))rec.changes.push(refine);
+            previous=current;rec.steps++;
+          }
+          if(entry.gradable)for(const grade of ['D','C','B','A']){
+            item.equipmentGrade=grade;
+            read();rec.grades.push(grade);
+          }
+          c.equipped={};
+          assert.ok(isDeepStrictEqual(initial,snapshot(c)),'unequip residue');
+        }catch(error){
+          rec.failure=error.message.slice(0,150);failures.push(id);
+        }
+      }
+      writeFileSync(process.env.SURVIVOR_GEAR_AUDIT,JSON.stringify(report));
+      console.log('CATALOG_GEAR',report.length,report.reduce((n,x)=>n+x.steps,0));
+      assert.deepEqual(failures,[], 'Equipment checks failed, see SURVIVOR_GEAR_AUDIT report');
+    }
     for(const [job,tier,id,stones,skills] of [
       ["summoner",undefined,550090,[311261,313821],{SU_CN_METEOR:80,SH_HYUN_ROK_SPIRIT_POWER:35}],
       ["summoner","spirit_handler",550090,[311263,311331],{SU_PICKYPECK:100,SH_CHUL_HO_SONIC_CLAW:35}],
@@ -3082,6 +3128,7 @@ function verifyStartingCombatAndMonsterStats() {
     }
     const excluded=new Set([...deferredCards,...conditional]);
     assert.deepEqual(unchanged.filter(id=>!excluded.has(id)).sort((a,b)=>a-b),[1124,1168,1189,1230,1234,1285,1371,1387,1484,1630,1683,1737,1918,2246,2250,2252,2607,4132,4338,5093,5125,13017,13046,13047,15042,16001,16010,27160,500008]);
+    if(process.env.SURVIVOR_STATIC_AUDIT)writeFileSync(process.env.SURVIVOR_STATIC_AUDIT,JSON.stringify({unchanged,deferredCards,collection:[...collection]}));
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};

@@ -705,7 +705,7 @@ test('驗收 7 近身優先與六格限制',()=>{
  const {g,e,other}=encounter(7);other.x=400;
  for(const distance of [32,192,193]){
   e.x=distance;
-  const args={g,e,k:'RK_IGNITIONBREAK',radius:64,focus:g.player};
+  const args={g,e,s:{id:'a'},k:'RK_IGNITIONBREAK',radius:64,focus:g.player};
   const state=nativeBlock('if(k==="RK_IGNITIONBREAK"&&g.runes','const targets=s.druid?',args);
   assert.equal(state.focus,distance===192?e:g.player);
  }
