@@ -232,6 +232,20 @@ const verifyCapsuleGrants=verifyCapsuleGear(q);
     const land=(idx=0,amount=100)=>q.survivorQueueSpread(game,enemies[idx],{src:id},amount,{raw:amount,hit:{final:true}});
     return {game,enemies,hits,tasks,land,flush:()=>q.survivorFlushSpread(game)};
   };
+  for(const routeId of ["runeField","runeVault","gauntlet","worldB"]){
+    for(const id of ["atk_sword","atk_dagger","atk_bow","atk_gun","atk_shuriken","atk_instrument","atk_rod","atk_infused","bash","double_strafe","firebolt"]){
+      const t=test(id,[0,10]);
+      if(routeId==="worldB")t.game.towerRun={world:true,worldB:true};
+      else t.game.script={survivorRaid:{custom:true,routeId},survivorExpedition:{customRaid:true,runeZone:routeId==="gauntlet"?undefined:routeId}};
+      t.land();t.flush();
+      assert.deepEqual([t.tasks,t.hits],[[],[]],routeId+" "+id);
+      delete t.game.script;
+      t.game.towerRun={world:true,worldB:false};
+      t.land();t.flush();
+      assert.equal(t.tasks.length+t.hits.length,1,"world A "+id);
+    }
+  }
+  console.log("CUSTOM_NO_SPREAD_OK",44);
   for(const [id,r] of [["atk_sword",96],["bash",64],["magnum",64],["brandish_spear",64]]){
     const t=test(id,[0,r,r+1]);t.land();t.flush();
     assert.deepEqual(t.hits,[[1,50,"濺射"]],id);

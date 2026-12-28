@@ -194,9 +194,9 @@ const survivorContactSkills = new Set(["ro_nj_issen","charge_attack","ro_tk_jump
 function survivorSpreadKind(game, hit) {
   const id = hit.src;
   if (!id || hit.survivorSecondary || hit.coffeeExtra || hit.coffeeUtility || hit.survivorFireExtra) return;
+  if ((game.script?.survivorRaid?.custom||game.towerRun?.worldB)&&gauntletMode(game))return;
   if (id === game.basicAttack && id.startsWith("atk_") && !hit.part && !hit.final)
     return survivorProjectileBasics.has(id) ? "ranged" : "splash";
-  if ((game.script?.survivorRaid?.custom||game.towerRun?.worldB)&&gauntletMode(game))return;
   if (!survivorAttackCard(id) || (hit.part && !["技能","自動念咒","裝備自動詠唱"].includes(hit.part))) return;
   const skill = survivorRenewal[id];
   if (skill.magic || hit.survivorAttackKind === "magic" || id === "magnus_exorcismus") {

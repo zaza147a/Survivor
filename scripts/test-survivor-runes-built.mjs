@@ -150,7 +150,7 @@ function run(zone,speed,dual=false,spell=null){
  assert.equal(boss.def.name,r.titles[dual?2:0]);
  console.log(zone,speed,'casts',game.runes.count,'nova',hits);
  assert.equal(q.survivorSpreadKind(game,{src:skills[0],part:"技能"}),undefined);
- assert.equal(q.survivorSpreadKind(game,{src:"atk_bow"}),"ranged");
+ assert.equal(q.survivorSpreadKind(game,{src:"atk_bow"}),undefined);
  assert.ok(q.runeAvoid(game,"roll",()=>0));
  assert.ok(game.runeDefense.shield>0);
  q.runeEquip(game,c,{defense:{core:"壁",pair:"緩"}});

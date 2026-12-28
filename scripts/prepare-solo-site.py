@@ -1999,8 +1999,8 @@ function survivorStatusRows(stats,game=null){
   if(game&&stats.ext?.upper?.aimCount)rows.push(["瞄準層數",nightAimCount(game)]);
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
-    const kind=survivorProjectileBasics.has(game.basicAttack)?"ranged":"splash";
-    rows.push(["普攻濺射（公尺）",Math.round(100*survivorSpreadMeters(kind,true,scale))/100]);
+    const kind=survivorSpreadKind(game,{src:game.basicAttack});
+    rows.push(["普攻濺射（公尺）",kind?Math.round(100*survivorSpreadMeters(kind,true,scale))/100:0]);
   }
   const spheres=game?survivorCardSpiritSpheres(game).length:0;
   if(spheres)rows.push(["氣彈",spheres]);
