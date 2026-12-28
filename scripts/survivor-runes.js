@@ -276,7 +276,8 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
     const rate=runeInitialRate(pair,star,true,true)*(pair.includes("聚")?1.45:1);
     const active=key===1?row.keys.every(k=>known.includes(k)):row.keys.some(k=>known.includes(k));
     const spell=pair.includes("咒")?" 法術暴擊已解鎖，基礎機率 "+(pair.includes("率")?35:20)+"%，暴擊倍率 "+(pair.includes("載")?100:pair.includes("暴")?190:140)+"%。":row.allow.includes("咒")?" 先插法術暴擊，再選暴擊率、暴擊球、暴擊傷害或元素超載。":"";
-    note.textContent=spell+(active?"進場須符合技能與裝備條件。":"尚未學會或形態不符，僅儲存預設。")+
+    const coreRate=runeCoreRate(key,pair);
+    note.textContent=(coreRate===1?"":"核心傷害 ×"+Number(coreRate.toFixed(4))+"。")+spell+(active?"進場須符合技能與裝備條件。":"尚未學會或形態不符，僅儲存預設。")+
       (rate!==1?"同段全觸發時初傷 "+Number((100*rate).toFixed(3))+"%":"");
    }
    link.remove();
@@ -560,7 +561,7 @@ function runeRepeat(g,r,e,id,value,delay=.01,retarget=false,back=false){
  runeLater(g,r,delay,()=>{
   const t=runeLive(e)?e:retarget?g.priorityEnemies(1,384)[0]:null;
   if(runeLive(t)&&g.survivorCanHit(t))
-   g.damageEnemy(t,Math.max(1,Math.round(value)),{src:id,part:"符文",element:"neutral",final:true,survivorSecondary:true,runeEcho:true,runeReturn:back});
+   g.damageEnemy(t,Math.max(1,Math.round(value)),{src:id,part:"符文",element:"neutral",final:true,survivorSecondary:true,runeEcho:true,runeOwner:r,runeReturn:back});
  });
 }
 function runeReset(g,r,cast,id){
@@ -901,6 +902,20 @@ function runeSpread(g,r,e,src,raw){
   if(++count===6)break;
  }
 }
+function runeCoreRate(id,p){
+ const rates=runeCoreRates[id];
+ return rates ? (p.includes("咒") ? rates[1] : undefined) ?? rates[0] : 1;
+}
+// Settle after all raw echoes have been queued. Links own no core, even
+// when their designated skill is also equipped in the other attack slot.
+function runeCoreDamage(g,h,value){
+ if(!(value>0)||h.runeLink||h.survivorEquipmentProc||h.survivorFireExtra)return value;
+ const states=runeStates(g);
+ const r=h.runeOwner??states.find(x=>x.ids.has(h.src));
+ if(!r||!states.includes(r))return value;
+ const rate=runeCoreRate(r.id,r.p);
+ return rate===1?value:Math.max(1,Math.round(value*rate));
+}
 function runeHit(g,e,h,raw,accuracy){
  const states=runeStates(g);
  const r=h.runeLink??states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
@@ -934,6 +949,13 @@ function runeHit(g,e,h,raw,accuracy){
  if(basic){
   if(!runeBasicCores.has(n))return raw;
   if(n===26&&!h.survivorFistRatio||n===5&&!g.stats.ext?.upper?.vigor||n===67&&!g.stats.ext?.renewalDoubleAttack)return raw;
+  if(p.includes("觸")&&!h.final&&!h.runeLink&&!h.coffeeExtra&&!h.coffeeUtility){
+   r.basicDry=h.survivorCritical?0:(r.basicDry??0)+1;
+   if(h.survivorCritical||r.basicDry>=3){
+    r.basicDry=0;
+    runeCastLinked(g,r);
+   }
+  }
   const spread=p.includes("擴")&&!h.final&&!h.coffeeExtra&&!h.coffeeUtility;
   if(spread)raw*=runeInitialRate("擴",false,false,true);
   raw=runeGemHit(g,r,e,h,raw,{});

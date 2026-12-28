@@ -41,7 +41,7 @@ export async function checkJobs(q,app,events,zone){
  // Triggered attacks are learned but not placed in the ordinary attack queue.
  const audit=process.argv.includes("--links");
  const links={29:30,135:134,136:137,137:136};
- const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,117:119,119:117,129:130,134:135,135:134,136:137,137:136,
+ const targets={5:7,8:7,26:24,28:24,35:31,52:49,63:68,67:68,73:72,3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,117:119,119:117,129:130,134:135,135:134,136:137,137:136,
   141:134,142:134,143:134,144:137,156:129,159:129,166:77,174:171,180:99,197:124,200:124,201:204,204:201,207:56,214:56,227:84,
   229:7,230:7,231:7,232:7,235:11,238:11,241:30,245:30,249:64,250:64,256:70,263:104,266:104,267:104,350:7,354:11,356:11,370:64};
  if(audit)assert.deepEqual(q.runeCatalog.filter(x=>x.allow.includes("觸")).map(x=>x.id),Object.keys(targets).map(Number));
@@ -94,7 +94,7 @@ export async function checkJobs(q,app,events,zone){
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
   for(const variant of background?[5]:naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
-  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of background?[3]:compare?[0,1,3]:[1,3]){
+  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of background?[3]:compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
@@ -236,7 +236,8 @@ export async function checkJobs(q,app,events,zone){
      auditHits.push([input,direct,output]);
     };
    }
-   const boss=game.spawnBoss(r.bosses[naturalGearRun?r.bosses.length-1:[10,14,49,202,203,205,328,329].includes(id)?0:2],game.player.x+1,game.player.y);
+   // Dual Light needs a target that accepts both the basic hit and the linked holy spell.
+   const boss=game.spawnBoss(audit&&id===52?q.runeRoute("runeField").bosses.at(-1):r.bosses[naturalGearRun?r.bosses.length-1:[10,14,49,202,203,205,328,329].includes(id)?0:2],game.player.x+1,game.player.y);
    if(audit){boss.damage=0;boss.busyUntil=Infinity;boss.update=()=>{}} // stationary training target
    if(id===310)game.quickDraw={e:boss,until:game.time+1.5};
    if([109,153,285].includes(id))game.spiritEnergy={count:5,at:0};

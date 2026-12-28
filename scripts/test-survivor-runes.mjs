@@ -7,7 +7,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -1413,4 +1413,58 @@ test('同職業雙六孔：逐組比對單欄、另一欄待機及兩欄交錯�
  assert.equal(coverage.size,q.runeCatalog.length);
  assert.equal(groups.size,21);
  console.log('DUAL_PRESETS',JSON.stringify(Object.fromEntries(groups)));
+});
+
+test('自創核心只對自己本體與追擊結算一次，普攻及其他串不借用倍率',()=>{
+ const {g,e,hits,drain}=setup();
+ const hit={src:'a'},raw=10000;
+ assert.equal(q.runeCoreDamage(g,hit,raw),raw);
+ assert.equal(Object.keys(q.runeCoreRates).length,369);
+ for(const row of q.runeCatalog){
+  const rates=q.runeCoreRates[row.id];
+  if(!row.tags.includes('傷害')||row.tags.includes('普攻')){
+   assert.equal(rates,undefined);continue;
+  }
+  assert.equal(rates.length,row.allow.includes('咒')?2:1);
+  assert.ok(rates.every(v=>Number.isFinite(v)&&v>0));
+  const r=g.runes={mode:'runeField',id:row.id,p:'',ids:new Set(['a'])};
+  assert.equal(q.runeCoreDamage(g,hit,raw),Math.round(raw*rates[0]));
+  if(rates.length===2){
+   r.p='咒暴';
+   assert.equal(q.runeCoreDamage(g,hit,raw),Math.round(raw*rates[1]));
+  }
+ }
+ const first=g.runes={mode:'runeField',id:31,p:'',ids:new Set(['a'])};
+ const second=first.second={mode:first.mode,id:32,p:'',ids:new Set(['b'])};
+ const link=first.link={id:0,ids:new Set(['b']),p:''};
+ for(const h of [{src:'atk'},{src:'b',runeLink:link},{...hit,survivorEquipmentProc:true},{...hit,survivorFireExtra:true}])
+  assert.equal(q.runeCoreDamage(g,h,raw),raw);
+ q.runeRepeat(g,second,e,'b',raw);
+ q.runeRepeat(g,link,e,'b',raw);
+ drain();
+ assert.equal(hits.length,2);
+ assert.equal(q.runeCoreDamage(g,hits[0].h,hits[0].d),Math.round(raw*q.runeCoreRates[32][0]));
+ assert.equal(q.runeCoreDamage(g,hits[1].h,hits[1].d),raw);
+ first.mode='worldB';
+ assert.equal(q.runeCoreDamage(g,hit,raw),raw);
+});
+
+test('九種普攻核心可用一孔暴擊時施放，三次未暴擊保底、輪替、間隔及排除追擊',()=>{
+ for(const id of [5,8,26,28,35,52,63,67,73]){
+  const {g,e,hits,drain}=setup();
+  const row=q.runeCatalog[id-1];
+  assert.ok(q.runePair(row,'觸'));
+  const links=['c','d'].map(skill=>({mode:'runeField',id:0,skill,rank:1,p:'',ids:new Set([skill])}));
+  g.stats.ext.upper={vigor:1};g.stats.ext.renewalDoubleAttack=1;
+  g.runes={mode:'runeField',id,ids:new Set(['a']),p:'觸',links,link:links[0],count:0,units:[]};
+  const strike=(crit=false,extra={})=>q.runeHit(g,e,{src:'atk',survivorFistRatio:id===26?1:0,survivorCritical:crit,...extra},100);
+  const linked=()=>hits.filter(x=>x.h.runeLink).map(x=>x.h.src);
+  strike();strike();strike(true,{runeEcho:true});strike(true,{survivorSecondary:true});drain();
+  assert.deepEqual(linked(),[]);
+  strike();drain();assert.deepEqual(linked(),['c']);
+  strike(true);drain();assert.deepEqual(linked(),['c']);
+  g.time=1;strike();strike(true);drain();assert.deepEqual(linked(),['c','d']);
+  g.time=2;strike();strike();drain();assert.deepEqual(linked(),['c','d']);
+  strike();drain();assert.deepEqual(linked(),['c','d','c']);
+ }
 });

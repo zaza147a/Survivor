@@ -4040,6 +4040,7 @@ if(!h&&!s.runeEcho&&(this.runes||this.runeAura)){
  f=direct.critical;
  runeValue=this.runes?runeHit(this,e,f?{...s,survivorCritical:true}:s,direct.value,survivorAccuracy):direct.value;
 }
+if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);
 let y=survivorRaidDamage(e,e.runeGuard?runeGuard(this,e,s,runeValue):runeValue,this);
 if(!h&&this.runes)y=runeCull(this,e,s,y);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
