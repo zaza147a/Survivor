@@ -44,6 +44,14 @@ if(process.argv.includes("--dummy")){
   .replace("...gauntletPerks(Pt(),id),mode","...gauntletPerks(fixture.wallet,id),mode")
   .replace("export const qrune={","const fixture={}; export const qrune={fixture,");
 }
+if(process.argv.includes("--gear")){
+ const marker="const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);";
+ assert.ok(source.includes(marker));
+ source=source.replace("export const qrune={","const gearAudit={}; export const qrune={gearAudit,shadowRoute,Ae,K5,Lh,Vo,survivorJobCanEquip,survivorSkillGearFits,costumeStones,")
+  .replace("shadowGear(Pt(),character)","shadowGear(gearAudit.wallet??Pt(),character)")
+  .replace("costumeState(Pt(),character)","costumeState(gearAudit.wallet??Pt(),character)")
+  .replace(marker,"gearAudit.onRate?.(damageSkillKey,skillRate,ctx);"+marker);
+}
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));

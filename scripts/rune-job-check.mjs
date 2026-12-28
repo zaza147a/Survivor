@@ -1,3 +1,5 @@
+// --jobs --gear checks the equipped skill rate at impact at both speeds.
+import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
 // --core-only removes supports, --six covers all attack-slot supports,
 // --compare-core also runs the same seed without the core, comparing real events and status changes.
@@ -35,7 +37,8 @@ export function checkJobs(q,app,events){
   assert.equal(p.length,6);return p;
  };
  const compare=process.argv.includes("--compare-core");
- const isolated=compare||process.argv.includes("--core-only");
+ const gear=process.argv.includes("--gear");
+ const isolated=gear||compare||process.argv.includes("--core-only");
  const presets=process.argv.includes("--presets");
  const six=process.argv.includes("--six");
  assert.ok([isolated,dual,six,audit].filter(Boolean).length<=1);
@@ -63,7 +66,8 @@ export function checkJobs(q,app,events){
  }
  let reference;
  const registry=Object.entries(q.survivorRenewal);
- for(const row of q.runeCatalog){
+ const selected=gear?crossGearRows(q):q.runeCatalog;
+ for(const row of selected){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
   if(audit&&!targets[row.id])continue;
   let baselineHits,control;
@@ -137,6 +141,7 @@ export function checkJobs(q,app,events){
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
    const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,...triggerIds]:skills);
+   const checkGear=gear&&equipCrossGear(q,c,row,skills,speed);
    const load=q.yg(c);
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
@@ -285,6 +290,7 @@ export function checkJobs(q,app,events){
     if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
    };
    for(let i=0;i<ticks;i+=speed)game.advance(speed/30);
+   if(checkGear)checkGear();
    if(rotation){
     for(const [w,cd] of timers)assert.equal(q.survivorIndependentCooldown(game,w),cd);
     assert.ok(cycle.length>=6,JSON.stringify(cycle));
@@ -345,7 +351,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:isolation?210:dual?42:q.runeCatalog.length*(isolated||six?2:4));
+ if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:isolation?210:dual?42:selected.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));
