@@ -646,6 +646,10 @@ function runeCull(g,e,h,value){
  const r=h.src===g.basicAttack||h.survivorFistRatio>0?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src);
  return r?.p.includes("撲")?Math.max(value,e.hp):value;
 }
+// Each depleted quarter is an independent hit, including before the first attack.
+function runeShockwaves(g,r,e,src,raw,count){
+ for(let i=0;i<count;i++)runeRepeat(g,r,e,src,raw*.3,.01+i*.04,true);
+}
 function runeHit(g,e,h,raw,accuracy){
  const states=runeStates(g);
  const r=states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
@@ -667,7 +671,7 @@ function runeHit(g,e,h,raw,accuracy){
  if(r.retaliate&&!h.survivorSecondary){r.retaliate=false;runeRepeat(g,r,e,src,raw*.3)}
  if(r.id===13&&!basic&&!h.survivorSecondary&&!h.final){
   r.lastDirect={e,src,raw};
-  if(r.pending){runeRepeat(g,r,e,src,raw*.3*r.pending);r.pending=0}
+  if(r.pending){runeShockwaves(g,r,e,src,raw,r.pending);r.pending=0}
  }
  }
  if(!r)return raw;

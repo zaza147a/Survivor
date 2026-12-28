@@ -7,7 +7,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  renewalCanonicalElement:x=>x,ge:()=>.2,upperBreath:()=>1000,upperActive:(g,k)=>!!g.active?.[k],upperStacks:(g,k)=>g.stacks?.[k]??0,survivorIndependentCooldown:()=>1,
  survivorOriginalMonster:e=>e.rates,survivorOutgoingRate:(g,k,t)=>t[k],survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
@@ -864,4 +864,17 @@ test('魔力拳轉為箭術後保留普攻符文，主動火箭術不累計',()=
  assert.deepEqual(values(),[350,350,350]);
  assert.equal(q.runeCull(g,e,bolt,900),900);
  assert.equal(q.runeCull(g,e,fist,900),1000);
+});
+test('一次跨多個盾量門檻，先受擊或先攻擊都逐段反震',()=>{
+ for(const first of [true,false]){
+  const {g,r,e,cast,values}=encounter(13);
+  r.shield=g.upperBarrier=1001;
+  if(first)cast();
+  const block=raw=>nativeBlock('if(weapon&&game.upperBarrier','return raw;', {game:g,weapon:true,raw,enemy:e,upperActive:()=>true});
+  block(250);assert.deepEqual(values(),[]);
+  block(751);assert.equal(g.upperBarrier,0);
+  if(!first){assert.deepEqual(values(),[]);cast()}
+  assert.deepEqual(values(),[300,300,300,300]);
+  cast();assert.deepEqual(values(),[]);
+ }
 });

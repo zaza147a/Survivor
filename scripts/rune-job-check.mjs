@@ -1,4 +1,6 @@
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
+// --core-only removes supports, --six covers all attack-slot supports,
+// --dual tests the enemy threshold with two six-socket skills.
 // Set IDS=13,26 to reproduce individual cases. No combat callbacks are
 // manually fired. The fixture supplies gear, positioning and resource states.
 import fs from 'node:fs';
@@ -12,14 +14,50 @@ export function checkJobs(q,app,events){
  const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
  q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
  const results=[];
+ const dual=process.argv.includes("--dual");
+ // One compatible attack pair per upper job. Add a second enemy midway.
+ const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
+  77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
+ const fill=row=>{
+  let p=row.suggest[0];
+  for(const k of row.allow)if(p.length<6&&q.runePair(row,p+k))p+=k;
+  assert.equal(p.length,6);return p;
+ };
+ const isolated=process.argv.includes("--core-only");
+ const six=process.argv.includes("--six");
+ assert.ok([isolated,dual,six].filter(Boolean).length<=1);
+ const layouts=new Map();
+ if(six){
+  // Prioritize gems with the fewest legal hosts. Validate every slot with
+  // the same dependency/compatibility rules used by the game.
+  const rows=q.runeCatalog,keys=[...new Set(rows.flatMap(r=>[...r.allow]))];
+  const freq=k=>rows.filter(r=>r.allow.includes(k)).length;
+  const usage=new Map(keys.map(k=>[k,0]));
+  for(const row of rows){
+   let p="";
+   for(const k of [...row.allow].sort((a,b)=>usage.get(a)-usage.get(b)||freq(a)-freq(b))){
+    const next=row.tags.includes("法術")&&"暴率球載".includes(k)&&!p.includes("咒")?p+"咒"+k:p+k;
+    if(q.runePair(row,next))p=next;
+    if(p.length===6)break;
+   }
+   assert.equal(p.length,6,row.name);
+   layouts.set(row.id,p);
+   for(const k of p)usage.set(k,usage.get(k)+1);
+  }
+  assert.equal(usage.size,109);
+  assert.deepEqual(keys.filter(k=>!usage.get(k)),[]);
+ }
  let reference;
  const registry=Object.entries(q.survivorRenewal);
  for(const row of q.runeCatalog){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
+  const partner=dual&&q.runeCatalog[pairs[row.id]-1];
+  if(dual&&!partner)continue;
+  const otherIds=partner?partner.keys.map(key=>registry.find(([,v])=>v.key===key)[0]):[];
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const pair of row.suggest)for(const speed of [1,3]){
+  for(const pair of dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:row.suggest)for(const speed of [1,3]){
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -50,7 +88,7 @@ export function checkJobs(q,app,events){
     136:'ro_dr_wereraptor',
     137:'ro_dr_wereraptor'
    };
-   const skills=[...ids,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
+   const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
    const c=q.survivorPreviewCharacter(job,skills);
    const ranks=Object.fromEntries(skills.map(k=>[k,q.survivorRenewal[k]?.max??5]));
    Object.assign(c,{look:{...c.look,gender:upperJob==="shiranui"?"f":"m"},...(row.id<89?{advanced:true,rebirths:1,rebirthJob:job}:{}),emperor:job==="star_gladiator",jobLevel:60,priorJobLevel:70,stats:{...c.stats,dex:130,str:110,agi:110,int:100,luk:70,vit:70},upperJob,level:285,newPayonEnabled:true,roSkills:ranks});
@@ -67,16 +105,18 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   q.runeEquip(game,c,{holes:{one:6},one:{core:row.id,pair}});
+   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair},
+    ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
    game.god=true;game.expNext=1e12;
    game.spawnHold=true;game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;
    const boss=game.spawnBoss(r.bosses[[10,14,49].includes(id)?0:2],game.player.x+1,game.player.y);
    if(id===109)game.spiritEnergy={count:5,at:0};
-   const ticks=id===73?1500:600;
+   const ticks=dual?900:id===73?1500:600;
    const trace=[];
    const commit=game.survivorCommitAttack.bind(game);
    game.survivorCommitAttack=weapon=>{trace.push([steps,"cast",weapon.id]);return commit(weapon)};
-   let direct=0,echo=0,basic=0,copy=0,second=0,heals=0,shield=0;
+   let extra,firstReady=false,secondReady=false,secondHits=0;
+   let lightPhysical=0,lightMagic=0,direct=0,echo=0,basic=0,copy=0,second=0,heals=0,shield=0;
    const heal=game.healPlayer.bind(game);
    game.healPlayer=n=>{const before=game.hp;const result=heal(n);if(game.hp>before){heals++;trace.push([steps,'heal',game.hp-before])}return result};
    const deal=game.damageEnemy.bind(game);
@@ -84,8 +124,16 @@ export function checkJobs(q,app,events){
     const d=deal(e,n,h);
     if(d>0){
      trace.push([steps,h.src,!!h.runeEcho,d]);
+     // Duple Light uses native follow-ups. Distinguish the two 60% rolls
+     // by attack kind and their pre-mitigation amount, not by runeEcho.
+     if(id===52&&ids.includes(h.src)&&h.survivorSecondary){
+      const rank=game.stats.ext.upper.duple;
+      if(h.survivorAttackKind==="weapon"&&n===Math.round(game.stats.atk*.6*(150+15*rank)/100))lightPhysical++;
+      if(h.survivorAttackKind==="magic"&&n===Math.round(game.stats.matk*.6*(400+40*rank)/100))lightMagic++;
+     }
      if(h.runeEcho)echo++;
      else if(ids.includes(h.src))direct++;
+     else if(otherIds.includes(h.src))secondHits++;
      else if(h.src===game.basicAttack)basic++;
      else if(id===73){if(h.src==='firebolt')copy++;if(h.src==='coldbolt')second++}
     }
@@ -111,21 +159,28 @@ export function checkJobs(q,app,events){
      successor=game.spawnBoss(r.bosses[1],game.player.x+16,game.player.y);
      boss.hp=1;
     }
+    if(dual){
+     if(steps===ticks)extra=game.spawnBoss(boss.def.id,game.player.x+20,game.player.y);
+     if(extra){extra.x=game.player.x+20;extra.y=game.player.y;extra.hp=extra.maxHp}
+     if(steps===600)secondReady=game.runes.prefer===game.runes.second;
+     if(steps===ticks+600)firstReady=game.runes.prefer===game.runes;
+    }
     const away=[25,94,123].includes(id)&&activeCast?.started&&steps%120>=30&&steps%120<80;
     boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;
     steps++;tick(dt);if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
    };
    for(let i=0;i<ticks;i+=speed)game.advance(speed/30);
    const state=game.runes;
-   const effect=({5:state?.bloodIndex,7:state?.count,13:shield&&echo,26:state?.basics&&echo,
-    28:state?.units.length,53:heals,66:successor?.upperCrow?.moved?1:0,25:transfers,94:transfers,123:transfers,67:state?.basics&&echo,
+   const effect=dual?!!(firstReady&&secondReady&&direct&&secondHits&&state.second?.id===partner.id&&
+    state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,
+    28:state?.units.length,52:lightPhysical&&lightMagic,53:heals,66:successor?.upperCrow?.moved?1:0,25:transfers,94:transfers,123:transfers,67:state?.basics&&echo,
     73:copy&&second,114:transfers===2&&heals,131:heals})[id]??(direct&&echo);
    const ok=!!(equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
     Math.abs(game.time-ticks/30)<.1&&effect);
    if(speed===1)reference=trace;
    else assert.deepEqual(trace,reference,'battle event sequence '+id+' '+pair);
    const casts=trace.filter(x=>x[1]==="cast").length;
-   const record={id,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
+   const record={id,...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }
@@ -138,7 +193,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,560);
+ if(!process.env.IDS)assert.equal(results.length,dual?42:isolated||six?280:560);
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));

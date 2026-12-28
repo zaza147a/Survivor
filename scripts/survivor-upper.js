@@ -1747,7 +1747,7 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
    const quarter=rune.shield/4;
    const count=Math.ceil(game.upperBarrier/quarter)-Math.ceil((game.upperBarrier-blocked)/quarter);
    const prev=rune.lastDirect;
-   if(prev&&count)runeRepeat(game,rune,enemy,prev.src,prev.raw*.3*count,.01,true);
+   if(prev&&count)runeShockwaves(game,rune,enemy,prev.src,prev.raw,count);
    else rune.pending=(rune.pending??0)+count;
   }
   game.upperBarrier-=blocked;raw-=blocked;
