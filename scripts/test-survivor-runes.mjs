@@ -7,8 +7,8 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
- renewalCanonicalElement:x=>x,ge:()=>.2,upperActive:no,upperStacks:()=>0,survivorIndependentCooldown:()=>1,
+const q=vm.runInNewContext(src+'\n;({runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+ renewalCanonicalElement:x=>x,ge:()=>.2,upperBreath:()=>1000,upperActive:(g,k)=>!!g.active?.[k],upperStacks:(g,k)=>g.stacks?.[k]??0,survivorIndependentCooldown:()=>1,
  survivorOriginalMonster:e=>e.rates,survivorOutgoingRate:(g,k,t)=>t[k],survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
  upperNames:{test:'風鷹狩獵者'},survivorKnownRanks:()=>({a:5,b:5}),
@@ -513,4 +513,339 @@ test('暴擊球跨慢速施法刷新，達三層只加機率，八秒後歸零',
  g.time=28;
  assert.equal(q.runeSpellChance(g,r.p,r),.2);
  cast();assert.equal(r.charges,1);
+});
+
+// A fixture is a single active rune, with an actual cast object shared by
+// its pulses. Inspect queued damage, not just the value of the direct hit.
+function encounter(id,p=''){
+ const ctx=setup(),{g,e,hits,drain}=ctx;
+ const r=g.runes={mode:'runeField',id,ids:new Set(['a']),p,count:0,last:-Infinity,units:[]};
+ const other=g.priorityEnemies()[1];
+ g.enemiesInRadius=(x,y,d)=>[e,other].filter(t=>Math.hypot(x-t.x,y-t.y)<=d);
+ function cast(total=1,target=e,raw=1000,extra={}){
+  const c={primary:target,total,center:{x:target.x,y:target.y},radius:96,weapon:g.weapons[0]};
+  for(let i=0;i<total;i++)q.runeHit(g,target,{src:'a',runeCast:c,runeIndex:i,...extra},raw);
+  return c;
+ }
+ function values(){drain();return hits.splice(0).map(x=>x.d)}
+ return {...ctx,cast,values,r,other};
+}
+test('原傷取樣、留晶、延遲刺與空跳保留',()=>{
+ const ice=encounter(24);ice.cast();ice.cast(1,ice.other);assert.deepEqual(ice.values(),[]);
+ ice.cast();assert.deepEqual(ice.values(),[450]);
+ const mind=encounter(101);for(const n of [1000,2000,3000])mind.cast(1,mind.e,n);
+ assert.deepEqual(mind.values(),[300,600]);
+ const stab=encounter(68);stab.cast(3);assert.deepEqual(stab.values(),[]);stab.cast(3);assert.deepEqual(stab.values(),[1000]);
+ const pool=encounter(25),c={weapon:pool.g.weapons[0],primary:pool.e,radius:64,total:9};
+ c.weapon.reach=()=>300;
+ assert.equal(q.runeTargets(pool.g,c,[],0).length,0);
+ q.runeHit(pool.g,pool.e,{src:"a",runeCast:c,runeIndex:1},1000);
+ pool.e.x=150;
+ for(let i=2;i<9;i++)assert.equal(q.runeTargets(pool.g,c,[],i).length,i<7?1:0);
+ const lava=encounter(23),f=lava.cast(4);f.total=6;
+ q.runeTargets(lava.g,f,[],4);q.runeHit(lava.g,lava.e,{src:"a",runeCast:f,runeIndex:5},1000);
+ assert.deepEqual(lava.values(),[2000]);
+});
+for(const [id,casts,ticks,parts] of [
+ [16,1,2,[200,200,200,200]],[38,3,3,Array(8).fill(200)],[48,1,8,Array(4).fill(500)],
+ [54,3,3,[500,500,500]],[96,4,1,[333,333,334]],[136,2,1,[150,150,150]]
+])test(q.runeCatalog[id-1].name+' 逐段結算',()=>{
+ const x=encounter(id);for(let i=0;i<casts;i++)x.cast(ticks);
+ assert.deepEqual(x.values(),parts);
+});
+
+// ID, activations, hits per cast, damage per secondary hit, secondary hit count.
+// Keep these expectations independent of the combat switch.
+const effects=[
+ [1,1,1,700],[2,3,1,600],[3,1,5,1000,2],[4,1,5,1000,2],[6,2,3,1000,3],
+ [9,1,1,350],[10,1,8,1000,2],[11,2,3,1000],[12,3,1,1000],[14,2,1,500],[15,1,2,350],
+ [17,3,1,700],[18,2,1,400],[19,2,7,1000,3],[20,1,13,300,13],[21,1,1,120,6],[22,1,7,1000],
+ [27,2,1,500],[29,1,1,350,2],[30,2,1,400],[32,4,1,1000],[33,2,1,400,3],[34,1,1,250,3],
+ [37,1,2,300],[39,3,1,250,4],[40,3,1,500],[41,1,4,1000,2],[42,2,8,1000,4],[43,1,2,200,2],
+ [44,3,3,1000,3],[45,1,1,400],[46,2,1,250,3],[47,1,4,400],[49,2,2,1000],[50,1,4,500,4],
+ [51,3,1,800],[55,3,1,1000],[56,2,1,250],[57,1,1,450],[58,1,1,80,9],[60,3,1,500],
+ [61,1,3,1000],[62,5,1,1000,2],[63,7,1,1000],[64,1,5,1500],[65,1,1,500],[69,2,2,1000],
+ [71,2,2,1000],[72,1,5,1000,4],[74,1,1,400],[75,4,1,200,8],[76,2,1,500],[77,2,3,500],
+ [78,1,7,1000,3],[79,2,1,500],[80,1,1,500],[81,3,2,1000,2],[82,3,1,800],[83,3,7,800,7],
+ [84,1,1,150,3],[85,5,1,1000,3],[86,3,5,1000,5],[87,2,1,400],[88,1,1,250,2],[89,1,6,150,6],
+ [90,4,1,400],[92,3,4,1000,6],[93,1,1,200,2],[95,1,3,1000],[97,1,1,350],[98,1,1,300],
+ [99,1,11,1000,2],[100,1,14,500,4],[103,3,1,700],[104,2,1,500],[105,3,1,800],[106,1,7,1000,3],
+ [107,1,1,50,10],[109,2,1,500],[110,2,1,200,4],[111,3,1,250,4],[112,1,3,1000],[113,2,1,250,3],
+ [117,2,1,300,3],[118,3,1,500],[119,2,4,1000],[120,1,1,400],[121,1,1,200,3],[122,1,8,1000],
+ [124,3,1,200,6],[125,2,1,450],[126,2,1,250,4],[127,1,1,350],[128,1,1,400],[129,1,5,1000,3],
+ [130,1,1,250,2],[132,3,2,500,4],[134,2,2,1000],[135,1,1,200,3],[138,2,1,250,3],[140,1,1,300],
+ ...[31,59,70,91,102,115,116,137,139].map(id=>[id,1,id===31?2:id===115?4:id===139?3:1,1500])
+];
+for(const [id,times,ticks,d,count=1] of effects)test('驗收 '+id+' '+q.runeCatalog[id-1].name,()=>{
+ const {g,e,other,r,cast,values}=encounter(id);
+ other.x=1000;g.priorityEnemies=()=>[e];
+ if(id===1)r.ids.add('b');
+ if(id===57){g.weapons[0].cdTotal=3;r.last=-4}
+ if(id===65)g.loadout.survivorConsumables={poison:e.newPoison=12717};
+ if(id===80)e.stunUntil=2;
+ g.stacks={bolt:3,SKE_SEVENTH_KICK:1};
+ for(let i=0;i<times;i++)cast(ticks);
+ assert.deepEqual(values(),Array(count).fill(d));
+});
+
+const upperText=fs.readFileSync(new URL('./survivor-upper.js',import.meta.url),'utf8');
+function nativeBlock(from,to,context){
+ const start=upperText.indexOf(from),stop=upperText.indexOf(to,start+1);
+ assert.ok(start>=0&&stop>start,from);
+ const state={...q,Math,...context};
+ vm.runInNewContext(upperText.slice(start,stop),state);
+ return state;
+}
+test('驗收 7 近身優先與六格限制',()=>{
+ const {g,e,other}=encounter(7);other.x=400;
+ for(const distance of [32,192,193]){
+  e.x=distance;
+  const args={g,e,k:'RK_IGNITIONBREAK',radius:64,focus:g.player};
+  const state=nativeBlock('if(k==="RK_IGNITIONBREAK"&&g.runes','const targets=s.druid?',args);
+  assert.equal(state.focus,distance===192?e:g.player);
+ }
+});
+test('驗收 8、26、28、67 普攻、整合與原生追擊',()=>{
+ for(const [id,n,d] of [[8,9,[1000,1000,1000,1000]],[26,4,[350,350,350]],[28,3,[1000,1000,1000,1000]],[67,3,[1000]]]){
+  const {g,e,r,values}=encounter(id);
+  g.stats.ext.renewalDoubleAttack=true;
+  for(let i=0;i<n;i++){
+   r.integration=true;
+   q.runeHit(g,e,{src:id===8?'a':id===28?'bolt':'atk',survivorSecondary:id===8,survivorElementalBoltKey:id===28,survivorFistRatio:1},1000,{profile:{hits:2}});
+  }
+  assert.deepEqual(values(),d,String(id));
+ }
+});
+test('驗收 13 護盾反震暫存',()=>{
+ const {g,r,e,cast,values}=encounter(13);
+ r.shield=g.upperBarrier=1000;
+ nativeBlock('if(weapon&&game.upperBarrier','return raw;', {game:g,weapon:true,raw:250,enemy:e,upperActive:()=>true});
+ assert.equal(g.upperBarrier,750);cast();assert.deepEqual(values(),[300]);
+});
+test('驗收 35 連射及 52 物魔獨立擲骰',()=>{
+ const {g,e,values}=encounter(35);
+ g.stats.ext.renewalLoadout={weaponType:'Bow'};
+ for(let i=0;i<3;i++)nativeBlock('if(x.breeze&&','if(!ranged&&x.servant',{g,e,x:{breeze:2},ge:()=>0,upperId:()=>1,beforeReduction:1000});
+ assert.deepEqual(values().sort(),[1000,1000,1000,700,700,700]);
+ for(const rolls of [[.29,.31],[.31,.29]]){
+  const got=[],physical=rolls[0]<.3;
+  nativeBlock('if(g.runes&&runeBy(g,52))','if(g.runes?runeRoll(g,52',{g:encounter(52).g,x:{duple:10},h:{},ge:()=>rolls.shift(),proc:(k,v,m)=>got.push([v,m])});
+  assert.deepEqual(got,[[physical?180:480,!physical]]);
+ }
+});
+test('驗收 36 火徑、57 首拳、90 暴擊與保底分開',()=>{
+ const a=encounter(36);a.cast(2);assert.deepEqual(a.values(),[500]);
+ const b=encounter(57);b.cast();assert.deepEqual(b.values(),[150]);
+ const c=encounter(90);c.cast();c.cast();c.cast(1,c.e,2000,{survivorCritical:true});c.cast();c.cast();assert.deepEqual(c.values(),[800]);
+});
+test('驗收 53、131 治療保留，114 廟隨行',()=>{
+ for(const id of [53,131]){
+  const {g}=encounter(id);g.hp=100;
+  for(let i=0;i<3;i++)q.runeHeal(g,id,100);
+  g.hp=600;q.runeTick(g);assert.equal(g.hp,id===53?600:650);
+  g.hp=300;q.runeTick(g);assert.equal(g.hp,id===53?350:300);
+ }
+ const {g}=encounter(114),t={next:0,until:5,x:500,y:0,r:1};let healed=0;
+ for(const time of [0,2]){
+  g.time=time;
+  nativeBlock('if(t&&g.time>=t.next&&t.next<=t.until)','if(t&&g.time>=t.until)',{g,t,lv:100,mastery:0,crt:0,upperRuneHeal:()=>healed++});
+  assert.equal(t.x,time?0:500);
+ }
+ assert.equal(healed,1);
+});
+test('驗收 66 轉傷、108 束縛',()=>{
+ const {g,e,other,drain}=encounter(66);
+ g.priorityEnemies=()=>[other];e.upperCrow={until:1};q.runeKill(g,e);drain();
+ assert.equal(other.upperCrow.moved,true);
+ const x=encounter(108);x.cast();assert.equal(x.e.survivorAnkleUntil,.3);
+});
+test('驗收 73 雙頁獨立觸發',()=>{
+ const text=fs.readFileSync(new URL('./survivor-renewal-skills.js',import.meta.url),'utf8');
+ const {g,e,r}=encounter(73),out=[];
+ g.loadout.survivorShadowSpell={id:'a'};g.stats.ext.upper={shadowRank:10};
+ r.copies=[{id:'a'},{id:'b'}];
+ const proc=vm.runInNewContext(text.slice(text.indexOf('function survivorShadowProc('),text.indexOf('function survivorCastCopy('))+';survivorShadowProc',{...q,upperActive:()=>true,survivorCastCopy:(g,e,c,n,s)=>out.push([c.id,s])});
+ for(const roll of [.074,.076])proc(g,e,{src:'atk'},100,()=>roll);
+ assert.deepEqual(out,[['b',true],['a',false],['a',false]]);
+});
+test('驗收 94 主敵校正、123 接替、133 落空貓影',()=>{
+ for(const id of [94,123,133]){
+  const {g,e,other,r,cast,values}=encounter(id);
+  const c={weapon:g.weapons[0],primary:e,radius:32,total:20};
+  c.weapon.reach=()=>300;
+  if(id===94)assert.equal(q.runeTargets(g,c,[other],4)[0],e);
+  if(id===123){e.dead=true;g.priorityEnemies=()=>[other];assert.equal(q.runeTargets(g,c,[],5)[0],other)}
+  if(id===133){q.runeTargets(g,c,[],0);assert.equal(r.cats,1);cast();assert.deepEqual(values(),[500])}
+ }
+});
+
+for(const [key,expected,n=1] of [
+ ['近',140],['狂',103],['殊',125],['武',130],['快',110],['慢',135],['機',135],['凍',140],
+ ['火',120],['冰',120],['電',105],['暗',120],['元',135],['焰',160],['寒',160],['雷',160],
+ ['輪',115,2],['拳',180],['骨',180,3],['浪',130,3],['術',136,4],['點',136,4]
+])test('輔助倍率 '+q.runeSupports[key][0],()=>{
+ const {g,e,r}=encounter(31,key);
+ e.runeRank=2;e.freezeUntil=5;
+ const el=({焰:'Fire',寒:'Water',雷:'Wind'})[key];
+ if(el)e.rates={[el]:50};
+ let d;
+ for(let i=0;i<n;i++)d=q.runeGemHit(g,r,e,{src:'a',element:el??(i?'Water':'Fire')},100,{},()=>0);
+ assert.equal(Math.round(d),expected);
+});
+for(const [key,d,n] of [['幻',250,4],['勇',650,1],['震',650,2],['密',250,3],['封',300,3],['網',450,2]])
+ test('輔助追擊 '+q.runeSupports[key][0],()=>{
+  const {g,e,r,other,values}=encounter(31,key);
+  if(key==='封')g.time=2.5;
+  const c={primary:e};
+  for(const target of [e,other,e])q.runeGemHit(g,r,target,{src:'a'},1000,c);
+  assert.deepEqual(values(),Array(n).fill(d));
+ });
+for(const [key,d,n] of [['返',350,1],['裂',200,1],['彈',200,4],['環',300,1],['穿',400,1],['多',300,2],['星',2000,1]])
+ test('輔助彈道 '+q.runeSupports[key][0],()=>{
+  const {g,e,r,other,values}=encounter(15,key);
+  if(key==='星')other.x=1000;
+  q.runeMissile(g,r,e,'a',1000,key==='星');
+  assert.deepEqual(values(),Array(n).fill(d));
+ });
+for(const [key,n,d] of [
+ ['響',3,[450]],['雙',1,[600]],['破',3,[450]],['影',3,[550]],['殘',2,[400]],['弦',1,[400]],
+ ['步',1,[400]],['刃',2,[360]],['斬',1,[400]],['齊',1,[630]],['霧',1,[1000,1000]],
+ ['域',1,[400,400]],['界',3,[1000]],['溢',2,[250]],['擴',1,[425]],['擊',1,[490,630]],['詠',1,[750]]
+])test('輔助施放 '+q.runeSupports[key][0],()=>{
+ const {g,e,other,cast,values}=encounter(13,key);
+ if(key==='步'){e.x=other.x=200;q.runeTick(g);e.x=1}
+ if(key==='斬')e.hp=300;
+ if(key==='溢')e.hp=500;
+ for(let i=0;i<n;i++){g.time=i;cast()}
+ assert.deepEqual(values(),d);
+});
+for(const [key,n,d] of [['普',1,700],['猛',4,600],['七',7,800],['繼',7,1000]])
+ test('輔助普攻 '+q.runeSupports[key][0],()=>{
+  const {g,e,values,r}=encounter(35,key);r.follow=1000;
+  for(let i=0;i<n;i++)q.runeHit(g,e,{src:'atk'},1000);
+  assert.deepEqual(values(),[d]);
+ });
+for(const [key,d] of [['駐',[100,100,100]],['祭',[135,135]],['疾',[100,100]],['群',[120,120]],['衛',[85,85]],['獻',[100,100,80,80]],['錨',[100,100,50]],['伍',[100,50,100]],['令',[100,100,100,50]]])
+ test('輔助召喚 '+q.runeSupports[key][0],()=>{
+  const {g,e,r,values}=encounter(8,key);
+  q.runeSummon(g,r,e,'a',100,key==='令'?3:2,2);
+  if(key==='衛')assert.equal(q.runeGemDefense(g,100),88);
+  assert.deepEqual(values().sort(),d.sort());
+  if(key==='疾')assert.ok(g.time<1.5);
+ });
+test('輔助狀態、擊退、擊殺、偷取、撲殺與護體',()=>{
+ for(const [key,field,v] of [['盲','blindUntil',2],['暈','stunUntil',.6],['懾','runeIntimidate',3],['重','x',33],['殺','runeLife',1],['取'],['堡'],['撲']]){
+  const {g,e,r}=encounter(31,key);g.hp=500;
+  q.runeGemHit(g,r,e,{src:'a'},100,{},()=>0);
+  if(field)assert.equal(e[field],v);
+  if(key==='殺')q.runeKill(g,e);
+  if('殺取'.includes(key))assert.equal(g.hp,510);
+  if(key==='堡')assert.equal(q.runeGemDefense(g,100),85);
+  if(key==='撲')assert.equal(q.runeCull(g,e,{src:'a'},900),1000);
+ }
+});
+test('輔助保護與治療各自生效',()=>{
+ for(const key of '泉備淨護援守'){
+  const {g,e,r,cast,values}=encounter(53,key);
+  g.hp=200;g.survivorPlayerStatuses={slow:3};
+  for(let i=0;i<3;i++)q.runeProtection(g,r,100);
+  q.runeTick(g);
+  if(key==='泉')assert.equal(g.hp,220);
+  if(key==='備')assert.equal(g.hp,275);
+  if(key==='淨')assert.equal(g.survivorPlayerStatuses.slow,0);
+  if(key==='護'){cast();assert.deepEqual(values(),[300])}
+  if(key==='援'){Object.assign(e,{x:170,runeKind:2,runeNext:0});q.runeEnemyAction(g,e);assert.equal(g.hp,194)}
+  if(key==='守'){
+   const line=upperText.split('\n').find(x=>x.includes('enemy?.runeKind===0&&game.runes'));
+   assert.equal(vm.runInNewContext(line+';damage',{...q,runeStates:()=>[r],enemy:{runeKind:0},game:g,damage:100}),75);
+   assert.equal(r.guard,false);
+  }
+ }
+});
+
+test('輔助重置、添薪與換波預熱',()=>{
+ for(const key of ['印','連']){
+  const {g,cast,values}=encounter(13,key);
+  if(key==='印'){cast(5);values();assert.equal(g.weapons[0].timer,1)}
+  cast(2);values();assert.equal(g.weapons[0].timer,0);
+ }
+ const add=encounter(6,'推');add.cast(5);assert.equal(add.values().length,3);
+ const warm=encounter(6,'速');warm.cast(3);assert.equal(warm.values().length,3);
+ warm.cast(3);assert.deepEqual(warm.values(),[]);
+ warm.g.nextBoss=1;warm.cast(3);assert.equal(warm.values().length,3);
+});
+test('輔助選敵、接力與重力',()=>{
+ for(const k of '引移接'){
+  const {g,e,other}=encounter(31,k);
+  e.dead=true;g.priorityEnemies=()=>[other];
+  const c={weapon:{id:'a',reach:()=>320},primary:e,radius:48,total:4};
+  assert.equal(q.runeTargets(g,c,[],1)[0],other);
+  assert.equal(c.primary,other);
+  if(k==='移')assert.equal(c.anchor,other);
+  if(k==='引')assert.equal(q.runeTargets(g,c,[],2).length,0);
+ }
+ const x=encounter(13,'吸');x.cast();assert.equal(x.other.x,x.e.x);
+});
+test('輔助索敵、施法、範圍、場地間隔與狙擊',()=>{
+ const renewal=fs.readFileSync(new URL('./survivor-renewal-skills.js',import.meta.url),'utf8');
+ const block=(from,to)=>{
+  const i=renewal.indexOf(from),j=renewal.indexOf(to,i+1);
+  assert.ok(i>=0&&j>i);return renewal.slice(i,j);
+ };
+ const {g,r,e}=encounter(15),weapon={id:'a',mod:()=>({}),reach:()=>100};
+ const ctx={...q,g,weapon,id:'a',game:g,stats:g.stats,skill:{},rank:1,survivorRenewalValue:()=>1351,survivorFixedCastMs:()=>200,renewalVariableCastFactor:()=>1};
+ vm.runInNewContext(block('const nativeReach=weapon.reach;','weapon.aim = game =>'),ctx);
+ const area=vm.runInNewContext(block('function survivorAreaScale','function survivorSpreadMeters')+';survivorAreaScale',ctx);
+ for(const [p,reach] of [['短',50],['快',130],['慢',80]]){
+  r.p=p;assert.equal(weapon.reach(g),reach);
+ }
+ r.p='短';assert.equal(q.runeHit(g,e,{src:'a'},100),200);
+ r.p='遠';e.x=640;assert.equal(q.runeHit(g,e,{src:'a'},100),200);
+ r.p='廣';assert.equal(area(g,weapon),1.4);
+ r.p='聚';assert.equal(area(g,weapon),.7);
+ r.p='法';
+ const cast=block('const variable = Math.max(0,survivorRenewalValue(skill.cast','weapon.castOffset=0;');
+ assert.equal(vm.runInNewContext('(()=>{'+cast.slice(0,cast.lastIndexOf('};'))+'})()',ctx),1.2);
+ r.p='刻';
+ const speed=upperText.split('\n').find(line=>line.includes('const runeSpeed=(runeCast'));
+ assert.equal(vm.runInNewContext(speed+';runeSpeed',{...ctx,runeCast:{},s:weapon,periodic:true}),.5);
+});
+
+test('元素場取兩種、過期不生效、損血視窗與衛星消耗',()=>{
+ for(const id of [22,27]){
+  const {g,cast,values}=encounter(id);
+  const field=raw=>({x:1,y:0,radius:64,raw,until:1});
+  g.runeFields={fire:field(111),wind:field(222),water:field(333)};
+  cast();if(id===27)cast();
+  assert.deepEqual(values().sort(),id===22?[200,200]:[111,222,500]);
+  g.time=2;cast();assert.deepEqual(values(),[]);
+ }
+ const {g}=encounter(60);
+ assert.equal(q.runeLoss(g,700),700);g.time=1;
+ assert.equal(q.runeLoss(g,150),700);g.time=2;
+ assert.equal(q.runeLoss(g,0),150);g.time=3;
+ assert.equal(q.runeLoss(g,0),0);
+ const x=encounter(107);x.g.stacks={SKE_SEVENTH_KICK:7};x.cast();
+ x.g.stacks.SKE_SEVENTH_KICK=0;x.cast();assert.deepEqual(x.values(),[]);
+});
+test('防禦輔助物魔分流、回復、分期、低血與光環輔助強度',()=>{
+ assert.equal(Object.keys(q.runeDefMods).length,9);
+ for(const [pair,physical,magic] of [['堅',92,100],['守',100,90],['危',88,88],['息',100,100]]){
+  const {g}=setup();g.hp=250;q.runeEquip(g,hero,{defense:{core:'盾',pair}});
+  assert.equal(q.runeMitigate(g,100,true,false),physical);
+  assert.equal(q.runeMitigate(g,100,false,true),magic);
+  g.time=1;q.runeDefenseTick(g);assert.equal(g.hp,pair==='息'?260:250);
+ }
+ for(const pair of ['緩','消']){
+  const {g}=setup();q.runeEquip(g,hero,{defense:{core:'壁',pair}});
+  assert.equal(q.runeMitigate(g,600,true,false),400);
+  assert.equal(g.runeDefense.debt.size,pair==='緩'?10:6);
+  assert.equal([...g.runeDefense.debt.values()].reduce((a,b)=>a+b),pair==='緩'?200:160);
+ }
+ for(const [pair,capacity,factor] of [['啟',40,1],['賦',60,1.25],['和',50,1.4],['至',50,1.6],['祝',0,1],['傲',0,1]]){
+  const {g}=setup();q.runeEquip(g,hero,{aura:{core:'怒',pair}});
+  assert.equal(q.runeAuraConfig({core:'怒',pair}).capacity,capacity);
+  assert.equal(q.runeAura(g,'怒',pair==='和'),factor);
+  assert.equal(q.runeHpCap(g),pair==='傲'?500:1000);
+ }
 });

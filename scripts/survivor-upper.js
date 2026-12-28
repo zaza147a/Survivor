@@ -1938,7 +1938,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
     let cutoff=0;
     for(let j=Math.max(2,x.breeze)-1;j>0;j--)if(roll<(cutoff+=[0,12,9,6,3][j])){extra=j;break}
    }
-   if(extra){a.misses=0;if(runeCollect(a,3))runeRepeat(g,a,e,upperId("RA_FEARBREEZE"),beforeReduction*2.1)}
+   if(extra){a.misses=0;if(runeCollect(a,3))for(let arrow=0;arrow<3;arrow++)runeRepeat(g,a,e,upperId("RA_FEARBREEZE"),beforeReduction*.7,.01+arrow*.04)}
   }
   for(let i=0;i<extra;i++)g.schedule(.09*(i+1),()=>{if(!e.dead&&!e.removed)g.damageEnemy(e,beforeReduction,{src:upperId("RA_FEARBREEZE"),part:"連射",final:true,survivorSecondary:true})});
  }
@@ -2283,7 +2283,7 @@ function upperTrapBonus(g,k,r){
  const amount=upperLevel(g)>99?Math.floor(v*1.5)+Math.floor(v*upperLevel(g)/100):v;
  return Math.floor(amount*20*rank/(k==="RA_CLUSTERBOMB"?50:100));
 }
-function upperStrike(g,w,s,r,targets,center,radius,primary){
+function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  const k=s.key,stats=g.stats,ctx=stats.ext.renewalLoadout??{},mod=w.mod(g);
  const climax=stats.ext?.upper?.climax;
  const bow=["Bow","Musical","Whip"].includes(ctx.weaponType);
@@ -2384,9 +2384,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
  const fieldTime=archFieldSeconds(s,r,climax);
  const runeCast=g.runes&&runeFor(g,s.id)&&!w.survivorExtraTarget&&!w.survivorShadowProc&&!w.survivorEquipmentProcRank?
-  {primary,total:Math.max(1,ticks),center:{x:center.x,y:center.y},radius,weapon:w}:null;
+  {primary,fieldPulse,total:Math.max(1,ticks),center:{x:center.x,y:center.y},radius,weapon:w}:null;
  const periodic=!!(fieldTime||gravity||bombard||s.field||k==="IG_CROSS_RAIN"||s.tickMs&&s.target==="Ground");
  const runeSpeed=(runeCast&&runeFor(g,s.id,"刻")?.5:1)*(periodic&&g.runeAura?1-.3*runeAura(g,"時"):1);
+ if(g.runes&&k.startsWith("EM_")&&(runeBy(g,22)||runeBy(g,27))&&(periodic||s.pulses)){
+  hit.runeField={x:center.x,y:center.y,radius,until:g.time+Math.max(.1,(s.tickMs??300)*ticks*runeSpeed/1000)};
+ }
  const strike=(index=0,repeatTargets=null)=>{
   if((fieldTime||bombard)&&g.player.dead)return;
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
@@ -2464,7 +2467,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
-   if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
+   if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
@@ -2633,8 +2636,9 @@ function windhawkMastery(g){
 }
 function windhawkField(g,s,r,release){
  const pulses=2*(upperDuration(s,r)+windhawkMastery(g));
- release();
- for(let i=1;i<pulses;i++)g.schedule(i*.5,()=>{if(!g.player.dead)release()});
+ const speed=(g.runes&&runeFor(g,s.id,"刻")?.5:1)*(g.runeAura?1-.3*runeAura(g,"時"):1);
+ release(0);
+ for(let i=1;i<pulses;i++)g.schedule(i*.5*speed,()=>{if(!g.player.dead)release(i)});
 }
 // Trigger once after a successful cast, never once per hit or recursively.
 function bioElementalBolt(g,e,index,rank){
@@ -3128,7 +3132,7 @@ function survivorUpperResolve(g,w,s,aim){
     const pool=upperSpiritEnergy(g);
     g.spiritCastCount=pool.count;pool.count=0;
    }
-   const release=()=>upperStrike(g,w,s,r,live,point,radius,e);
+   const release=pulse=>upperStrike(g,w,s,r,live,point,radius,e,pulse);
    if(k==="GN_CRAZYWEED"||k==="GN_HELLS_PLANT")geneticField(g,w,s,r,point,radius);
    else if(windhawkFields.has(k))windhawkField(g,s,r,release);
    else if(upperTrapKeys.has(k)){

@@ -218,14 +218,87 @@ function runeNear(g,e,range=320){
  return g.enemiesInRadius(e.x,e.y,range).filter(t=>runeLive(t)&&g.survivorCanHit(t)&&
   (!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)));
 }
+// Route damage through the same non-recursive settlement as other echoes.
+function runeTrace(g,r,src,raw,points,primary){
+ const seen=new Set();
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],x=b.x-a.x,y=b.y-a.y,d=x*x+y*y;
+  if(g.walk?.lineClear&&!g.walk.lineClear(a.x,a.y,b.x,b.y))continue;
+  for(const t of runeNear(g,a,Math.sqrt(d)+64)){
+   const u=Math.min(1,Math.max(0,((t.x-a.x)*x+(t.y-a.y)*y)/(d||1)));
+   if(seen.has(t)||Math.hypot(t.x-a.x-u*x,t.y-a.y-u*y)>Math.max(16,t.def.radius||0))continue;
+   seen.add(t);runeRepeat(g,r,t,src,raw,.03*i+.12*u);
+  }
+ }
+ if(primary&&!seen.has(primary))runeRepeat(g,r,primary,src,raw,.16,true);
+}
+function runeOrbit(g,r,e,src,value,seconds,limit,group="orbit"){
+ const queue=r[group]??=[];
+ const start=g.time,phase=queue.length*2*Math.PI/limit;
+ const fire=t=>{
+  const index=queue.indexOf(fire);
+  if(index<0)return;
+  queue.splice(index,1);runeRepeat(g,r,t??e,src,value,.01,true);
+ };
+ if(queue.length>=limit)queue[0]();
+ queue.push(fire);
+ function scan(){
+  if(!queue.includes(fire))return;
+  const elapsed=g.time-start,angle=phase+elapsed*Math.PI*2;
+  const point={x:g.player.x+48*Math.cos(angle),y:g.player.y+48*Math.sin(angle)};
+  const target=runeNear(g,g.player,96).find(t=>Math.hypot(t.x-point.x,t.y-point.y)<=20+(t.def.radius??0));
+  if(target||elapsed>=seconds-.001)return fire(target);
+  runeLater(g,r,.1,scan);
+ }
+ runeLater(g,r,.1,scan);
+}
+function runeTrap(g,r,e,src,raw,point,follow){
+ const start=g.time;
+ const scan=()=>{
+  const target=runeNear(g,point,24).find(t=>Math.hypot(t.x-point.x,t.y-point.y)<=24+(t.def.radius??0));
+  if(target)return runeRepeat(g,r,target,src,raw);
+  if(g.time-start>=.999){if(follow)runeRepeat(g,r,e,src,raw,.01,true);return}
+  runeLater(g,r,.1,scan);
+ };
+ runeLater(g,r,.1,scan);
+}
+function runeLoss(g,loss){
+ const r=runeBy(g,60);
+ if(!r)return loss;
+ const samples=r.lossHistory??=[];
+ while(samples.length&&samples[0].end<=g.time)samples.shift();
+ while(samples.length&&samples.at(-1).loss<=loss)samples.pop();
+ if(loss>0)samples.push({loss,end:g.time+2});
+ return samples[0]?.loss??loss;
+}
+function runeFieldHit(g,e,h,raw){
+ const key=survivorRenewal[h.src]?.key;
+ const element={EM_CONFLAGRATION:"fire",EM_VENOM_SWAMP:"poison",EM_LIGHTNING_LAND:"wind",EM_DIAMOND_STORM:"water",EM_TERRA_DRIVE:"earth"}[key];
+ if(!element||!h.runeField)return;
+ const fields=g.runeFields??={};
+ fields[element]={...h.runeField,raw};
+}
 function runeTargets(g,cast,list,index){
  const r=runeSkill(g,cast.weapon.id);
  if(!r)return list;
  const p=r.p;
  let live=list.filter(runeLive);
- if(!live.length&&(p.includes("引")||p.includes("移")||[25,41,47,94,99,100,122,123].includes(r.id)||r.id===133&&index===cast.total-1||
+ if(r.id===23&&!live.length&&index%5===4)cast.eruption=true;
+ if(r.id===25&&!live.length){
+  const host=cast.hosts?.find(t=>runeLive(t)&&g.survivorCanHit(t));
+  if(host&&(cast.transfers??0)<5){
+   cast.transfers=(cast.transfers??0)+1;
+   cast.primary=host;
+   return [host];
+  }
+  return [];
+ }
+ if(r.id===14&&g.stats.ext.upper?.inspiration&&runeLive(cast.primary)&&!live.length)live=[cast.primary];
+ if(!live.length&&((p.includes("引")&&!cast.reaimed)||p.includes("移")||[41,47,94,99,100,122,123].includes(r.id)||r.id===133&&index===cast.total-1||
     p.includes("接")&&index>0&&!runeLive(cast.primary))){
-  const t=g.priorityEnemies(1,cast.weapon.reach(g))[0];
+  const reach=cast.weapon.reach(g);
+  const t=p.includes("引")&&runeLive(cast.primary)&&g.survivorCanHit(cast.primary)&&Math.hypot(cast.primary.x-g.player.x,cast.primary.y-g.player.y)<=reach?cast.primary:g.priorityEnemies(1,reach)[0];
+  if(p.includes("引"))cast.reaimed=true;
   if(runeLive(t)){
    cast.primary=t;
    if(p.includes("移"))cast.anchor=t;
@@ -237,6 +310,10 @@ function runeTargets(g,cast,list,index){
  if(r.id===47){
   const local=runeNear(g,g.player,cast.radius);
   if(local.length)live=local;
+  else{
+   const t=runeLive(cast.primary)?cast.primary:g.priorityEnemies(1,cast.weapon.reach(g))[0];
+   if(t)live=runeNear(g,t,cast.radius);
+  }
  }
  if(r.id===94&&index>0&&index%4===0&&runeLive(cast.primary))live=runeNear(g,cast.primary,cast.radius/2);
  if(!live.length&&r.id===133)r.cats=Math.min(3,(r.cats??0)+1);
@@ -256,6 +333,7 @@ function runeTargets(g,cast,list,index){
   live=[...counts.keys()];
  }
  if(!live.includes(cast.primary))cast.primary=live[0];
+
  return live;
 }
 // Never run the original skill a second time. A derived hit enters settlement
@@ -299,7 +377,9 @@ function runeCharge(g,r,id){
  runeLater(g,r,.001,()=>{w.timer=due.length<2?0:Math.max(0,due[0]-g.time)});
 }
 function runeCollect(r,n,points=1){
- if(r.stack==null)r.stack=r.p.includes("速")?Math.floor(n/2):0;
+ r.stack??=0;
+ if(r.p.includes("速")&&r.warmWave!==r.waveNumber){r.stack=Math.max(r.stack,Math.floor(n/2));r.warmWave=r.waveNumber}
+ if(r.p.includes("速")&&!r.events)r.stack=Math.max(r.stack,Math.floor(n/2));
  r.events=(r.events??0)+1;
  r.stack+=points+Number(r.p.includes("推")&&r.events%3===0);
  if(r.stack<n)return false;
@@ -339,7 +419,9 @@ function runeSummon(g,r,t,src,power,duration,cap,interval=1){
    const plus=r.p.includes("伍")&&unit.index===1||r.p.includes("令")&&unit.streak%3===0;
    if(r.p.includes("群")&&unit.index===1)r.frenzy=g.time+3;
    const frenzy=runeStates(g).some(x=>x.frenzy>g.time);
-   runeRepeat(g,r,unit.target,src,power*(frenzy?1.2:1)*(plus?1.5:1)*runeInfusion(g,unit.target,true,true));
+   const damage=power*(frenzy?1.2:1)*runeInfusion(g,unit.target,true,true);
+   runeRepeat(g,r,unit.target,src,damage);
+   if(plus)runeRepeat(g,r,unit.target,src,damage*.5,.04);
   }
   if(g.time+interval<=unit.end+.05)runeLater(g,r,interval,strike);
   else if(r.p.includes("錨")&&unit.target)runeRepeat(g,r,unit.target,src,power*.5,.05,true);
@@ -352,10 +434,10 @@ function runeSummon(g,r,t,src,power,duration,cap,interval=1){
 }
 const runeStars=new Set([31,59,70,91,102,115,116,137,139]);
 const runeCurve=[0,1,1.65,2.1,2.4,2.62,2.79,2.91,3];
-function runeNova(g,r,enemy,id,raw){
- const a={x:g.player.x,y:g.player.y},dir=Math.atan2(enemy.y-a.y,enemy.x-a.x);
+function runeNova(g,r,enemy,id,raw,aim=enemy){
+ const a={x:g.player.x,y:g.player.y},dir=Math.atan2(aim.y-a.y,aim.x-a.x);
  const dist=Math.hypot(enemy.x-a.x,enemy.y-a.y);
- const reach=Math.max(160,dist+32),rays=Array.from({length:8},(_,i)=>[Math.cos(dir+i*Math.PI/4),Math.sin(dir+i*Math.PI/4)]);
+ const reach=Math.max(160,dist+32,Math.hypot(aim.x-a.x,aim.y-a.y)),rays=Array.from({length:8},(_,i)=>[Math.cos(dir+i*Math.PI/4),Math.sin(dir+i*Math.PI/4)]);
  // A returning ray travels from its original endpoint to the player's
  // current position. Moving must not translate all eight launch points.
  const ends=rays.map(([vx,vy])=>({x:a.x+reach*vx,y:a.y+reach*vy}));
@@ -384,7 +466,12 @@ function runeNova(g,r,enemy,id,raw){
 }
 function runeMissile(g,r,e,id,raw,star){
  const p=r.p;
- if(star)runeNova(g,r,e,id,raw);
+ if(star){
+  const wire=r.id===139?r.wire:null;
+  const target=wire&&runeLive(wire.target)&&g.survivorCanHit(wire.target)?wire.target:e;
+  runeNova(g,r,e,id,raw,target);
+  if(wire)r.wire=null;
+ }
  else if(p.includes("返")){
   const end={x:e.x,y:e.y};
   runeLater(g,r,.3,()=>{
@@ -399,15 +486,7 @@ function runeMissile(g,r,e,id,raw,star){
    }
   });
  }
- if(p.includes("環")){
-  const queue=r.orbit??=[];
-  const release=()=>{
-   if(!queue.includes(release))return;
-   queue.splice(queue.indexOf(release),1);runeRepeat(g,r,e,id,raw*.3,.01,true);
-  };
-  if(queue.length>=3)queue[0]();
-  queue.push(release);runeLater(g,r,2,release);
- }
+ if(p.includes("環"))runeOrbit(g,r,e,id,raw*.3,2,3);
  if(!/[裂彈穿多]/.test(p))return;
  const near=runeNear(g,e).filter(t=>t!==e);
  if(p.includes("多"))for(const t of [...new Set([...near,e])].slice(0,2))runeRepeat(g,r,t,id,raw*.3,.1);
@@ -570,6 +649,17 @@ function runeHit(g,e,h,raw,accuracy){
  const r=states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
  if(!states.length||raw<=0||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc)return raw;
  const src=h.src,basic=src===g.basicAttack&&!h.part&&!h.survivorSecondary;
+ if(!h.survivorSecondary&&!h.final){
+  const key=survivorRenewal[src]?.key;
+  if(h.runeField)runeFieldHit(g,e,h,raw);
+  for(const state of states){
+   state.waveNumber=g.nextBoss??0;
+   if(state.id===24&&key==="EM_LIGHTNING_LAND"&&state.crystals?.has(e)){
+    runeRepeat(g,state,e,src,state.crystals.get(e));state.crystals.delete(e);
+   }
+   if(state.id===138&&key==="AT_GLACIER_MONOLITH"&&!(h.runeIndex>0))state.stack=1;
+  }
+ }
  for(const r of states){
  if(r.retaliate&&!h.survivorSecondary){r.retaliate=false;runeRepeat(g,r,e,src,raw*.3)}
  if(r.id===13&&!basic&&!h.survivorSecondary&&!h.final){
@@ -629,6 +719,12 @@ function runeHit(g,e,h,raw,accuracy){
  const value=Math.max(1,runeVitalDamage(g,e,p,raw*scale));
  const overlaps=cast.zones?.get(e)??1;
  for(let i=1;i<overlaps;i++)runeRepeat(g,r,e,src,value,.01*i);
+ if(n===25){cast.hosts??=[];if(!cast.hosts.includes(e))cast.hosts.push(e)}
+ if(n===24){
+  const crystals=r.crystals??=new WeakMap();
+  if(crystals.has(e)){runeRepeat(g,r,e,src,crystals.get(e));crystals.delete(e)}
+  else crystals.set(e,raw*.45);
+ }
  if(cast.primary&&e!==cast.primary)return value;
  if(first){
   if(p.includes("擊")){runeRepeat(g,r,e,src,raw*.7,.1,true);runeRepeat(g,r,e,src,raw*.9,.2,true)}
@@ -648,7 +744,7 @@ function runeHit(g,e,h,raw,accuracy){
   if(r.relay){r.relay=false;runeRepeat(g,r,e,src,raw)}
   if(r.echo){r.echo=false;runeRepeat(g,r,e,src,.35*raw)}
   if(p.includes("弦")&&cast.elapsed>=1)runeRepeat(g,r,e,src,.4*raw);
-  if(p.includes("步")&&cast.elapsed>=1&&r.count>1)runeRepeat(g,r,e,src,.4*raw);
+  if(p.includes("步")&&r.stepped){r.stepped=false;runeRepeat(g,r,e,src,.4*raw)}
   if(p.includes("殘")&&r.blade?.until>g.time){runeRepeat(g,r,e,src,r.blade.value);r.blade=null}
   if(p.includes("斬")&&e.hp<e.maxHp*.35)runeRepeat(g,r,e,src,.4*raw);
   if(r.overflow){runeRepeat(g,r,e,src,Math.min(raw*.5,r.overflow));r.overflow=0}
@@ -661,10 +757,15 @@ function runeHit(g,e,h,raw,accuracy){
  }
  if(p.includes("殘")&&end)r.blade={value:raw*.4,until:g.time+2};
  if(p.includes("響")&&r.count%3===0)hit(.45,.3);
- if(p.includes("破")&&r.count%3===0&&!e.runeGuard)hit(.45);
+ if(first&&p.includes("破")){
+  const guarded=e.runeGuard?.until>g.time&&e.runeGuard.left>0;
+  r.breakCount=!guarded&&r.breakTarget===e?r.breakCount+1:guarded?0:1;
+  r.breakTarget=e;
+  if(r.breakCount&&r.breakCount%3===0)hit(.45);
+ }
  if(cast.double)hit(.6,.15);
  if(p.includes("影")&&r.count%3===0)hit(.55);
- if(p.includes("刃"))hit(Math.min(3,Math.floor(cast.elapsed/.25))*.12);
+ if(p.includes("刃")&&r.count>1)hit(Math.min(3,Math.floor(cast.elapsed/.25))*.12);
  if(p.includes("齊")){
   cast.same=first?e:cast.same;
   if(cast.same===e)cast.num=(cast.num??0)+1;
@@ -674,7 +775,17 @@ function runeHit(g,e,h,raw,accuracy){
   const before=survivorRaidDamage(e,value,g);
   if(before>e.hp)r.overflow=raw*.5*(1-e.hp/before);
  }
- if(p.includes("域")&&!(n===94&&first))hit(.4,.08);
+ if(p.includes("域")&&!(n===94&&first)){
+  const zones=r.zones??=[];
+  if(!cast.echoZone){
+   const far=runeNear(g,cast.center,Math.max(320,cast.radius*2)).find(t=>t!==e&&Math.hypot(t.x-cast.center.x,t.y-cast.center.y)>cast.radius);
+   const center=far??cast.center;
+   cast.echoZone={x:center.x,y:center.y};
+   if(zones.length>=2)zones.shift();
+   zones.push(cast.echoZone);
+  }
+  if(zones.includes(cast.echoZone))for(const t of runeNear(g,cast.echoZone,cast.radius||80))runeRepeat(g,r,t,src,raw*.4,.08);
+ }
  if(p.includes("界")&&cast.radius&&Math.hypot(g.player.x-cast.center.x,g.player.y-cast.center.y)<=cast.radius){
   r.inside=(r.inside??0)+1;if(r.inside%3===0)hit(1);
  }
@@ -702,6 +813,7 @@ function runeHit(g,e,h,raw,accuracy){
  }
  if(missile&&g.runeAura&&runeCatalog[n-1].tags.includes("投射物"))
   runeRepeat(g,r,e,src,raw*.4*runeAura(g,"投"),.15,true);
+ if(!missile&&p.includes("環"))runeOrbit(g,r,e,src,raw*.3,2,3);
  if(missile&&(star||/[返裂彈穿環多]/.test(p)))
   runeMissile(g,r,e,src,n===45?raw*.4:raw,star);
  runeCore(g,r,cast,e,src,raw,index,first,end,hit,h);
@@ -709,6 +821,8 @@ function runeHit(g,e,h,raw,accuracy){
 }
 function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
  const n=r.id,add=(count,points)=>runeCollect(r,count,points);
+ const volley=(count,ratio,target=e)=>{for(let i=0;i<count;i++)runeRepeat(g,r,target,src,raw*ratio,.01+i*.04,true)};
+ const fields=()=>Object.values(g.runeFields??{}).filter(f=>f.until>g.time&&Math.hypot(e.x-f.x,e.y-f.y)<=f.radius).slice(0,2);
  const summon=(f,life,max,interval)=>runeSummon(g,r,e,src,raw*f,life,max,interval);
  const active=key=>upperActive(g,key);
  const pop=(threshold,factor)=>{if(add(threshold))hit(factor)};
@@ -722,22 +836,40 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
   break;
  }
  case 2:pop(active("DK_DRAGONIC_AURA")?2:3,.6);break;
- case 3:pop(5,2);break;
- case 4:if(end)hit(2);break;
- case 6:pop(6,3);break;
- case 9:runeRepeat(g,r,e,src,raw*.35,.28,false,true);runeLater(g,r,.28,()=>runeReset(g,r,c,src));break;
+ case 3:if(add(5))volley(2,1);break;
+ case 4:if(end&&c.total>=5){
+  const a=Math.atan2(e.y-g.player.y,e.x-g.player.x),origin={x:e.x+32*Math.cos(a),y:e.y+32*Math.sin(a)};
+  for(const t of new Set([e,...runeNear(g,origin,96)]))if((t.x-origin.x)*Math.cos(a)+(t.y-origin.y)*Math.sin(a)<=0)volley(2,1,t);
+ }break;
+ case 6:if(add(6))volley(3,1,runeNear(g,e).find(t=>t.upperEffects?.DK_SERVANT_W_SIGN?.until>g.time)??e);break;
+ case 9:if(first){
+  const shields=r.shields??=[];
+  const recall=()=>{
+   const at=shields.indexOf(recall);if(at<0)return;
+   shields.splice(at,1);runeRepeat(g,r,e,src,raw*.35,.01,false,true);runeReset(g,r,c,src);
+  };
+  if(shields.length===2)shields[0]();
+  shields.push(recall);runeLater(g,r,.28,recall);
+ }break;
  case 10:if(index%4===3)hit(1);break;
- case 11:case 12:case 16:case 19:case 37:case 49:case 69:case 119:case 136:
+ case 16:if(index===1)volley(4,.2);break;
+ case 19:if(add(14))volley(3,1);break;
+ case 69:if(first){r.dagger=e;e.runeDagger=r}
+  if(end&&r.dagger===e){if(add(2))hit(1);r.dagger=null}break;
+ case 119:case 136:
+  if(first&&r.stash)for(const v of r.stash)runeRepeat(g,r,e,src,v);
+  if(end)r.stash=Array(n===136?3:active("SS_NOBORU")?2:1).fill(n===136?.15*raw:raw);
+  break;
+ case 11:case 12:case 37:case 49:
   if(first&&r.stash){runeRepeat(g,r,e,src,r.stash);r.stash=0}
   if(end){
    if(n===12)pop(3,1);
-   else if(n===19){if(add(14,7))hit(3)}
    else if(n===37)hit(e.upperSoundBlendUntil>g.time?.5:.3,.2);
-   else if(n===69)pop(2,1);
-   else r.stash=raw*({11:1,16:.5,49:1,119:active("SS_NOBORU")?2:1,136:.45}[n]);
+   else r.stash=raw;
   }break;
  case 14:pop(2,.5);break;
- case 15:case 74:case 120:
+ case 74:runeTrap(g,r,e,src,raw*.4,{x:e.x,y:e.y},true);break;
+ case 15:case 120:
   if(first&&r.mine){r.mine.used=true;runeRepeat(g,r,e,src,r.mine.value);r.mine=null}
   if(end){
    const mine=r.mine={value:raw*(n===15?.35:.4)};
@@ -745,54 +877,78 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
   }break;
  case 17:pop(3,.7);break;
  case 18:case 30:case 76:
-  if(r.pit&&g.time<r.pit.until)hit(Math.hypot(e.x-r.pit.x,e.y-r.pit.y)<=(c.radius||96)?n===76?.5:.4:.2);
-  r.pit={x:e.x,y:e.y,until:g.time+3};break;
+  if(r.pit&&g.time<r.pit.until){
+   const overlap=Math.hypot(e.x-r.pit.x,e.y-r.pit.y)<=(c.radius||96);
+   const old=n===30?r.pit.target:n===76?runeNear(g,r.pit,c.radius||96)[0]:e;
+   runeRepeat(g,r,overlap?e:old??e,src,raw*(n===76?.5:overlap?.4:.2),.01,true);
+  }
+  r.pit={x:e.x,y:e.y,target:e,until:n===18?g.time+3:Infinity};break;
  case 20:hit(.3);break;
  case 21:for(let i=1;i<=6;i++)hit(.12,i*.1);break;
- case 22:if(end)hit(1);break;
- case 23:if(index%5===4)hit(2);break;
- case 24:case 87:case 109:if(r.crystal)runeRepeat(g,r,e,src,r.crystal);r.crystal=raw*(n===109?.5:n===24?.45:.4);break;
- case 27:pop(2,.5);break;
+ case 22:{
+  const activeFields=fields();
+  if(activeFields.length)volley(activeFields.length,.2);
+  else if(index===6)hit(1);
+  break;
+ }
+ case 23:if(c.eruption||index%5===4){hit(2);c.eruption=false}break;
+ case 87:case 109:if(r.crystal)runeRepeat(g,r,e,src,r.crystal);r.crystal=raw*(n===109?.5:.4);break;
+ case 27:if(add(2)){
+  hit(.5);const a=fields();if(a.length===2)for(const f of a)runeRepeat(g,r,e,src,f.raw);
+ }break;
  case 29:if(upperStacks(g,"bolt")>=3){hit(.35,.08);hit(.35,.16)}break;
  case 32:case 51:{
   const race=survivorOriginalMonster(e)?.Race;
   pop(n===32?["Brute","Fish"].includes(race)?3:4:["Demon","Undead"].includes(race)?2:3,n===32?1:.8);break;
  }
  case 33:if(add(2))summon(.4,3,2);break;
- case 34:for(let i=1;i<=3;i++)hit(.25,i*.3);break;
- case 36:if(index%2===1)hit(.5);break;
- case 38:if(end)pop(3,1.6);break;
+ case 34:for(let i=0;i<3;i++){
+  const a=i*2*Math.PI/3;
+  runeTrap(g,r,e,src,raw*.25,{x:e.x+40*Math.cos(a),y:e.y+40*Math.sin(a)},true);
+ }break;
+ case 36:if((c.fieldPulse??index)%2===1){
+  const a=Math.atan2(e.y-c.center.y,e.x-c.center.x),d=Math.min(32,Math.hypot(e.x-c.center.x,e.y-c.center.y));
+  runeTrap(g,r,e,src,raw*.5,{x:c.center.x+d*Math.cos(a),y:c.center.y+d*Math.sin(a)},false);
+ }break;
+ case 38:if(end&&add(3))volley(8,.2);break;
  case 39:if(add(3))summon(.25,4,2);break;
  case 40:pop(3,g.stats.ext.upper?.mystic?1:.5);break;
- case 41:if(index%4===3)hit(2);break;
- case 42:pop(16,4);break;
- case 43:if(end){hit(.2,.5);hit(.2,1)}break;
+ case 41:if(index%4===3)volley(2,1);break;
+ case 42:if(add(16))volley(4,1);break;
+ case 43:if(end)for(let i=0;i<2;i++)runeOrbit(g,r,e,src,raw*.2,2,2,"petals");break;
  case 44:if(end&&add(3))summon(1,3,2);break;
- case 45:hit(.4,.1);break;
+ case 45:{
+  const angle=Math.atan2(e.y-g.player.y,e.x-g.player.x);
+  runeTrace(g,r,src,raw*.4,[g.player,{x:e.x+96*Math.cos(angle),y:e.y+96*Math.sin(angle)}],e);break;
+ }
  case 46:if(add(2))summon(.25,3,2);break;
  case 47:if(index%4===3)hit(.4);break;
- case 48:if(end)hit(2,.5);break;
+ case 48:if(end)for(let i=0;i<4;i++)runeOrbit(g,r,e,src,raw*.5,1,4,"arrows");break;
  case 50:if(index)hit(.5);if(end)hit(.5,.2);break;
- case 54:if(end)pop(3,1.5);break;
+ case 54:if(end&&add(3,e.judgementBrandUntil>g.time?2:1))volley(3,.5);break;
  case 55:pop(g.massiveFlameUntil>g.time?2:3,1);break;
  case 56:if(e.upperOil?.until>g.time)hit(.4);else if(r.count>1)hit(.25);break;
- case 57:hit(.15*Math.max(1,Math.min(3,Math.floor(c.elapsed))));break;
+ case 57:hit(.15*Math.max(1,Math.min(3,Math.floor(Math.min(Number.isFinite(c.elapsed)?c.elapsed:0,c.weapon?.cdTotal??Infinity)))));break;
  case 58:for(let i=1;i<=9;i++)hit(.08,i*.04);break;
- case 60:if(g.hp>=g.stats.maxHp)pop(3,.5);break;
- case 61:case 68:case 95:if(end)hit(1);break;
- case 62:pop(5,2);break;
+ case 60:if(g.hp>=g.stats.maxHp)pop(3,.5);else r.stack=0;break;
+ case 68:if(first&&r.afterimage){runeRepeat(g,r,e,src,r.afterimage);r.afterimage=0}
+  if(end&&c.total>=3)r.afterimage=raw;break;
+ case 61:case 95:if(end)hit(1);break;
+ case 62:if(add(5)){hit(1,.12);hit(1,.36)}break;
  case 63:if(r.count%7===0)hit(1);break;
  case 64:if(end&&c.total===5)hit(1.5);break;
  case 65:if(survivorEnemyStatusImmune(e))pop(3,1);else if(e.newPoison&&e.newPoison===g.loadout?.survivorConsumables?.poison)hit(.5);break;
  case 71:if(end&&r.count>1)hit(c.total>=3?.5:1);break;
- case 72:if(index===4)summon(1,4,3);break;
+ case 72:if(first)c.flame=e;
+  if(c.flame===e)c.flames=(c.flames??0)+1;
+  if(index===4&&c.flames===5)summon(1,4,3);break;
  case 75:if(add(4))summon(.2,4,2,.5);break;
  case 77:if(first&&r.count>1)hit(.5);break;
  case 78:if(end)summon(1,3,2);break;
  case 79:pop(2,g.stats.ext.upper?.abrWarrior?1:.5);break;
  case 80:if(survivorEnemyStatusImmune(e))pop(3,1);else if(e.stunUntil>g.time)hit(.5);break;
- case 81:pop(6,2);break;
- case 82:pop(3,.8);break;
+ case 81:if(add(6))volley(2,1);break;
+ case 82:if(add(3))runeTrace(g,r,src,raw*.8,[g.player,e],e);break;
  case 83:if(first){if(r.sample&&r.sample!==src||add(3)){c.react=true;r.sample=null;r.stack=0}else r.sample=src}
   if(c.react)hit(.8);break;
  case 84:for(let i=1;i<=3;i++)runeLater(g,r,i*.3,()=>{
@@ -808,19 +964,31 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
   break;
  }
  case 90:if(e.runeHole){runeRepeat(g,r,e,src,e.runeHole);e.runeHole=0}
-  if(h.survivorCritical||add(3))e.runeHole=raw*.4;break;
+  if(h.survivorCritical||add(3)){e.runeHole=raw*.4;r.stack=0}break;
  case 92:if(end&&add(3))summon(1,3,2,.5);break;
- case 93:hit(.2,.1);hit(.2,.2);break;
- case 96:if(r.sonic)hit(1);r.sonic=add(3);break;
+ case 93:{
+  const origin={x:e.x,y:e.y};
+  for(const delay of [.12,.36])runeLater(g,r,delay,()=>{
+   if(runeLive(e)&&Math.hypot(e.x-origin.x,e.y-origin.y)<=48+(e.def.radius??0))hit(.2);
+  });break;
+ }
+ case 96:if(r.sonic){
+  const third=Math.floor(raw/3);hit(third/raw);hit(third/raw,.05);hit((raw-2*third)/raw,.09);
+ }r.sonic=add(3);break;
  case 97:{const other=runeNear(g,e).find(x=>x!==e);runeRepeat(g,r,other||e,src,raw*(other?.6:.35));break}
  case 98:hit(.3,.24);break;
  case 99:if(index>0&&index%5===0)hit(1);break;
  case 100:if(index%6===4||index%6===5)hit(.5);break;
- case 101:if(add(3))hit(.6);break;
+ case 101:{
+  const notes=r.notes??=[];
+  if(add(3)){for(const v of notes)runeRepeat(g,r,e,src,v*.3);r.notes=[]}
+  else notes.push(raw);
+  break;
+ }
  case 103:if(end)pop(upperStacks(g,"sunPhase")===3||active("SKE_ENCHANTING_SKY")?2:3,.7);break;
  case 104:pop(2,survivorFusionActive(g)?1:.5);break;
  case 105:pop(3,.8);break;
- case 106:pop(7,3);break;
+ case 106:if(add(7))volley(3,1);break;
  case 107:if(upperStacks(g,"SKE_SEVENTH_KICK"))summon(.05,10,7);else r.units=[];break;
  case 108:if(survivorEnemyStatusImmune(e))pop(3,1);else e.survivorAnkleUntil=g.time+.3;break;
  case 110:if(add(e.upperEffects?.SP_SOULCURSE?.until>g.time?1:2))summon(.2,4,2);break;
@@ -831,7 +999,9 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
  case 118:if(r.lastCannon!==src){r.oldCannon=r.cannon;r.lastCannon=src}
   r.cannon=raw;if(r.count%3===0)runeRepeat(g,r,e,src,(r.oldCannon||raw)*.5);break;
  case 121:summon(.2,3,3);if(active("KG_KAGEMUSYA"))summon(.2,3,3);break;
- case 122:if(end)hit(1);break;
+ case 122:if((index+1)%4===0)(c.bends??=[]).push({x:e.x,y:e.y});
+  if(end)runeTrace(g,r,src,raw,[g.player,...(c.bends??[]),e],e);
+  break;
  case 124:if(add(3))for(let i=0;i<3;i++)summon(.2,2,3);break;
  case 125:pop(2,.45);break;
  case 126:if(add(2))summon(.25,4,1);break;
@@ -843,6 +1013,7 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
  case 134:if(end)pop(drMadness(g)>=3?1:2,1);break;
  case 135:summon(.2,3,2);break;
  case 138:if(add(2))summon(.25,3,2);break;
+ case 139:if(c.total===2&&end)r.wire={target:e,x:e.x,y:e.y};break;
  case 140:hit(survivorEnemyStatusImmune(e)?.6:.3,1);break;
  }
 }
@@ -877,11 +1048,17 @@ function runeProtection(g,r,spare){
 function runeTick(g){
  if(g.hp<=0)return;
  for(const r of runeStates(g)){
+ if(r.id===60)runeLoss(g,survivorSkillMaxHp(g.stats)-survivorSkillCurrentHp(g));
+ if(r.p.includes("步")&&!r.stepped&&!(r.stepCheck>g.time)){
+  r.stepCheck=g.time+.1;
+  if(!runeNear(g,g.player,96).length)r.stepped=true;
+ }
  if(r.heal&&g.hp<g.stats.maxHp*(r.id===131?.7:.5)){g.healPlayer(r.heal);r.heal=0}
  if(r.reserve>=1&&g.hp<g.stats.maxHp*.4){g.healPlayer(Math.floor(r.reserve));r.reserve=0}
  }
 }
 function runeKill(g,e){
+ if(e.runeDagger?.dagger===e){e.runeDagger.dagger=null;e.runeDagger.stack=1}
  if(e.runeLife>g.time&&g.hp>0){delete e.runeLife;g.healPlayer(Math.ceil(g.stats.maxHp*.01))}
  const states=runeStates(g),r=runeBy(g,66);
  for(const mark of e.runeMarks?.values()??[])if(states.includes(mark.r)&&mark.until>g.time)runeReset(g,mark.r,mark.cast,mark.src);

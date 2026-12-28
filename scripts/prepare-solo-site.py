@@ -4038,7 +4038,7 @@ let runeValue=survivorBeforeReduction;
 if(!h&&!s.runeEcho&&(this.runes||this.runeAura)){
  const direct=runeDirect(this,e,s,runeValue,f);
  f=direct.critical;
- runeValue=this.runes?runeHit(this,e,s,direct.value,survivorAccuracy):direct.value;
+ runeValue=this.runes?runeHit(this,e,f?{...s,survivorCritical:true}:s,direct.value,survivorAccuracy):direct.value;
 }
 let y=survivorRaidDamage(e,e.runeGuard?runeGuard(this,e,s,runeValue):runeValue,this);
 if(!h&&this.runes)y=runeCull(this,e,s,y);
