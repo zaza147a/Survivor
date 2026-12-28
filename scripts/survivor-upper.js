@@ -1534,7 +1534,7 @@ function survivorUpperAim(g,w,s){
  if(s.key==="RL_FLICKER")return fourExplosives(g).length?{kind:"self",e:g.player}:null;
  if(s.key==="NC_INFRAREDSCAN")return g.enemiesInRadius(g.player.x,g.player.y,224).some(t=>!t.dead&&!t.removed&&(t.hiddenUntil>g.time||!fourRank(g,t,s.key)&&!survivorEnemyStatusImmune(t)))?{kind:"self",e:g.player}:null;
  if(s.key==="SHC_DANCING_KNIFE"||upperBuff[s.key])return {kind:"self",e:g.player};
- const reach=Math.max(w.reach(g),g.runes&&runeBy(g,7)&&runeFor(g,s.id)?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
+ const reach=Math.max(w.reach(g),g.runes&&runeSkill(g,s.id)?.id===7?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  if(s.key==="DK_SERVANT_W_DEMOL"){
   const e=servantTargets(g,w,s.key,g.player)[0];
   return e?{kind:"enemy",e}:null;
@@ -3048,10 +3048,10 @@ function survivorUpperResolve(g,w,s,aim){
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
-  if(s.druid&&!(g.runes&&runeBy(g,135)&&runeFor(g,s.id))&&!drApproach(g,s,e))return false;
+  if(s.druid&&!(g.runes&&runeSkill(g,s.id)?.id===135)&&!drApproach(g,s,e))return false;
   const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
-  if(k==="RK_IGNITIONBREAK"&&g.runes&&runeBy(g,7)&&
+  if(k==="RK_IGNITIONBREAK"&&g.runes&&runeSkill(g,s.id)?.id===7&&
     !runeNear(g,g.player,radius).length&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192)focus=e;
   const targets=s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
    k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
@@ -3066,7 +3066,7 @@ function survivorUpperResolve(g,w,s,aim){
    if(!landing)return false;
    Object.assign(p,landing);
   }
-  if(upperDashKeys.has(k)&&!w.survivorExtraTarget&&!(g.runes&&runeBy(g,66)&&runeFor(g,s.id))){
+  if(upperDashKeys.has(k)&&!w.survivorExtraTarget&&!(g.runes&&runeSkill(g,s.id)?.id===66)){
    const reach=s.target==="Self"?Math.max(radius,w.reach(g)):w.reach(g);
    const landing=survivorDashLanding(g,e,reach,k==="SS_SHIMIRU");
    if(!landing)return false;

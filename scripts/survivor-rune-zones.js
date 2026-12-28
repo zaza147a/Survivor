@@ -189,7 +189,9 @@ function runeGuard(g,e,h,value){
  const dx=g.player.x-e.x,dy=g.player.y-e.y;
  if(dx*guard.dx+dy*guard.dy<Math.hypot(dx,dy)*.5)return value;
  if(!h.survivorSecondary&&!(h.runeIndex>0)){
-  if(runeFor(g,h.src,"破")||(h.runeCast?.weapon?.cdTotal??0)>=2)guard.left=0;
+  // A linked attack can also be equipped as the other slot’s main skill.
+  const source=h.runeLink??runeSkill(g,h.src);
+  if(source?.p.includes("破")||(h.runeCast?.weapon?.cdTotal??0)>=2)guard.left=0;
   else guard.left--;
  }
  return Math.max(1,Math.round(value*(guard.left>0?.5:.8)));

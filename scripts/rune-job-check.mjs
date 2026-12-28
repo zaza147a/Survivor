@@ -16,7 +16,9 @@ export function checkJobs(q,app,events){
  const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
  q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
  const results=[];
- const dual=process.argv.includes("--dual");
+ // Two six-slot builds with a known multiplier on either, neither or both sides.
+ const isolation=process.argv.includes("--isolation");
+ const dual=isolation||process.argv.includes("--dual");
  // One compatible attack pair per upper job. Add a second enemy midway.
  const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
   77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
@@ -71,7 +73,8 @@ export function checkJobs(q,app,events){
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
+  for(const variant of isolation?[0,1,2,3,4]:[0])
+  for(const pair of isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
@@ -143,8 +146,26 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   if(run)q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},
-    ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
+   const otherPair=dual&&(isolation?"殺取撲凍盲"+(variant&2||variant===4?"殊":"暈"):fill(partner));
+   const swap=variant===4;
+   const one={core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},two=dual&&{core:partner.id,pair:otherPair};
+   if(run)q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:swap?two:one,
+    ...(dual?{threshold:2,two:swap?one:two,defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
+   const checked=[0,0];
+   if(isolation){
+    assert.equal(game.runes.id,swap?partner.id:id);
+    assert.equal(game.runes.second.id,swap?id:partner.id);
+    game.linkAudit=(h,e,input,direct,output)=>{
+     if(h.survivorSecondary||h.final||h.runeEcho||!e.def.boss)return;
+     const index=ids.includes(h.src)?0:otherIds.includes(h.src)?1:-1;
+     if(index<0)return;
+     const key=index?partner.id:id;
+     const star=[31,59,70,91,102,115,116,137].includes(key)&&(h.runeIndex??0)===(h.runeCast?.total??1)-1;
+     const rate=(index?otherPair:pair).includes("殊")?1.25:1;
+     assert.equal(output,Math.max(1,Math.round(direct*(star?.75:1)*rate)),[key,variant,h.src,direct,output,rate,h.runeIndex].join(" "));
+     checked[index]++;
+    };
+   }
    game.god=!audit;game.expNext=1e12;
    game.spawnHold=true;
    if(!audit){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
@@ -288,7 +309,12 @@ export function checkJobs(q,app,events){
     case 114:assert.ok(control.observed.transfers<2&&transfers===2&&heals>control.heals);break;
    }
    const state=game.runes;
-   const effect=dual?!!(firstReady&&secondReady&&direct&&secondHits&&state.second?.id===partner.id&&
+   if(isolation){
+    assert.equal((swap?state.second:state).p,pair);
+    assert.equal((swap?state:state.second).p,otherPair);
+    assert.ok(checked.every(Boolean),[id,variant,...checked].join(" "));
+   }
+   const effect=isolation?firstReady&&secondReady&&checked.every(Boolean):dual?!!(firstReady&&secondReady&&direct&&secondHits&&state.second?.id===partner.id&&
     state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,
     28:state?.units.length,52:lightPhysical&&lightMagic,53:heals,66:successor?.upperCrow?.moved?1:0,25:transfers,94:transfers,123:transfers,67:state?.basics&&echo,
     73:copy&&second,114:transfers===2&&heals,131:heals})[id]??(direct&&echo);
@@ -301,12 +327,12 @@ export function checkJobs(q,app,events){
     assert.equal(state.link?.p.includes("殊"),pair.includes("殊"));
     assert.ok(!state.link.p.includes("觸"));
    }
-   const ok=!!((!compare||changed)&&(!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
+   const ok=!!((!compare||changed)&&(!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===(swap?partner.id:id)&&state.p===(swap?otherPair:pair)&&game.state==='playing'&&steps===ticks*2&&
     Math.abs(game.time-ticks/30)<.1&&(audit?auditHits.length:effect));
    if(speed===1)reference=trace;
    else assert.deepEqual(trace,reference,'battle event sequence '+id+' '+pair);
    const casts=trace.filter(x=>x[1]==="cast").length;
-   const record={id,...(compare?{changed,without:[control.direct,control.echo,control.heals,control.events]}:{}),...(audit?{cd:baseCD,remaining:natural.timer,verified:auditHits.length,sample:auditHits[0],supports:state.link.p}:{}),...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
+   const record={id,...(compare?{changed,without:[control.direct,control.echo,control.heals,control.events]}:{}),...(audit?{cd:baseCD,remaining:natural.timer,verified:auditHits.length,sample:auditHits[0],supports:state.link.p}:{}),...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair,...(isolation?{variant,checked}:{}),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }
@@ -319,7 +345,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:dual?42:q.runeCatalog.length*(isolated||six?2:4));
+ if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:isolation?210:dual?42:q.runeCatalog.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));

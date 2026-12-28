@@ -1325,3 +1325,92 @@ for(const id of [1,5,8,25,26,28,53,67,94,96,108,123,131]){
   }
  });
 }
+
+test('雙六孔同技：自動施放的裂甲楔只讀觸發串，正常施放只讀自己那串',()=>{
+ for(const linkedBreak of [true,false])for(const swap of [true,false]){
+  const {g,e,drain,hits}=setup();
+  const a={core:31,pair:'觸暴率殊取'+(linkedBreak?'破':'盲'),triggerId:'b'};
+  const b={core:32,pair:'暴率殊取盲'+(linkedBreak?'暈':'破')};
+  q.runeEquip(g,{...hero,learned:{a:5,b:4}},{holes:{one:6,two:6},one:swap?b:a,two:swap?a:b});
+  assert.ok(g.runes.second);
+  q.runeDirect(g,e,{src:'a',survivorAttackKind:'weapon'},100,true);
+  drain();
+  const linked=hits[0].h;
+  assert.equal(linked.runeLink.p.includes('破'),linkedBreak);
+  for(const [h,breaks] of [[linked,linkedBreak],[{src:'b'},!linkedBreak]]){
+   e.runeGuard={until:g.time+1,left:3,dx:-1,dy:0};
+   assert.equal(q.runeGuard(g,e,h,100),breaks?80:50);
+   assert.equal(e.runeGuard.left,breaks?0:2);
+  }
+ }
+});
+
+test('雙六孔聖痕與釋放分別記錄敵人與封印時間，雙欄交錯命中不漏追擊',()=>{
+ for(const row of q.runeCatalog.filter(x=>x.pattern==='聖痕')){
+  const {g,e,hits,drain}=setup();
+  const state=(id,key)=>({id,ids:new Set([key]),mode:'runeField',p:'封殺取撲凍盲',count:0,last:-Infinity,units:[]});
+  const a=g.runes=state(row.id,'a'),b=a.second=state(row.id===202?203:202,'b');
+  for(const r of [a,b])assert.ok(q.runePair(q.runeCatalog[r.id-1],r.p));
+  for(const [at,src] of [[0,'a'],[.2,'b'],[1,'a'],[2.5,'b']]){
+   g.time=at;q.runeHit(g,e,{src,survivorAttackKind:'magic'},100);drain();
+  }
+  const amounts=src=>hits.filter(x=>x.h.src===src).map(x=>x.d).sort((a,b)=>a-b);
+  assert.deepEqual(amounts('a'),[30,95],row.skill);
+  assert.deepEqual(amounts('b'),[30,30,30,95],row.skill);
+ }
+});
+
+// Compare slot order at the settlement boundary, with deterministic attacks.
+// The full client suite separately checks real loadouts, cast gates and timers.
+test('同職業雙六孔：逐組比對單欄、另一欄待機及兩欄交錯時交換位置',()=>{
+ const supports=(row,i)=>{
+  const p=q.runePresets(row)[2+i]?.[1];
+  if(p)return p;
+  let pair=row.suggest[i];
+  for(const k of row.allow)if(k!=='觸'&&q.runePair(row,pair+k))pair+=k;
+  return pair;
+ };
+ const run=(a,b,swap,both)=>{
+  const {g,e,hits,drain}=setup();
+  const make=(row,id,i)=>{
+   const p=supports(row,i);
+   assert.ok(p.length===6&&q.runePair(row,p),row.id+' '+p);
+   return {id:row.id,ids:new Set([id]),p,count:0,last:-Infinity,units:[],mode:'runeField'};
+  };
+  const left=make(a,'a',0),right=b&&make(b,'b',1);
+  g.runes=swap?right:left;
+  if(right)g.runes.second=swap?left:right;
+  const amounts=[];
+  const strike=(row,src)=>{
+   if([13,53,114,131].includes(row.id)){
+    g.hp=400;q.runeHeal(g,row.id,100);amounts.push(g.hp);return;
+   }
+   const basic=row.tags.includes('普攻');
+   const h={src:basic?'atk':src,survivorAttackKind:row.tags.includes('法術')?'magic':'weapon',
+    runeCast:{primary:e,total:1,center:e,radius:96}};
+   g.stats.ext.upper={vigor:1};g.stats.ext.renewalDoubleAttack=true;
+   if(row.id===26)h.survivorFistRatio=1;
+   const direct=q.runeDirect(g,e,h,1000,false,()=>.1);
+   amounts.push(q.runeHit(g,e,h,direct.value,{profile:{hits:2}}));
+  };
+  for(let i=0;i<3;i++){
+   strike(a,'a');if(both)strike(b,'b');g.time+=.1;
+  }
+  drain();
+  return [amounts,hits.map(x=>[x.h.src,x.d,x.t===e]),left.count,right?.count??0];
+ };
+ const groups=new Map(),coverage=new Set();
+ for(const a of q.runeCatalog){
+  const solo=run(a,null,false,false);
+  for(const b of q.runeCatalog){
+   if(a.job!==b.job||q.runeOverlap(a,b))continue;
+   const key=a.id+' / '+b.id;
+   assert.deepEqual(run(a,b,false,false),solo,'待機 '+key);
+   assert.deepEqual(run(a,b,true,true),run(a,b,false,true),'交換 '+key);
+   coverage.add(a.id);groups.set(a.job,(groups.get(a.job)??0)+1);
+  }
+ }
+ assert.equal(coverage.size,q.runeCatalog.length);
+ assert.equal(groups.size,21);
+ console.log('DUAL_PRESETS',JSON.stringify(Object.fromEntries(groups)));
+});

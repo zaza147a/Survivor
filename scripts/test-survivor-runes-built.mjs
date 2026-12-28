@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorDummyStart,survivorRaidDamage,gauntletActive,runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePresets,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorUpperAim,survivorUpperCast,survivorDummyStart,survivorRaidDamage,gauntletActive,runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePresets,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -24,7 +24,7 @@ source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceA
 source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
  'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
 // Capture the amounts on both sides of the actual hit pipeline, before raid reduction.
-if(process.argv.includes("--links")){
+if(process.argv.includes("--links")||process.argv.includes("--isolation")){
  const start="const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);";
  const end=":direct.value;";
  assert.ok(source.includes(start)&&source.indexOf(end)>source.indexOf(start));
@@ -79,6 +79,28 @@ for(const row of q.runeCatalog){
  assert.equal(jobs,21);
  console.log('RUNE_JOB_COVERAGE',jobs,count);
 }
+// Core-specific range and movement must not change the other attack slot.
+for(const swap of [false,true]){
+ const skill=id=>Object.values(q.survivorRenewal).find(s=>s.key===q.runeCatalog[id-1].keys[0]);
+ const state=id=>({id,mode:'customDummy',ids:new Set([skill(id).id]),p:'殺取撲凍盲殊'});
+ const slots=(a,b)=>swap?{...state(b),second:state(a)}:{...state(a),second:state(b)};
+ const weapon=s=>({id:s.id,rank:s.rank,reach:()=>64,mod:()=>({})});
+ const g={time:1,trainingDamage:{custom:true},player:{x:0,y:0},loadout:{},weapons:[],
+  stats:{ext:{upper:{druid:{6524:1}},renewalLoadout:{weaponType:'Dagger',level:285}}},
+  survivorRenewalBuffs:new Map(),walk:{lineClear:()=>true,walkable:()=>false}};
+ let reach;
+ g.priorityEnemies=(_,range)=>{reach=range;return []};
+ g.runes=slots(7,4);
+ for(const id of [4,7]){
+  const s=skill(id);
+  q.survivorUpperAim(g,weapon(s),s);
+  assert.equal(reach,id===7?192:64,s.key+' reach');
+ }
+ g.runes=slots(135,141);
+ const claw=skill(141),e={x:48,y:0,hp:1000,def:{}};
+ assert.equal(q.survivorUpperCast(g,weapon(claw),claw,{e}),false,'Primal Claw still needs a legal landing');
+}
+console.log('RUNE_MOVEMENT_ISOLATION_OK');
 const empty=q.Mn.EMPTY,dirs=Array.from({length:8},()=>Array(128).fill(empty));
 q.re.sheet=()=>({loaded:true,textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})});
 q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=JSON.parse(fs.readFileSync(root+'/assets/manifest.json'));

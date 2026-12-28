@@ -868,8 +868,8 @@ function runeGemHit(g,r,e,h,raw,cast,random=ge){
  }
  if(p.includes("密"))for(let i=1;i<=3;i++)repeat(e,.25,.08*i,true);
  if(p.includes("封")){
-  const n=Math.min(3,Math.floor((g.time-(r.seal??0))/.8));
-  r.seal=n===3?g.time:(r.seal??0)+n*.8;
+  const n=Math.min(3,Math.floor((g.time-(r.unleashAt??0))/.8));
+  r.unleashAt=n===3?g.time:(r.unleashAt??0)+n*.8;
   for(let i=1;i<=n;i++)repeat(e,.3,.12*i);
  }
  if(p.includes("網")){

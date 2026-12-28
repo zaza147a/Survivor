@@ -685,6 +685,16 @@ if(process.env.SURVIVOR_AUDIT_REGISTRY)writeFileSync(process.env.SURVIVOR_AUDIT_
   delete g.survivorBossWarnings;
   g.walk.walkable=()=>false;
   assert.equal(q.survivorUpperCast(g,w,s,{e}),false,key);
+  if(key==="GC_CROSSIMPACT"||key==="GC_DARKILLUSION"||key==="SHC_SAVAGE_IMPACT"){
+   // Shadow Crow only substitutes its own dash. A second skill still
+   // needs a legal landing, even with the shadow core in the first slot.
+   const crow={id:66,ids:new Set([byKey("SHC_FATAL_SHADOW_CROW").id]),p:"印響雙破影刃",mode:"customDummy"};
+   const other={id:{GC_CROSSIMPACT:370,GC_DARKILLUSION:371,SHC_SAVAGE_IMPACT:61}[key],ids:new Set([s.id]),p:"殺取撲凍盲殊",mode:"customDummy"};
+   for(const runes of [{...crow,second:other},{...other,second:crow}]){
+    const view={...g,runes,trainingDamage:{custom:true}};
+    assert.equal(q.survivorUpperCast(view,w,s,{e}),false,key+" still requires landing");
+   }
+  }
   if(key==="DK_SERVANT_W_PHANTOM")delete e.upperEffects.DK_SERVANT_W_SIGN;
  }
  ext.renewalLoadout.weaponType="Dagger";
