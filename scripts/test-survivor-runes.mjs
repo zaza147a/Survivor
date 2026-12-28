@@ -849,3 +849,19 @@ test('防禦輔助物魔分流、回復、分期、低血與光環輔助強度',
   assert.equal(q.runeHpCap(g),pair==='傲'?500:1000);
  }
 });
+
+test('魔力拳轉為箭術後保留普攻符文，主動火箭術不累計',()=>{
+ const {g,e,r,values}=encounter(26,'撲');
+ const bolt={src:'firebolt',survivorAttackKind:'magic'};
+ const fist={...bolt,survivorFistRatio:3};
+ for(let i=0;i<3;i++){
+  q.runeHit(g,e,fist,1000);
+  q.runeHit(g,e,bolt,1000);
+ }
+ assert.equal(r.basics,3);
+ assert.deepEqual(values(),[]);
+ q.runeHit(g,e,fist,1000);
+ assert.deepEqual(values(),[350,350,350]);
+ assert.equal(q.runeCull(g,e,bolt,900),900);
+ assert.equal(q.runeCull(g,e,fist,900),1000);
+});

@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -126,6 +126,7 @@ function run(zone,speed,dual=false,spell=null){
  q.runeEquip(game,c,choice);assert.equal(game.runes,undefined);
  game.destroy();
 }
+if(process.argv.includes("--jobs")){await (await import("./rune-job-check.mjs")).checkJobs(q,app,events);process.exit(0)}
 for(const zone of ['runeField','runeVault'])for(const speed of [1,3])run(zone,speed);
 run('runeVault',3,true);
 for(const [p,roll,factor] of [["",0,1],["咒",.6,1.4],["咒暴",.6,1.9],["咒暴",.9,1]])

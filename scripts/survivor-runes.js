@@ -88,6 +88,8 @@ function runeEquip(g,c,v){
  for(const entry of [one,runeOverlap(a,b)?null:two]){
   const state=runeBuild(g,c,entry,mode);
   if(state){
+   // Permanent buffs can be applied by the constructor before route attachment.
+   if(state.id===13&&g.upperBarrier>0)state.shield=g.upperBarrier;
    if(g.runes){g.runes.second=state;g.runes.threshold=threshold;g.runePreferred=()=>runePreferred(g)}
    else g.runes=state;
   }
@@ -641,14 +643,15 @@ function runeGemHit(g,r,e,h,raw,cast,random=ge){
 }
 function runeCull(g,e,h,value){
  if(value<=0||e.def.boss||g.towerRun?.world||h.final||h.survivorSecondary||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc||e.hp-value>e.maxHp*.1)return value;
- const r=h.src===g.basicAttack?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src);
+ const r=h.src===g.basicAttack||h.survivorFistRatio>0?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src);
  return r?.p.includes("撲")?Math.max(value,e.hp):value;
 }
 function runeHit(g,e,h,raw,accuracy){
  const states=runeStates(g);
  const r=states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
  if(!states.length||raw<=0||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc)return raw;
- const src=h.src,basic=src===g.basicAttack&&!h.part&&!h.survivorSecondary;
+ // Spell Fist replaces the source with the bolt before damage settlement.
+ const src=h.src,basic=(src===g.basicAttack||h.survivorFistRatio>0)&&!h.part&&!h.survivorSecondary;
  if(!h.survivorSecondary&&!h.final){
   const key=survivorRenewal[src]?.key;
   if(h.runeField)runeFieldHit(g,e,h,raw);
