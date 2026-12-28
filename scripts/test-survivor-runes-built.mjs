@@ -31,6 +31,11 @@ if(process.argv.includes("--links")){
  source=source.replace(start,"const linkInput=runeValue;"+start)
   .replace(end,end+"if(this.linkAudit)this.linkAudit(s,e,linkInput,direct.value,runeValue,f);");
 }
+if(process.argv.includes("--spread")){
+ const marker="let y=survivorRaidDamage(e,e.runeGuard?";
+ assert.ok(source.includes(marker));
+ source=source.replace(marker,"this.spreadAudit?.(e,s,survivorBeforeReduction,runeValue);"+marker);
+}
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));
@@ -160,6 +165,72 @@ function run(zone,speed,dual=false,spell=null){
  delete game.script.survivorExpedition.customRaid;
  q.runeEquip(game,c,choice);assert.equal(game.runes,undefined);
  game.destroy();
+}
+if(process.argv.includes("--spread")){
+ for(const zone of ['runeVault','runeField']){
+  const r=q.runeRoute(zone),stage=r.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
+  const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
+  const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
+  q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
+  for(const [id,job,upperJob,rad] of [[8,'knight','dragon_knight'],[35,'hunter','windhawk'],[117,'ninja','shinkiro',96],[30,'hunter','windhawk',128],[15,'wizard','arch_mage',32]]){
+  const row=q.runeCatalog[id-1],key=Object.keys(q.survivorRenewal).find(k=>q.survivorRenewal[k].key===row.keys[0]);
+  const baseline=new Map();
+  for(const pair of rad?['']:['','擴'])for(const speed of [1,3]){
+  let seed=19000+id;
+  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
+  const skills=[key],c=q.survivorPreviewCharacter(job,skills);
+  Object.assign(c,{look:{...c.look,gender:'m'},stats:{...c.stats,str:110,dex:130,luk:70,agi:110},advanced:job!=='ninja',rebirths:job==='ninja'?0:1,rebirthJob:job,upperJob,level:285,newPayonEnabled:true,roSkills:{[key]:q.survivorRenewal[key].max}});
+  q.survivorEquipPreviewWeapons(c,skills);
+  const load=q.yg(c);
+  Object.assign(load,{survivorAttackRanks:rad?{...c.roSkills}:{},learned:skills,survivorCastRules:rad?{[key]:{priority:1}}:{basic:{priority:1}}});
+  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,runeMods:"123",finalId:r.bosses.at(-1)}},events,stage);
+  game.charExp=new q.Iw(c);
+  q.runeEquip(game,c,{one:{core:id,pair}});
+  game.expNext=1e12;game.spawnHold=true;
+  assert.equal(game.runes?.id,id);
+  // Keep targets stationary. The engine still runs aiming, damage and attack timing.
+  const offsets=[0,rad?rad-1:48,(rad||64)+100],reach=id===35?150:15;
+  const targets=offsets.map(offset=>{
+   const e=game.spawnBoss(r.bosses.at(-1),game.player.x+reach+offset,game.player.y);
+   e.busyUntil=Infinity;e.damage=0;e.update=()=>{};return e;
+  });
+  const tickFn=game.tick.bind(game);
+  game.tick=dt=>{
+   targets.forEach((t,i)=>{t.x=game.player.x+reach+offsets[i];t.y=game.player.y});
+   tickFn(dt);
+  };
+  const source=rad?key:game.basicAttack,log=[];
+  game.spreadAudit=(e,h,before,after)=>{
+   if(h.src===source&&before>0)log.push({index:targets.indexOf(e),part:h.part,before,after,radius:h.runeCast?.radius});
+  };
+  for(let tick=0;tick<360&&!log.length;tick+=speed)game.advance(speed/30);
+  for(let tick=0;tick<6;tick+=speed)game.advance(speed/30);
+  const label=[zone,id,source,pair||'-',speed].join(' ');
+  assert.deepEqual(log.map(h=>h.index),rad?(id===15?[0,0,1]:[0,1]):pair?[0,1]:[0],label);
+  if(rad){
+   for(const h of log){
+    assert.equal(h.radius,rad,label);
+    assert.equal(h.before,h.after,label);
+   }
+  }else{
+   assert.equal(source,id===35?'atk_bow':'atk_sword');
+   if(!pair){
+    assert.equal(log[0].before,log[0].after);
+    baseline.set(speed,log[0].before);
+   }else{
+    assert.equal(log[0].before,baseline.get(speed));
+    assert.equal(log[0].after,Math.round(log[0].before*.85));
+    assert.equal(log[1].part,'符文');
+    assert.equal(log[1].after,Math.round(log[0].before*.85*.5));
+   }
+  }
+  console.log(label,log.map(h=>h.after));
+  game.destroy();
+  }
+  }
+ }
+ process.exit(0);
 }
 if(process.argv.includes("--jobs")){await (await import("./rune-job-check.mjs")).checkJobs(q,app,events);process.exit(0)}
 for(const zone of ['runeField','runeVault'])for(const speed of [1,3])run(zone,speed);

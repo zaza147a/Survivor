@@ -389,12 +389,12 @@ Object.assign(runeSupports,{
 });
 const runeBasicCores=new Set([5,8,26,28,35,52,63,67,73]);
 for(const row of runeCatalog)if(![13,53,114,131].includes(row.id))row.allow+=runeVitals;
-runeSupports.擴=["擴散","本招主敵首擊對周圍 2 格最多 6 名其他敵人造成 50% 傷害。","該段初傷 ×85%。"];
+runeSupports.擴=["擴散","直接普攻或技能主目標首擊，對周圍 2 格最多 6 名其他敵人造成 50% 傷害。","該段初傷 ×85%。"];
 runeSupports.多=["多重投射","主彈增加兩枚各 30% 側彈，優先其他敵人，同敵至多一枚。","該段初傷 ×80%，側彈不再觸發投射。"];
 runeSupports.星[2]="指定段初傷 ×75%，同一段只能發動一組新星。";
 runeSupports.齊[2]="本招初傷 ×90%，只計實際傷害段。";
 for(const row of runeCatalog){
- if(!runeBasicCores.has(row.id)&&![13,53,114,131].includes(row.id))row.allow+="擴";
+ if(![13,53,114,131].includes(row.id))row.allow+="擴";
 
 }
 runeSupports.聚=["集中效應","本招半徑縮小 30%，每段傷害 ×145%。","與增大範圍相乘。"];

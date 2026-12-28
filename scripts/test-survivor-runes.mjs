@@ -1081,3 +1081,23 @@ test('A 串 B C D 每 0.3 秒最多一招，跨輪保留順序且不連鎖',()=>
  assert.deepEqual(hits.map(x=>x.h.src),['b','c','d','b','c','d']);
  assert.deepEqual(g.weapons.map(x=>x.timer),[1,2]);
 });
+
+test('九個普攻核心可裝擴散，直接命中只擴一次，排除牆後、重複、超距與第七名',()=>{
+ for(const id of [5,8,26,28,35,52,63,67,73]){
+  const {g,e,drain,hits}=setup();
+  assert.ok(q.runePair(q.runeCatalog[id-1],'擴'));
+  g.runes={mode:'runeField',id,ids:new Set(['a']),p:'擴',count:0,units:[]};
+  g.stats.ext={upper:{vigor:true},renewalDoubleAttack:true};
+  const group=[65,7,64,12,13,14,15,16,17].map(dx=>({...e,x:e.x+dx}));
+  g.walk.lineClear=(_x,_y,x)=>x!==group[1].x;
+  g.enemiesInRadius=()=>[e,group[2],...group];
+  const hit=id===26?{src:'bolt',survivorFistRatio:1}:{src:g.basicAttack};
+  assert.equal(q.runeHit(g,e,hit,1000),850);
+  drain();
+  assert.deepEqual(hits.map(x=>x.t.x),group.slice(2,8).map(t=>t.x));
+  assert.ok(hits.every(x=>x.d===425&&x.h.runeEcho));
+  for(const h of [{...hit,survivorSecondary:true},{...hit,part:'追擊'},hits[0].h])
+   assert.equal(q.runeHit(g,e,h,1000),1000);
+  drain();assert.equal(hits.length,6);
+ }
+});

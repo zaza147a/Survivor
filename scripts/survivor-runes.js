@@ -781,6 +781,16 @@ function runeCull(g,e,h,value){
 function runeShockwaves(g,r,e,src,raw,count){
  for(let i=0;i<count;i++)runeRepeat(g,r,e,src,raw*.3,.01+i*.04,true);
 }
+function runeSpread(g,r,e,src,raw){
+ const targets=new Set(runeNear(g,e,64));
+ targets.delete(e);
+ let count=0;
+ for(const t of targets){
+  if(Math.hypot(t.x-e.x,t.y-e.y)>64)continue;
+  runeRepeat(g,r,t,src,raw*.5);
+  if(++count===6)break;
+ }
+}
 function runeHit(g,e,h,raw,accuracy){
  const states=runeStates(g);
  const r=h.runeLink??states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
@@ -814,7 +824,10 @@ function runeHit(g,e,h,raw,accuracy){
  if(basic){
   if(!runeBasicCores.has(n))return raw;
   if(n===26&&!h.survivorFistRatio||n===5&&!g.stats.ext?.upper?.vigor||n===67&&!g.stats.ext?.renewalDoubleAttack)return raw;
+  const spread=p.includes("擴")&&!h.final&&!h.coffeeExtra&&!h.coffeeUtility;
+  if(spread)raw*=runeInitialRate("擴",false,false,true);
   raw=runeGemHit(g,r,e,h,raw,{});
+  if(spread)runeSpread(g,r,e,src,raw);
   r.basics=(r.basics??0)+1;
   if(p.includes("猛")&&r.basics%4===0)runeRepeat(g,r,e,src,raw*.6);
   if(p.includes("普")&&ge()<.3)runeRepeat(g,r,e,src,.7*raw);
@@ -845,10 +858,12 @@ function runeHit(g,e,h,raw,accuracy){
  if(h.final&&n!==58)return raw;
  const cast=h.runeCast??{primary:e,total:1,center:e,radius:0},index=h.runeIndex??0,total=cast.total;
  const first=!cast.started,end=index===total-1;
+ // A basic core's support belongs to direct basic hits, not its secondary skill.
+ const skillPair=runeBasicCores.has(n)?p.replace("擴",""):p;
  const nativeStar=runeStars.has(n)&&(n!==139||total===3);
  const missile=nativeStar?end:index===0;
  const star=missile&&(nativeStar||p.includes("星"));
- raw*=runeInitialRate(cast.zones?p:p.replace("爆",""),star,missile,index===0);
+ raw*=runeInitialRate(cast.zones?skillPair:skillPair.replace("爆",""),star,missile,index===0);
  if(p.includes("聚"))raw*=1.45;
  if(!h.final||n===58)raw=runeGemHit(g,r,e,h,raw,cast);
  let landed;
@@ -959,9 +974,7 @@ function runeHit(g,e,h,raw,accuracy){
    if(g.spawnable(t.x+dx*s,t.y+dy*s)){t.x+=dx*s;t.y+=dy*s}
   }
  }
- if(index===0&&p.includes("擴")){
-  for(const t of runeNear(g,e,64).filter(t=>t!==e).slice(0,6))runeRepeat(g,r,t,src,raw*.5);
- }
+ if(index===0&&skillPair.includes("擴"))runeSpread(g,r,e,src,raw);
  if(missile&&g.runeAura&&(r.tags??runeCatalog[n-1].tags).includes("投射物"))
   runeRepeat(g,r,e,src,raw*.4*runeAura(g,"投"),.15,true);
  if(!missile&&p.includes("環"))runeOrbit(g,r,e,src,raw*.3,2,3);
