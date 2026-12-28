@@ -22,7 +22,9 @@ export function checkJobs(q,app,events){
  // Triggered attacks are learned but not placed in the ordinary attack queue.
  const audit=process.argv.includes("--links");
  const links={29:30,135:134,136:137,137:136};
- const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,117:119,119:117,129:130,134:135,135:134,136:137,137:136};
+ const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,117:119,119:117,129:130,134:135,135:134,136:137,137:136,
+  141:134,142:134,143:134,144:137,156:129,159:129,166:77,174:171,180:99,197:124,200:124,201:204,204:201,207:56,214:56,227:84,
+  229:7,230:7,231:7,232:7,235:11,238:11,241:30,245:30,249:64,250:64,256:70,263:104,266:104,267:104,350:7,354:11,356:11,370:64};
  if(audit)assert.deepEqual(q.runeCatalog.filter(x=>x.allow.includes("觸")).map(x=>x.id),Object.keys(targets).map(Number));
  const fill=row=>{
   let p=row.suggest[0];
@@ -30,6 +32,7 @@ export function checkJobs(q,app,events){
   assert.equal(p.length,6);return p;
  };
  const isolated=process.argv.includes("--core-only");
+ const presets=process.argv.includes("--presets");
  const six=process.argv.includes("--six");
  assert.ok([isolated,dual,six,audit].filter(Boolean).length<=1);
  const layouts=new Map();
@@ -66,13 +69,13 @@ export function checkJobs(q,app,events){
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:row.suggest)for(const speed of [1,3]){
+  for(const pair of audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const speed of [1,3]){
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    // The engine has a separate combat generator, independent of Math.random.
    q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
-   const id=row.id, mado=(audit&&id===81)||q.survivorRenewal[ids[0]].mado;
+   const id=row.id, mado=(audit&&[81,166].includes(id))||q.survivorRenewal[ids[0]].mado;
    const extras={...(audit?{30:"ro_wh_calamitygale",103:"ro_ske_enchanting_sky"}:{}),
     6:'ro_dk_servantweapon',
     9:'ro_ig_attack_stance',
@@ -97,6 +100,23 @@ export function checkJobs(q,app,events){
     136:'ro_dr_wereraptor ro_at_apex_phase',
     137:'ro_dr_wereraptor ro_at_apex_phase'
    };
+   const native=q.survivorRenewal[ids[0]];
+   if(row.pattern){
+    if(native.form==="wolf")extras[id]="ro_dr_werewolf ro_at_alpha_phase";
+    if(native.form==="raptor")extras[id]="ro_dr_wereraptor ro_at_apex_phase";
+    if(native.druid===6595)extras[id]="ro_at_glacier_monolith";
+    if([153,285].includes(id))extras[id]="ro_sp_soulcollect";
+    if(id===155)extras[id]="ro_soa_talisman_of_black_tortoise";
+    if([209,212].includes(id))extras[id]="ro_iq_third_exor_flame";
+    if([211,213].includes(id))extras[id]="ro_iq_judge";
+    if([210,214].includes(id))extras[id]="ro_iq_first_faith_power";
+    if([230,231].includes(id))extras[id]="ro_dk_servantweapon ro_dk_servant_w_sign";
+    if([235,237,238].includes(id)||audit&&[354,356].includes(id))extras[id]="ro_ig_attack_stance";
+    if([246,247,248].includes(id))extras[id]="ro_wh_primed_trap";
+    if([267,268].includes(id)||audit&&id===263)extras[id]="ro_ske_enchanting_sky";
+    if([324,327].includes(id))extras[id]="ro_ko_kahu_enten";
+    if(id===334)extras[id]="fury";
+   }
    const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
    const linked=pair.includes("觸")?q.runeCatalog[(audit?targets:links)[id]-1]:null;
    const triggerId=linked?registry.find(([,v])=>v.key===linked.keys[0])[0]:undefined;
@@ -105,7 +125,7 @@ export function checkJobs(q,app,events){
    const cycle=[],timers=[];
    const c=q.survivorPreviewCharacter(job,skills);
    const ranks=Object.fromEntries(skills.map(k=>[k,q.survivorRenewal[k]?.max??5]));
-   Object.assign(c,{look:{...c.look,gender:upperJob==="shiranui"?"f":"m"},...(row.id<89?{advanced:true,rebirths:1,rebirthJob:job}:{}),emperor:job==="star_gladiator",jobLevel:60,priorJobLevel:70,stats:{...c.stats,dex:130,str:110,agi:110,int:100,luk:70,vit:70},upperJob,level:285,newPayonEnabled:true,roSkills:ranks});
+   Object.assign(c,{look:{...c.look,gender:upperJob==="shiranui"?"f":"m"},...(row.id<89||["knight","crusader","wizard","sage","hunter","bard","dancer","priest","monk","assassin","rogue","blacksmith","alchemist"].includes(job)?{advanced:true,rebirths:1,rebirthJob:job}:{}),emperor:job==="star_gladiator",jobLevel:60,priorJobLevel:70,stats:{...c.stats,dex:130,str:110,agi:110,int:100,luk:70,vit:70},upperJob,level:285,newPayonEnabled:true,roSkills:ranks});
    if(linked)c.roSkills={...ranks,...Object.fromEntries(triggerIds.map(k=>[k,q.survivorRenewal[k].rank]))};
    if(job==="druid")c.druidForm=q.survivorRenewal[ids[0]].form;
    if(id===65)c.newPoisonId=12717;
@@ -126,7 +146,7 @@ export function checkJobs(q,app,events){
    game.spawnHold=true;
    if(!audit){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
    // Fatal Shadow Crow has a 60 s cooldown. Allow several natural crit rolls.
-   const ticks=rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73?1500:600;
+   const ticks=rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73||native.key==="TR_SOUNDBLEND"?1500:600;
    const auditHits=[];
    let natural,baseCD;
    if(audit){
@@ -163,9 +183,10 @@ export function checkJobs(q,app,events){
      auditHits.push([input,direct,output]);
     };
    }
-   const boss=game.spawnBoss(r.bosses[[10,14,49].includes(id)?0:2],game.player.x+1,game.player.y);
+   const boss=game.spawnBoss(r.bosses[[10,14,49,202,203,205,328,329].includes(id)?0:2],game.player.x+1,game.player.y);
    if(audit){boss.damage=0;boss.busyUntil=Infinity;boss.update=()=>{}} // stationary training target
-   if(id===109)game.spiritEnergy={count:5,at:0};
+   if(id===310)game.quickDraw={e:boss,until:game.time+1.5};
+   if([109,153,285].includes(id))game.spiritEnergy={count:5,at:0};
    const trace=[];
    const commit=game.survivorCommitAttack.bind(game);
    game.survivorCommitAttack=weapon=>{trace.push([steps,"cast",weapon.id]);return commit(weapon)};
@@ -277,7 +298,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:dual?42:isolated||six?280:560);
+ if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:dual?42:q.runeCatalog.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));

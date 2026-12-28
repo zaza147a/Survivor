@@ -10,7 +10,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={gauntletReductionLabel,runeCatalog,runeSupports,runeConflicts,runeVitals,runeDefenses,runeDefMods,runeDefAllow,runeAuras,runeAuraMods,Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={gauntletReductionLabel,runeCatalog,runePresets,runeSupports,runeConflicts,runeVitals,runeDefenses,runeDefMods,runeDefAllow,runeAuras,runeAuraMods,Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -369,7 +369,7 @@ const runes={
 };
 const supportKey=k=>"support-"+k.codePointAt(0);
 for(const core of q.runeCatalog){
- runes["core-"+core.id]={name:core.skill+" · "+core.name,slot:core.job,kind:"攻擊欄核心",desc:[core.description,core.guide],tags:core.tags,related:[...core.allow].map(supportKey)};
+ runes["core-"+core.id]={name:core.skill+" · "+core.name,slot:core.job,kind:"攻擊欄核心",desc:[core.description,core.guide],presets:q.runePresets(core).slice(2).map(([name,p])=>[name,[...p].map(k=>q.runeSupports[k][0])]),tags:core.tags,related:[...core.allow].map(supportKey)};
 }
 for(const [key,[name,...lines]] of Object.entries(q.runeSupports)){
  const incompatible=new Set(q.runeConflicts.filter(pair=>pair.includes(key)).flatMap(pair=>[...pair]));

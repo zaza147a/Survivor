@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorDummyStart,survivorRaidDamage,gauntletActive,runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorDummyStart,survivorRaidDamage,gauntletActive,runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePresets,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -55,8 +55,29 @@ for(const row of q.runeCatalog){
   assert.ok(native,key);
   if(native.area)assert.ok(row.tags.includes("範圍"),key);
   if(native.cast)assert.ok(row.tags.includes("變動詠唱"),key);
-  if(row.tags.includes("魔法"))assert.ok(native.magic,key);
+  if(row.tags.includes("魔法"))assert.ok(native.magic||key==="ABC_FROM_THE_ABYSS"&&native.kind==="highSupport",key);
  }
+}
+// Check the built skill trees and the playable attack registry independently of the rune list.
+{
+ const db=JSON.parse(fs.readFileSync(root+'/wiki.html','utf8').split('id="data">')[1].split('</script>')[0]);
+ let count=0,jobs=0;
+ for(const job of Object.values(db.classes).filter(x=>x.stage==="四轉")){
+  const keys=new Set(q.runeCatalog.filter(r=>r.job===job.name).flatMap(r=>r.keys));
+  let attacks=0;
+  for(const id of job.skills){
+   const key=db.skills[id].key;
+   const s=Object.values(q.survivorRenewal).find(s=>s.key===key);
+   assert.ok(s,key);
+   if(!q.survivorAttackCard(s.id)&&s.kind!=="attack"&&key!=="ABC_FROM_THE_ABYSS")continue;
+   assert.ok(keys.has(key),job.name+" missing "+key);
+   attacks++;
+  }
+  assert.ok(attacks>0,job.name);
+  jobs++;count+=attacks;
+ }
+ assert.equal(jobs,21);
+ console.log('RUNE_JOB_COVERAGE',jobs,count);
 }
 const empty=q.Mn.EMPTY,dirs=Array.from({length:8},()=>Array(128).fill(empty));
 q.re.sheet=()=>({loaded:true,textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})});
@@ -90,6 +111,55 @@ q.Is.prototype.setStageMood=()=>{};
  console.log('RUNE_NOVA_RETURN_FX_OK');
 }
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
+// Learn the field without putting it in the attack queue. Only a normal hit
+// can create its cast, and the active weapon's timer must keep ticking.
+if(process.argv.includes("--abyss")){
+ const zone="runeVault",r=q.runeRoute(zone),stage=r.sourceId,name="terrain/"+stage,base="client/assets/"+name+"/";
+ const scene=JSON.parse(fs.readFileSync(base+"scene.json")),w=scene.width*2,h=scene.height*2;
+ const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+"mesh.bin")).subarray(-w*h))}};
+ q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
+ const orb="ro_abc_from_the_abyss",field="ro_abc_abyss_square";
+ let baseline;
+ for(const speed of [1,3]){
+  let seed=2831;
+  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
+  const c=q.survivorPreviewCharacter("rogue",[orb]);
+  Object.assign(c,{advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",level:285,jobLevel:60,priorJobLevel:70,newPayonEnabled:true,
+   stats:{...c.stats,agi:110,int:110,dex:130},roSkills:{[orb]:5,[field]:5}});
+  q.survivorEquipPreviewWeapons(c,[orb]);
+  const load={...q.yg(c),survivorAttackRanks:{},learned:[orb],survivorCastRules:{basic:{priority:1}}};
+  const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,runeMods:"123",finalId:r.bosses.at(-1)}},events,stage);
+  try{
+   g.charExp=new q.Iw(c);
+   g.spawnHold=true;g.stats.ext.renewalDerived.hit=2000;g.stats.ext.renewalLoadout.equipAtk=5000;g.stats.ext.renewalLoadout.otherMatk=5000;g.stats.atk=g.stats.matk=5000;
+   q.runeEquip(g,c,{one:{core:252,pair:"毀"},two:{core:255,pair:"移"},threshold:0});
+   assert.equal(g.runes?.id,252);
+   assert.equal(g.runes.second?.id,255);
+   assert.ok(!g.weapons.some(w=>w.id===field));
+   const cooling=q.we[field].create();
+   cooling.survivorBaseRank=5;cooling.timer=40;g.weapons.push(cooling);
+   const boss=g.spawnBoss(r.bosses.at(-1),g.player.x+5,g.player.y);
+   boss.damage=0;boss.busyUntil=Infinity;boss.update=()=>{};
+   const log=[],damage=g.damageEnemy.bind(g);
+   g.damageEnemy=(enemy,n,hit)=>{
+    const d=damage(enemy,n,hit);
+    if(d>0&&[orb,field].includes(hit.src))log.push([hit.src,!!hit.runeEcho,d]);
+    return d;
+   };
+   for(let i=0;i<900;i+=speed){
+    boss.x=g.player.x+5;boss.y=g.player.y;boss.hp=boss.maxHp;
+    g.advance(speed/30);
+   }
+   assert.ok(Math.abs(cooling.timer-10)<1e-5);
+   for(const src of [orb,field])for(const echo of [false,true])assert.ok(log.some(h=>h[0]===src&&h[1]===echo),src+" echo "+echo);
+   if(baseline)assert.deepEqual(log,baseline);
+   baseline=log;
+   console.log("ABYSS_AUTO_OK",speed,log.length,cooling.timer);
+  }finally{g.destroy()}
+ }
+ process.exit(0);
+}
 if(process.argv.includes("--dummy")){
  const name='terrain/ecl_tdun03',base='client/assets/'+name+'/';
  const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;

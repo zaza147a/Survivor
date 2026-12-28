@@ -5,6 +5,20 @@ function runePair(row,p) {
   [...p].every(c=>row.allow.includes(c)&&runeSupports[c])&&
   !runeConflicts.some(pair=>[...pair].every(c=>p.includes(c)));
 }
+// Build each preset in socket order, so every prefix works with fewer sockets.
+function runePresets(row){
+ const named=row.suggest.map((p,i)=>["AB"[i],p]);
+ if(!row.tags.includes("傷害"))return named;
+ for(const [label,order] of [["清怪","星返廣域擴勇網爆殺擊雙詠先響斬溢武電火冰暗"],["打王","殊聚刻咒率暴武近慢術點毀機雙盛響狂懾火冰電暗"]]){
+  let pair="";
+  for(const key of order+row.allow){
+   if(key!=="觸"&&runePair(row,pair+key))pair+=key;
+   if(pair.length===6)break;
+  }
+  named.push([label,pair]);
+ }
+ return named;
+}
 function runeRow(c,value){
  if(!c?.newPayonEnabled||!(c.level>=285)||!Number.isInteger(value?.core))return null;
  const row=runeCatalog[value.core-1];
@@ -77,7 +91,8 @@ function runeBuild(g,c,v,mode){
  for(const key of Object.keys(known)){
   const skill=survivorRenewal[key];
   if(!row.keys.includes(skill?.key))continue;
-  if((survivorAttackCard(key)||survivorAutomaticSupport(key))&&
+  const autoField=skill.key==="ABC_ABYSS_SQUARE"&&g.stats?.ext?.upper?.abyss;
+  if(!autoField&&(survivorAttackCard(key)||survivorAutomaticSupport(key))&&
    !g.loadout?.survivorAttackRanks?.[key]&&!g.loadout?.survivorSupportRanks?.[key]&&
    !g.survivorPermanentSkills?.has(key)&&!g.weapons?.some(w=>w.id===key))continue;
   ids.add(key);
@@ -147,7 +162,7 @@ function runePreferred(g){
   r.prefer=count<r.threshold?r.second:r;
  }
  const other=r.prefer===r?r.second:r;
- const keys=state=>runeBasicCores.has(state.id)?new Set([g.basicAttack]):state.ids;
+ const keys=state=>runeBasicCores.has(state.id)||runeCatalog[state.id-1]?.pattern==="淵球"?new Set([g.basicAttack]):state.ids;
  return {first:keys(r.prefer),fallback:keys(other)};
 }
 function runeOverlap(a,b){
@@ -316,9 +331,9 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
    selected=key===value?.core?runeTriggerIds(value):[];
    info.textContent=def?runeDefenses[key][1]:"【"+row.tags.join(" · ")+"】"+row.description+" "+row.guide+(runeBasicCores.has(key)?" 血量輔助套用直接普攻。":"");
    presets.replaceChildren();
-   if(row)for(const [i,p] of row.suggest.entries()){
+   if(row)for(const [label,p] of runePresets(row)){
     const btn=document.createElement("button");btn.type="button";
-    btn.textContent="AB"[i]+" "+[...p.slice(0,size)].map(x=>runeSupports[x][0]).join("＋");
+    btn.textContent=label+" "+[...p.slice(0,size)].map(x=>runeSupports[x][0]).join("＋");
     btn.onclick=()=>show(p);presets.append(btn);
    }
    show(value?.core===key?value.pair:def?runeDefAllow[key].slice(0,2):row.suggest[0]);
@@ -489,7 +504,7 @@ function runeTargets(g,cast,list,index){
  if(r.id===14&&g.stats.ext.upper?.inspiration&&runeLive(cast.primary)&&!live.length)live=[cast.primary];
  if(!live.length&&((p.includes("引")&&!cast.reaimed)||p.includes("移")||[41,47,94,99,100,122,123].includes(r.id)||r.id===133&&index===cast.total-1||
     p.includes("接")&&index>0&&!runeLive(cast.primary))){
-  const reach=cast.weapon.reach(g);
+  const reach=cast.weapon.reach?.(g)??cast.radius;
   const t=p.includes("引")&&runeLive(cast.primary)&&g.survivorCanHit(cast.primary)&&Math.hypot(cast.primary.x-g.player.x,cast.primary.y-g.player.y)<=reach?cast.primary:g.priorityEnemies(1,reach)[0];
   if(p.includes("引"))cast.reaimed=true;
   if(runeLive(t)){
@@ -945,7 +960,7 @@ function runeHit(g,e,h,raw,accuracy){
   return runeVitalDamage(g,e,p,raw);
  }
  if(!r.ids.has(src))return raw;
- if(h.survivorSecondary){
+ if(h.survivorSecondary&&!h.runeOrb){
   r.follow=raw;
   if(n===8&&runeCollect(r,9))runeSummon(g,r,e,src,raw,4,2);
   return raw;
@@ -1078,7 +1093,68 @@ function runeHit(g,e,h,raw,accuracy){
  runeCore(g,r,cast,e,src,raw,index,first,end,hit,h);
  return value;
 }
+// One pattern activation per cast, except explicitly numbered field pulses.
+function runePatternHit(pattern,g,r,c,e,src,raw,index,first,hit){
+ if(pattern==="淵球"||pattern==="墓陣"||pattern==="潮汐"){
+  if(c.lastPulse===index)return;
+  c.lastPulse=index;
+  if(pattern==="淵球"){
+   if(index===4){hit(.7,.06);hit(.7,.15)}
+   return;
+  }
+  if(pattern==="墓陣"){
+   if(index===2||index===5||index===8)hit(.8);
+   return;
+  }
+  if(index%3)return;
+ }else if(!first)return;
+ const nearby=(center,range)=>runeNear(g,center,range).filter(t=>t!==e);
+ const around=(center,range)=>{
+  const others=nearby(center,range);
+  return (runeLive(e)&&Math.hypot(e.x-center.x,e.y-center.y)<=range?[e,...others]:others).slice(0,4);
+ };
+ const strike=(t,f)=>runeRepeat(g,r,t,src,raw*f);
+ switch(pattern){
+ case "伏雷":case "餘震":case "火種":{
+  const origin={x:e.x,y:e.y};
+  runeLater(g,r,pattern==="伏雷"?.45:pattern==="餘震"?.25:.3,()=>{
+   for(const t of around(pattern==="火種"&&runeLive(e)?e:origin,64))
+    strike(t,pattern==="伏雷"?.6:pattern==="火種"?.45:survivorEnemyStatusImmune(t)?.85:.5);
+  });break;
+ }
+ case "潮汐":for(const t of around(e,64))strike(t,.4);break;
+ case "震央":hit(.7);for(const t of nearby(e,96).slice(0,4))strike(t,.35);break;
+ case "殘像":hit(.35,.12);hit(.35,.24);break;
+ case "接力":{
+  const other=runeStates(g).find(x=>x!==r);
+  hit(other&&other.last>g.time-2&&other.last>=g.time-c.elapsed?.9:.3);break;
+ }
+ case "圍獵":case "折射":case "跳電":case "環斬":{
+  const slash=pattern==="環斬",chain=pattern==="跳電";
+  const targets=nearby(e,slash?64:128).slice(0,slash||chain?3:2);
+  for(const t of targets)strike(t,slash||chain?.35:.45);
+  if(slash)hit(.35);
+  if(chain){for(let i=targets.length;i<3;i++)hit(.2,.05*i+.01)}
+  else if(!targets.length){
+   if(pattern==="圍獵"){hit(.45);hit(.45,.12)}
+   else hit(slash?.35:.65,.12);
+  }
+  break;
+ }
+ case "冰裂":for(const t of around(e,64))strike(t,t.freezeUntil>g.time||t.upperFreezingUntil>g.time?.75:.35);break;
+ case "聖痕":
+  if(r.seal===e&&r.sealUntil>=g.time){hit(.95);r.seal=null}
+  else{r.seal=e;r.sealUntil=g.time+8}
+  break;
+ case "共鳴":if(r.count%3)hit(.35);else for(const t of around(e,96))strike(t,.8);break;
+ case "追刃":hit(.35);if(r.tracked===e)hit(.35,.12);r.tracked=e;break;
+ case "校準":hit(r.tracked===e?.75:.3);r.tracked=e;break;
+ default:throw Error("未知核心效果 "+pattern);
+ }
+}
 function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
+ const pattern=runeCatalog[r.id-1]?.pattern;
+ if(pattern)return runePatternHit(pattern,g,r,c,e,src,raw,index,first,hit);
  const n=r.id,add=(count,points)=>runeCollect(r,count,points);
  const volley=(count,ratio,target=e)=>{for(let i=0;i<count;i++)runeRepeat(g,r,target,src,raw*ratio,.01+i*.04,true)};
  const fields=()=>Object.values(g.runeFields??{}).filter(f=>f.until>g.time&&Math.hypot(e.x-f.x,e.y-f.y)<=f.radius).slice(0,2);

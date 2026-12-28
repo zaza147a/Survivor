@@ -123,12 +123,12 @@ async function check(browser,width){
  const tab=name=>page.locator('.r-tabs').getByText(name,{exact:true}).click();
  const checkWidth=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.ok(await page.locator('aside').isHidden());
- assert.equal(await cards.count(),140);
+ assert.equal(await cards.count(),382);
  await checkWidth();
  if(width<=600)await page.selectOption('.r-job-select','風鷹狩獵者');
  else await page.locator('.r-jobs').getByText('風鷹狩獵者').click();
  await page.locator('.r-jobs [aria-current]').filter({hasText:'風鷹狩獵者'}).waitFor({state:'attached'});
- assert.equal(await cards.count(),8);
+ assert.equal(await cards.count(),24);
  assert.deepEqual(await cards.first().locator('.r-skill').allTextContents(),['主技能漸進狙擊','核心符文機關弩']);
  await page.fill('.r-search input','微風恐懼');
  assert.equal(await cards.count(),1);

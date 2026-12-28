@@ -164,6 +164,7 @@ function runeSpellChance(g,p,r){
 // The spell roll never enters Renewal's physical CRI, C.RATE or critical gear path.
 function runeDirect(g,e,h,value,critical,random=ge){
  if(h.runeLink&&!h.runeEcho)value=Math.round(value*.7);
+ if(h.runeOrb&&h.survivorSecondary&&!h.runeEcho&&g.runes&&runeFor(g,h.src,"毀"))value*=1.45;
  if(h.final||h.runeEcho||h.survivorSecondary||h.survivorEquipmentProc||h.survivorFireExtra||value<=0)return {value,critical};
  const magic=h.survivorAttackKind==="magic"||h.survivorAttackKind==="singleMagic";
  const physical=!magic&&(h.survivorAttackKind==="weapon"||h.src===g.basicAttack);

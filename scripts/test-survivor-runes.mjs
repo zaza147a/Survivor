@@ -7,7 +7,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -49,8 +49,12 @@ function setup(){
 }
 test('合法雙、三輔助組合均可分派主擊，所有 A/B 建議合法',()=>{
  let count=0;
- assert.equal(q.runeCatalog.length,140);
+ assert.equal(q.runeCatalog.length,382);
  for(const row of q.runeCatalog){
+  for(const [name,p] of q.runePresets(row).slice(2)){
+   assert.equal(p.length,6,row.id+name);
+   for(let i=1;i<=6;i++)assert.ok(q.runePair(row,p.slice(0,i)),row.id+name+p);
+  }
   for(const p of row.suggest)assert.ok(q.runePair(row,p),row.id+':'+p);
   assert.equal(new Set(row.allow).size,row.allow.length);
   const {g,e}=setup();
@@ -566,7 +570,7 @@ test('雙充能與暴擊球分開儲存，先充能或先暴擊都不干擾',()=
   }
  }
  assert.ok(q.runePair(q.runeCatalog[116],'球蓄'));
- assert.equal(count,46);
+ assert.equal(count,144);
 });
 test('清怪與打王回程只算一次，回程遵守牆壁及新星原落點',()=>{
  const {g,e,hits,drain}=setup();

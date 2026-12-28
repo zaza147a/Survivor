@@ -1871,14 +1871,16 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   if(g.runes)runeBloodShadow(g,e,g.hp<hp);
  }
  if(e.dead)return;
- const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
+ const proc=(key,ratio,magic=false,element="neutral",numbers,orbCast)=>{
   if(!(ratio>0)||e.dead)return;
   const abyss=key==="ABC_FROM_THE_ABYSS", bonus=abyss?shadowBasicMod(g).dmg:0;
   const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100*(1+bonus)));
-  const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144*survivorAreaScale(g,{mod:shadowBasicMod}))]):[e];
+  let targets=abyss?new Set([e,...g.enemiesInRadius(e.x,e.y,orbCast?.radius??144*survivorAreaScale(g,{mod:shadowBasicMod}))]):[e];
+  if(orbCast)targets=runeTargets(g,orbCast,[...targets],++orbCast.index);
   let primaryDamage;
   for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y))){
    const dealt=g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
+    ...(orbCast?{runeCast:orbCast,runeIndex:orbCast.index,runeOrb:true}:{}),
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100,bonus):{})});
    if(t===e)primaryDamage=dealt;
   }
@@ -1951,7 +1953,10 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
   upperAutoSquare(g,e);
   if(!orb)return;
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
-  upperSummon(g,"ABC_FROM_THE_ABYSS",x.abyss,proc);
+  const weapon={id:"ro_abc_from_the_abyss",mod:shadowBasicMod};
+  const orbCast=g.runes&&runeFor(g,weapon.id)?{weapon,primary:e,index:-1,total:5,rank:x.abyss,
+   center:{x:e.x,y:e.y},radius:144*survivorAreaScale(g,weapon)}:null;
+  upperSummon(g,"ABC_FROM_THE_ABYSS",x.abyss,(...args)=>proc(...args,orbCast));
  }
 }
 function upperAutoSquare(g,e,random=ge){
@@ -1959,7 +1964,7 @@ function upperAutoSquare(g,e,random=ge){
  const rank=g.stats.ext.renewalLoadout?.upperRanks?.[id]??0;
  if(!rank||random()>=.20)return false;
  const skill=survivorRenewal[id],center={x:e.x,y:e.y};
- const w={id,mod:shadowBasicMod};
+ const w={id,mod:shadowBasicMod,reach:()=>skill.range*32};
  const scale=survivorAreaScale(g,w),radius=skill.area*32*scale;
  const targets=g.enemiesInRadius(center.x,center.y,radius);
  archFieldEffect(g,center,skill,rank,survivorUpperArt(skill),scale);

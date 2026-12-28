@@ -221,6 +221,7 @@ function showRunes(key,part){
   html+='<div class="r-focus">'+runeTitle(r)+'<p>'+esc(r.desc[0])+'</p></div>';
   if(r.kind)html+='<p>技能分類　'+esc(r.tags.join('、'))+'</p><p>出招建議　'+esc(r.desc[1])+'</p>';
   else html+=r.desc.slice(1).map(x=>'<p>'+esc(x)+'</p>').join('');
+  for(const [name,items] of r.presets??[])html+='<p><b>'+esc(name)+'配置</b>　'+esc(items.join('、'))+'</p>';
   if(key==='start')html+='<h3>每次洗孔機率</h3><div class="rune-odds">'+[30,25,20,15,8,2].map((n,i)=>'<div>'+(i+1)+' 孔<b>'+n+'%</b></div>').join('')+'</div>';
   if(r.mods)html+='<h3>可搭配的防禦輔助</h3><ul class="release-list">'+r.mods.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   if(r.related)html+='<h3>'+(r.kind?'可搭配的輔助':'可搭配的核心')+'</h3>';
