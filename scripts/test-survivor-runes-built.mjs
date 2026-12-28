@@ -9,7 +9,7 @@ const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
 const b=source.lastIndexOf('LV().catch('),end=source.indexOf(';export{',b);
 if(b<0||end<0)throw Error('missing entry')
-source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
+source=source.slice(0,b)+'Promise.resolve()'+source.slice(end)+'\n'+fs.readFileSync('scripts/test-fixtures/actors.js','utf8')+'\nexport const qrune={survivorDummyStart,survivorRaidDamage,gauntletActive,runeMissile,survivorCriticalChance,survivorIndependentCooldown,Sk,hm,Iw,survivorSelectAttackElement,survivorAttackCard,pt,Oc,yg,Is,Mn,be,survivorEquipPreviewWeapons,survivorRegisterSourceSkills,survivorPreviewCharacter,survivorHighTree,survivorRenewal,survivorRenewalAllowed,we,runeCatalog,runePair,runeRow,upperNames,upperRoutes,secondParents,gauntletRaid,runeRoute,survivorSourceRegion,survivorRaidFor,survivorReadyMaps,Xe,runeHit,upperStrike,gauntletMode,survivorAdaptExpedition,We,re,runeReward,svCoreReadJob,survivorKnownRanks,runeEquip,runeAvoid,runeMitigate,runeDefenseTick,survivorSpreadKind};';
 for (const [original, substitute] of [
   ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
   ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
@@ -35,6 +35,14 @@ if(process.argv.includes("--spread")){
  const marker="let y=survivorRaidDamage(e,e.runeGuard?";
  assert.ok(source.includes(marker));
  source=source.replace(marker,"this.spreadAudit?.(e,s,survivorBeforeReduction,runeValue);"+marker);
+}
+if(process.argv.includes("--dummy")){
+ // Supply a test player and wallet, leaving the training and hit pipelines intact.
+ source=source.replace("new Is(Es,Oc(c),room.sheets","(svCoreTraining=room)&&new Is(room.app,Oc(c),room.sheets")
+  .replace("survivorAttachPost(e);","")
+  .replace("runeEquip(g,st(id),Pt().customRunes?.[id])","runeEquip(g,fixture.hero,fixture.wallet.customRunes[id])")
+  .replace("...gauntletPerks(Pt(),id),mode","...gauntletPerks(fixture.wallet,id),mode")
+  .replace("export const qrune={","const fixture={}; export const qrune={fixture,");
 }
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
@@ -82,6 +90,45 @@ q.Is.prototype.setStageMood=()=>{};
  console.log('RUNE_NOVA_RETURN_FX_OK');
 }
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
+if(process.argv.includes("--dummy")){
+ const name='terrain/ecl_tdun03',base='client/assets/'+name+'/';
+ const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
+ q.re.maps.set(name,{...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}});
+ const key='ro_wh_fragment_bolt',c=q.survivorPreviewCharacter('hunter',[key]);
+ Object.assign(c,{advanced:true,rebirths:1,rebirthJob:'hunter',upperJob:'windhawk',level:285,newPayonEnabled:true,roSkills:{[key]:5}});
+ q.survivorEquipPreviewWeapons(c,[key]);
+ q.fixture.hero=c;
+ const wallet=q.fixture.wallet={customRunes:{[c.id]:{one:{core:31,pair:'返'},aura:{core:'赤',pair:''}}},customPerks:{[c.id]:{level:20,autoElement:true}}};
+ const before=JSON.stringify(wallet);
+ const room={app,events,rewardSettings:{},original:c,sheets:{},info:{},peak:{}};
+ for(const [level,enabled,toggle,dummyReduction,expected] of [
+  [285,true,0,99,100000000],[285,true,1,undefined,5000],[285,true,1,99.99,10000],
+  [285,true,1,99.999999,1],[285,true,1,0,100000000],[285,true,1,100,0],
+  [285,true,1,62.5,37500000],[285,true,0,62.5,100000000],[284,true,1,100,100000000],[285,false,1,100,100000000]
+ ]){
+  c.level=level;c.newPayonEnabled=enabled;
+  const custom=level===285&&enabled&&toggle===1;
+  q.survivorDummyStart(room,{dummyReduction,customDummy:toggle,Class:"Boss",Race:"Formless",Size:"Large",Element:"Neutral",ElementLevel:2,Res:0,Mres:0,Defense:0,MagicDefense:0});
+  const g=room.game,e=g.enemies.find(x=>x.survivorDummyRecord);
+  assert.equal(g.trainingDamage.peak,0);
+  assert.ok(!g.towerRun&&!g.script.survivorRaid);
+  assert.equal(g.trainingDamage.custom,custom);
+  assert.equal(q.survivorSpreadKind(g,{src:g.basicAttack}),custom?undefined:"ranged");
+  assert.equal(!!g.survivorCustomPerks?.autoElement,custom);
+  assert.equal(q.survivorRaidDamage(e,100000000,g),expected);
+  assert.equal(q.gauntletActive(g)?.level,custom?20:undefined);
+  assert.equal(g.runes?.id,custom?31:undefined);
+  assert.equal(g.runeAura?.ids,custom?'赤':undefined);
+  assert.equal(g.hp,custom?Math.floor(g.stats.maxHp/2):g.stats.maxHp);
+  for(let j=0;j<300;j++)g.advance(1/30);
+  assert.equal(g.trainingDamage.peak>0,expected>0);
+  if(custom)assert.ok(g.runes.count>0);
+  assert.equal(e.hp,e.maxHp);
+  assert.equal(JSON.stringify(wallet),before);
+  console.log("DUMMY_OK",level,enabled,toggle,room.info.textContent,g.trainingDamage.peak);
+ }
+ room.game.destroy();process.exit(0);
+}
 function run(zone,speed,dual=false,spell=null){
  const r=q.runeRoute(zone),stage=r.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
  const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;

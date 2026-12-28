@@ -2,6 +2,13 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
+  if(game?.trainingDamage?.custom===true){
+    // Millionths of one percent keep the preset ratios exact near 100%.
+    const remaining=100000000-game.trainingDamage.reduction;
+    if(amount<=0||remaining===100000000)return amount;
+    if(!remaining)return 0;
+    return Math.max(1,Math.floor(amount*remaining/100000000));
+  }
   if(game?.script?.survivorRaid?.custom)return amount>0?Math.max(1,Math.floor(amount/gauntletDamageDivisor)):amount;
   if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
@@ -194,7 +201,7 @@ const survivorContactSkills = new Set(["ro_nj_issen","charge_attack","ro_tk_jump
 function survivorSpreadKind(game, hit) {
   const id = hit.src;
   if (!id || hit.survivorSecondary || hit.coffeeExtra || hit.coffeeUtility || hit.survivorFireExtra) return;
-  if ((game.script?.survivorRaid?.custom||game.towerRun?.worldB)&&gauntletMode(game))return;
+  if ((game.script?.survivorRaid?.custom||game.towerRun?.worldB||game.trainingDamage?.custom)&&gauntletMode(game))return;
   if (id === game.basicAttack && id.startsWith("atk_") && !hit.part && !hit.final)
     return survivorProjectileBasics.has(id) ? "ranged" : "splash";
   if (!survivorAttackCard(id) || (hit.part && !["技能","自動念咒","裝備自動詠唱"].includes(hit.part))) return;

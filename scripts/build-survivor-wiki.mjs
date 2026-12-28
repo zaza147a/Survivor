@@ -10,7 +10,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={gauntletReductionLabel,runeCatalog,runeSupports,runeConflicts,runeVitals,runeDefenses,runeDefMods,runeDefAllow,runeAuras,runeAuraMods,Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -341,7 +341,58 @@ for(const set of q.tabletBook.sets){
  tablets[set.id]={name:set.name,slot:set.chapter,fragments,activation,chance,
   desc:[set.desc,...set.keys,...[...activation,...fragments.flatMap(x=>x.rows)].map(x=>x.name+" "+x.source)]};
 }
-const data={runItems,tablets,pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+// Read the same resolved tags and support lists as the in-game selectors.
+const runes={
+ start:{name:"入門與洗孔機率",slot:"玩法",desc:[
+  "Base 285 開啟自創模式後，在天津找勳章強化師，展開「技能符文」。符文用於裂隙採掘場、三印封庫、極限連戰與世界首領 B。",
+  "攻擊一與攻擊二同時生效，主技不可重複，普攻流限一套。可選治療核心。附近可攻擊目標少於設定門檻時優先攻擊二，設為 0 關閉切換。",
+  "防禦核心四選一。攻擊一、攻擊二、防禦與光環各自從 1 孔開始，換核心保留孔數，每孔放一枚輔助，不需要連接石。",
+  "每次洗孔消耗 1 顆工匠石，同時儲存全部配置。孔數可能增加、維持或減少，超出孔數的尾端輔助會卸下。若光環容量不足，光環會停用。",
+  "洗孔或兌換後面板保持展開。洗孔按鈕旁可查看前後孔數和剩餘工匠石。"
+ ]},
+ dummy:{name:"自創木樁與最高 DPS",slot:"玩法",desc:[
+  "Base 285 開啟自創模式後，找天津的渡橋使者選「自創木樁」，或在「傷害測試」勾選自創木樁。取消勾選可回到一般測試。",
+  "自創木樁套用角色已配置的符文、光環與勳章強化，關閉內建濺射。減傷預設 "+q.gauntletReductionLabel+"，可輸入 0～100%（最多六位小數），也能選無減傷、世界首領或裂隙採掘場。重測沿用設定，不套用入場詞綴。可另設定屬性、體型、種族、階級與防禦。",
+  "每次命中統計最近 1 秒的總傷害，顯示測試期間最高值。重測或切換設定會歸零。測試不消耗道具、不發獎，也不列入排行榜。"
+ ]},
+ rewards:{name:"符文砂、工匠石與封印晶核",slot:"玩法",desc:[
+  "向天津的渡橋使者選擇挑戰。進場前可查看詞綴和掉落加成。",
+  "裂隙採掘場通關取得 5 份符文砂，每擊倒 20 隻小怪再加 1 份。向勳章強化師用 10 份符文砂兌換 1 顆工匠石。",
+  "三印封庫連勝三王可得工匠石、封印晶核與極限勳章各 1。另可用 30 份符文砂及 1 顆封印晶核兌換 3 枚極限勳章。"
+ ]},
+ rules:{name:"輔助搭配與光環保留",slot:"玩法",desc:[
+  "同一串不能重複裝備相同輔助。血量條件輔助每串限一枚。法術需先裝法術暴擊，才能使用相應的暴擊輔助。",
+  "自創區取消內建濺射，技能本身的範圍仍有效。普攻流可裝擴散，直接命中後對主目標周圍造成傷害。",
+  "光環容量為 100%，孔數限制光環輔助的數量。調整保留後向上取整，至少須保留 1% 可用生命。"
+ ]}
+};
+const supportKey=k=>"support-"+k.codePointAt(0);
+for(const core of q.runeCatalog){
+ runes["core-"+core.id]={name:core.skill+" · "+core.name,slot:core.job,kind:"攻擊欄核心",desc:[core.description,core.guide],tags:core.tags,related:[...core.allow].map(supportKey)};
+}
+for(const [key,[name,...lines]] of Object.entries(q.runeSupports)){
+ const incompatible=new Set(q.runeConflicts.filter(pair=>pair.includes(key)).flatMap(pair=>[...pair]));
+ if(q.runeVitals.includes(key))for(const k of q.runeVitals)incompatible.add(k);
+ incompatible.delete(key);
+ const desc=lines.filter(Boolean);
+ if(incompatible.size)desc.push("不可同串："+[...incompatible].map(k=>q.runeSupports[k][0]).join("、"));
+ runes[supportKey(key)]={name,slot:"攻擊欄輔助",desc,related:q.runeCatalog.filter(core=>core.allow.includes(key)).map(core=>"core-"+core.id)};
+}
+for(const [key,[name,text]] of Object.entries(q.runeDefenses)){
+ runes["def-"+key.codePointAt(0)]={name,slot:"防禦核心",desc:[text],mods:[...q.runeDefAllow[key]].map(k=>q.runeDefMods[k])};
+}
+for(const [key,[name,cost,text]] of Object.entries(q.runeAuras)){
+ runes["aura-"+key.codePointAt(0)]={name,slot:"光環",desc:["基礎保留 "+cost+"%",text]};
+}
+for(const [key,text] of Object.entries(q.runeAuraMods)){
+ const [name,effect]=text.split(" · ");
+ runes["mod-"+key.codePointAt(0)]={name,slot:"光環輔助",desc:[effect]};
+}
+for(const r of Object.values(runes)){
+ assert(r.name&&r.desc.every(Boolean));
+ for(const k of r.related??[])assert(runes[k],k);
+}
+const data={runes,runItems,tablets,pets,shadow,enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),

@@ -93,7 +93,8 @@ function runeSelect(c,depart,valid){
  if(c.level<285)return qe("渡橋使者","符文區需 Base 285。",[{label:"極限連戰",run:()=>valid()&&survivorOpenRaidPicker(c,depart,gauntletRaid())}]);
  const routes=[runeRoute("runeField",runeRollMods()),runeRoute("runeVault",runeRollMods()),gauntletRaid()];
  qe("渡橋使者","選擇自創挑戰。符文砂與封印晶核可在勳章強化師兌換。",[
-  ...routes.map(r=>({label:r.name,run:()=>{if(valid())survivorOpenRaidPicker(c,depart,r)}})),{label:"返回"}]);
+  ...routes.map(r=>({label:r.name,run:()=>{if(valid())survivorOpenRaidPicker(c,depart,r)}})),
+  {label:"自創木樁",run:()=>{if(valid()&&survivorCanTrainCustom(c))survivorDummyDialog(c,null,true)}},{label:"返回"}]);
 }
 function runeReward(result,w){
  const zone=result.runeZone;

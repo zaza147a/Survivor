@@ -165,7 +165,7 @@ function runeStates(g){
 }
 function runeBy(g,id){return runeStates(g).find(r=>r.id===id)}
 function runeSkill(g,key){return g.runeLink?.ids.has(key)?g.runeLink:runeStates(g).find(r=>r.ids.has(key))}
-function runeMenu(panel,id,valid){
+function runeMenu(panel,id,valid,refreshBalance){
  const c=st(id),rows=runeCatalog.filter(row=>row.job===upperNames[c?.upperJob]);
  const box=document.createElement("details");
  box.className="rune-menu";panel.querySelector(".gm-scope").after(box);
@@ -303,9 +303,30 @@ function runeMenu(panel,id,valid){
    if(JSON.stringify(customRunes[id])!==JSON.stringify(original))throw Error("設定已變動，請重新開啟");
    const next=runeCraft(wallet,id,v,action);Yo(next);
    if(JSON.stringify(Pt().customRunes?.[id])!==JSON.stringify(next.customRunes[id]))throw Error("儲存失敗");
-   panel.close();panel.remove();gauntletUpgrades(id,valid);
+   if(action==="save"){
+    panel.close();panel.remove();gauntletUpgrades(id,valid);
+    return;
+   }
+   // Rebuild from the saved plan without dismissing the dialog or losing the active slot.
+   const anchor=menu=>action==="buy"?menu.querySelector("button"):menu.querySelectorAll("fieldset")[runeSlots.indexOf(action)].querySelector("button");
+   const top=anchor(box).getBoundingClientRect().top;
+   const expanded=[...box.querySelectorAll("details")].map(el=>el.open);
+   const updated=runeMenu(panel,id,valid,refreshBalance);
+   updated.open=true;
+   updated.querySelectorAll("details").forEach((el,i)=>el.open=expanded[i]);
+   box.remove();
+   refreshBalance?.();
+   const button=anchor(updated);
+   const result=document.createElement("span");
+   result.setAttribute("role","status");
+   const left=Pt().raidMaterials?.[runeStone]??0;
+   result.textContent=action==="buy"?"已兌換 1 顆工匠石":" "+plan.holes[action]+" 孔 → "+next.customRunes[id].holes[action]+" 孔 · 剩 "+left+" 顆";
+   button.after(result);
+   if(!button.disabled)button.focus({preventScroll:true});
+   panel.scrollTop+=button.getBoundingClientRect().top-top;
   }catch(err){status.textContent=err.message}finally{delete panel.dataset.busy}
  };
+ return box;
 }
 function runeFor(g,id,key){
  const r=runeSkill(g,id);

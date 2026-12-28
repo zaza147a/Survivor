@@ -86,6 +86,7 @@ function gauntletPerks(w,id){
 // both world boards share the weekly boss, so neither ID identifies a mode.
 function gauntletMode(game){
   const run=game.towerRun,raid=game.script?.survivorRaid;
+  if(!run&&!raid&&game.trainingDamage?.custom===true)return "customDummy";
   if(run)return !raid&&run.world===true&&run.worldB===true?"worldB":null;
   if(raid?.custom&&game.script?.survivorExpedition?.runeZone)return runeZone(game)??null;
   return raid?.routeId==="gauntlet"&&raid.custom===true&&
@@ -185,7 +186,7 @@ function gauntletUpgrades(id,valid){
   el(".gm-close").onclick=()=>panel.close();
   el(".gm-back").onclick=()=>panel.close();
   panel.onclose=()=>panel.remove();
-  runeMenu(panel,id,valid);
+  runeMenu(panel,id,valid,refreshBalance);
   const save=async change=>{
     if(!valid()||!panel.open||panel.dataset.busy)return;
     panel.dataset.busy="1";message.textContent="儲存中…";
@@ -205,8 +206,12 @@ function gauntletUpgrades(id,valid){
   };
   const exchange=document.createElement("button");
   exchange.type="button";
-  exchange.textContent="符文砂 "+(w.raidMaterials?.[980201]??0)+"/30 ＋ 封印晶核 "+(w.raidMaterials?.[980202]??0)+"/1 → 極限勳章 ×3";
-  exchange.disabled=!(c.level>=285&&w.raidMaterials?.[980201]>=30&&w.raidMaterials?.[980202]>=1);
+  function refreshBalance(){
+    const m=Pt().raidMaterials??{};
+    exchange.textContent="符文砂 "+(m[980201]??0)+"/30 ＋ 封印晶核 "+(m[980202]??0)+"/1 → 極限勳章 ×3";
+    exchange.disabled=!(c.level>=285&&m[980201]>=30&&m[980202]>=1);
+  }
+  refreshBalance();
   exchange.onclick=()=>{if(confirm("消耗符文砂 30、封印晶核 1，兌換 3 枚極限勳章？"))save({exchange:true})};
   el(".rune-menu").after(exchange);
   auto.textContent=p.autoElement?"已永久開啟":gauntletAutoCost+" 枚開啟";

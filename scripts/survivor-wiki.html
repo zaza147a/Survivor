@@ -118,6 +118,11 @@ img[src*="capsule/9801"]{mix-blend-mode:multiply;filter:contrast(1.06);backgroun
 .slot-summary.affix-summary li b{font-variant-numeric:tabular-nums}
 .affix-summary>div{flex-wrap:wrap}
 .affix-summary>div span{font-size:14px}
+.rune-links{display:flex;flex-wrap:wrap;gap:7px}
+.rune-links a,.rune-odds div{padding:7px 10px;background:#f2f6ff;color:#234484;border:1px solid #c9daf4;border-radius:7px;overflow-wrap:anywhere}
+.rune-links a:hover,.rune-links a:focus{background:#deebff}
+.rune-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:5px;text-align:center}
+.rune-odds b{display:block}
 </style>
 </head>
 <body>
@@ -135,7 +140,7 @@ for(const r of db.routes){
  const base=Object.values(db.maps).find(m=>m.code===r.sourceId);
  db.maps["raid-"+r.sourceId]={...base,...(r.bossOnly?{normal:[],mainLevel:260,range:[260,260],bossOnly:true}:{}),name:r.name,region:"副本連戰",material:db.materials[r.material],finals:r.bosses.map(id=>({id,kind:"mvp"}))};
 }
-const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',pets:'寵物',runItems:'局內道具',tablets:'符文石碑',cards:'卡片',gear:'裝備',shadow:'影子裝備',enchants:'附魔',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
+const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',pets:'寵物',runItems:'局內道具',runes:'技能符文',tablets:'符文石碑',cards:'卡片',gear:'裝備',shadow:'影子裝備',enchants:'附魔',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
 db.guide={tower:{name:'無盡之塔樓層表'},start:{name:'出發與進場配置',desc:['覺醒藥水','超級初學者','終極初學者']},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化',desc:['背景戰鬥','三倍速','自動再戰']},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
@@ -157,6 +162,17 @@ function thumb(r){
 }
 const latest=Object.values(db.updates)[0];
 $('.bulletin').innerHTML='<b>最新消息</b><strong>'+esc(latest.name)+'</strong><small>'+esc(latest.date)+' ›</small>';
+function runePage(r){
+ const lines=items=>'<ul class="release-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ const links=keys=>'<div class="rune-links">'+keys.map(k=>'<a href="'+route('runes',k)+'">'+esc(db.runes[k].name)+'</a>').join('')+'</div>';
+ let html='<div class="release-meta">'+esc(summary('runes',r))+'</div><h2>'+esc(r.name)+'</h2>';
+ if(r.tags)html+='<p>'+esc(r.tags.join(' · '))+'</p>';
+ html+=lines(r.desc);
+ if(id==='start')html+='<h3>每次洗孔機率</h3><div class="rune-odds">'+[30,25,20,15,8,2].map((n,i)=>'<div>'+(i+1)+' 孔<b>'+n+'%</b></div>').join('')+'</div>';
+ if(r.mods)html+='<h3>可搭配的防禦輔助</h3>'+lines(r.mods);
+ if(r.related)html+='<h3>'+(r.kind?'可搭配的輔助':'可搭配的核心')+' · '+r.related.length+'</h3>'+links(r.related);
+ return html+'<h3>玩法說明</h3>'+links(['start','dummy','rewards','rules'].filter(k=>k!==id));
+}
 function updates(r){
  const rows=entries(db.updates),pos=rows.findIndex(([key])=>key===id);
  const link=(i,label)=>rows[i]?'<a href="'+route('updates',rows[i][0])+'">'+label+esc(rows[i][1].name)+'</a>':'';
@@ -165,6 +181,7 @@ function updates(r){
  '<div class="release-links">'+link(pos-1,'較新 · ')+link(pos+1,'較早 · ')+'</div>';
 }
 function summary(t,r){
+ if(t==='runes')return r.kind?r.slot+' · '+r.kind:r.slot;
  if(t==='tablets'||t==='runItems')return r.slot;
  if(t==='updates')return r.date;
  if(t==='pets')return r.kind+(r.cost?' · 精髓 × '+r.cost:' · 自選頭獎')+(r.limited?' · 暫時絕版':'');
@@ -477,7 +494,7 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):'');
  const tags=t==='maps'?[...(r.hardBand?['高難地圖',r.hardBand]:['一般地圖']),r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
- const extra=t==='runItems'?[r.note]:t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
+ const extra=t==='runes'?[...(r.tags??[]),...(r.mods??[]),r.kind]:t==='runItems'?[r.note]:t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
  const haystack=[...extra,...(r.affixSlots??[]).flatMap(x=>['詞綴',x.material,...x.options]),r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
@@ -529,7 +546,7 @@ function resultLink({t,k,r},globalSearch){
 function list(selectFirst=false,retainPosition=false){
  const top=results.scrollTop;
  const q=query.value.trim().toLowerCase();
- const globalSearch=q&&!['guide','tablets','runItems'].includes(type)&&type!=='gear'&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
+ const globalSearch=q&&!['guide','tablets','runItems','runes'].includes(type)&&type!=='gear'&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
  const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)&&matchesStage(l.r)
    &&(!gearSource.value||l.t==='gear'&&!!l.r.capsule===(gearSource.value==='capsule'))
    &&(!filter.value||l.tags.includes(filter.value))
@@ -553,10 +570,10 @@ function syncFilters(){
    if(!slots.has(filter.value))filter.value='';
    filter.options[0].text='全部部位';
  }
- filter.hidden=filter.length<2||(!gear&&!facetOptions[type]&&type!=='enchants'&&!!query.value);
+ filter.hidden=filter.length<2||(!gear&&!facetOptions[type]&&type!=='runes'&&type!=='enchants'&&!!query.value);
  weaponType.hidden=!gear||gearSource.value==='capsule'||!!filter.value&&filter.value!=='武器';
  if(weaponType.hidden)weaponType.value='';
- query.placeholder=type==='tablets'?'搜尋套組、材料或魔物':type==='runItems'?'搜尋道具或加成':type==='guide'?'搜尋遊戲指南':type==='enchants'?'搜尋裝備、附魔或材料':facetOptions[type]?'搜尋'+labels[type]:gear?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
+ query.placeholder=type==='runes'?'搜尋技能、符文或效果':type==='tablets'?'搜尋套組、材料或魔物':type==='runItems'?'搜尋道具或加成':type==='guide'?'搜尋遊戲指南':type==='enchants'?'搜尋裝備、附魔或材料':facetOptions[type]?'搜尋'+labels[type]:gear?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
  query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
@@ -584,12 +601,12 @@ function draw(){
  if(!matchesStage(r))facet='';
  syncFilters();
  list(false,!changed);
- page.innerHTML=({updates,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
+ page.innerHTML=({updates,runes:runePage,maps:mapPage,mobs:mobPage,pets:petPage,tablets:tabletPage,runItems:runItemPage,cards:itemPage,gear:itemPage,shadow:shadowPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
-query.oninput=()=>{if(!facetOptions[type]&&type!=='enchants'&&type!=='gear')filter.value='';syncFilters();list()};
+query.oninput=()=>{if(!facetOptions[type]&&type!=='enchants'&&type!=='gear'&&type!=='runes')filter.value='';syncFilters();list(type==='runes')};
 gearSource.onchange=()=>{syncFilters();list()};
-filter.onchange=()=>{weaponType.value='';syncFilters();list(!!facetOptions[type]||type==='enchants')};
+filter.onchange=()=>{weaponType.value='';syncFilters();list(!!facetOptions[type]||type==='enchants'||type==='runes')};
 weaponType.onchange=()=>{filter.value='武器';syncFilters();list()};
 function resetFilters(){facet='';gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
 $('nav').onclick=resetFilters;

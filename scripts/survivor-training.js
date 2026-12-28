@@ -20,7 +20,10 @@ function coffeeTrainingEntry(c){
 const survivorDummyClasses={Normal:"一般",Boss:"首領"};
 const survivorDummySizes={Small:"小型",Medium:"中型",Large:"大型"};
 const survivorDummyElements={Neutral:"無",Water:"水",Earth:"地",Fire:"火",Wind:"風",Poison:"毒",Holy:"聖",Dark:"暗",Ghost:"念",Undead:"不死"};
-function survivorDummyDialog(c,room){
+function survivorCanTrainCustom(c){
+ return c?.newPayonEnabled===true&&c.level>=285;
+}
+function survivorDummyDialog(c,room,custom=false){
  if(document.getElementById("dummy-settings"))return;
  if(room){room.paused=true;room.game.releaseKeys()}
  const panel=document.createElement("dialog");
@@ -28,7 +31,32 @@ function survivorDummyDialog(c,room){
  panel.style.cssText="box-sizing:border-box;width:min(390px,94vw);max-height:88dvh;overflow:auto;padding:18px;border:2px solid #89a8df;background:#f5f8ff;color:#19305b;border-radius:16px;box-shadow:0 12px 55px #071d4777;font:15px/1.5 system-ui";
  panel.innerHTML='<form style="display:grid;gap:12px"><strong style="font-size:19px;color:#214f9c">傷害測試區</strong><div>固定木樁 · 無限 HP · 不消耗道具</div><div class="dummy-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><small>與世界王相同，逐次命中記錄最近 1 秒的最高總傷害。套用設定會重新開始測試，不計入關卡獎勵。</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ro-btn">取消</button><button type="submit" class="ro-btn primary">開始測試</button></div></form>';
  const form=panel.querySelector("form"),grid=panel.querySelector(".dummy-grid");
+ const cancel=form.querySelector("button");
  const prior={Size:"Medium",...room?.target};
+ if(survivorCanTrainCustom(c)){
+   const label=document.createElement("label"),toggle=document.createElement("input");
+   toggle.type="checkbox";toggle.name="customDummy";toggle.value="1";
+   toggle.checked=room?prior.customDummy===1:custom;
+   label.append(toggle," 自創木樁（符文、光環與勳章強化生效，不套用隨機詞綴）");
+   const group=document.createElement("div"),rate=document.createElement("input");
+   rate.name="dummyReduction";rate.type="number";rate.required=true;rate.min="0";rate.max="100";
+   rate.step="0.000001";rate.inputMode="decimal";rate.value=String(prior.dummyReduction??parseFloat(gauntletReductionLabel));
+   rate.style.cssText="width:9em;max-width:100%;font-size:16px;padding:5px";
+   const caption=document.createElement("label");
+   caption.append("自創減傷（%） ",rate);
+   const presets=document.createElement("div");
+   presets.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px";
+   for(const [name,pct] of [["無減傷",0],["世界首領",99.99],["裂隙採掘場",parseFloat(gauntletReductionLabel)]]){
+     const btn=document.createElement("button");
+     btn.type="button";btn.className="ro-btn";btn.textContent=name+" "+pct+"%";
+     btn.onclick=()=>{rate.value=String(pct)};
+     presets.append(btn);
+   }
+   group.append(caption,presets);
+   toggle.onchange=()=>{group.hidden=rate.disabled=!toggle.checked};
+   toggle.onchange();
+   grid.before(label,group);
+ }
  for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Size","體型",survivorDummySizes],["Race","種族",survivorBossRaces],["Class","階級",survivorDummyClasses],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
    const label=document.createElement("label"),input=document.createElement(options?"select":"input");
    if(key==="Class")label.style.gridColumn="1/-1";
@@ -40,12 +68,12 @@ function survivorDummyDialog(c,room){
    label.append(name,input);grid.append(label);
  }
  const close=()=>{
-   panel.oncancel=form.onsubmit=form.querySelector("button").onclick=null;
+   panel.oncancel=form.onsubmit=cancel.onclick=null;
    panel.close();panel.remove();panel.replaceChildren();
    if(room)room.paused=false;
  };
  panel.oncancel=e=>{e.preventDefault();close()};
- form.querySelector("button").onclick=close;
+ cancel.onclick=close;
  form.onsubmit=e=>{
    e.preventDefault();
    const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,["Element","Size","Race","Class"].includes(k)?v:Number(v)]));
@@ -93,12 +121,21 @@ function survivorDummyStart(room,target){
  g.look={look:c.look,equip:Qs(c),promotion:c.promotion};
  g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
  g.charExp=new Iw(c);g.gainExp=()=>{};g.god=true;g.spawnHold=true;
+ const custom=target.customDummy===1&&survivorCanTrainCustom(c);
+ const pct=Number.isFinite(target.dummyReduction)?Math.max(0,Math.min(100,target.dummyReduction)):parseFloat(gauntletReductionLabel);
+ const reduction=Math.round(pct*1e6);
+ g.trainingDamage={recentDamage:0,recentHits:[],peak:0,custom,reduction:custom?reduction:0};
  g.recomputeStats();g.hp=g.stats.maxHp;
+ if(custom){
+   gauntletApply(g,c.id);
+   g.hp=runeHpCap(g);
+ }
  coffeePlaceTargets(g,"poring",true);
  const e=g.enemies.find(x=>x.coffeeDummy);
- survivorConfigureDummy(e,target);
+ const {customDummy,dummyReduction,...defense}=target;
+ survivorConfigureDummy(e,defense);
+ if(custom)e.def.name="自創木樁";
  survivorAttachPost(e);
- g.trainingDamage={recentDamage:0,recentHits:[],peak:0};
  survivorTrackSecond(g,g.trainingDamage,()=>true);
  room.peak.textContent="最高 DPS 0";
  g.rebuildGrid();
@@ -108,7 +145,7 @@ function survivorDummyStart(room,target){
    room.dps.list.replaceChildren();
    room.dps.apply();
  }
- room.info.textContent="木樁 ∞ · "+survivorDummyClasses[e.survivorDummyRecord.Class]+" · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · "+survivorBossRaces[e.survivorDummyRecord.Race]+"種族 · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
+ room.info.textContent=(custom?"自創木樁 ∞ · 減傷 "+(reduction/1e6)+"% · ":"木樁 ∞ · ")+survivorDummyClasses[e.survivorDummyRecord.Class]+" · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · "+survivorBossRaces[e.survivorDummyRecord.Race]+"種族 · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
 
 }
 async function coffeeEnterTraining(c,target){
