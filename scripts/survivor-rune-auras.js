@@ -163,10 +163,11 @@ function runeSpellChance(g,p,r){
 }
 // The spell roll never enters Renewal's physical CRI, C.RATE or critical gear path.
 function runeDirect(g,e,h,value,critical,random=ge){
+ if(h.runeLink&&!h.runeEcho)value=Math.round(value*.7);
  if(h.final||h.runeEcho||h.survivorSecondary||h.survivorEquipmentProc||h.survivorFireExtra||value<=0)return {value,critical};
  const magic=h.survivorAttackKind==="magic"||h.survivorAttackKind==="singleMagic";
  const physical=!magic&&(h.survivorAttackKind==="weapon"||h.src===g.basicAttack);
- const r=g.runes&&runeSkill(g,h.src);
+ const r=h.runeLink??(g.runes&&runeSkill(g,h.src));
  const p=r?.p??"";
  value*=runeAuraDamage(g,e,h,physical,magic);
  if(magic&&r){
@@ -180,13 +181,7 @@ function runeDirect(g,e,h,value,critical,random=ge){
   }
   if(p.includes("載")&&r.overload>g.time&&["Fire","Water","Wind","Earth"].includes(renewalCanonicalElement(h.element)))value*=1.4;
  }else if(physical&&critical&&p.includes("暴"))value*=1.5;
- if(critical&&p.includes("觸")&&!(r.trigger>g.time)){
-  const other=runeStates(g).find(x=>x!==r&&x.lastSpell?.end>g.time);
-  if(other){
-   r.trigger=g.time+.3;
-   runeRepeat(g,other,e,other.lastSpell.src,other.lastSpell.raw*.5,.01,true);
-  }
- }
+ if(critical&&!h.runeLink&&p.includes("觸"))runeCastLinked(g,r);
  if(critical&&p.includes("球")){
   r.charges=r.chargedUntil>g.time?Math.min(3,r.charges+1):1;
   r.chargedUntil=g.time+runeChargeSeconds;

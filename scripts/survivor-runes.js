@@ -13,6 +13,48 @@ function runeRow(c,value){
 function runeAttach(g,id){
  runeEquip(g,st(id),Pt().customRunes?.[id]);
 }
+// Resolve the link from the character, never from a saved rank or coefficient.
+function runeLinkOptions(c,row){
+ const weapon=zo(c).find(x=>x.slot==="weapon")?.def.wtype;
+ return survivorLearnedRanks(c,weapon,Dc(c),id=>survivorAttackCard(id)&&
+  !row.keys.includes(survivorRenewal[id].key)&&!survivorAutoHealingIds.has(id)&&typeof we[id]?.create==="function");
+}
+function runeLink(c,row,v,mode){
+ if(!v.pair.includes("觸")||!v.triggerId)return;
+ const id=v.triggerId,rank=runeLinkOptions(c,row)[id];
+ if(!Number.isInteger(rank)||rank<1)return;
+ const skill=survivorRenewal[id];
+ const target=runeCatalog.find(x=>x.job===row.job&&x.keys.includes(skill.key));
+ // Skills without a core can still use generic hit and matching type supports.
+ const tags=target?.tags??["傷害",skill.magic?"魔法":"攻擊",skill.magic?"法術":skill.ranged?"遠距":"近戰",
+  ...(skill.area?["範圍"]:[]),...(skill.element==="Weapon"?["武器屬性"]:[])];
+ const p=[...v.pair].filter(k=>{
+  if("觸連印獵蓄推速普猛七繼".includes(k))return false;
+  if(target)return target.allow.includes(k)&&!(target.tags.includes("法術")&&"暴率球載".includes(k)&&!v.pair.includes("咒"));
+  return runeGemRules[k]?.[0].split(" ").some(t=>tags.includes(t))||
+   "響雙破刃溢斬盛危先決擴".includes(k)||tags.includes("範圍")&&"聚廣爆".includes(k);
+ }).join("");
+ return {id:0,skill:id,rank,p,tags,mode,ids:new Set([id]),count:0,last:-Infinity,units:[]};
+}
+function runeCastLinked(g,r){
+ const link=r.link;
+ if(!link||r.trigger>g.time||g.player.dead||g.state==="over")return;
+ r.trigger=g.time+.3;
+ runeLater(g,r,.001,()=>{
+  const w=we[link.skill].create();
+  w.survivorCastRank=link.rank;
+  // The separate weapon never enters the attack queue. Delayed projectiles
+  // retain this cast's context even if the same skill is equipped normally.
+  const view=new Proxy(g,{get(target,key,receiver){
+   if(key==="runeLink")return link;
+   if(key==="damageEnemy")return (enemy,n,h,...rest)=>target.damageEnemy(enemy,n,
+    h?.src===link.skill&&!h.runeEcho?{...h,runeLink:link}:h,...rest);
+   return Reflect.get(target,key,receiver);
+  }});
+  const aim=w.aim(view);
+  if(aim&&w.fire(view,aim)!==false)link.casts=(link.casts??0)+1;
+ });
+}
 function runeBuild(g,c,v,mode){
  const row=runeRow(c,v);
  if(!row)return;
@@ -26,7 +68,7 @@ function runeBuild(g,c,v,mode){
   ids.add(key);
  }
  if(!ids.size||row.id===1&&ids.size<2)return;
- return {mode,id:row.id,p:v.pair,ids,copies:row.id===73?survivorShadowOptions(c):[],count:0,bonus:0,units:[],last:-Infinity};
+ return {mode,id:row.id,p:v.pair,ids,link:runeLink(c,row,v,mode),copies:row.id===73?survivorShadowOptions(c):[],count:0,bonus:0,units:[],last:-Infinity};
 }
 const runeStone=980203;
 const runeSlots=["one","two","defense","aura"];
@@ -41,6 +83,7 @@ function runePlan(v){
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
   const choice=v?.[k]??(k==="one"&&v?.core?v:null);
   plan[k]=typeof choice?.pair==="string"?{core:choice.core,pair:choice.pair.slice(0,plan.holes[k])}:null;
+  if((k==="one"||k==="two")&&plan[k]?.pair.includes("觸")&&typeof choice.triggerId==="string")plan[k].triggerId=choice.triggerId;
   if(k==="aura"&&plan[k])plan[k].sand=choice.sand===true;
  }
  return plan;
@@ -56,6 +99,7 @@ function runeCraft(wallet,id,plan,action,random=Math.random){
   v.holes[action]=runeRollHoles(random);
   if(v[action])v[action].pair=v[action].pair.slice(0,v.holes[action]);
   const entry=v[action];
+  if(entry&&!entry.pair.includes("觸"))delete entry.triggerId;
   if(action==="aura"&&entry){
    try{runeAuraConfig(entry)}catch{entry.core=""}
   }else if(runeCatalog[entry?.core-1]?.tags.includes("法術")&&!entry.pair.includes("咒"))entry.pair=entry.pair.replace(/[載暴率球]/g,"");
@@ -100,7 +144,7 @@ function runeStates(g){
  return g.runes.second?[g.runes,g.runes.second]:[g.runes];
 }
 function runeBy(g,id){return runeStates(g).find(r=>r.id===id)}
-function runeSkill(g,key){return runeStates(g).find(r=>r.ids.has(key))}
+function runeSkill(g,key){return g.runeLink?.ids.has(key)?g.runeLink:runeStates(g).find(r=>r.ids.has(key))}
 function runeMenu(panel,id,valid){
  const c=st(id),rows=runeCatalog.filter(row=>row.job===upperNames[c?.upperJob]);
  const box=document.createElement("details");
@@ -140,6 +184,10 @@ function runeMenu(panel,id,valid){
    line.textContent="輔助 "+(i+1);const pick=document.createElement("select");line.append(pick);
    note.before(line,text);return {pick,text};
   });
+  const link=document.createElement("select");
+  link.setAttribute("aria-label",label+"暴擊時施放技能");
+  let selected=value?.triggerId??"";
+  link.onchange=()=>{selected=link.value;show(read())};
   const read=()=>fields.map(f=>f.pick.value).join("");
   const show=preset=>{
    const key=current(),row=def?null:runeCatalog[key-1];
@@ -153,6 +201,14 @@ function runeMenu(panel,id,valid){
     note.textContent=spell+(active?"進場須符合技能與裝備條件。":"尚未學會或形態不符，僅儲存預設。")+
       (rate!==1?"同段全觸發時初傷 "+Number((100*rate).toFixed(3))+"%":"");
    }
+   link.remove();
+   if(!def&&pair.includes("觸")){
+    link.replaceChildren(new Option("選擇暴擊時施放的攻擊技能",""));
+    for(const [id,lv] of Object.entries(runeLinkOptions(c,row)))
+     link.add(new Option(we[id].name+" Lv."+lv,id));
+    link.value=selected;
+    if(!link.value)link.value="";
+   }
    for(const [i,{pick,text}] of fields.entries()){
     pick.replaceChildren(new Option("空孔",""));
     for(const k of allow){
@@ -164,6 +220,11 @@ function runeMenu(panel,id,valid){
     }
     pick.value=pair[i]??"";
     text.textContent=!pick.value?"":def?runeDefMods[pick.value]:runeSupports[pick.value].slice(1).join(" ");
+    if(!def&&pick.value==="觸"){
+     text.after(link);
+     const child=runeLink(c,row,{pair,triggerId:link.value});
+     text.textContent+=child?" 同串生效："+([...child.p].map(k=>runeSupports[k][0]).join("、")||"無"):" 請指定符合目前武器與形態的其他攻擊技能。";
+    }
     pick.onchange=()=>{
      const next=read();
      show(row?.tags.includes("法術")&&!next.includes("咒")?next.replace(/[載暴率球]/g,""):next);
@@ -174,6 +235,7 @@ function runeMenu(panel,id,valid){
    block.querySelector("div").hidden=!sel.value;
    if(!sel.value)return;
    const key=current(),row=def?null:runeCatalog[key-1];
+   if(key!==value?.core)selected="";
    info.textContent=def?runeDefenses[key][1]:"【"+row.tags.join(" · ")+"】"+row.description+" "+row.guide+(runeBasicCores.has(key)?" 血量輔助套用直接普攻。":"");
    presets.replaceChildren();
    if(row)for(const [i,p] of row.suggest.entries()){
@@ -184,7 +246,7 @@ function runeMenu(panel,id,valid){
    show(value?.core===key?value.pair:def?runeDefAllow[key].slice(0,2):row.suggest[0]);
   };
   sel.onchange();
-  picks.push(()=>[slot,sel.value?{core:current(),pair:read()}:null]);
+  picks.push(()=>[slot,sel.value?{core:current(),pair:read(),...(!def&&read().includes("觸")?{triggerId:link.value}:{})}:null]);
  }
  const readAura=runeAuraMenu(box,plan,m,commit);
  const save=document.createElement("button"),status=document.createElement("p");
@@ -198,8 +260,8 @@ function runeMenu(panel,id,valid){
   try{
    runeAuraConfig(v.aura);
    const a=runeRow(c,v.one),b=runeRow(c,v.two);
-   if(v.one?.pair.includes("觸")&&!runeTriggerSource(b)||v.two?.pair.includes("觸")&&!runeTriggerSource(a))
-    throw Error("暴擊時施放需要另一欄配置有直接命中的法術。");
+   if(a&&v.one.pair.includes("觸")&&!runeLink(c,a,v.one)||b&&v.two.pair.includes("觸")&&!runeLink(c,b,v.two))
+    throw Error("暴擊時施放請指定其他已學會且符合裝備與形態的攻擊技能。");
    if(runeOverlap(a,b))throw Error("不可重複主技或同時選兩套普攻流");
    if(v.one&&!a||v.two&&!b||v.defense&&!runeDefenseValid(v.defense))throw Error("請調整符文組合");
    if(!await customAuthorize(id)||!valid()||!panel.open||st(id)?.upperJob!==c.upperJob)throw Error("角色或模式已變更");
@@ -342,7 +404,7 @@ function runeTargets(g,cast,list,index){
 // at the final-damage boundary and still pays the live route divisor once.
 function runeLater(g,r,delay,fn){
  g.schedule(Math.max(.001,delay),()=>{
-  if(!g.player.dead&&g.state!=="over"&&runeStates(g).includes(r))fn();
+  if(!g.player.dead&&g.state!=="over"&&runeStates(g).some(x=>x===r||x.link===r))fn();
  });
 }
 function runeRepeat(g,r,e,id,value,delay=.01,retarget=false,back=false){
@@ -569,7 +631,7 @@ function runeGemCounter(g,e,amount){
 }
 function runeGemHit(g,r,e,h,raw,cast,random=ge){
  const p=r.p;
- if(e.runeIntimidate>g.time&&runeCatalog[r.id-1].tags.includes("攻擊"))raw*=1.12;
+ if(e.runeIntimidate>g.time&&(r.tags??runeCatalog[r.id-1].tags).includes("攻擊"))raw*=1.12;
  if(!r.gemKeys||r.gemKeys.p!==p)r.gemKeys={p,active:[...p].some(k=>runeGemRules[k])};
  const spell=["magic","singleMagic"].includes(h.survivorAttackKind);
  if(!r.gemKeys.active&&!spell)return raw;
@@ -647,7 +709,7 @@ function runeGemHit(g,r,e,h,raw,cast,random=ge){
 }
 function runeCull(g,e,h,value){
  if(value<=0||e.def.boss||g.towerRun?.world||h.final||h.survivorSecondary||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc||e.hp-value>e.maxHp*.1)return value;
- const r=h.src===g.basicAttack||h.survivorFistRatio>0?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src);
+ const r=h.runeLink??(h.src===g.basicAttack||h.survivorFistRatio>0?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src));
  return r?.p.includes("撲")?Math.max(value,e.hp):value;
 }
 // Each depleted quarter is an independent hit, including before the first attack.
@@ -656,7 +718,7 @@ function runeShockwaves(g,r,e,src,raw,count){
 }
 function runeHit(g,e,h,raw,accuracy){
  const states=runeStates(g);
- const r=states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
+ const r=h.runeLink??states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
  if(!states.length||raw<=0||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc)return raw;
  // Spell Fist replaces the source with the bolt before damage settlement.
  const src=h.src,basic=(src===g.basicAttack||h.survivorFistRatio>0)&&!h.part&&!h.survivorSecondary;
@@ -835,7 +897,7 @@ function runeHit(g,e,h,raw,accuracy){
  if(index===0&&p.includes("擴")){
   for(const t of runeNear(g,e,64).filter(t=>t!==e).slice(0,6))runeRepeat(g,r,t,src,raw*.5);
  }
- if(missile&&g.runeAura&&runeCatalog[n-1].tags.includes("投射物"))
+ if(missile&&g.runeAura&&(r.tags??runeCatalog[n-1].tags).includes("投射物"))
   runeRepeat(g,r,e,src,raw*.4*runeAura(g,"投"),.15,true);
  if(!missile&&p.includes("環"))runeOrbit(g,r,e,src,raw*.3,2,3);
  if(missile&&(star||/[返裂彈穿環多]/.test(p)))

@@ -18,9 +18,11 @@ export function checkJobs(q,app,events){
  // One compatible attack pair per upper job. Add a second enemy midway.
  const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
   77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
+ // Triggered attacks are learned but not placed in the ordinary attack queue.
+ const links={29:30,135:134,136:137,137:136};
  const fill=row=>{
   let p=row.suggest[0];
-  for(const k of row.allow)if(p.length<6&&q.runePair(row,p+k))p+=k;
+  for(const k of row.allow)if(k!=="觸"&&p.length<6&&q.runePair(row,p+k))p+=k;
   assert.equal(p.length,6);return p;
  };
  const isolated=process.argv.includes("--core-only");
@@ -34,8 +36,9 @@ export function checkJobs(q,app,events){
   const freq=k=>rows.filter(r=>r.allow.includes(k)).length;
   const usage=new Map(keys.map(k=>[k,0]));
   for(const row of rows){
-   let p="";
+   let p=links[row.id]?"觸率":"";
    for(const k of [...row.allow].sort((a,b)=>usage.get(a)-usage.get(b)||freq(a)-freq(b))){
+    if(k==="觸")continue;
     const next=row.tags.includes("法術")&&"暴率球載".includes(k)&&!p.includes("咒")?p+"咒"+k:p+k;
     if(q.runePair(row,next))p=next;
     if(p.length===6)break;
@@ -84,14 +87,17 @@ export function checkJobs(q,app,events){
     109:'ro_sp_soulcollect',
     112:'ro_soa_talisman_of_black_tortoise',
     134:'ro_dr_werewolf',
-    135:'ro_dr_werewolf',
-    136:'ro_dr_wereraptor',
-    137:'ro_dr_wereraptor'
+    135:'ro_dr_werewolf ro_at_alpha_phase',
+    136:'ro_dr_wereraptor ro_at_apex_phase',
+    137:'ro_dr_wereraptor ro_at_apex_phase'
    };
    const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
+   const linked=pair.includes("觸")?q.runeCatalog[links[id]-1]:null;
+   const triggerId=linked?registry.find(([,v])=>v.key===linked.keys[0])[0]:undefined;
    const c=q.survivorPreviewCharacter(job,skills);
    const ranks=Object.fromEntries(skills.map(k=>[k,q.survivorRenewal[k]?.max??5]));
    Object.assign(c,{look:{...c.look,gender:upperJob==="shiranui"?"f":"m"},...(row.id<89?{advanced:true,rebirths:1,rebirthJob:job}:{}),emperor:job==="star_gladiator",jobLevel:60,priorJobLevel:70,stats:{...c.stats,dex:130,str:110,agi:110,int:100,luk:70,vit:70},upperJob,level:285,newPayonEnabled:true,roSkills:ranks});
+   if(linked)c.roSkills={...ranks,[triggerId]:q.survivorRenewal[triggerId].rank};
    if(job==="druid")c.druidForm=q.survivorRenewal[ids[0]].form;
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
@@ -105,17 +111,18 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair},
+   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,triggerId},
     ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
    game.god=true;game.expNext=1e12;
    game.spawnHold=true;game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;
    const boss=game.spawnBoss(r.bosses[[10,14,49].includes(id)?0:2],game.player.x+1,game.player.y);
    if(id===109)game.spiritEnergy={count:5,at:0};
-   const ticks=dual?900:id===73?1500:600;
+   const ticks=linked?1800:dual?900:id===73?1500:600;
    const trace=[];
    const commit=game.survivorCommitAttack.bind(game);
    game.survivorCommitAttack=weapon=>{trace.push([steps,"cast",weapon.id]);return commit(weapon)};
    let extra,firstReady=false,secondReady=false,secondHits=0;
+   let linkedHits=0;
    let lightPhysical=0,lightMagic=0,direct=0,echo=0,basic=0,copy=0,second=0,heals=0,shield=0;
    const heal=game.healPlayer.bind(game);
    game.healPlayer=n=>{const before=game.hp;const result=heal(n);if(game.hp>before){heals++;trace.push([steps,'heal',game.hp-before])}return result};
@@ -123,6 +130,7 @@ export function checkJobs(q,app,events){
    game.damageEnemy=(e,n,h)=>{
     const d=deal(e,n,h);
     if(d>0){
+     if(h.runeLink&&h.src===triggerId)linkedHits++;
      trace.push([steps,h.src,!!h.runeEcho,d]);
      // Duple Light uses native follow-ups. Distinguish the two 60% rolls
      // by attack kind and their pre-mitigation amount, not by runeEcho.
@@ -175,12 +183,12 @@ export function checkJobs(q,app,events){
     state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,
     28:state?.units.length,52:lightPhysical&&lightMagic,53:heals,66:successor?.upperCrow?.moved?1:0,25:transfers,94:transfers,123:transfers,67:state?.basics&&echo,
     73:copy&&second,114:transfers===2&&heals,131:heals})[id]??(direct&&echo);
-   const ok=!!(equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
+   const ok=!!((!linked||linkedHits>0&&state?.link?.skill===triggerId)&&equip&&state?.id===id&&state.p===pair&&game.state==='playing'&&steps===ticks*2&&
     Math.abs(game.time-ticks/30)<.1&&effect);
    if(speed===1)reference=trace;
    else assert.deepEqual(trace,reference,'battle event sequence '+id+' '+pair);
    const casts=trace.filter(x=>x[1]==="cast").length;
-   const record={id,...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
+   const record={id,...(linked?{triggerId,linkedHits,linkedCasts:state?.link?.casts}:{}),...(dual?{secondHits,partner:partner.id,otherPair:fill(partner),firstReady,secondReady}:{}),lightPhysical,lightMagic,casts,events:trace.length,job,row:row.name,pair,speed,direct,echo,basic,copy,second,heals,shield,steps,transfers,wound,time:game.time,effect,ok};
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }

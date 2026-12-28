@@ -488,7 +488,7 @@ const runeGemRules={
  點:["投射物","精準集中","連續攻擊相同主敵，每次 +12% 主擊，最多 3 層。換敵清空並重新瞄準。"],
  衛:["召喚","肉盾","有符文召喚物時玩家直接受傷降低 12%，召喚傷害 ×85%。"],
  獻:["召喚","召喚物爆破","符文召喚物自然到期時對目標周圍 2 格最多 6 敵造成 80% 爆發，不含持續傷害。"],
- 觸:["可暴擊","暴擊時施放","本招暴擊時觸發另一欄最近 5 秒的法術主擊回響 50%，間隔 0.3 秒，不重複觸發。"],
+ 觸:["可暴擊","暴擊時施放","本招暴擊時直接施放指定的其他已學會攻擊技能，威力 70%，間隔 0.3 秒。沿用同串相容輔助，不占動作、不改獨立冷卻，不能連鎖。"],
  反:["法術","受傷時施放","實際損失最大 HP 的 15% 後反擊最近 5 秒本招法術主擊的 60%，間隔 1 秒。"],
  火:["傷害","附加火焰傷害","附加本擊 20% 火傷，另計火屬性相剋。"],
  冰:["傷害","附加冰冷傷害","附加本擊 20% 水傷，另計水屬性相剋。"],
@@ -535,7 +535,7 @@ for(const row of runeCatalog){
  for(const [k,[requires]] of Object.entries(runeGemRules)){
   if(!requires.split(" ").some(tag=>tags.includes(tag)))continue;
   if(runeBasicCores.has(row.id)&&"法封浪術反".includes(k))continue;
-  if(k==="觸"&&(tags.includes("法術")||!runeCatalog.some(x=>x.job===row.job&&runeTriggerSource(x))))continue;
+  if(k==="觸"&&(tags.includes("法術")))continue;
   if(k==="反"&&!runeTriggerSource(row))continue;
   if(k==="點"&&tags.includes("法術"))continue;
   if(k==="輪"&&!tags.some(tag=>/^(武器|可變|賦予)屬性$/.test(tag))&&tags.filter(tag=>/^[火水風地]屬性$/.test(tag)).length<2)continue;
