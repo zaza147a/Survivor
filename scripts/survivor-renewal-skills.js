@@ -4351,7 +4351,7 @@ function survivorSetSkillCastTime(weapon, skill){
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
     const statFactor=renewalVariableCastFactor(stats);
-    const haste=Math.max(0,(game.runeAura?.ids?.includes("迅") ? .15*runeAura(game,"迅") : 0)+(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
+    const haste=Math.max(0,(game.runes&&runeFor(game,weapon.id,"法")?.35:0)+(game.runeAura?.ids?.includes("迅") ? .15*runeAura(game,"迅") : 0)+(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
     const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0)-[0,.05,.05,.07,.07,.1][stats.ext?.upper?.fairySoul??0]);
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
@@ -4509,7 +4509,11 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));
   };
   const nativeReach=weapon.reach;
-  weapon.reach=g=>nativeReach(g)*(g.runes&&runeFor(g,id,"短")?.5:1);
+  weapon.reach=g=>{
+    const p=g.runes?runeSkill(g,id)?.p:"";
+    if(!p)return nativeReach(g);
+    return nativeReach(g)*(p.includes("短")?.5:1)*(p.includes("慢")?.8:p.includes("快")?1.3:1);
+  };
   weapon.aim = game => {
     if(survivorBerserkBlocks(game,id)||game.survivorPermanentSkills?.has(id))return null;
     if(skill.upper)return survivorUpperAim(game,weapon,skill);

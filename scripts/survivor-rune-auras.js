@@ -1,8 +1,8 @@
 // Custom 285. Save keys only. Rebuild reservation and runtime state on entry.
 const runeAuras={
- 怒:["憤怒",50,"物理命中附加 30% 火屬性傷害。"],
- 恨:["憎恨",50,"物理命中附加 25% 水屬性傷害，冰凍時提高為 35%。"],
- 雷:["雷霆",50,"直接命中附加 5～50% 風屬性傷害。"],
+ 怒:["憤怒",50,"物理與法術命中附加 30% 火屬性傷害。"],
+ 恨:["憎恨",50,"物理與法術命中附加 25% 水屬性傷害，冰凍時提高為 35%。"],
+ 雷:["雷霆",50,"直接命中（含法術）附加 5～50% 風屬性傷害。"],
  驕:["驕傲",50,"6 格內同敵連續受擊，每秒多受 10% 物理傷害，上限 40%，斷 2 秒重算。"],
  狂:["狂熱",50,"已解鎖法術暴擊率 +30 個百分點。暴擊時腳下產生 3 格聖地，4 秒內站在其中再 +10 個百分點。"],
  迅:["迅捷",50,"移速、變動詠唱速度、局內攻速 +15%，沿用攻速上限。"],
@@ -14,12 +14,15 @@ const runeAuras={
  活:["活力",25,"每秒回復最大 HP 的 2%。"],
  淨:["元素淨化",50,"非無屬性直接受傷 -25%，免疫冰凍與石化。"],
  風:["暴風之盾",25,"15% 法術格擋，成功時反擊來襲傷害的 50%。"],
- 旗:["抗爭之旗",10,"6 格內敵人普攻命中 -40。普通敵方命中流程未提供暴擊擲骰。"],
+ 旗:["抗爭之旗",10,"6 格內敵人普攻命中 -40。"],
  孤:["孤獨信使",100,"獨占光環。主動攻擊技能直接傷害 +45%。"],
  赤:["赤血誓約",35,"額外保留 50% 生命。視為低血，不算滿血。"],
  時:["時間扭曲",50,"持續場地的傷害間隔縮短 30%，保留跳數。"],
  投:["投射掌控",35,"投射符文主彈延後 0.15 秒補一枚 40% 追擊，不複製整輪。"],
  魂:["靈魂盛宴",35,"每擊殺 1 隻小怪存 1 魂，最多 20。首次命中王消耗全部，每魂增傷 2%，持續 8 秒。"],
+ 錨:["空間錨定",25,"特殊 · 6 格內怪物無法發起裂隙瞬移，8 格內怪物移速降低 15%。"],
+ 破:["破陣領域",35,"特殊 · 6 格內怪物受到的稀有怪光環增益降低 60%。"],
+ 節:["共鳴節拍",35,"特殊 · 每第 5 次直接命中額外造成 80% 傷害，可跨目標累積。"],
  戰:["戰鬥專注",25,"連續命中同一敵人每擊增傷 3%，最多 10 層，換敵歸零。"]
 };
 const runeAuraMods={
@@ -122,17 +125,17 @@ function runeStormBlock(g,e,value){
  if(runeLive(e))g.damageEnemy(e,Math.max(1,Math.round(value*.5)),{src:g.basicAttack,part:"暴風之盾",final:true,survivorSecondary:true,runeEcho:true});
  return true;
 }
-function runeInfusion(g,e,physical,summon=false){
+function runeInfusion(g,e,eligible,summon=false){
  if(!g.runeAura)return 1;
- const fire=physical?.3*runeAura(g,"怒",summon):0;
- const water=physical?(e.freezeUntil>g.time?.35:.25)*runeAura(g,"恨",summon):0;
+ const fire=eligible ? .3*runeAura(g,"怒",summon):0;
+ const water=eligible ? (e.freezeUntil>g.time?.35:.25)*runeAura(g,"恨",summon):0;
  const wind=runeAura(g,"雷",summon);
  if(!(fire||water||wind))return 1;
  const target=survivorOriginalMonster(e);
  const rate=el=>target?Math.max(0,survivorOutgoingRate(g,el,target,e)??100)/100:1;
  return 1+fire*rate("Fire")+water*rate("Water")+(wind?wind*(.05+.45*ge())*rate("Wind"):0);
 }
-function runeAuraDamage(g,e,h,physical){
+function runeAuraDamage(g,e,h,physical,magic){
  const a=g.runeAura;
  if(!a||a.mode!==gauntletMode(g))return 1;
  const near=Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192;
@@ -144,17 +147,19 @@ function runeAuraDamage(g,e,h,physical){
  if(e.def.boss&&a.souls&&runeAura(g,"魂")){
   a.feast=a.souls;a.souls=0;a.feastEnd=g.time+8;
  }
- return runeInfusion(g,e,physical)*(1+.03*a.count*runeAura(g,"戰"))*
+ const rhythm=runeAura(g,"節");
+ if(rhythm)a.beat=((a.beat??0)+1)%5;
+ return runeInfusion(g,e,physical||magic)*(1+(a.beat===0?.8*rhythm:0))*(1+.03*a.count*runeAura(g,"戰"))*
   (1+(physical&&near?Math.min(.4,(g.time-a.since)*.1)*runeAura(g,"驕"):0))*
   (1+(a.sand?0:.15*runeAura(g,"肉")))*
   (1+(h.src===g.basicAttack?0:.45*runeAura(g,"孤")))*
   (1+(a.feastEnd>g.time?a.feast*.02*runeAura(g,"魂"):0));
 }
-function runeSpellChance(g,p){
+function runeSpellChance(g,p,r){
  if(!p.includes("咒")||p.includes("毀"))return 0;
  const ground=g.runeAura?.ground;
  const inside=ground?.end>g.time&&Math.hypot(g.player.x-ground.x,g.player.y-ground.y)<=96;
- return Math.min(1,.2+(.3+(inside?.1:0))*runeAura(g,"狂")+.15*runeAura(g,"準"));
+ return Math.min(1,.2+runeGemCrit(g,r)+(.3+(inside?.1:0))*runeAura(g,"狂")+.15*runeAura(g,"準"));
 }
 // The spell roll never enters Renewal's physical CRI, C.RATE or critical gear path.
 function runeDirect(g,e,h,value,critical,random=ge){
@@ -163,10 +168,10 @@ function runeDirect(g,e,h,value,critical,random=ge){
  const physical=!magic&&(h.survivorAttackKind==="weapon"||h.src===g.basicAttack);
  const r=g.runes&&runeSkill(g,h.src);
  const p=r?.p??"";
- value*=runeAuraDamage(g,e,h,physical);
+ value*=runeAuraDamage(g,e,h,physical,magic);
  if(magic&&r){
   if(p.includes("毀"))value*=1.45;
-  const chance=h.runePeriodic||runePeriodicCores.has(r.id)?0:runeSpellChance(g,p);
+  const chance=h.runePeriodic||runePeriodicCores.has(r.id)?0:runeSpellChance(g,p,r);
   critical=chance>0&&random()<chance;
   if(critical){
    if(runeAura(g,"狂"))g.runeAura.ground={x:g.player.x,y:g.player.y,end:g.time+4};
@@ -175,6 +180,17 @@ function runeDirect(g,e,h,value,critical,random=ge){
   }
   if(p.includes("載")&&r.overload>g.time&&["Fire","Water","Wind","Earth"].includes(renewalCanonicalElement(h.element)))value*=1.4;
  }else if(physical&&critical&&p.includes("暴"))value*=1.5;
+ if(critical&&p.includes("觸")&&!(r.trigger>g.time)){
+  const other=runeStates(g).find(x=>x!==r&&x.lastSpell?.end>g.time);
+  if(other){
+   r.trigger=g.time+.3;
+   runeRepeat(g,other,e,other.lastSpell.src,other.lastSpell.raw*.5,.01,true);
+  }
+ }
+ if(critical&&p.includes("球")){
+  r.charges=r.chargedUntil>g.time?Math.min(3,r.charges+1):1;
+  r.chargedUntil=g.time+5;
+ }
  return {value:Math.round(value),critical};
 }
 function runeAuraRows(g,rows){
@@ -183,12 +199,13 @@ function runeAuraRows(g,rows){
   rows.push(["光環容量",a.capacity+"/100"],["生命保留",a.hp+"%"],["可用 HP 上限",runeHpCap(g)]);
   if(a.ids.includes("律"))rows.push(["能量護盾",a.ward+" / "+runeWardCap(g)]);
   if(a.mods.includes("祝"))rows.push(["神聖祝福",(g.time-a.start)%12<5?"生效中":"等待中"]);
+  if(runeAura(g,"節"))rows.push(["共鳴節拍",(a.beat??0)+"/5"]);
   if(runeAura(g,"魂"))rows.push(["靈魂盛宴",a.souls+"/20"]);
  }
  for(const r of runeStates(g)){
   if(!r.p.includes("咒"))continue;
   const label=runeCatalog[r.id-1].skill;
-  rows.push([label+" · 法術暴擊率",Number((100*runeSpellChance(g,r.p)).toFixed(2))+"%"],
+  rows.push([label+" · 法術暴擊率",Number((100*runeSpellChance(g,r.p,r)).toFixed(2))+"%"],
     [label+" · 法術暴擊倍率",(r.p.includes("載")?100:r.p.includes("暴")?190:140)+"%"]);
  }
 }

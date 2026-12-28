@@ -7,9 +7,9 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  renewalCanonicalElement:x=>x,ge:()=>.2,upperActive:no,upperStacks:()=>0,survivorIndependentCooldown:()=>1,
- survivorOriginalMonster:no,survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
+ survivorOriginalMonster:e=>e.rates,survivorOutgoingRate:(g,k,t)=>t[k],survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
  upperNames:{test:'風鷹狩獵者'},survivorKnownRanks:()=>({a:5,b:5}),
  survivorRenewal:{a:{key:'WH_FRAGMENT_BOLT'},b:{key:'WH_HAWKBOOMERANG'}},
@@ -223,7 +223,7 @@ test('法術暴擊只能由本招輔助解鎖，暴傷只受符文影響',()=>{
 });
 test('光環容量、生命保留、赤血判定、獨占與神聖祝福',()=>{
  const {g,e}=setup();
- assert.equal(Object.keys(q.runeAuras).length,21);
+ assert.equal(Object.keys(q.runeAuras).length,24);
  assert.equal(Object.keys(q.runeAuraMods).length,6);
  for(const core of Object.keys(q.runeAuras))assert.ok(q.runeAuraConfig({core}).capacity>0);
  const config=(core,pair)=>q.runeAuraConfig({core,pair});
@@ -264,7 +264,7 @@ test('主動與衍生攻擊分流，預留、祝福與增傷互不重算',()=>{
  equip("怒恨");assert.equal(damage(),15500);
  e.freezeUntil=3;assert.equal(damage(),16500);
  assert.equal(damage({runeEcho:true}),10000);
- assert.equal(damage({survivorAttackKind:"magic"}),10000);
+ assert.equal(damage({survivorAttackKind:"magic"}),16500);
  equip("怒","和");assert.equal(damage(),10000);
  equip("肉");assert.equal(damage(),11500);
  equip("肉","",true);assert.equal(damage(),10000);
@@ -276,4 +276,172 @@ test('主動與衍生攻擊分流，預留、祝福與增傷互不重算',()=>{
  equip("定淨");assert.equal(q.runeAuraIncoming(g,100,true,"Fire"),66);
  equip("準","傲");assert.equal(q.runeHpCap(g),750);
  equip("活");g.hp=200;g.time++;q.runeAuraTick(g);assert.equal(g.hp,220);
+});
+
+test('三種光環按法術命中與相剋結算一次，不套用追擊',()=>{
+ const {g,e}=setup();
+ const equip=core=>q.runeEquip(g,hero,{aura:{core,pair:""}});
+ const hit=(kind,flags={})=>q.runeDirect(g,e,{src:"spell",survivorAttackKind:kind,...flags},10000,false,()=>0).value;
+ for(const kind of ["magic","singleMagic","weapon"]){
+  equip("怒恨");assert.equal(hit(kind),15500);
+  e.rates={Fire:150,Water:0,Wind:200};
+  assert.equal(hit(kind),14500);
+  equip("雷");assert.equal(hit(kind),12800);
+  for(const k of ["runeEcho","survivorSecondary","final","survivorEquipmentProc"])assert.equal(hit(kind,{[k]:true}),10000);
+  delete e.rates;
+ }
+ equip("怒恨");
+ g.runes={mode:'runeField',id:15,ids:new Set(['spell']),p:'咒暴'};
+ assert.equal(hit("magic"),29450);
+ equip("節");
+ assert.deepEqual(Array.from({length:6},()=>hit("magic")),[10000,10000,10000,10000,18000,10000]);
+});
+
+test('入口 27 組詞綴、額外掉落只抽一次，不加倍保底勳章及工匠石',()=>{
+ assert.equal(q.runeRollMods(()=>.999),"333");
+ for(const bad of ["","300","3","3333",123,null])assert.equal(q.runeMods(bad),undefined);
+ for(const a of "123")for(const b of "123")for(const c of "123"){
+  const code=a+b+c,raid=q.runeRoute("runeVault",code),m=raid.mods;
+  assert.equal(m.drop,5*(+a + +b + +c));
+  for(const text of [m.interval+" 秒",m.chance+"%",m.speed+"%",m.drop+"%"])assert.ok(q.runePreview(raid).includes(text));
+  const {g}=setup();g.script.survivorRaid=raid;g.script.survivorExpedition.runeZone="runeVault";g.mvpsKilled=raid.bosses;
+  assert.equal(q.runeBonus(g,()=>0),1);
+  assert.equal(q.runeBonus(g,()=>1),1);
+  wallet={};
+  const win={runeZone:"runeVault",runeMods:code,runeBonus:1,win:true,mvps:raid.bosses,raidFinal:raid.bosses.at(-1)};
+  q.gauntletSettle(win);q.gauntletSettle(win);
+  assert.deepEqual({...wallet.raidMaterials},{980200:1,980202:2,980203:1});
+ }
+});
+test('稀有光環只影響其他怪物、同類不疊、範圍與陣亡立即移除、瞬移有冷卻',()=>{
+ const {g,e}=setup();g.script.survivorRaid=q.runeRoute("runeField","333");
+ const mob=(roll,kind)=>{
+  const t={...e,def:{id:"test"}};
+  const rolls=[roll,kind];
+  q.runeSpawn(g,t,undefined,()=>rolls.shift());
+  return t;
+ };
+ const a=mob(.01,0),b=mob(.1),c=mob(.3);
+ assert.deepEqual([a.runeRank,b.runeRank,c.runeRank],[2,1,0]);
+ const hit=(t,roll=1)=>q.runeIncoming(g,t,100,true,()=>roll);
+ assert.equal(hit(a),100);assert.equal(hit(b),125);
+ const d=mob(.02,0);assert.equal(hit(b),125);
+ d.dead=true;a.x=b.x+193;assert.equal(hit(b),100);
+ a.x=b.x+192;assert.equal(hit(b),125);
+ q.runeEquip(g,hero,{aura:{core:'破錨',pair:''}});
+ assert.equal(hit(b),110);
+ a.dead=true;assert.equal(hit(b),100);
+ assert.equal(hit(b,.19),150);assert.equal(hit(b,.20),100);
+ mob(.01,.8);assert.equal(hit(b,.34),100);
+ mob(.01,.4);assert.ok(Math.abs(q.runePace(g,b)-1.38)<1e-8);
+ delete g.runeAura;assert.equal(hit(b,.34),150);assert.equal(q.runePace(g,b),1.5);
+ c.x=176;g.time=8;c.runeNext=99;
+ q.runeEquip(g,hero,{aura:{core:'錨',pair:''}});
+ q.runeEnemyAction(g,c);assert.equal(c.x,176);
+ delete g.runeAura;q.runeEnemyAction(g,c);assert.equal(c.x,48);assert.equal(c.runeBlink,16);
+ c.x=200;g.time=12;q.runeEnemyAction(g,c);assert.equal(c.x,200);
+});
+test('分類限制、六孔、主副技能隔離與屬性逐擊判斷',()=>{
+ const ok=(id,p)=>q.runePair(q.runeCatalog[id-1],p);
+ for(const k of Object.keys(q.runeGemRules))assert.ok(q.runeCatalog.some(row=>row.allow.includes(k)),k);
+ for(const [id,p] of [[15,"咒暴率球詠快"],[1,"焰寒廣爆聚輪"],[3,"勇骨武堡擊取"],[34,"網機焰廣爆聚"],[8,"祭疾群"]])assert.ok(ok(id,p),id+":"+p);
+ for(const [id,p] of [[15,"率"],[15,"寒"],[15,"勇"],[1,"快"],[3,"網"],[53,"火"],[31,"快慢"],[7,"骨"],[13,"拳"],[29,"聚"]])assert.ok(!ok(id,p),id+":"+p);
+ const {g,e}=setup();e.rates={Fire:50,Water:0,Dark:150,Wind:200};
+ const r={p:'焰寒輪元'},calc=element=>q.runeGemElement(g,r,e,{element},()=>.5);
+ assert.ok(Math.abs(calc("Fire")-1.6*1.35)<1e-8);
+ assert.ok(Math.abs(calc("Water")-1.15*1.35)<1e-8);
+ g.time=5;assert.equal(calc("Wind"),1.35);
+ r.p="火冰電暗";assert.ok(Math.abs(calc("Fire")-1.8)<1e-8);
+ q.runeEquip(g,hero,{one:{core:31,pair:"快"},two:{core:32,pair:"取"}});
+ assert.equal(q.runeHit(g,e,{src:"a"},100),83);
+ assert.equal(q.runeHit(g,e,{src:"b"},100),100);
+});
+test('主目標首擊、整輪共享計數、狀態、撲殺與召喚物',()=>{
+ const {g,e,hits,drain}=setup();
+ const r=g.runes={mode:'runeField',id:3,ids:new Set(['a']),p:'骨勇堡武取暈',units:[]};
+ const hit=(cast={})=>Math.round(q.runeGemHit(g,r,e,{src:'a'},100,cast,()=>0));
+ const cast={primary:e};g.hp=700;
+ assert.deepEqual([hit(cast),hit(cast),hit(),hit()],[130,130,130,234]);
+ assert.equal(e.stunUntil,.6);assert.equal(r.fortify,3);assert.equal(g.hp,710);
+ drain();assert.equal(hits.length,3);
+ r.p="撲";e.hp=110;assert.equal(q.runeCull(g,e,{src:"a"},10),110);
+ e.def.boss="mvp";assert.equal(q.runeCull(g,e,{src:"a"},10),10);
+ r.p="封術浪";g.time=3;
+ assert.deepEqual([hit(),hit(),hit()],[100,112,161]);drain();assert.equal(hits.length,6);
+ r.p="祭疾群";q.runeSummon(g,r,e,"a",100,1.5,1);drain();
+ assert.deepEqual(hits.slice(6).map(x=>x.d),[162,162]);
+});
+test('跨欄暴擊與受傷觸發使用原法術主擊，冷卻、逾期、反覆觸發與減傷',()=>{
+ const {g,e,drain,hits}=setup();
+ const r=g.runes={mode:'runeField',id:71,ids:new Set(['a']),p:'觸',units:[]};
+ const other=r.second={mode:r.mode,id:72,ids:new Set(['b']),p:'反',units:[]};
+ const strike=()=>q.runeDirect(g,e,{src:"a",survivorAttackKind:"weapon"},500,true);
+ strike();drain();assert.equal(hits.length,0);
+ q.runeGemHit(g,other,e,{src:"b",survivorAttackKind:"magic"},100,{});
+ strike();strike();q.runeGemCounter(g,e,149);drain();
+ assert.deepEqual(hits.map(x=>x.d),[50]);
+ q.runeGemCounter(g,e,1);q.runeGemCounter(g,e,200);drain();
+ assert.deepEqual(hits.map(x=>x.d),[50,60]);
+ assert.ok(hits.every(x=>x.h.runeEcho&&x.h.src==="b"));
+ g.time=6;strike();q.runeGemCounter(g,e,500);drain();assert.equal(hits.length,2);
+ r.fortify=9;other.p="衛";other.units=[{end:7}];
+ assert.equal(q.runeGemDefense(g,1000),748);g.time=7;assert.equal(q.runeGemDefense(g,1000),850);
+ assert.ok(!q.runePair(q.runeCatalog[30],"觸"));
+ assert.ok(!q.runePair(q.runeCatalog[14],"輪"));
+});
+test('逐項投射、陷阱、打擊、重擊、稀有怪與回血條件',()=>{
+ const {g,e,hits,drain}=setup();
+ const r=g.runes={mode:'runeField',id:31,ids:new Set(['a']),units:[]};
+ const hit=p=>{r.p=p;return Math.round(q.runeGemHit(g,r,e,{src:"a"},100,{},()=>0))};
+ assert.equal(hit("快密幻點"),110);drain();
+ assert.deepEqual(hits.splice(0).map(x=>x.d),[28,28,28,28,28,28,28]);
+ assert.equal(hit("機慢網"),182);drain();assert.equal(hits.length,4);
+ assert.equal(hit("震拳"),180);assert.equal(hit("震拳"),100);drain();
+ assert.equal(hits.length,6);
+ e.runeRank=2;g.hp=800;e.freezeUntil=20;
+ assert.equal(hit("近狂重懾殺殊"),180);assert.equal(e.x,33);
+ assert.equal(hit("凍盲"),157);assert.ok(e.blindUntil>g.time);
+ q.runeKill(g,e);q.runeKill(g,e);assert.equal(g.hp,810);
+});
+
+test('六孔輪換覆蓋每個可用輔助，執行排程直到衍生傷害結束',()=>{
+ const covered=new Set();
+ let count=0;
+ for(const row of q.runeCatalog){
+  for(let i=0;i<row.allow.length;i++){
+   const key=row.allow[i],magic=row.tags.includes('魔法'),basic=row.tags.includes('普攻');
+   let p=magic&&'暴率載球'.includes(key)?'咒'+key:key;
+   for(const k of row.allow.slice(i+1)+row.allow.slice(0,i)){
+    if(p.length===6)break;
+    if(q.runePair(row,p+k))p+=k;
+   }
+   assert.ok(q.runePair(row,p),row.id+':'+p);
+   assert.equal(p.length,6,row.id+':'+p);
+   const {g,e,hits,drain}=setup();
+   const r=g.runes={mode:'runeField',id:row.id,ids:new Set(['a']),p,count:0,last:-Infinity,units:[]};
+   g.time=3;g.stats.ext.upper={vigor:true};g.stats.ext.renewalDoubleAttack=true;
+   const src=basic?'atk':'a';
+   if(row.tags.includes('治療')||row.tags.includes('防護')){
+    g.hp=900;q.runeHeal(g,row.id,120);
+   }else{
+    const cast={primary:e,total:2,center:{x:1,y:0},radius:96,weapon:g.weapons[0]};
+    for(let j=0;j<2;j++){
+     const h={src,element:'Fire',survivorAttackKind:magic?'magic':'weapon',runeCast:cast,runeIndex:j,survivorFistRatio:1};
+     const direct=q.runeDirect(g,e,h,1000,false,()=>0);
+     const n=q.runeHit(g,e,h,direct.value,{profile:{hits:2}});
+     assert.ok(Number.isFinite(n)&&n>=1,row.id+':'+p);
+    }
+    if(row.tags.includes('召喚'))q.runeSummon(g,r,e,src,100,2,2);
+   }
+   drain();
+   for(const hit of hits){
+    assert.ok(Number.isFinite(hit.d)&&hit.d>0,row.id+':'+p);
+    assert.ok(hit.h.runeEcho);
+    assert.equal(q.runeHit(g,hit.t,hit.h,hit.d),hit.d);
+   }
+   count++;covered.add(key);
+  }
+ }
+ assert.equal(covered.size,Object.keys(q.runeSupports).length);
+ console.log(count,'six-slot rotations,',covered.size,'supports');
 });

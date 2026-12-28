@@ -22,12 +22,21 @@ source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceA
 // Fix only the custom spell roll and collect settlement values before the
 // route divisor. All weapon aim, cast, damage and buff code runs normally.
 source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
- 'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,s.part,s.runePeriodic,s.survivorSecondary]);');
+ 'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100)]);');
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));
 q.survivorRegisterSourceSkills()
 console.log('registry',Object.keys(q.survivorRenewal).length)
+for(const row of q.runeCatalog){
+ for(const key of row.keys){
+  const native=Object.values(q.survivorRenewal).find(s=>s.key===key);
+  assert.ok(native,key);
+  if(native.area)assert.ok(row.tags.includes("範圍"),key);
+  if(native.cast)assert.ok(row.tags.includes("變動詠唱"),key);
+  if(row.tags.includes("魔法"))assert.ok(native.magic,key);
+ }
+}
 const empty=q.Mn.EMPTY,dirs=Array.from({length:8},()=>Array(128).fill(empty));
 q.re.sheet=()=>({loaded:true,textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})});
 q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=JSON.parse(fs.readFileSync(root+'/assets/manifest.json'));
@@ -44,8 +53,10 @@ function run(zone,speed,dual=false,spell=null){
  q.survivorEquipPreviewWeapons(c,skills);
  let load=q.yg(c);load.survivorAttackRanks={...c.roSkills};load.learned=skills;
  assert.equal(q.survivorKnownRanks(c,()=>true)[skills[0]],5);
- let game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,finalId:r.bosses.at(-1)}},events,stage);
- const choice=spell?{holes:{one:2},one:{core:15,pair:spell.p},aura:{core:"狂準",pair:""}}:{holes:{one:3,two:3,defense:3},threshold:0,one:{core:31,pair:'短返盛'},two:dual?{core:30,pair:'爆廣聚'}:null,defense:{core:'盾',pair:'固靈息'}};
+ let game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,runeMods:"123",finalId:r.bosses.at(-1)}},events,stage);
+ assert.equal(game.script.survivorRaid.mods.code,"123");
+ assert.equal(game.script.survivorExpedition.runeMods,"123");
+ const choice=spell?{holes:{one:6},one:{core:15,pair:spell.p},aura:{core:spell.aura??"狂準",pair:""}}:{holes:{one:3,two:3,defense:3},threshold:0,one:{core:31,pair:'短返盛'},two:dual?{core:30,pair:'爆廣聚'}:null,defense:{core:'盾',pair:'固靈息'}};
  q.runeEquip(game,{...c,level:284},choice);assert.equal(game.runes,undefined);
  q.runeEquip(game,c,choice);assert.equal(game.runes?.id,spell?15:31);
  if(spell){
@@ -65,11 +76,17 @@ function run(zone,speed,dual=false,spell=null){
  for(let j=0;j<200;j++)for(let tick=0;tick<speed;tick++){boss.x=game.player.x+1;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30)}
  if(spell){
   assert.ok(game.auditResults.some(x=>x[3]===skills[0]), "no spell landed");
-  for(const [before,after,crit,src] of game.auditResults){ if(src!==skills[0]){assert.equal(crit,false);continue}
+  for(const [before,after,crit,src,rates] of game.auditResults){ if(src!==skills[0]){assert.equal(crit,false);continue}
    assert.equal(crit,spell.factor>1);
-   assert.equal(after,Math.round(before*spell.factor));
+   const [fire,water,wind]=rates;
+   if(spell.aura==="雷"){
+    assert.ok(after>=Math.round(before*(1+.05*wind))&&after<=Math.round(before*(1+.5*wind)));
+   }else{
+    const affinity=spell.aura==="怒恨"?1+.3*fire+.25*water:1;
+    assert.equal(after,Math.round(before*affinity*spell.factor));
+   }
   }
-  console.log("arch_mage",spell.p,game.auditResults.filter(x=>x[3]===skills[0]).length,"hits x",spell.factor);
+  console.log("arch_mage",spell.aura??"狂準",spell.p,game.auditResults.filter(x=>x[3]===skills[0]).length,"hits x",spell.factor);
   game.destroy();return;
  }
  const hits=log.filter(v=>v[2]==='符文'&&v[1]===skills[0]).length;
@@ -100,4 +117,6 @@ for(const zone of ['runeField','runeVault'])for(const speed of [1,3])run(zone,sp
 run('runeVault',3,true);
 for(const [p,roll,factor] of [["",0,1],["咒",.6,1.4],["咒暴",.6,1.9],["咒暴",.9,1]])
  run("runeVault",3,false,{p,roll,factor});
+for(const aura of ["怒恨","雷"])run("runeVault",3,false,{aura,p:"",roll:0,factor:1});
+run("runeVault",3,false,{aura:"怒恨",p:"咒暴率球詠快",roll:.31,factor:1.9});
 process.exit(0);

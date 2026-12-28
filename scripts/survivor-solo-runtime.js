@@ -1188,7 +1188,8 @@ function survivorSettle(game, characterId, abandoned, won) {
   survivorOfferOffline(game,characterId,canRetry&&won);
   if(game.script?.survivorExpedition?.runeZone){
     const route=game.script.survivorRaid;
-    va("go-title").textContent=route.name+(!won||abandoned?" · 未通關":route.bossOnly?" · 晶核、勳章、工匠石各 ×1":" · 符文砂 ×"+(5+Math.floor(Math.max(0,game.kills-game.mvpsKilled.length)/20)));
+    const bonus=won&&!abandoned?runeBonus(game):0;
+    va("go-title").textContent=route.name+(!won||abandoned?" · 未通關":route.bossOnly?" · 晶核、勳章、工匠石各 ×1":" · 符文砂 ×"+(5+Math.floor(Math.max(0,game.kills-game.mvpsKilled.length)/20)))+(bonus?" · 額外"+(route.bossOnly?"晶核":"砂")+" ×"+bonus:"");
   }else if(game.script?.survivorRaid?.custom){
     va("go-title").textContent=won&&!abandoned?"極限連戰通關 · 極限勳章 × 1":"極限連戰 · 擊倒 "+game.mvpsKilled.length+" / 15";
   }
@@ -1767,7 +1768,11 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
     difficultyPanel(survivorFixedRewards(source.id,source.monsters,source.raid,boss.value));
-    if(source.raid?.reward){dropRow.textContent=source.raid.reward;return}
+    if(source.raid?.reward){
+      dropRow.style.whiteSpace="pre-line";
+      dropRow.textContent=runePreview(source.raid);
+      return;
+    }
     if(source.raid?.custom){
       dropRow.innerHTML=`<strong><span>全程減傷 ${gauntletReductionLabel}</span>
         <span>${shadowMaterialIcon(gauntletMedal)}通關獲得極限勳章 × 1</span></strong>
@@ -1818,7 +1823,10 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     if(source.raid){
       maps.dataset.raid="1";
       if(source.raid.custom)maps.dataset.customRaid="1";
-      if(source.raid.reward)maps.dataset.runeZone=source.raid.routeId;
+      if(source.raid.reward){
+        maps.dataset.runeZone=source.raid.routeId;
+        maps.dataset.runeMods=source.raid.mods?.code??"";
+      }
       boss.value=source.mvps.at(-1);
       boss.disabled=true;
     }
@@ -1855,7 +1863,7 @@ function survivorReadExpeditionOptions(){
   const source=document.getElementById("solo-expedition-source");
   if(!source)return undefined;
   const finalId=document.getElementById("solo-expedition-final").value;
-  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{}),...(source.dataset.customRaid?{customRaid:true}:{}),...(source.dataset.runeZone?{runeZone:source.dataset.runeZone}:{})};
+  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{}),...(source.dataset.customRaid?{customRaid:true}:{}),...(source.dataset.runeZone?{runeZone:source.dataset.runeZone,runeMods:source.dataset.runeMods}:{})};
 }
 
 function survivorShowMonsterInfo(game,info){
