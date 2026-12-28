@@ -13,12 +13,14 @@ const q=vm.runInNewContext(src+'\n;({runeLink,runeLinkOptions,runeShockwaves,run
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
  zo:()=>[],Dc:()=>false,survivorAutoHealingIds:new Set(),
  survivorLearnedRanks:(c,w,s,accept)=>Object.fromEntries(Object.entries(c.learned??{}).filter(([k])=>accept(k))),
- we:{arrow:{tags:["projectile"],create(){}},a:{create(){}},b:{create:()=>({aim:g=>g.priorityEnemies()[0],fire(g,t){
+ we:{...Object.fromEntries(["c","d"].map(src=>[src,{create:()=>({aim:g=>g.priorityEnemies()[0],fire(g,t){
+  g.damageEnemy(t,100,{src,survivorAttackKind:"weapon"});
+ }})}])),arrow:{tags:["projectile"],create(){}},a:{create(){}},b:{create:()=>({aim:g=>g.priorityEnemies()[0],fire(g,t){
   assert.equal(this.survivorCastRank,4);
   g.schedule(.05,()=>g.damageEnemy(t,100,{src:"b",survivorAttackKind:"weapon"}));
  }})}},
  upperNames:{test:'風鷹狩獵者'},survivorKnownRanks:()=>({a:5,b:5}),
- survivorRenewal:{arrow:{key:'AC_DOUBLE'},a:{key:'WH_FRAGMENT_BOLT'},b:{key:'WH_HAWKBOOMERANG'}},
+ survivorRenewal:{c:{key:'WH_GALESTORM'},d:{key:'WH_CRESCIVE_BOLT'},arrow:{key:'AC_DOUBLE'},a:{key:'WH_FRAGMENT_BOLT'},b:{key:'WH_HAWKBOOMERANG'}},
  survivorAttackCard:()=>true,survivorAutomaticSupport:no,ke:(g,e,area,delay,cb)=>cb()
 });
 const hero={newPayonEnabled:true,level:285,upperJob:'test'};
@@ -528,7 +530,8 @@ test('雙充能與暴擊球分開儲存，先充能或先暴擊都不干擾',()=
    assert.ok(r.rechargeBySkill.has("a"));
   }
  }
- assert.equal(count,45);
+ assert.ok(q.runePair(q.runeCatalog[116],'球蓄'));
+ assert.equal(count,46);
 });
 test('清怪與打王回程只算一次，回程遵守牆壁及新星原落點',()=>{
  const {g,e,hits,drain}=setup();
@@ -1036,4 +1039,24 @@ test('特殊條件 冷卻前後、滿層、斷招及換敵',()=>{
   assert.equal(hit(e),k==='狂'?130:136);
   g.time+=3;assert.equal(hit(other),k==='狂'?103:100);
  }
+});
+
+test('A 串 B C D 每 0.3 秒最多一招，跨輪保留順序且不連鎖',()=>{
+ const {g,e,drain,hits}=setup();
+ const c={...hero,learned:{a:5,b:4,c:3,d:2}};
+ const plan={holes:{one:3},one:{core:31,pair:'觸暴聚',triggerIds:['b','c','d','c']}};
+ const saved=q.runeCraft({},'id',plan,'save').customRunes.id;
+ assert.deepEqual([...saved.one.triggerIds],['b','c','d']);
+ q.runeEquip(g,c,saved);
+ assert.deepEqual([...g.runes.links].map(x=>x.p),['暴','暴聚','暴']);
+ const strike=()=>q.runeDirect(g,e,{src:'a',survivorAttackKind:'weapon'},500,true);
+ for(const time of [0,.299,.3,.6,1,1.31,1.62]){
+  g.time=time;strike();strike();drain();
+  const h=hits.at(-1).h;
+  assert.equal(h.runeLink.skill,h.src);
+  assert.equal(q.runeDirect(g,e,h,100,false).value,70);
+  q.runeDirect(g,e,h,100,true);drain();
+ }
+ assert.deepEqual(hits.map(x=>x.h.src),['b','c','d','b','c','d']);
+ assert.deepEqual(g.weapons.map(x=>x.timer),[1,2]);
 });

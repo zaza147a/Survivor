@@ -19,9 +19,18 @@ function runeLinkOptions(c,row){
  return survivorLearnedRanks(c,weapon,Dc(c),id=>survivorAttackCard(id)&&
   !row.keys.includes(survivorRenewal[id].key)&&!survivorAutoHealingIds.has(id)&&typeof we[id]?.create==="function");
 }
-function runeLink(c,row,v,mode){
+function runeTriggerIds(v){
+ const ids=Array.isArray(v?.triggerIds)?v.triggerIds:[v?.triggerId];
+ return [...new Set(ids.filter(x=>typeof x==="string"&&x))];
+}
+function runeLinks(c,row,v,mode){
+ if(!v.pair.includes("觸"))return [];
+ const options=runeLinkOptions(c,row);
+ return runeTriggerIds(v).map(triggerId=>runeLink(c,row,{pair:v.pair,triggerId},mode,options)).filter(Boolean);
+}
+function runeLink(c,row,v,mode,options){
  if(!v.pair.includes("觸")||!v.triggerId)return;
- const id=v.triggerId,rank=runeLinkOptions(c,row)[id];
+ const id=v.triggerId,rank=(options??runeLinkOptions(c,row))[id];
  if(!Number.isInteger(rank)||rank<1)return;
  const skill=survivorRenewal[id];
  const target=runeCatalog.find(x=>x.job===row.job&&x.keys.includes(skill.key));
@@ -41,7 +50,7 @@ function runeLink(c,row,v,mode){
  return {id:0,skill:id,rank,p,tags,mode,ids:new Set([id]),count:0,last:-Infinity,units:[]};
 }
 function runeCastLinked(g,r){
- const link=r.link;
+ const link=r.links?.[r.nextLink??0]??r.link;
  if(!link||r.trigger>g.time||g.player.dead||g.state==="over")return;
  r.trigger=g.time+.3;
  runeLater(g,r,.001,()=>{
@@ -57,6 +66,8 @@ function runeCastLinked(g,r){
   }});
   const aim=w.aim(view);
   if(aim&&w.fire(view,aim)!==false)link.casts=(link.casts??0)+1;
+  // An out-of-range skill must not stall the rest of the rotation.
+  if(r.links?.length)r.nextLink=((r.nextLink??0)+1)%r.links.length;
  });
 }
 function runeBuild(g,c,v,mode){
@@ -72,7 +83,8 @@ function runeBuild(g,c,v,mode){
   ids.add(key);
  }
  if(!ids.size||row.id===1&&ids.size<2)return;
- return {mode,id:row.id,p:v.pair,ids,link:runeLink(c,row,v,mode),copies:row.id===73?survivorShadowOptions(c):[],count:0,bonus:0,units:[],last:-Infinity};
+ const links=runeLinks(c,row,v,mode);
+ return {mode,id:row.id,p:v.pair,ids,links,link:links[0],copies:row.id===73?survivorShadowOptions(c):[],count:0,bonus:0,units:[],last:-Infinity};
 }
 const runeStone=980203;
 const runeSlots=["one","two","defense","aura"];
@@ -87,7 +99,11 @@ function runePlan(v){
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
   const choice=v?.[k]??(k==="one"&&v?.core?v:null);
   plan[k]=typeof choice?.pair==="string"?{core:choice.core,pair:choice.pair.slice(0,plan.holes[k])}:null;
-  if((k==="one"||k==="two")&&plan[k]?.pair.includes("觸")&&typeof choice.triggerId==="string")plan[k].triggerId=choice.triggerId;
+  if((k==="one"||k==="two")&&plan[k]?.pair.includes("觸")){
+   const ids=runeTriggerIds(choice);
+   if(ids.length===1)plan[k].triggerId=ids[0];
+   if(ids.length>1)plan[k].triggerIds=ids;
+  }
   if(k==="aura"&&plan[k])plan[k].sand=choice.sand===true;
  }
  return plan;
@@ -103,7 +119,7 @@ function runeCraft(wallet,id,plan,action,random=Math.random){
   v.holes[action]=runeRollHoles(random);
   if(v[action])v[action].pair=v[action].pair.slice(0,v.holes[action]);
   const entry=v[action];
-  if(entry&&!entry.pair.includes("觸"))delete entry.triggerId;
+  if(entry&&!entry.pair.includes("觸")){delete entry.triggerId;delete entry.triggerIds}
   if(action==="aura"&&entry){
    try{runeAuraConfig(entry)}catch{entry.core=""}
   }else if(runeCatalog[entry?.core-1]?.tags.includes("法術")&&!entry.pair.includes("咒"))entry.pair=entry.pair.replace(/[載暴率球]/g,"");
@@ -188,10 +204,8 @@ function runeMenu(panel,id,valid){
    line.textContent="輔助 "+(i+1);const pick=document.createElement("select");line.append(pick);
    note.before(line,text);return {pick,text};
   });
-  const link=document.createElement("select");
-  link.setAttribute("aria-label",label+"暴擊時施放技能");
-  let selected=value?.triggerId??"";
-  link.onchange=()=>{selected=link.value;show(read())};
+  const link=document.createElement("div");
+  let selected=runeTriggerIds(value);
   const read=()=>fields.map(f=>f.pick.value).join("");
   const show=preset=>{
    const key=current(),row=def?null:runeCatalog[key-1];
@@ -207,11 +221,27 @@ function runeMenu(panel,id,valid){
    }
    link.remove();
    if(!def&&pair.includes("觸")){
-    link.replaceChildren(new Option("選擇暴擊時施放的攻擊技能",""));
-    for(const [id,lv] of Object.entries(runeLinkOptions(c,row)))
-     link.add(new Option(we[id].name+" Lv."+lv,id));
-    link.value=selected;
-    if(!link.value)link.value="";
+    link.replaceChildren();
+    const options=runeLinkOptions(c,row);
+    selected=selected.filter(id=>Object.hasOwn(options,id));
+    const children=runeLinks(c,row,{pair,triggerIds:selected});
+    for(let i=0;i<=selected.length;i++){
+     const add=i===selected.length;
+     if(add&&i===Object.keys(options).length)break;
+     const pick=document.createElement("select"),caption=document.createElement("label");
+     caption.textContent="輪放 "+(i+1);
+     pick.add(new Option(add?"新增輪放技能":"移除此技能",""));
+     for(const [id,lv] of Object.entries(options))
+      if(selected[i]===id||!selected.includes(id))pick.add(new Option(we[id].name+" Lv."+lv,id));
+     pick.value=selected[i]??"";
+     pick.onchange=()=>{selected.splice(i,1,...(pick.value?[pick.value]:[]));show(read())};
+     caption.append(pick);link.append(caption);
+     if(children[i]){
+      const note=document.createElement("p");
+      note.textContent="同串生效："+([...children[i].p].map(k=>runeSupports[k][0]).join("、")||"無");
+      link.append(note);
+     }
+    }
    }
    for(const [i,{pick,text}] of fields.entries()){
     pick.replaceChildren(new Option("空孔",""));
@@ -226,8 +256,7 @@ function runeMenu(panel,id,valid){
     text.textContent=!pick.value?"":def?runeDefMods[pick.value]:runeSupports[pick.value].slice(1).join(" ");
     if(!def&&pick.value==="觸"){
      text.after(link);
-     const child=runeLink(c,row,{pair,triggerId:link.value});
-     text.textContent+=child?" 同串生效："+([...child.p].map(k=>runeSupports[k][0]).join("、")||"無"):" 請指定符合目前武器與形態的其他攻擊技能。";
+     if(!selected.length)text.textContent+=" 請指定符合目前武器與形態的其他攻擊技能。";
     }
     pick.onchange=()=>{
      const next=read();
@@ -239,7 +268,7 @@ function runeMenu(panel,id,valid){
    block.querySelector("div").hidden=!sel.value;
    if(!sel.value)return;
    const key=current(),row=def?null:runeCatalog[key-1];
-   if(key!==value?.core)selected="";
+   selected=key===value?.core?runeTriggerIds(value):[];
    info.textContent=def?runeDefenses[key][1]:"【"+row.tags.join(" · ")+"】"+row.description+" "+row.guide+(runeBasicCores.has(key)?" 血量輔助套用直接普攻。":"");
    presets.replaceChildren();
    if(row)for(const [i,p] of row.suggest.entries()){
@@ -250,7 +279,7 @@ function runeMenu(panel,id,valid){
    show(value?.core===key?value.pair:def?runeDefAllow[key].slice(0,2):row.suggest[0]);
   };
   sel.onchange();
-  picks.push(()=>[slot,sel.value?{core:current(),pair:read(),...(!def&&read().includes("觸")?{triggerId:link.value}:{})}:null]);
+  picks.push(()=>[slot,sel.value?{core:current(),pair:read(),...(!def&&read().includes("觸")?{triggerIds:selected}:{})}:null]);
  }
  const readAura=runeAuraMenu(box,plan,m,commit);
  const save=document.createElement("button"),status=document.createElement("p");
@@ -264,7 +293,8 @@ function runeMenu(panel,id,valid){
   try{
    runeAuraConfig(v.aura);
    const a=runeRow(c,v.one),b=runeRow(c,v.two);
-   if(a&&v.one.pair.includes("觸")&&!runeLink(c,a,v.one)||b&&v.two.pair.includes("觸")&&!runeLink(c,b,v.two))
+   for(const [row,entry] of [[a,v.one],[b,v.two]])
+    if(row&&entry.pair.includes("觸")&&(!entry.triggerIds.length||runeLinks(c,row,entry).length!==entry.triggerIds.length))
     throw Error("暴擊時施放請指定其他已學會且符合裝備與形態的攻擊技能。");
    if(runeOverlap(a,b))throw Error("不可重複主技或同時選兩套普攻流");
    if(v.one&&!a||v.two&&!b||v.defense&&!runeDefenseValid(v.defense))throw Error("請調整符文組合");
@@ -408,7 +438,7 @@ function runeTargets(g,cast,list,index){
 // at the final-damage boundary and still pays the live route divisor once.
 function runeLater(g,r,delay,fn){
  g.schedule(Math.max(.001,delay),()=>{
-  if(!g.player.dead&&g.state!=="over"&&runeStates(g).some(x=>x===r||x.link===r))fn();
+  if(!g.player.dead&&g.state!=="over"&&runeStates(g).some(x=>x===r||x.link===r||x.links?.includes(r)))fn();
  });
 }
 function runeRepeat(g,r,e,id,value,delay=.01,retarget=false,back=false){
@@ -619,7 +649,7 @@ function runeGemElement(g,r,e,h,random=ge){
 // recompute target affinity and status separately. Echoes never re-enter.
 function runeGemDefense(g,amount){
  const states=runeStates(g);
- if(states.some(x=>x.fortify>g.time||x.link?.fortify>g.time))amount*=.85;
+ if(states.some(x=>x.fortify>g.time||x.link?.fortify>g.time||x.links?.some(l=>l.fortify>g.time)))amount*=.85;
  if(states.some(x=>x.p.includes("衛")&&x.units.some(u=>u.end>g.time)))amount*=.88;
  return Math.ceil(amount);
 }
@@ -1145,7 +1175,8 @@ function runeTick(g){
  for(const r of runeStates(g)){
  if(r.id===60)runeLoss(g,survivorSkillMaxHp(g.stats)-survivorSkillCurrentHp(g));
  runeShadowStep(g,r);
- if(r.link)runeShadowStep(g,r.link);
+ if(r.links){for(const child of r.links)runeShadowStep(g,child)}
+ else if(r.link)runeShadowStep(g,r.link);
  if(r.heal&&g.hp<g.stats.maxHp*(r.id===131?.7:.5)){g.healPlayer(r.heal);r.heal=0}
  if(r.reserve>=1&&g.hp<g.stats.maxHp*.4){g.healPlayer(Math.floor(r.reserve));r.reserve=0}
  }

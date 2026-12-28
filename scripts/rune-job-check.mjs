@@ -22,7 +22,7 @@ export function checkJobs(q,app,events){
  // Triggered attacks are learned but not placed in the ordinary attack queue.
  const audit=process.argv.includes("--links");
  const links={29:30,135:134,136:137,137:136};
- const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,119:118,129:130,134:135,135:134,136:137,137:136};
+ const targets={3:7,4:7,6:7,7:4,29:30,30:29,31:29,32:29,55:56,56:55,61:64,64:61,66:64,71:70,77:78,81:77,85:84,89:90,90:89,93:90,96:99,103:104,117:119,119:117,129:130,134:135,135:134,136:137,137:136};
  if(audit)assert.deepEqual(q.runeCatalog.filter(x=>x.allow.includes("觸")).map(x=>x.id),Object.keys(targets).map(Number));
  const fill=row=>{
   let p=row.suggest[0];
@@ -100,14 +100,17 @@ export function checkJobs(q,app,events){
    const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
    const linked=pair.includes("觸")?q.runeCatalog[(audit?targets:links)[id]-1]:null;
    const triggerId=linked?registry.find(([,v])=>v.key===linked.keys[0])[0]:undefined;
+   const rotation=audit&&id===29&&process.env.ROTATION==="1";
+   const triggerIds=rotation?[30,31,32].map(n=>registry.find(([,v])=>v.key===q.runeCatalog[n-1].keys[0])[0]):[triggerId];
+   const cycle=[],timers=[];
    const c=q.survivorPreviewCharacter(job,skills);
    const ranks=Object.fromEntries(skills.map(k=>[k,q.survivorRenewal[k]?.max??5]));
    Object.assign(c,{look:{...c.look,gender:upperJob==="shiranui"?"f":"m"},...(row.id<89?{advanced:true,rebirths:1,rebirthJob:job}:{}),emperor:job==="star_gladiator",jobLevel:60,priorJobLevel:70,stats:{...c.stats,dex:130,str:110,agi:110,int:100,luk:70,vit:70},upperJob,level:285,newPayonEnabled:true,roSkills:ranks});
-   if(linked)c.roSkills={...ranks,[triggerId]:q.survivorRenewal[triggerId].rank};
+   if(linked)c.roSkills={...ranks,...Object.fromEntries(triggerIds.map(k=>[k,q.survivorRenewal[k].rank]))};
    if(job==="druid")c.druidForm=q.survivorRenewal[ids[0]].form;
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
-   const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,triggerId]:skills);
+   const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,...triggerIds]:skills);
    const load=q.yg(c);
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
@@ -117,13 +120,13 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,triggerId},
+   q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:{core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},
     ...(dual?{threshold:2,two:{core:partner.id,pair:fill(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
    game.god=!audit;game.expNext=1e12;
    game.spawnHold=true;
    if(!audit){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
    // Fatal Shadow Crow has a 60 s cooldown. Allow several natural crit rolls.
-   const ticks=audit&&id===66?27000:linked?1800:dual?900:id===73?1500:600;
+   const ticks=rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73?1500:600;
    const auditHits=[];
    let natural,baseCD;
    if(audit){
@@ -145,9 +148,16 @@ export function checkJobs(q,app,events){
     }
     baseCD=q.survivorIndependentCooldown(game,natural);
     game.weapons.push(natural);
+    for(const key of triggerIds.slice(1)){
+     const w=q.we[key].create();
+     w.survivorBaseRank=c.roSkills[key];
+     w.timer=natural.timer;
+     timers.push([w,q.survivorIndependentCooldown(game,w)]);
+     game.weapons.push(w);
+    }
     game.linkAudit=(h,e,input,direct,output,critical)=>{
      if(!h.runeLink||h.survivorSecondary||h.final||h.runeEcho)return;
-     assert.equal(h.src,triggerId);
+     assert.ok(triggerIds.includes(h.src));assert.equal(h.src,h.runeLink.skill);
      assert.equal(direct,Math.round(input*.7),id+" linked multiplier");
      assert.equal(output,Math.max(1,Math.round(direct*(pair.includes("殊")?1.25:1))),id+" rare hunter");
      auditHits.push([input,direct,output]);
@@ -214,10 +224,27 @@ export function checkJobs(q,app,events){
     const away=[25,94,123].includes(id)&&activeCast?.started&&steps%120>=30&&steps%120<80;
     boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;
     steps++;tick(dt);
+    if(rotation){
+     for(const [w] of timers)assert.ok(Math.abs(w.timer-natural.timer)<1e-6,w.id+" timer drift");
+     const links=game.runes.links;
+     for(const l of links){
+      if((l.casts??0)===(l.checked??0))continue;
+      assert.equal(l.casts,(l.checked??0)+1);
+      assert.equal(l.skill,triggerIds[cycle.length%3]);
+      assert.ok(!cycle.length||steps-cycle.at(-1)>=18);
+      cycle.push(steps);
+      l.checked=l.casts;
+     }
+    }
     if(audit)assert.ok(Math.abs(natural.timer-(ticks/30+2-game.time))<1e-6,id+" timer drift at "+steps);
     if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
    };
    for(let i=0;i<ticks;i+=speed)game.advance(speed/30);
+   if(rotation){
+    for(const [w,cd] of timers)assert.equal(q.survivorIndependentCooldown(game,w),cd);
+    assert.ok(cycle.length>=6,JSON.stringify(cycle));
+    console.log("rotation",pair,speed,triggerIds,cycle.length);
+   }
    const state=game.runes;
    const effect=dual?!!(firstReady&&secondReady&&direct&&secondHits&&state.second?.id===partner.id&&
     state.second?.p===fill(partner)&&state.count&&state.second.count&&game.runeDefense&&game.runeAura):({5:state?.bloodIndex,7:state?.count,13:shield&&echo>=4,26:state?.basics&&echo,

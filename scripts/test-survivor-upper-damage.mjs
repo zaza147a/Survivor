@@ -1521,3 +1521,11 @@ assert.equal(rows.SKE_ALL_IN_THE_SKY.cd,1000);
    assert.equal(effects.length,ends.length);
  }
 }
+
+{
+ const s=rows.SS_KAGEGISSEN;
+ assert.equal(s.critical,true);
+ assert.equal(s.requires.SS_KAGENOMAI,5);
+ assert.equal(s.range,2);
+ for(let lv=1;lv<=10;lv++)assert.equal(s.area[lv-1]*2+1,lv<=5?5:7);
+}
