@@ -52,6 +52,10 @@ if(process.argv.includes("--gear")||process.argv.includes("--natural")){
   .replace("costumeState(Pt(),character)","costumeState(gearAudit.wallet??Pt(),character)")
   .replace(marker,"gearAudit.onRate?.(damageSkillKey,skillRate,ctx);"+marker);
 }
+if(process.argv.includes("--balance")){
+ assert.ok(process.argv.includes("--jobs"),"--balance requires --jobs");
+ source=(await import("./rune-balance-check.mjs")).instrumentBalance(source);
+}
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {backgroundRun,alternate} from "./rune-background-check.mjs";
+import {balanceConfigs,measureBalance} from "./rune-balance-check.mjs";
 export async function checkJobs(q,app,events,zone){
  const naturalGearRun=process.argv.includes("--natural");
  const background=process.argv.includes("--background");
@@ -81,6 +82,8 @@ export async function checkJobs(q,app,events,zone){
  }
  let reference;
  const registry=Object.entries(q.survivorRenewal);
+ const balance=process.argv.includes("--balance")?balanceConfigs(q):null;
+ if(balance)assert.ok(!isolated&&!dual&&!six&&!audit&&!presets,"Run --balance separately");
  const selected=gear?crossGearRows(q):q.runeCatalog;
  for(const row of selected){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
@@ -94,15 +97,15 @@ export async function checkJobs(q,app,events,zone){
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
   for(const variant of background?[5]:naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
-  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of background?[3]:compare?[0,1,3]:[1,3]){
+  for(const pair of balance?balance(row):variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of balance||background?[3]:compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
-   let seed=19000+row.id;
+   let seed=(balance?Number(process.env.BALANCE_SEED??19000):19000)+row.id;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    // The engine has a separate combat generator, independent of Math.random.
    q.hm({rng:[2654435769,608135816,3084996962,seed],locals:new Map()});
-   const id=row.id, mado=(audit&&[81,166].includes(id))||q.survivorRenewal[ids[0]].mado;
-   const extras={...(audit?{30:"ro_wh_calamitygale",103:"ro_ske_enchanting_sky"}:{}),
+   const id=row.id, mado=((audit||balance&&pair.includes("觸"))&&[81,166].includes(id))||q.survivorRenewal[ids[0]].mado;
+   const extras={...(audit||balance?{30:"ro_wh_calamitygale",103:"ro_ske_enchanting_sky"}:{}),
     6:'ro_dk_servantweapon',
     9:'ro_ig_attack_stance',
     11:'ro_ig_attack_stance',
@@ -137,14 +140,14 @@ export async function checkJobs(q,app,events,zone){
     if([211,213].includes(id))extras[id]="ro_iq_judge";
     if([210,214].includes(id))extras[id]="ro_iq_first_faith_power";
     if([230,231].includes(id))extras[id]="ro_dk_servantweapon ro_dk_servant_w_sign";
-    if([235,237,238].includes(id)||audit&&[354,356].includes(id))extras[id]="ro_ig_attack_stance";
+    if([235,237,238].includes(id)||(audit||balance&&pair.includes("觸"))&&[354,356].includes(id))extras[id]="ro_ig_attack_stance";
     if([246,247,248].includes(id))extras[id]="ro_wh_primed_trap";
-    if([267,268].includes(id)||audit&&id===263)extras[id]="ro_ske_enchanting_sky";
+    if([267,268].includes(id)||(audit||balance)&&id===263)extras[id]="ro_ske_enchanting_sky";
     if([324,327].includes(id))extras[id]="ro_ko_kahu_enten";
     if(id===334)extras[id]="fury";
    }
    const skills=[...ids,...otherIds,...(extras[id]?.split(" ")??[]),...(mado?["ro_nc_madolicence"]:[])];
-   const linked=pair.includes("觸")?q.runeCatalog[(audit?targets:links)[id]-1]:null;
+   const linked=pair.includes("觸")?q.runeCatalog[(audit||balance?targets:links)[id]-1]:null;
    const triggerId=linked?registry.find(([,v])=>v.key===linked.keys[0])[0]:undefined;
    const rotation=audit&&id===29&&process.env.ROTATION==="1";
    const triggerIds=rotation?[30,31,32].map(n=>registry.find(([,v])=>v.key===q.runeCatalog[n-1].keys[0])[0]):[triggerId];
@@ -156,7 +159,7 @@ export async function checkJobs(q,app,events,zone){
    if(job==="druid")c.druidForm=q.survivorRenewal[ids[0]].form;
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
-   const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,...triggerIds]:skills);
+   const equip=q.survivorEquipPreviewWeapons(c,audit||balance&&linked?[...skills,...triggerIds]:skills);
    const checkGear=naturalGearRun?naturalGear(q,c,row,partner,skills,variant===6):gear&&equipCrossGear(q,c,row,skills,speed);
    if(background){
     const plan={holes:{one:6,two:6,defense:6},threshold:2,one:{core:id,pair},two:{core:partner.id,pair:stack(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}};
@@ -198,6 +201,11 @@ export async function checkJobs(q,app,events,zone){
    if(!naturalGearRun){game.god=!audit;game.expNext=1e12;}
    game.spawnHold=true;
    if(!audit&&!naturalGearRun){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
+   if(balance){
+    try{measureBalance(q,game,row,ids,pair,zone,r)}
+    finally{game.destroy()}
+    continue;
+   }
    // Fatal Shadow Crow has a 60 s cooldown. Allow several natural crit rolls.
    const ticks=naturalGearRun?600:rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73||native.key==="TR_SOUNDBLEND"?1500:600;
    const auditHits=[];
@@ -377,6 +385,7 @@ export async function checkJobs(q,app,events,zone){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
+ if(balance)return;
  if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:naturalGearRun?(zone==="runeField"?2:19)*14:isolation?210:dual?42:selected.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');

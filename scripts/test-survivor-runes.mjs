@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 
+import {balanceConfigs} from "./rune-balance-check.mjs";
 let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
@@ -1467,4 +1468,19 @@ test('九種普攻核心可用一孔暴擊時施放，三次未暴擊保底、�
   g.time=2;strike();strike();drain();assert.deepEqual(linked(),['c','d']);
   strike();drain();assert.deepEqual(linked(),['c','d','c']);
  }
+});
+
+test('逐格覆蓋每個核心與相容輔助，包含法暴前置和指定技能孔',()=>{
+ const configs=balanceConfigs(q,null);
+ const keys=new Set();
+ for(const row of q.runeCatalog){
+  const pairs=configs(row);
+  assert.ok(pairs.every(p=>q.runePair(row,p)));
+  const six=pairs.filter(p=>p.length===6);
+  for(const key of row.allow){
+   assert.ok(six.some(p=>p.includes(key)),row.id+" "+key);
+   keys.add(key);
+  }
+ }
+ assert.equal(keys.size,109);
 });
