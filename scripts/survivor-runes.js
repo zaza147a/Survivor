@@ -288,8 +288,11 @@ function runeCharge(g,r,id){
  const w=g.weapons.find(w=>w.id===id);
  if(!w)return;
  const cd=survivorIndependentCooldown(g,w);
- if(!(cd>0))return;
- const q=(r.charges??=new Map());
+ if(!(cd>0)){
+  runeLater(g,r,.001,()=>{r.echo=true});
+  return;
+ }
+ const q=(r.rechargeBySkill??=new Map());
  const due=(q.get(id)??[]).filter(t=>t>g.time);
  due.push((due.at(-1)??g.time)+cd);
  q.set(id,due);
@@ -302,6 +305,18 @@ function runeCollect(r,n,points=1){
  if(r.stack<n)return false;
  r.stack-=n;
  return true;
+}
+// Vigor spends life after the hit settles. Only a paid attack advances
+// the summon counter. The shadow copies attacks instead of using a timer.
+function runeBloodShadow(g,e,paid){
+ const r=runeBy(g,5);
+ if(!r||!paid||!runeCollect(r,5))return;
+ const end=g.time+3*(r.p.includes("駐")?1.5:1);
+ if(!(r.bloodUntil>g.time)){r.bloodIndex=0;r.bloodPower=0;r.bloodTarget=null}
+ r.bloodUntil=end;
+ if(r.p.includes("錨"))runeLater(g,r,end-g.time,()=>{
+  if(r.bloodUntil===end&&r.bloodPower)runeRepeat(g,r,r.bloodTarget??e,g.basicAttack,r.bloodPower*.5,.01,true);
+ });
 }
 function runeSummon(g,r,t,src,power,duration,cap,interval=1){
  r.units=r.units.filter(u=>u.end>g.time);
@@ -319,7 +334,9 @@ function runeSummon(g,r,t,src,power,duration,cap,interval=1){
   else if(!runeLive(unit.target))unit.target=list[0];
   if(unit.target){
    unit.index++;
-   const plus=r.p.includes("伍")&&unit.index===1||r.p.includes("令")&&unit.index%3===0;
+   unit.streak=unit.last===unit.target?unit.streak+1:1;
+   unit.last=unit.target;
+   const plus=r.p.includes("伍")&&unit.index===1||r.p.includes("令")&&unit.streak%3===0;
    if(r.p.includes("群")&&unit.index===1)r.frenzy=g.time+3;
    const frenzy=runeStates(g).some(x=>x.frenzy>g.time);
    runeRepeat(g,r,unit.target,src,power*(frenzy?1.2:1)*(plus?1.5:1)*runeInfusion(g,unit.target,true,true));
@@ -339,18 +356,23 @@ function runeNova(g,r,enemy,id,raw){
  const a={x:g.player.x,y:g.player.y},dir=Math.atan2(enemy.y-a.y,enemy.x-a.x);
  const dist=Math.hypot(enemy.x-a.x,enemy.y-a.y);
  const reach=Math.max(160,dist+32),rays=Array.from({length:8},(_,i)=>[Math.cos(dir+i*Math.PI/4),Math.sin(dir+i*Math.PI/4)]);
+ // A returning ray travels from its original endpoint to the player's
+ // current position. Moving must not translate all eight launch points.
+ const ends=rays.map(([vx,vy])=>({x:a.x+reach*vx,y:a.y+reach*vy}));
  const masks=new Map([[enemy,1]]);
  const pass=(origin,back)=>{
-  const targets=new Set([...runeNear(g,origin,reach+64),enemy]);
+  const range=reach+64+Math.hypot(origin.x-a.x,origin.y-a.y);
+  const targets=new Set([...runeNear(g,origin,range),enemy]);
   for(const e of targets){
-   if(!runeLive(e))continue;
+   if(!runeLive(e)||!g.survivorCanHit(e)||g.walk?.lineClear&&!g.walk.lineClear(origin.x,origin.y,e.x,e.y))continue;
    const x=e.x-origin.x,y=e.y-origin.y,radius=Math.max(16,e.def.radius||0);
    let bits=masks.get(e)??0,total=0;
    for(let i=0;i<8;i++)if(bits&(1<<i))total++;
    const before=total;
-   for(const [i,[vx,vy]] of rays.entries()){
+   for(let i=0;i<ends.length;i++){
     if(bits&(1<<i))continue;
-    const along=Math.max(0,Math.min(reach,x*vx+y*vy));
+    const vx=ends[i].x-origin.x,vy=ends[i].y-origin.y;
+    const along=Math.max(0,Math.min(1,(x*vx+y*vy)/(vx*vx+vy*vy||1)));
     if(Math.hypot(x-vx*along,y-vy*along)<=radius){bits|=1<<i;total++}
    }
    masks.set(e,bits);
@@ -363,7 +385,20 @@ function runeNova(g,r,enemy,id,raw){
 function runeMissile(g,r,e,id,raw,star){
  const p=r.p;
  if(star)runeNova(g,r,e,id,raw);
- else if(p.includes("返"))runeRepeat(g,r,e,id,raw*.35,.3,false,true);
+ else if(p.includes("返")){
+  const end={x:e.x,y:e.y};
+  runeLater(g,r,.3,()=>{
+   const vx=end.x-g.player.x,vy=end.y-g.player.y;
+   const near=new Set(runeNear(g,g.player,Math.hypot(vx,vy)+64));
+   for(const target of near){
+    const x=target.x-g.player.x,y=target.y-g.player.y;
+    const t=Math.max(0,Math.min(1,(x*vx+y*vy)/(vx*vx+vy*vy||1)));
+    if(Math.hypot(x-vx*t,y-vy*t)>Math.max(16,target.def.radius||0))continue;
+    if(g.walk?.lineClear&&!g.walk.lineClear(end.x,end.y,target.x,target.y))continue;
+    runeRepeat(g,r,target,id,raw*.35,.01,false,true);
+   }
+  });
+ }
  if(p.includes("環")){
   const queue=r.orbit??=[];
   const release=()=>{
@@ -559,8 +594,15 @@ function runeHit(g,e,h,raw,accuracy){
   if(p.includes("繼")&&r.basics%6===1&&r.basics>1)runeRepeat(g,r,e,src,r.stored);
   r.stored=raw;
   if(n===5&&!survivorPhysicalRanged(src)){
-   if((r.bloodUntil??0)>g.time)runeRepeat(g,r,e,src,raw*.4);
-   if(runeCollect(r,5))r.bloodUntil=g.time+3;
+   if(r.bloodUntil>g.time){
+    const target=p.includes("伍")?runeNear(g,e,96).find(t=>t!==e)??e:e;
+    r.bloodIndex++;
+    r.bloodStreak=r.bloodTarget===target?r.bloodStreak+1:1;
+    r.bloodTarget=target;
+    const bonus=p.includes("伍")&&r.bloodIndex===1||p.includes("令")&&r.bloodStreak%3===0;
+    r.bloodPower=raw*.4*runeInfusion(g,target,true,true);
+    runeRepeat(g,r,target,src,r.bloodPower*(bonus?1.5:1),.01,true);
+   }
   }
   if(n===26&&runeCollect(r,4))for(let i=0;i<3;i++)runeRepeat(g,r,e,src,.35*raw,.08*(i+1),true);
   if(n===67&&accuracy?.profile.hits===2&&!accuracy.chain&&runeCollect(r,3))runeRepeat(g,r,e,src,raw);

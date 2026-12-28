@@ -189,7 +189,7 @@ function runeDirect(g,e,h,value,critical,random=ge){
  }
  if(critical&&p.includes("球")){
   r.charges=r.chargedUntil>g.time?Math.min(3,r.charges+1):1;
-  r.chargedUntil=g.time+5;
+  r.chargedUntil=g.time+runeChargeSeconds;
  }
  return {value:Math.round(value),critical};
 }

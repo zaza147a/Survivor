@@ -1865,7 +1865,11 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  if((!g.stats.ext?.upper&&!gear?.frontierDagger&&!gear?.servantSword)||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
  g.upperNext=false;
  const ranged=survivorPhysicalRanged(h.src);
- if(!ranged&&x.vigor)g.hp=Math.max(1,g.hp-(110-10*x.vigor));
+ if(!ranged&&x.vigor){
+  const hp=g.hp;
+  g.hp=Math.max(1,hp-(110-10*x.vigor));
+  if(g.runes)runeBloodShadow(g,e,g.hp<hp);
+ }
  if(e.dead)return;
  const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
   if(!(ratio>0)||e.dead)return;

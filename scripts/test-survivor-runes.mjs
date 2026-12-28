@@ -7,7 +7,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  renewalCanonicalElement:x=>x,ge:()=>.2,upperActive:no,upperStacks:()=>0,survivorIndependentCooldown:()=>1,
  survivorOriginalMonster:e=>e.rates,survivorOutgoingRate:(g,k,t)=>t[k],survivorEnemyStatusImmune:no,survivorFusionActive:no,drMadness:()=>0,
  survivorPhysicalRanged:no,survivorRaidDamage:(_,v)=>v,Pt:()=>wallet,Yo:w=>wallet=w,
@@ -444,4 +444,73 @@ test('六孔輪換覆蓋每個可用輔助，執行排程直到衍生傷害結�
  }
  assert.equal(covered.size,Object.keys(q.runeSupports).length);
  console.log(count,'six-slot rotations,',covered.size,'supports');
+});
+
+test('雙充能與暴擊球分開儲存，先充能或先暴擊都不干擾',()=>{
+ let count=0;
+ for(const row of q.runeCatalog){
+  const magic=row.tags.includes('法術'),p=magic?'咒球蓄':'球蓄';
+  if(!q.runePair(row,p))continue;
+  count++;
+  for(const critFirst of [true,false]){
+   const {g,e,drain}=setup();
+   const r=g.runes={mode:'runeField',id:row.id,ids:new Set(['a']),p,count:0,last:-Infinity,units:[]};
+   const h={src:'a',survivorAttackKind:magic?'magic':'weapon'};
+   for(const crit of [critFirst,!critFirst]){
+    const result=q.runeDirect(g,e,h,1000,crit,()=>crit?0:.99);
+    assert.equal(result.critical,crit);
+    q.runeHit(g,e,h,result.value);drain();
+   }
+   assert.equal(r.charges,1,row.skill);
+   assert.ok(r.rechargeBySkill.has("a"));
+  }
+ }
+ assert.equal(count,45);
+});
+test('清怪與打王回程只算一次，回程遵守牆壁及新星原落點',()=>{
+ const {g,e,hits,drain}=setup();
+ const r=g.runes={mode:'runeField',id:15,ids:new Set(['a']),p:'返'};
+ const mob=(x,y)=>({...e,x,y});
+ e.x=160;
+ const other=mob(80,0),off=mob(80,64);
+ g.enemiesInRadius=()=>[e,other,other,off];
+ q.runeMissile(g,r,e,'a',1000,false);drain();
+ assert.deepEqual(hits.map(o=>o.d),[350,350]);
+ assert.ok(hits.every(o=>o.h.runeReturn&&o.t!==off));
+ hits.length=0;g.enemiesInRadius=()=>[e];
+ q.runeMissile(g,r,e,'a',1000,false);drain();
+ assert.deepEqual(hits.map(o=>o.d),[350]);
+ hits.length=0;g.walk.lineClear=()=>false;
+ q.runeMissile(g,r,e,'a',1000,false);drain();assert.equal(hits.length,0);
+ g.walk.lineClear=()=>true;e.x=128;
+ const moving=mob(80,40);
+ g.enemiesInRadius=()=>[e,moving];
+ q.runeMissile(g,r,e,'a',1000,true);
+ g.player.y=80;drain();
+ assert.deepEqual(hits.map(o=>[o.t===moving,o.d,o.h.runeReturn]),[[true,1000,true]]);
+});
+test('血影依實際扣血召喚，集火、分隊、駐留與歸巢',()=>{
+ const {g,e,hits,drain}=setup();
+ const r=g.runes={mode:'runeField',id:5,ids:new Set(['a']),p:'令駐錨'};
+ g.stats.ext.upper={vigor:10};
+ for(let i=0;i<10;i++)q.runeBloodShadow(g,e,false);
+ for(let i=0;i<4;i++)q.runeBloodShadow(g,e,true);
+ assert.equal(r.bloodUntil,undefined);
+ q.runeBloodShadow(g,e,true);assert.equal(r.bloodUntil,4.5);
+ for(let i=0;i<3;i++)q.runeHit(g,e,{src:'atk'},1000);
+ drain();assert.deepEqual(hits.map(o=>o.d),[400,400,600,200]);
+ r.p='伍';for(let i=0;i<5;i++)q.runeBloodShadow(g,e,true);
+ q.runeHit(g,e,{src:'atk'},1000);drain();
+ assert.equal(hits.at(-1).d,600);assert.notEqual(hits.at(-1).t,e);
+});
+test('暴擊球跨慢速施法刷新，達三層只加機率，八秒後歸零',()=>{
+ const {g,e}=setup();
+ const r=g.runes={mode:'runeField',id:15,ids:new Set(['a']),p:'咒球'};
+ const cast=()=>q.runeDirect(g,e,{src:'a',survivorAttackKind:'magic'},1000,false,()=>0);
+ for(const time of [0,6,13,20]){g.time=time;assert.equal(cast().value,1400)}
+ assert.equal(r.charges,3);
+ assert.ok(Math.abs(q.runeSpellChance(g,r.p,r)-.35)<1e-8);
+ g.time=28;
+ assert.equal(q.runeSpellChance(g,r.p,r),.2);
+ cast();assert.equal(r.charges,1);
 });

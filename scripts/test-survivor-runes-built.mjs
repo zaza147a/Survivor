@@ -22,7 +22,7 @@ source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceA
 // Fix only the custom spell roll and collect settlement values before the
 // route divisor. All weapon aim, cast, damage and buff code runs normally.
 source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
- 'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100)]);');
+ 'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
 fs.writeFileSync(target,source,{flag:'wx'});
 process.on('exit',()=>fs.unlinkSync(target));
 const {qrune:q}=await import(pathToFileURL(target));
@@ -73,7 +73,7 @@ function run(zone,speed,dual=false,spell=null){
  const log=[],deal=game.damageEnemy.bind(game);
  game.damageEnemy=(e,n,h)=>{const d=deal(e,n,h);if(d>0&&e===boss)log.push([game.time,h.src,h.part,d]);return d};
  const boss=game.spawnBoss(r.bosses[dual?2:0],game.player.x+1,game.player.y);
- for(let j=0;j<200;j++)for(let tick=0;tick<speed;tick++){boss.x=game.player.x+1;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30)}
+ for(let j=0;j<(spell?.ticks??(200*speed))/speed;j++)for(let tick=0;tick<speed;tick++){boss.x=game.player.x+1;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30)}
  if(spell){
   assert.ok(game.auditResults.some(x=>x[3]===skills[0]), "no spell landed");
   for(const [before,after,crit,src,rates] of game.auditResults){ if(src!==skills[0]){assert.equal(crit,false);continue}
@@ -87,7 +87,20 @@ function run(zone,speed,dual=false,spell=null){
    }
   }
   console.log("arch_mage",spell.aura??"狂準",spell.p,game.auditResults.filter(x=>x[3]===skills[0]).length,"hits x",spell.factor);
-  game.destroy();return;
+  const hits=game.auditResults.filter(x=>x[3]===skills[0]).length;
+  if(spell.p.includes("蓄")){
+   assert.ok(game.runes.rechargeBySkill.has(skills[0]));
+   // A long cast gap can expire the previous eight-second stack.
+   let count=0,until=-1;
+   for(const [,,,,,time,charges] of game.auditResults.filter(x=>x[3]===skills[0])){
+    count=until>time?Math.min(3,count+1):1;
+    assert.equal(charges,count);
+    until=time+8;
+   }
+   assert.equal(count,3);
+   console.log("charge timings",speed,game.auditResults.filter(x=>x[3]===skills[0]).map(x=>[Number(x[5].toFixed(2)),x[6]]));
+  }
+  game.destroy();return hits;
  }
  const hits=log.filter(v=>v[2]==='符文'&&v[1]===skills[0]).length;
  if(dual){
@@ -119,4 +132,6 @@ for(const [p,roll,factor] of [["",0,1],["咒",.6,1.4],["咒暴",.6,1.9],["咒暴
  run("runeVault",3,false,{p,roll,factor});
 for(const aura of ["怒恨","雷"])run("runeVault",3,false,{aura,p:"",roll:0,factor:1});
 run("runeVault",3,false,{aura:"怒恨",p:"咒暴率球詠快",roll:.31,factor:1.9});
+const compare=speed=>run("runeVault",speed,false,{aura:"怒恨",p:"咒暴率球蓄快",roll:.31,factor:1.9,ticks:600});
+assert.equal(compare(1),compare(3));
 process.exit(0);
