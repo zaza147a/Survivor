@@ -122,3 +122,8 @@
 #gauntlet-upgrades .rune-aura .aura-list label {padding:7px 4px;margin:0;border-bottom:1px solid #ebeff9;touch-action:pan-y}
 #gauntlet-upgrades .rune-aura .aura-list label:has(:checked) {background:#eaf2ff;color:#164fb0}
 #gauntlet-upgrades .rune-presets button,#gauntlet-upgrades .gm-medals > button {white-space:normal;max-width:100%}
+
+#gauntlet-upgrades .rune-auto {display:flex;align-items:center;gap:8px;margin:9px 0}
+#gauntlet-upgrades .rune-auto select {width:auto;min-width:0;flex:1}
+#gauntlet-upgrades .rune-auto button:enabled {background:#315bb2;color:white}
+#gauntlet-upgrades .rune-result {display:block;margin:6px 0;color:#244d94;font-weight:bold}

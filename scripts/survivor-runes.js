@@ -108,7 +108,7 @@ function runePlan(v){
  }
  return plan;
 }
-function runeCraft(wallet,id,plan,action,random=Math.random,count=1){
+function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null){
  const m={...wallet.raidMaterials};
  if(action==="buy"){
   const dust=m[runeDust]??0,stones=m[runeStone]??0;
@@ -119,9 +119,16 @@ function runeCraft(wallet,id,plan,action,random=Math.random,count=1){
  }
  const v=runePlan(plan);
  if(runeSlots.includes(action)){
-  if(!(m[runeStone]>=1))throw Error("工匠石不足");
-  m[runeStone]--;
-  v.holes[action]=runeRollHoles(random);
+  if(target!==null){
+   if(!Number.isInteger(target)||target<2||target>6)throw Error("目標孔數須為 2～6");
+   if(v.holes[action]>=target)return wallet;
+  }
+  if(!Number.isSafeInteger(m[runeStone])||m[runeStone]<1)throw Error("工匠石不足");
+  // Only the final roll changes equipped supports. The entire batch is saved once.
+  do{
+   m[runeStone]--;
+   v.holes[action]=runeRollHoles(random);
+  }while(target!==null&&v.holes[action]<target&&m[runeStone]>0);
   if(v[action])v[action].pair=v[action].pair.slice(0,v.holes[action]);
   const entry=v[action];
   if(entry&&!entry.pair.includes("觸")){delete entry.triggerId;delete entry.triggerIds}
@@ -170,7 +177,7 @@ function runeStates(g){
 }
 function runeBy(g,id){return runeStates(g).find(r=>r.id===id)}
 function runeSkill(g,key){return g.runeLink?.ids.has(key)?g.runeLink:runeStates(g).find(r=>r.ids.has(key))}
-function runeMenu(panel,id,valid,refreshBalance){
+function runeMenu(panel,id,valid,refreshBalance,targets={}){
  const c=st(id),rows=runeCatalog.filter(row=>row.job===upperNames[c?.upperJob]);
  const box=document.createElement("div");
  box.className="rune-menu";panel.querySelector(".gm-scope").after(box);
@@ -208,6 +215,7 @@ function runeMenu(panel,id,valid,refreshBalance){
    const saved=Pt().raidMaterials;
    if(saved?.[runeDust]!==next.raidMaterials[runeDust]||saved?.[runeStone]!==next.raidMaterials[runeStone])throw Error("儲存失敗");
    for(const wash of box.querySelectorAll("fieldset > button"))wash.disabled=false;
+   refreshAuto();
    refreshBalance?.();quantity.value=1;quote();
    receipt.textContent="已兌換 "+count+" 顆工匠石 · 剩餘 "+saved[runeDust]+" 份符文砂";
   }catch(err){quote();receipt.textContent=err.message}finally{delete panel.dataset.busy}
@@ -319,10 +327,37 @@ function runeMenu(panel,id,valid,refreshBalance){
   picks.push(()=>[slot,sel.value?{core:current(),pair:read(),...(!def&&read().includes("觸")?{triggerIds:selected}:{})}:null]);
  }
  const readAura=runeAuraMenu(box,plan,m,commit);
+ const autos=[...box.querySelectorAll("fieldset")].map((field,i)=>{
+  const slot=runeSlots[i],size=plan.holes[slot],name=["攻擊一","攻擊二","防禦","光環"][i];
+  const row=document.createElement("div");
+  row.className="rune-auto";
+  row.innerHTML='<span>目標</span><select aria-label="'+name+'目標孔數"></select><button type="button"></button>';
+  const select=row.querySelector("select"),auto=row.querySelector("button");
+  for(let n=2;n<=6;n++)select.add(new Option(n+" 孔",n));
+  select.value=targets[slot]??Math.min(6,size+1);
+  const refresh=()=>{
+   const done=size>=Number(select.value);
+   auto.textContent=done?"已達標":"自動洗孔";
+   auto.disabled=done||!(Pt().raidMaterials?.[runeStone]>=1);
+  };
+  select.onchange=()=>{targets[slot]=Number(select.value);refresh()};
+  auto.onclick=()=>{
+   const target=Number(select.value),budget=Pt().raidMaterials?.[runeStone]??0;
+   if(panel.dataset.busy||size>=target||!budget)return;
+   if(confirm(name+"目前 "+size+" 孔，洗到 "+target+" 孔以上或工匠石用完即停止。每次消耗 1 顆，最多消耗 "+budget+" 顆。會儲存全部配置，依最後一次孔數卸下超出的輔助，光環容量不足會停用。確定開始？")){
+    targets[slot]=target;
+    commit(slot,target,budget);
+   }
+  };
+  field.querySelector("button").after(row);
+  return refresh;
+ });
+ function refreshAuto(){for(const refresh of autos)refresh()}
+ refreshAuto();
  const save=document.createElement("button"),status=document.createElement("p");
  save.type="button";save.textContent="儲存符文與光環";status.setAttribute("role","status");const actions=document.createElement("div");actions.className="rune-actions";actions.append(status,save);box.append(actions);
  save.onclick=()=>commit("save");
- async function commit(action){
+ async function commit(action,target=null,budget=null){
   if(panel.dataset.busy||!valid())return;
   if(!input.checkValidity()||input.value===""){status.textContent="門檻請填 0～99 整數";return}
   const v={holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
@@ -338,24 +373,29 @@ function runeMenu(panel,id,valid,refreshBalance){
    if(!await customAuthorize(id)||!valid()||!panel.open||st(id)?.upperJob!==c.upperJob)throw Error("角色或模式已變更");
    const wallet=Pt(),customRunes={...wallet.customRunes};
    if(JSON.stringify(customRunes[id])!==JSON.stringify(original))throw Error("設定已變動，請重新開啟");
-   const next=runeCraft(wallet,id,v,action);Yo(next);
+   const before=wallet.raidMaterials?.[runeStone]??0;
+   if(target!==null&&before!==budget)throw Error("工匠石數量已變動，請重新確認");
+   const next=runeCraft(wallet,id,v,action,Math.random,1,target);Yo(next);
+   if(action!=="save"&&Pt().raidMaterials?.[runeStone]!==next.raidMaterials[runeStone])throw Error("工匠石扣款未確認，請重新開啟");
    if(JSON.stringify(Pt().customRunes?.[id])!==JSON.stringify(next.customRunes[id]))throw Error("儲存失敗");
    if(action==="save"){
     status.textContent="已儲存符文與光環";original=next.customRunes[id];
     return;
    }
    // Rebuild from the saved plan without dismissing the dialog or losing the active slot.
-   const anchor=menu=>menu.querySelectorAll("fieldset")[runeSlots.indexOf(action)].querySelector("button");
+   const anchor=menu=>menu.querySelectorAll("fieldset")[runeSlots.indexOf(action)].querySelector(target===null?"button":".rune-auto button");
    const top=anchor(box).getBoundingClientRect().top;
-   const updated=runeMenu(panel,id,valid,refreshBalance);
+   const updated=runeMenu(panel,id,valid,refreshBalance,targets);
    box.remove();
    refreshBalance?.();
    const button=anchor(updated);
    const result=document.createElement("span");
    result.setAttribute("role","status");
    const left=Pt().raidMaterials?.[runeStone]??0;
-   result.textContent=" "+plan.holes[action]+" 孔 → "+next.customRunes[id].holes[action]+" 孔 · 剩 "+left+" 顆";
-   button.after(result);
+   const end=next.customRunes[id].holes[action];
+   result.className="rune-result";
+   result.textContent=(target===null?"":end>=target?"已達標 · ":"工匠石已用完 · ")+plan.holes[action]+" 孔 → "+end+" 孔 · 消耗 "+(before-left)+" 顆 · 剩 "+left+" 顆";
+   button.closest("fieldset").querySelector(".rune-auto").after(result);
    if(!button.disabled)button.focus({preventScroll:true});
    panel.scrollTop+=button.getBoundingClientRect().top-top;
   }catch(err){status.textContent=err.message}finally{delete panel.dataset.busy}

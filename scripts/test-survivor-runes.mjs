@@ -1128,3 +1128,25 @@ test('批量工匠石只扣整份符文砂，不改動角色符文，拒絕不�
  assert.throws(()=>q.runeCraft({raidMaterials:{980201:10,980203:Number.MAX_SAFE_INTEGER}},'c',null,'buy'));
  assert.equal(w.raidMaterials[980201],37);
 });
+
+test('四欄自動洗孔達標即停，僅最後一次結果調整輔助',()=>{
+ for(const slot of ['one','two','defense','aura']){
+  const wallet={raidMaterials:{980203:4,980201:9}};
+  const plan={holes:{one:3,two:3,defense:3,aura:3},one:{core:15,pair:'咒暴'}};
+  const batch=(target,rolls)=>q.runeCraft(wallet,'c',plan,slot,()=>{assert.ok(rolls.length);return rolls.shift()},1,target);
+  assert.equal(batch(3,[]),wallet);
+  assert.equal(batch(2,[]),wallet);
+  for(const target of [0,1,2.5,7,NaN])assert.throws(()=>batch(target,[]),/目標孔數/);
+  for(const [target,draws,end,left] of [[5,[0,.6,.99],6,1],[5,[.91],5,3],[6,[.95,.8,.7,0],1,0],[6,[0,0,0,.99],6,0]]){
+   const result=batch(target,draws),v=result.customRunes.c;
+   assert.equal(draws.length,0);
+   assert.equal(v.holes[slot],end);
+   assert.equal(result.raidMaterials[980203],left);
+   assert.equal(result.raidMaterials[980201],9);
+   assert.equal(v.one.pair,slot==='one'&&end===1?'咒':'咒暴');
+   for(const other of Object.keys(plan.holes))if(other!==slot)assert.equal(v.holes[other],3);
+  }
+  assert.equal(wallet.raidMaterials[980203],4);
+  assert.throws(()=>q.runeCraft({},'c',plan,slot,()=>0,1,6),/工匠石不足/);
+ }
+});

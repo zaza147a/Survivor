@@ -12,10 +12,10 @@ async function check(browser,width){
  await page.addScriptTag({content:['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones','training'].map(n=>read(n+'.js')).join('\n')+`
  const coffeeButton=()=>document.createElement("button");
  const hero={level:285,newPayonEnabled:true,upperJob:"mage",name:"QA"};
- let wallet={raidMaterials:{980203:4,980201:37,980202:1},customRunes:{c:{holes:{one:2,aura:2},one:{core:15,pair:'咒暴'}}}};
+ let wallet={raidMaterials:{980203:4,980201:57,980202:1},customRunes:{c:{holes:{one:2,aura:2},one:{core:15,pair:'咒暴'}}}};
  const st=()=>hero,Pt=()=>wallet,Yo=v=>{window.writes++;wallet=v},jo=String,shadowMaterialIcon=()=>"",re={icons:new Map()},we={};
  const survivorKnownRanks=()=>({}),upperNames={mage:'禁咒魔導士'},customAuthorize=async()=>true,survivorBossRaces={Formless:"無形"};
- const draws=[.999,0,.6,.81,.92];
+ const draws=[.999,0,.6,.81,.92,0,.99,.9,0];
  gauntletCooldownPreview=()=>[[],[]];
  runeRollHoles=(orig=>()=>orig(()=>draws.shift()))(runeRollHoles);
  gauntletUpgrades("c",()=>true);
@@ -46,16 +46,16 @@ async function check(browser,width){
  await tabView('skills');
  assert.equal(await menu.locator('[aria-label="打王切換門檻"]').inputValue(),'8');
  const shop=menu.locator('.rune-shop'),qty=shop.locator('input'),buy=shop.locator('button').last();
- for(const value of ['','0','1.5','4','-1']){
+ for(const value of ['','0','1.5','6','-1']){
   await qty.fill(value);assert.ok(await buy.isDisabled());
  }
  await shop.getByText('最大').click();
- assert.equal(await qty.inputValue(),'3');
+ assert.equal(await qty.inputValue(),'5');
  await buy.evaluate(b=>{b.click();b.click()});
- await shop.getByText(/已兌換 3 顆/).waitFor();
+ await shop.getByText(/已兌換 5 顆/).waitFor();
  assert.equal(await page.evaluate(()=>window.writes),1);
  assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980201]),7);
- assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980203]),7);
+ assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980203]),9);
  assert.ok(await buy.isDisabled());
  await tabView('aura');
  assert.ok(await auras.first().isChecked());
@@ -78,9 +78,30 @@ async function check(browser,width){
  assert.ok(await page.evaluate(()=>{const d=document.querySelector('dialog');return d.scrollWidth<=d.clientWidth}));
  const wallet=await page.evaluate(()=>qaWallet());
  assert.equal(wallet.customRunes.c.one.pair,'咒');
- assert.equal(wallet.raidMaterials[980203],2);
+ assert.equal(wallet.raidMaterials[980203],4);
  assert.equal(await menu.locator('fieldset > button:disabled').count(),0);
  assert.equal(await page.locator('.gm-medals > button').isDisabled(),true);
+ const auto=menu.locator('.rune-auto');
+ assert.equal(await auto.count(),4);
+ await auto.last().locator('select').selectOption('5');
+ assert.ok(await auto.last().locator('button').isDisabled());
+ await auto.last().locator('select').selectOption('6');
+ const writes=await page.evaluate(()=>window.writes);
+ await auto.last().locator('button').evaluate(b=>{b.click();b.click()});
+ await menu.getByText(/已達標 · 5 孔 → 6 孔 · 消耗 2 顆 · 剩 2 顆/).waitFor();
+ assert.equal(await page.evaluate(()=>window.writes),writes+1);
+ assert.ok(await auto.last().locator('button').isDisabled());
+ assert.ok(await auras.first().isChecked());
+ await tabView('skills');
+ await auto.first().locator('select').selectOption('6');
+ await auto.first().locator('button').click();
+ await menu.getByText(/工匠石已用完 · 1 孔 → 1 孔 · 消耗 2 顆 · 剩 0 顆/).waitFor();
+ assert.equal(await page.evaluate(()=>qaWallet().raidMaterials[980203]),0);
+ assert.equal(await menu.locator('.rune-auto button:disabled').count(),4);
+ assert.equal(await menu.locator('fieldset > button:disabled').count(),4);
+ assert.equal(await auto.first().locator('select').inputValue(),'6');
+ assert.equal(await page.evaluate(()=>qaWallet().customRunes.c.holes.aura),6);
+
  await page.evaluate(()=>{document.querySelector('dialog').close();survivorDummyDialog(hero,null,true)});
  assert.ok(await page.locator('[name=customDummy]').isChecked());
  const reduction=page.locator('[name=dummyReduction]');
