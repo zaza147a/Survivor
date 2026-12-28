@@ -24,7 +24,7 @@ source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceA
 source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
  'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
 // Capture the amounts on both sides of the actual hit pipeline, before raid reduction.
-if(process.argv.includes("--links")||process.argv.includes("--isolation")){
+if(process.argv.includes("--natural")||process.argv.includes("--links")||process.argv.includes("--isolation")){
  const start="const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);";
  const end=":direct.value;";
  assert.ok(source.includes(start)&&source.indexOf(end)>source.indexOf(start));
@@ -44,10 +44,10 @@ if(process.argv.includes("--dummy")){
   .replace("...gauntletPerks(Pt(),id),mode","...gauntletPerks(fixture.wallet,id),mode")
   .replace("export const qrune={","const fixture={}; export const qrune={fixture,");
 }
-if(process.argv.includes("--gear")){
+if(process.argv.includes("--gear")||process.argv.includes("--natural")){
  const marker="const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);";
  assert.ok(source.includes(marker));
- source=source.replace("export const qrune={","const gearAudit={}; export const qrune={gearAudit,shadowRoute,Ae,K5,Lh,Vo,survivorJobCanEquip,survivorSkillGearFits,costumeStones,")
+ source=source.replace("export const qrune={","const gearAudit={}; export const qrune={gearAudit,Ao,X5,survivorWeaponRecords,traitAllocation,shadowRoute,Ae,K5,Lh,Vo,survivorJobCanEquip,survivorSkillGearFits,costumeStones,")
   .replace("shadowGear(Pt(),character)","shadowGear(gearAudit.wallet??Pt(),character)")
   .replace("costumeState(Pt(),character)","costumeState(gearAudit.wallet??Pt(),character)")
   .replace(marker,"gearAudit.onRate?.(damageSkillKey,skillRate,ctx);"+marker);

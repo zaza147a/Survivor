@@ -1,4 +1,5 @@
 // --jobs --gear checks the equipped skill rate at impact at both speeds.
+import {naturalGear} from "./natural-gear.mjs";
 import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
 // --core-only removes supports, --six covers all attack-slot supports,
@@ -10,8 +11,15 @@ import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
-export function checkJobs(q,app,events){
- const zone='runeVault';
+export function checkJobs(q,app,events,zone){
+ const naturalGearRun=process.argv.includes("--natural");
+ // Holy attacks cannot damage the vault's last boss. Use the mine boss for these two pairs.
+ if(naturalGearRun&&!zone){
+  checkJobs(q,app,events,'runeField');
+  checkJobs(q,app,events,'runeVault');
+  return;
+ }
+ zone??='runeVault';
  const originalRandom=Math.random, originalContext=q.Sk();
  const r=q.runeRoute(zone),stage=r.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
  const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
@@ -19,7 +27,7 @@ export function checkJobs(q,app,events){
  q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
  const results=[];
  // Two six-slot builds with a known multiplier on either, neither or both sides.
- const isolation=process.argv.includes("--isolation");
+ const isolation=naturalGearRun||process.argv.includes("--isolation");
  const dual=isolation||process.argv.includes("--dual");
  // One compatible attack pair per upper job. Add a second enemy midway.
  const pairs={2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
@@ -36,6 +44,7 @@ export function checkJobs(q,app,events){
   for(const k of row.allow)if(k!=="觸"&&p.length<6&&q.runePair(row,p+k))p+=k;
   assert.equal(p.length,6);return p;
  };
+ const stack=row=>"殺取撲盲殊"+(row.allow.includes("武")?"武":row.allow.includes("慢")?"慢":"暈");
  const compare=process.argv.includes("--compare-core");
  const gear=process.argv.includes("--gear");
  const isolated=gear||compare||process.argv.includes("--core-only");
@@ -69,6 +78,7 @@ export function checkJobs(q,app,events){
  const selected=gear?crossGearRows(q):q.runeCatalog;
  for(const row of selected){
   if(process.env.IDS&&!process.env.IDS.split(',').includes(String(row.id)))continue;
+  if(naturalGearRun&&[10,49].includes(row.id)!==(zone==="runeField"))continue;
   if(audit&&!targets[row.id])continue;
   let baselineHits,control;
   const partner=dual&&q.runeCatalog[pairs[row.id]-1];
@@ -77,8 +87,8 @@ export function checkJobs(q,app,events){
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
   const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
-  for(const variant of isolation?[0,1,2,3,4]:[0])
-  for(const pair of isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
+  for(const variant of naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
+  for(const pair of variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?["觸率","觸率殊"]:dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    let seed=19000+row.id;
@@ -141,7 +151,7 @@ export function checkJobs(q,app,events){
    if(id===65)c.newPoisonId=12717;
    if(id===73)Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt"});
    const equip=q.survivorEquipPreviewWeapons(c,audit?[...skills,...triggerIds]:skills);
-   const checkGear=gear&&equipCrossGear(q,c,row,skills,speed);
+   const checkGear=naturalGearRun?naturalGear(q,c,row,partner,skills,variant===6):gear&&equipCrossGear(q,c,row,skills,speed);
    const load=q.yg(c);
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
@@ -151,7 +161,7 @@ export function checkJobs(q,app,events){
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
-   const otherPair=dual&&(isolation?"殺取撲凍盲"+(variant&2||variant===4?"殊":"暈"):fill(partner));
+   const otherPair=dual&&(variant>=5?stack(partner):isolation?"殺取撲凍盲"+(variant&2||variant===4?"殊":"暈"):fill(partner));
    const swap=variant===4;
    const one={core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},two=dual&&{core:partner.id,pair:otherPair};
    if(run)q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:swap?two:one,
@@ -164,18 +174,20 @@ export function checkJobs(q,app,events){
      if(h.survivorSecondary||h.final||h.runeEcho||!e.def.boss)return;
      const index=ids.includes(h.src)?0:otherIds.includes(h.src)?1:-1;
      if(index<0)return;
+     if(naturalGearRun)assert.equal(direct,Math.round(input),h.src+" pre-support damage");
      const key=index?partner.id:id;
      const star=[31,59,70,91,102,115,116,137].includes(key)&&(h.runeIndex??0)===(h.runeCast?.total??1)-1;
-     const rate=(index?otherPair:pair).includes("殊")?1.25:1;
+     const support=index?otherPair:pair;
+     const rate=(support.includes("殊")?1.25:1)*(support.includes("武")?1.3:support.includes("慢")?1.35:1);
      assert.equal(output,Math.max(1,Math.round(direct*(star?.75:1)*rate)),[key,variant,h.src,direct,output,rate,h.runeIndex].join(" "));
      checked[index]++;
     };
    }
-   game.god=!audit;game.expNext=1e12;
+   if(!naturalGearRun){game.god=!audit;game.expNext=1e12;}
    game.spawnHold=true;
-   if(!audit){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
+   if(!audit&&!naturalGearRun){game.stats.ext.renewalLoadout.otherMatk=5000;game.stats.ext.renewalLoadout.equipAtk=5000;game.stats.ext.renewalDerived.hit=2000;game.stats.matk=5000;game.stats.atk=5000;}
    // Fatal Shadow Crow has a 60 s cooldown. Allow several natural crit rolls.
-   const ticks=rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73||native.key==="TR_SOUNDBLEND"?1500:600;
+   const ticks=naturalGearRun?600:rotation?5400:audit&&id===66?27000:linked?1800:dual?900:id===73||native.key==="TR_SOUNDBLEND"?1500:600;
    const auditHits=[];
    let natural,baseCD;
    if(audit){
@@ -212,7 +224,7 @@ export function checkJobs(q,app,events){
      auditHits.push([input,direct,output]);
     };
    }
-   const boss=game.spawnBoss(r.bosses[[10,14,49,202,203,205,328,329].includes(id)?0:2],game.player.x+1,game.player.y);
+   const boss=game.spawnBoss(r.bosses[naturalGearRun?r.bosses.length-1:[10,14,49,202,203,205,328,329].includes(id)?0:2],game.player.x+1,game.player.y);
    if(audit){boss.damage=0;boss.busyUntil=Infinity;boss.update=()=>{}} // stationary training target
    if(id===310)game.quickDraw={e:boss,until:game.time+1.5};
    if([109,153,285].includes(id))game.spiritEnergy={count:5,at:0};
@@ -267,12 +279,12 @@ export function checkJobs(q,app,events){
     }
     if(dual){
      if(steps===ticks)extra=game.spawnBoss(boss.def.id,game.player.x+20,game.player.y);
-     if(extra){extra.x=game.player.x+20;extra.y=game.player.y;extra.hp=extra.maxHp}
-     if(steps===600)secondReady=game.runes.prefer===game.runes.second;
-     if(steps===ticks+600)firstReady=game.runes.prefer===game.runes;
+     if(extra&&!naturalGearRun){extra.x=game.player.x+20;extra.y=game.player.y;extra.hp=extra.maxHp}
+     if(steps===(naturalGearRun?300:600))secondReady=game.runes.prefer===game.runes.second;
+     if(steps===ticks+(naturalGearRun?300:600))firstReady=game.runes.prefer===game.runes;
     }
     const away=[25,94,123].includes(id)&&activeCast?.started&&steps%120>=30&&steps%120<80;
-    boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;
+    if(!naturalGearRun){boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;}
     steps++;tick(dt);
     if(rotation){
      for(const [w] of timers)assert.ok(Math.abs(w.timer-natural.timer)<1e-6,w.id+" timer drift");
@@ -290,7 +302,7 @@ export function checkJobs(q,app,events){
     if(id===114&&transfers===1&&game.spiritTotem?.x===game.player.x)transfers++;if(boss.upperCrow?.until>game.time)wound++;
    };
    for(let i=0;i<ticks;i+=speed)game.advance(speed/30);
-   if(checkGear)checkGear();
+   if(checkGear)checkGear(game,checked,variant,speed,pair,otherPair);
    if(rotation){
     for(const [w,cd] of timers)assert.equal(q.survivorIndependentCooldown(game,w),cd);
     assert.ok(cycle.length>=6,JSON.stringify(cycle));
@@ -351,7 +363,7 @@ export function checkJobs(q,app,events){
    console.log('Mismatch',a.id,a.pair);a.ok=b.ok=false;
   }
  }
- if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:isolation?210:dual?42:selected.length*(isolated||six?2:4));
+ if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:naturalGearRun?(zone==="runeField"?2:19)*14:isolation?210:dual?42:selected.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));
