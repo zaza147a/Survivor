@@ -1563,8 +1563,10 @@ test('連攜只吃另一欄的近期出手，轉敵及走位依各自條件結�
 });
 
 test("preferred self-area rune changes hunt distance with skill, radius and zone",()=>{
+ const knife={target:"Self",area:2};
  const prefer=vm.runInNewContext(src+"\n;runePreferred",{
-  survivorRenewal:{knife:{target:"Self",area:2},throw:{target:"Attack",area:3}},
+  archClimaxArea:vm.runInNewContext("("+upperText.match(/function archClimaxArea[\s\S]*?\n\}/)[0]+")"),
+  survivorRenewal:{knife,throw:{target:"Attack",area:3}},
   survivorRenewalValue:v=>v,survivorBaseSkillRank:()=>10,survivorAreaScale:g=>g.scale,
   survivorAttackCard:()=>true
  });
@@ -1580,6 +1582,12 @@ test("preferred self-area rune changes hunt distance with skill, radius and zone
   g.scale=.7;g.time+=.2;
   prefer(g);
   assert.equal(r.huntReach,36.8);
+  for(const [key,cells] of [["AG_DESTRUCTIVE_HURRICANE",9],["AG_CRYSTAL_IMPACT",7]]){
+   knife.key=key;g.stats={ext:{upper:{climax:5}}};g.time+=.2;
+   prefer(g);
+   assert.equal(r.huntReach,Math.min(200,cells*32*g.scale-8));
+  }
+  delete knife.key;
   g.time+=.2;g.priorityEnemies=()=>[{hp:1},{hp:1}];
   assert.ok(prefer(g).first.has("throw"));
   assert.equal(r.huntReach,undefined);

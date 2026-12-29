@@ -169,7 +169,8 @@ function runePreferred(g){
      if(!r.prefer.ids.has(w.id))continue;
      const s=survivorRenewal[w.id];
      if(s?.target!=="Self"||!s.area||!survivorAttackCard(w.id))continue;
-     const radius=survivorRenewalValue(s.area,survivorBaseSkillRank(g,w))*32*survivorAreaScale(g,w);
+     const cells=archClimaxArea(s.key,g.stats?.ext?.upper?.climax)??survivorRenewalValue(s.area,survivorBaseSkillRank(g,w));
+     const radius=cells*32*survivorAreaScale(g,w);
      if(radius>0)r.huntReach=Math.min(r.huntReach??200,Math.max(24,radius-8));
     }
    }
