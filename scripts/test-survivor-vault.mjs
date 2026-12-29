@@ -4,12 +4,14 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {shadowMove,shadowStock,shadowGear,shadowChange} from "./survivor-shadow.mjs";
 import shadowBook from "./survivor-shadow.json" with {type:"json"};
-import {switchJob,progressionJob} from "./survivor-ro-job-progress.mjs";
-const src=readFileSync(new URL("./survivor-vault.js",import.meta.url),"utf8");
-const {svSaveSet,svApplySet,svMoveStorage,svRefs}=runInNewContext(src+";({svSaveSet,svApplySet,svMoveStorage,svRefs})",{
+import {switchJob,progressionJob,upperNames} from "./survivor-ro-job-progress.mjs";
+const src=["rune-data","rune-defense","rune-auras","runes","vault"].map(name=>
+ readFileSync(new URL("./survivor-"+name+".js",import.meta.url),"utf8")).join("\n");
+let account;
+const {svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip}=runInNewContext(src+";({svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip})",{
  structuredClone,shadowMove,shadowGear,shadowStock,shadowBook,progressionJob,switchJob,
  shadowBallView:{"-3":"master"},shadowMaterialName:x=>x===-3||x===1001253,
- Ae:{1201:{}},Lo:(c,i)=>!i.owner||i.owner===c.id,upperNames:{},La:()=>"劍士",_e:x=>x,
+ Ae:{1201:{}},Lo:(c,i)=>!i.owner||i.owner===c.id,upperNames,Pt:()=>structuredClone(account),Yo:w=>{account=w},gauntletMode:g=>g.mode,La:()=>"劍士",_e:x=>x,
  costumeState:(w,c)=>w.capsuleState.wardrobe[c.id].swordsman,shadowAllowed:()=>true,
  shadowRoute:c=>c.job,kt:String,jt:String,enchantCompatible:()=>true,survivorCleanEquipment:()=>false,
  Xu(c,uid,j){const i=c.inventory.find(x=>x.uid===uid),id=i.cards[j];if(id)c.cards[id]=(c.cards[id]??0)+1;i.cards[j]=null},
@@ -87,4 +89,117 @@ test("two sets transfer one physical card, respecting other characters",()=>{
   assert.equal(result.missing.length,0);assert.equal(w.inventory[i].cards[0],4001);
   assert.equal(w.inventory[1-i].cards[0],null);assert.equal(w.cards[4001],0);
  }
+});
+
+function runeFixture(){
+ const {w,c}=fixture();
+ Object.assign(c,{newPayonEnabled:true,level:285,job:"wizard",upperJob:"arch_mage",advanced:true,rebirths:2,rebirthJob:"wizard",
+  jobLevel:55,roSkills:{},highProgress:{mage:{level:50}},otherRoutes:{hunter:{archer:{level:50},hunter:{level:50,upperJob:"windhawk",skills:{}}}}});
+ const hunter=switchJob(c,"hunter",true,"hunter");
+ assert.equal(hunter.upperJob,"windhawk");
+ const holes={one:3,two:2,defense:2,aura:2};
+ w.customRunes={hero:{holes,threshold:0,one:{core:15,pair:"暴咒聚"},two:{core:16,pair:"聚"},
+  defense:{core:"盾",pair:"守"},aura:{core:"怒恨肉",pair:"啟",sand:true}},alt:{threshold:9}};
+ w.raidMaterials[980203]=5;
+ const archer={holes,threshold:7,one:{core:31,pair:"短觸",triggerIds:["a","b"]},two:{core:32,pair:"響"},
+  defense:{core:"壁",pair:""},aura:{core:"雷",pair:""}};
+ return {w,c,hunter,archer};
+}
+function remember(w,c,plan,action="save"){
+ return runeCraft(w,c.id,plan,action,()=>0,1,null,c);
+}
+test("職業記憶保留舊攻擊核心所屬職業、切換門檻、輪放順序、防禦、光環和姿態",()=>{
+ const {w,c,hunter,archer}=runeFixture();
+ assert.equal(runeJobPlan(w.customRunes.hero,hunter).one,null);
+ const mage=runeJobPlan(w.customRunes.hero,c);
+ const edited=remember(w,hunter,archer);
+ const saved=JSON.parse(JSON.stringify(edited.customRunes.hero));
+ assert.deepEqual(runeJobPlan(saved,c),mage);
+ assert.equal(runeJobPlan(saved,hunter).threshold,7);
+ assert.deepEqual([...runeJobPlan(saved,hunter).one.triggerIds],["a","b"]);
+ assert.equal(runeJobPlan(saved,{...hunter,upperJob:"ranger"}).aura,null);
+ assert.equal(runeJobPlan(saved,{...hunter,upperJob:"ranger"}).defense,null);
+ const back=remember(edited,c,mage);
+ assert.deepEqual(runeJobPlan(back.customRunes.hero,hunter),runeJobPlan(saved,hunter));
+ assert.deepEqual(Object.keys(back.customRunes.hero.byJob),["windhawk"]);
+ assert.ok(!("holes" in back.customRunes.hero.byJob.windhawk));
+ assert.deepEqual({...back.raidMaterials},w.raidMaterials);
+ assert.deepEqual(back.customRunes.alt,w.customRunes.alt);
+});
+test("套組獨立儲存，跨職業套用會更新該職業記憶，不動材料、洗孔及其他角色",()=>{
+ const {w,c,hunter,archer}=runeFixture();
+ let v=remember(w,hunter,archer);
+ svSaveSet(v,hunter,"弓",0);
+ const set=v.capsuleState.gearSets.hero[0];
+ assert.ok(!("holes" in set.runes)&&!("byJob" in set.runes));
+ v.customRunes.hero.one.triggerIds.reverse();
+ assert.deepEqual([...set.runes.one.triggerIds],["a","b"]);
+ v=remember(v,c,runeJobPlan(v.customRunes.hero,c));
+ svSaveSet(v,c,"法",1);
+ const src=structuredClone(v);
+ const result=svApplySet(v,c,0);
+ assert.equal(result.next.upperJob,"windhawk");
+ assert.equal(result.shortened,false);
+ assert.deepEqual([...runeJobPlan(result.w.customRunes.hero,hunter).one.triggerIds],["a","b"]);
+ assert.deepEqual(runeJobPlan(result.w.customRunes.hero,c),runeJobPlan(v.customRunes.hero,c));
+ const restored=svApplySet(result.w,result.next,1);
+ assert.equal(restored.next.upperJob,"arch_mage");
+ assert.deepEqual(runeJobPlan(restored.w.customRunes.hero,c),runeJobPlan(v.customRunes.hero,c));
+ assert.deepEqual(restored.w.raidMaterials,{...v.raidMaterials});
+ assert.deepEqual(restored.w.customRunes.alt,v.customRunes.alt);
+ assert.deepEqual(structuredClone(v),src);
+});
+test("套組及其他職業以現有孔數還原，少孔時解除不相容輔助與輪放，不覆蓋原套組",()=>{
+ const {w,c,hunter,archer}=runeFixture();
+ svSaveSet(w,c,"法",0);
+ let v=remember(w,hunter,archer);
+ svSaveSet(v,hunter,"弓",1);
+ v=remember(v,hunter,archer,"one");
+ assert.equal(v.raidMaterials[980203],4);
+ assert.equal(runeJobPlan(v.customRunes.hero,c).one.pair,"");
+ const mage=svApplySet(v,hunter,0);
+ assert.equal(mage.shortened,true);
+ assert.equal(mage.w.customRunes.hero.holes.one,1);
+ assert.equal(mage.w.customRunes.hero.one.pair,"");
+ const back=svApplySet(mage.w,mage.next,1);
+ assert.equal(back.shortened,true);
+ assert.equal(back.w.customRunes.hero.one.pair,"短");
+ assert.equal(back.w.customRunes.hero.one.triggerIds,undefined);
+ assert.equal(back.w.capsuleState.gearSets.hero[1].runes.one.triggerIds.length,2);
+ assert.equal(back.w.raidMaterials[980203],4);
+});
+test("舊套組沿用職業記憶，新套組可明確卸下，覆蓋及失敗切換不影響其他設定",()=>{
+ const {w,c,hunter,archer}=runeFixture();
+ svSaveSet(w,c,"legacy",0);
+ delete w.capsuleState.gearSets.hero[0].runes;
+ const v=remember(w,hunter,archer);
+ const legacy=svApplySet(v,hunter,0);
+ assert.equal(runeJobPlan(legacy.w.customRunes.hero,c).aura.sand,true);
+ const empty=remember(v,c,{holes:archer.holes});
+ svSaveSet(empty,c,"空白",1);
+ const filled=remember(empty,c,runeJobPlan(w.customRunes.hero,c));
+ const cleared=svApplySet(filled,c,1);
+ assert.equal(runeJobPlan(cleared.w.customRunes.hero,c).aura,null);
+ assert.equal(runeJobPlan(cleared.w.customRunes.hero,c).one,null);
+ assert.equal(runeJobPlan(cleared.w.customRunes.hero,hunter).aura.core,"雷");
+ svSaveSet(filled,c,"覆蓋",1);
+ assert.equal(filled.capsuleState.gearSets.hero[1].runes.aura.core,"怒恨肉");
+ filled.capsuleState.gearSets.hero[1].upper="wrong";
+ const before=structuredClone(filled);
+ assert.throws(()=>svApplySet(filled,hunter,1),/職業/);
+ assert.deepEqual(structuredClone(filled),before);
+});
+test("只有防禦和光環的舊存檔在首次切職時歸屬原職業，實戰依職業及模式套用",()=>{
+ const {w,c,hunter,archer}=runeFixture();
+ w.customRunes.hero={aura:{core:"肉",pair:"",sand:true},defense:{core:"盾",pair:"守"}};
+ account=w;runeBindPreviousJob(c);
+ assert.equal(runeJobPlan(account.customRunes.hero,hunter).aura,null);
+ const saved=remember(account,hunter,{...archer,one:null,two:null,defense:null});
+ const g={mode:"runeField",time:0,stats:{maxHp:100},hp:100};
+ runeEquip(g,c,saved.customRunes.hero);
+ assert.equal(g.runeDefense.core,"盾");assert.equal(g.runeAura.sand,true);
+ runeEquip(g,hunter,saved.customRunes.hero);
+ assert.equal(g.runeDefense,undefined);assert.equal(g.runeAura.ids,"雷");
+ runeEquip(g,{...c,newPayonEnabled:false},saved.customRunes.hero);
+ assert.equal(g.runeDefense,undefined);assert.equal(g.runeAura,undefined);
 });

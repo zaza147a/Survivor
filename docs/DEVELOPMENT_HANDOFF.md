@@ -1,5 +1,14 @@
 # Survivor 開發交接（2026-12-12，台灣時間）
 
+## 自創符文與光環配置（2026-12-29）
+
+修正分支 `fix/rune-loadouts` 從正式版 `184e2de43` 建立。
+
+- 核心選單直接控制輔助區，不受自動洗孔列順序影響。進場、選單、套組與自創裝備圖片共用 `runeJobPlan`。一般模式與範例維持原圖。
+- `customRunes[id]` 保留角色孔數和最後編輯的配置，以 `jobKey` 識別職業，其他職業設定收在 `byJob`。舊檔按攻擊核心辨識職業，只有防禦或光環時以首次切換前的職業為準。
+- 新存或覆蓋的套組只保存選擇內容，切換依角色目前孔數重新檢查，保留材料和原套組。舊套組沒有 `runes` 時沿用目標職業記憶。配置預覽與 PNG 共用 `survivorRuneRows`。
+- 執行 `node --test scripts/test-survivor-vault.mjs scripts/test-survivor-gear-export.mjs scripts/test-survivor-runes.mjs`。新斐楊瀏覽器驗收包含首次選輔助、套組預覽和兩種 PNG 下載，桌機與觸控各跑一次。
+
 ## 禁咒魔導士魔力巔峰（2026-12-29）
 
 修正分支 `fix/arch-mage-climax` 從 `c8e29fbdf` 建立。

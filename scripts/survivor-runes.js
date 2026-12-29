@@ -123,7 +123,51 @@ function runePlan(v){
  }
  return plan;
 }
-function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null){
+function runeJobKey(c){
+ return c?.upperJob??(c?.emperor?"star_emperor":c?.advanced?"high_"+c.rebirthJob+"_"+c.job:c?.job);
+}
+// Before job memory, only the two attack cores identified the owner of a plan.
+function runePlanOwner(raw,c){
+ if(raw?.jobKey)return raw.jobKey;
+ const core=raw?.one?.core??raw?.two?.core??raw?.core;
+ const name=runeCatalog[core-1]?.job;
+ return (name&&Object.keys(upperNames).find(key=>upperNames[key]===name))||runeJobKey(c);
+}
+// A legacy aura-only save has no core to identify its class after a switch.
+function runeBindPreviousJob(c){
+ const w=Pt(),raw=w.customRunes?.[c.id];
+ if(!raw||raw.jobKey)return;
+ raw.jobKey=runePlanOwner(raw,c);
+ Yo(w);
+}
+function runeSnapshot({one,two,defense,aura,threshold}){
+ return {one,two,defense,aura,threshold};
+}
+function runeFitSlot(slot,entry){
+ if(!entry)return;
+ if(!entry.pair.includes("觸")){delete entry.triggerId;delete entry.triggerIds}
+ if(slot==="aura"){
+  try{runeAuraConfig(entry)}catch{entry.core=""}
+ }else if(runeCatalog[entry.core-1]?.tags.includes("法術")&&!entry.pair.includes("咒"))entry.pair=entry.pair.replace(/[載暴率球]/g,"");
+}
+// Sockets belong to the character. A roll on another job can shorten a saved pair.
+function runeRestore(choices,holes){
+ const plan=runePlan({...choices,holes});
+ for(const slot of runeSlots)if(plan[slot]&&plan[slot].pair!==choices?.[slot]?.pair)runeFitSlot(slot,plan[slot]);
+ return plan;
+}
+function runeJobPlan(raw,c){
+ const key=runeJobKey(c);
+ return runePlanOwner(raw,c)===key?runePlan(raw):runeRestore(raw.byJob?.[key],raw.holes);
+}
+// Keep the last edited plan at the top level for existing saves and tools.
+function runeRemember(raw,c,plan,previous=c){
+ const jobKey=runeJobKey(c),owner=runePlanOwner(raw,previous),byJob={...raw?.byJob};
+ if(raw&&owner&&owner!==jobKey)byJob[owner]=runeSnapshot(runePlan(raw));
+ delete byJob[jobKey];
+ return {...plan,jobKey,byJob};
+}
+function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null,c=null){
  const m={...wallet.raidMaterials};
  if(action==="buy"){
   const dust=m[runeDust]??0,stones=m[runeStone]??0;
@@ -145,13 +189,10 @@ function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null)
    v.holes[action]=runeRollHoles(random);
   }while(target!==null&&v.holes[action]<target&&m[runeStone]>0);
   if(v[action])v[action].pair=v[action].pair.slice(0,v.holes[action]);
-  const entry=v[action];
-  if(entry&&!entry.pair.includes("觸")){delete entry.triggerId;delete entry.triggerIds}
-  if(action==="aura"&&entry){
-   try{runeAuraConfig(entry)}catch{entry.core=""}
-  }else if(runeCatalog[entry?.core-1]?.tags.includes("法術")&&!entry.pair.includes("咒"))entry.pair=entry.pair.replace(/[載暴率球]/g,"");
+  runeFitSlot(action,v[action]);
  }else if(action!=="save")throw Error("未知操作");
- return {...wallet,raidMaterials:m,customRunes:{...wallet.customRunes,[id]:v}};
+ const saved=c?runeRemember(wallet.customRunes?.[id],c,v):v;
+ return {...wallet,raidMaterials:m,customRunes:{...wallet.customRunes,[id]:saved}};
 }
 function runePreferred(g){
  const r=g.runes;
@@ -187,7 +228,7 @@ function runeEquip(g,c,v){
  delete g.runeAura;delete g.runes;delete g.runeDefense;delete g.runePreferred;
  const mode=gauntletMode(g);
  if(!mode||!c?.newPayonEnabled||!(c.level>=285))return;
- const {one,two,defense,threshold,aura}=runePlan(v);
+ const {one,two,defense,threshold,aura}=runeJobPlan(v,c);
  if(aura)runeAuraAttach(g,aura,mode);
  if(runeDefenseValid(defense))g.runeDefense={mode,core:defense.core,p:defense.pair,shield:0,triggers:0,next:g.time+1,debt:new Map()};
  const a=runeRow(c,one),b=runeRow(c,two);
@@ -212,7 +253,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  const box=document.createElement("div");
  box.className="rune-menu";panel.querySelector(".gm-scope").after(box);
  let original=Pt().customRunes?.[id];
- const plan=runePlan(original);
+ const plan=runeJobPlan(original,c);
 
  if(!(c?.level>=285)){box.append("達到 Base 285 後開放。");return box}
  const known=Object.keys(survivorKnownRanks(c,()=>true)).map(k=>survivorRenewal[k]?.key);
@@ -252,7 +293,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  };
  const skills=document.createElement("div");
  skills.className="rune-skills";box.append(skills);
- skills.append("兩套攻擊同時生效，須不同技能，普攻流限一套。防禦全職業共用。選擇未裝備可卸下。");
+ skills.append("兩套攻擊同時生效，須不同技能，普攻流限一套。符文與光環依職業記憶，同一角色共用孔數。選擇未裝備可卸下。");
  const help=document.createElement("p");
  help.textContent="每欄初始 1 孔。1～6 孔機率依序 30%、25%、20%、15%、8%、2%。換技能保留孔數，洗孔可能變少。";
  skills.append(help);
@@ -263,11 +304,12 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  for(const [slot,label] of [["one","攻擊一 · 清怪"],["two","攻擊二 · 打王"],["defense","防禦"]]){
   const def=slot==="defense",value=plan[slot],size=plan.holes[slot];
   const block=document.createElement("fieldset");skills.append(block);
-  block.innerHTML='<legend>'+label+' · '+size+' 孔</legend><button type="button">工匠石洗孔</button><select aria-label="'+label+'核心"></select><div><p></p><div class="rune-presets"></div><p></p></div>';
+  block.innerHTML='<legend>'+label+' · '+size+' 孔</legend><button type="button">工匠石洗孔</button><select aria-label="'+label+'核心"></select><div class="rune-supports"><p></p><div class="rune-presets"></div><p></p></div>';
   const wash=block.querySelector("button");
   wash.disabled=!(m[runeStone]>=1);
   wash.onclick=()=>{if(confirm(label+"目前 "+size+" 孔。消耗 1 顆工匠石，可能減孔並卸下超出孔數的輔助，同時儲存所有欄位。繼續？"))commit(slot)};
-  const sel=block.querySelector("select"),[info,note]=block.querySelectorAll("p");
+  const sel=block.querySelector("select"),supports=block.querySelector(".rune-supports");
+  const [info,note]=supports.querySelectorAll("p");
   sel.add(new Option("未裝備",""));
   if(def)for(const [key,[name]] of Object.entries(runeDefenses))sel.add(new Option(name,key));
   else for(const row of rows)sel.add(new Option(row.skill+" · "+row.name,row.id));
@@ -341,7 +383,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
    }
   };
   sel.onchange=()=>{
-   block.querySelector("div").hidden=!sel.value;
+   supports.hidden=!sel.value;
    if(!sel.value)return;
    const key=current(),row=def?null:runeCatalog[key-1];
    selected=key===value?.core?runeTriggerIds(value):[];
@@ -401,12 +443,12 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
     throw Error("暴擊時施放請指定其他已學會且符合裝備與形態的攻擊技能。");
    if(runeOverlap(a,b))throw Error("不可重複主技或同時選兩套普攻流");
    if(v.one&&!a||v.two&&!b||v.defense&&!runeDefenseValid(v.defense))throw Error("請調整符文組合");
-   if(!await customAuthorize(id)||!valid()||!panel.open||st(id)?.upperJob!==c.upperJob)throw Error("角色或模式已變更");
+   if(!await customAuthorize(id)||!valid()||!panel.open||runeJobKey(st(id))!==runeJobKey(c))throw Error("角色或模式已變更");
    const wallet=Pt(),customRunes={...wallet.customRunes};
    if(JSON.stringify(customRunes[id])!==JSON.stringify(original))throw Error("設定已變動，請重新開啟");
    const before=wallet.raidMaterials?.[runeStone]??0;
    if(target!==null&&before!==budget)throw Error("工匠石數量已變動，請重新確認");
-   const next=runeCraft(wallet,id,v,action,Math.random,1,target);Yo(next);
+   const next=runeCraft(wallet,id,v,action,Math.random,1,target,c);Yo(next);
    if(action!=="save"&&Pt().raidMaterials?.[runeStone]!==next.raidMaterials[runeStone])throw Error("工匠石扣款未確認，請重新開啟");
    if(JSON.stringify(Pt().customRunes?.[id])!==JSON.stringify(next.customRunes[id]))throw Error("儲存失敗");
    if(action==="save"){

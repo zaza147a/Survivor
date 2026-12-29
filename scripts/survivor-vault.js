@@ -16,6 +16,7 @@ function svSaveSet(w,c,name,index){
  const state=w.capsuleState??={},groups=state.gearSets??={},list=groups[c.id]??=[];
  if(!name.trim()||name.length>24||!Number.isInteger(index)||index<0||index>list.length||index>=10)throw Error("請輸入套組名稱，每個角色最多 10 組");
  const preset={name:name.trim(),label:upperNames[c.upperJob]??(c.advanced?advancedNames[c.job]:c.job==='super_novice'?'超級初學者':La(_e(c.job),c.look.gender)),job:progressionJob(c),advanced:!!c.advanced,route:c.rebirthJob,upper:c.upperJob,gear:{},shadow:{},stones:structuredClone(costumeState(w,c).stones??{})};
+ preset.runes=runeSnapshot(runeJobPlan(w.customRunes?.[c.id],c));
  for(const [slot,uid] of Object.entries(c.equipped)){
   if(!uid)continue;
   const item=w.inventory.find(i=>i.uid===uid);
@@ -76,7 +77,14 @@ function svApplySet(wallet,character,index,roster=[]){
  routes[route]=out;
  const entry=((state.wardrobe??={})[c.id]??={})[route]??={};
  entry.stones=structuredClone(p.stones);
- return {w,next,missing};
+ const raw=w.customRunes?.[c.id];
+ let shortened=false;
+ if(p.runes&&(raw||runeSlots.some(slot=>p.runes[slot])||p.runes.threshold!==3)){
+  const plan=runeRestore(p.runes,raw?.holes);
+  shortened=runeSlots.some(slot=>plan[slot]?.pair!==p.runes[slot]?.pair);
+  (w.customRunes??={})[c.id]=runeRemember(raw,next,plan,c);
+ }else if(!same&&raw&&!raw.jobKey)raw.jobKey=runePlanOwner(raw,c);
+ return {w,next,missing,shortened};
 }
 function svStorageRows(w,c,roster,withdraw){
  const b=withdraw?w.capsuleState?.warehouse??{}:w,rows=[],state=b.capsuleState??{};
@@ -202,21 +210,26 @@ function svSetPanel(id,refresh){
     capsuleSave(w);draw();say("套組已更新");
    }
    act(actions,"切換",()=>update((w,c)=>{
-    const {w:after,next,missing}=svApplySet(w,c,i,Tn());
+    const {w:after,next,missing,shortened}=svApplySet(w,c,i,Tn());
     const before=ds.getItem(xa(Ir)),chars=ds.getItem(xa(Cw));
     try{
-     capsuleSave(after);const roster=Tn().map(x=>x.id===id?next:x);sd(roster);
+     capsuleSave(after);
+     if(JSON.stringify(Pt().customRunes?.[id])!==JSON.stringify(after.customRunes?.[id]))throw Error("符文與光環儲存失敗");
+     const roster=Tn().map(x=>x.id===id?next:x);sd(roster);
      if(ds.getItem(xa(Cw))!==JSON.stringify(roster.map(({inventory,cards,...row})=>row)))throw Error("角色存檔失敗");
     }catch(error){if(before!=null)ds.setItem(xa(Ir),before);if(chars!=null)ds.setItem(xa(Cw),chars);Qm=null;throw error}
     panel.close();refresh(shadowRoute(c)!==shadowRoute(next));
-    if(missing.length)alert("已切換套組。以下裝備或卡片不足，對應位置留空。\n"+missing.join("、"));
+    const notices=[];
+    if(missing.length)notices.push("以下裝備或卡片不足，對應位置留空。\n"+missing.join("、"));
+    if(shortened)notices.push("目前孔數較少，已卸下超出的輔助。請確認符文與光環配置。");
+    if(notices.length)alert("已切換套組。\n"+notices.join("\n"));
    }),"ro-btn primary small");
    act(actions,"改名",()=>update((w,c,sets)=>{const value=prompt("套組名稱",p.name)?.trim();if(!value)return;if(value.length>24)throw Error("最多 24 個字");sets[i].name=value;return true}));
    act(actions,"覆蓋",()=>update((w,c)=>{if(!confirm("用目前配置覆蓋「"+p.name+"」？"))return;svSaveSet(w,c,p.name,i);return true}));
    act(actions,"解除",()=>update((w,c,sets)=>{if(!confirm("解除「"+p.name+"」？裝備仍會保留。"))return;sets.splice(i,1);return true}));
   });
  }
- draw();say("切換時免費還原附魔與附魔石，卡片從卡冊交換。缺少的裝備和卡片會略過，保留原配置。");
+ draw();say("切換時免費還原附魔與附魔石，卡片從卡冊交換。自創符文與光環按目前孔數還原，舊套組沿用該職業設定。");
 }
 
 function svReleaseItem(uid){
@@ -244,9 +257,11 @@ function svPreviewSet(p){
  .sv-preview.stones{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;--ink:#72519a}
  .sv-preview.stones h3{grid-column:1/-1}
  .sv-preview.stones div{padding:10px;background:#f6f1ff;border-radius:8px}
+ .sv-preview.runes{--ink:#874719;--bg:#fff1dc}
+ .sv-preview.runes section{grid-template-columns:70px 1fr 1.5fr;white-space:pre-line}
  @media(max-width:700px){
  .sv-preview section:first-of-type{display:none}
- .sv-preview section,.sv-preview.back section{grid-template-columns:58px 1fr;gap:4px 8px}
+ .sv-preview section,.sv-preview.back section,.sv-preview.runes section{grid-template-columns:58px 1fr;gap:4px 8px}
  .sv-preview section span{grid-column:2}
  .sv-preview section span:before{content:attr(data-label)"　";color:var(--ink);font-weight:bold}
  .sv-preview section span:empty{display:none}
@@ -282,5 +297,16 @@ function svPreviewSet(p){
  for(const {slot,name} of survivorExportStones(p.stones)){
   const box=el(stones,"div");el(box,"small",slot);el(box,"b",name||"—");
  }
+ const runes=el(body,"article","","sv-preview runes");
+ el(runes,"h3","自創符文與光環");
+ if(p.runes){
+  const header=el(runes,"section");
+  for(const title of ["欄位","技能核心／光環","輔助與設定"])el(header,"div",title);
+  for(const {slot,name,details} of survivorRuneRows(p.runes)){
+   const row=el(runes,"section");
+   el(row,"b",slot);el(row,"div",name);el(row,"span",details);
+  }
+  el(runes,"small","切換時依角色目前孔數套用。");
+ }else el(runes,"small","此套組未記錄符文與光環，切換時沿用該職業設定。");
  say("附魔與卡片顯示儲存時的配置，精煉與評級依裝備現況顯示。");
 }

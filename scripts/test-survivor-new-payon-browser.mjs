@@ -153,6 +153,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--enable-unsafe-swiftshader"]});
   const touch=process.env.TOWN_TOUCH==="1";
+  await createRequire(import.meta.url)("./test-survivor-rune-menu-browser.cjs")(browser,touch?390:1280,true);
   const page=await browser.newPage({locale:"zh-TW",serviceWorkers:"block",
     ...touch&&{hasTouch:true,isMobile:true,viewport:{width:844,height:390}}});
   await page.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());

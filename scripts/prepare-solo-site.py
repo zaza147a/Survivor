@@ -3167,7 +3167,7 @@ function survivorStatBatch(character,key,count){
 """
     # Render the canonical Renewal skill list in the existing character panel.
     source = 'import {renewalJobGrowth,upperRoutes,upperSkillTree,tierLevels,remainingJobPoints,adjustTrait,traitAllocation,traitBonuses,traitKeys,upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,resetJobSkills,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
-    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
+    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;if(changed)runeBindPreviousJob(t);Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorTreeEffect(id,rank){
   return (rank>0?"":"Lv.1 預覽　")+survivorRenewalDescription(id,Math.max(1,rank));
@@ -4111,7 +4111,7 @@ try{
     source = replace_once(source, 'sk=I=>{document.querySelectorAll("#charpanel .tab-btn")', 'sk=I=>{if(I==="gearsets"){svSetPanel(a,changed=>{t=st(a);if(changed){K3();svCoreUseJob(t.job);e.onBack();return}Vh="";Ja()});return}document.querySelectorAll("#charpanel .tab-btn")')
     source = replace_once(source,'const x=Pt(),k=Zm();let M=0;x.inventory=x.inventory.filter','const x=Pt(),k=Zm();if(!svDetach(x,o,msg=>confirm(msg)))return;let M=0;x.inventory=x.inventory.filter')
     source = replace_once(source,'J5(t,P.uid),F4(P.uid)','if(!svReleaseItem(P.uid))return;J5(t,P.uid),F4(P.uid)')
-    source = replace_once(source, 'function ZI(a){const e=Pt();','function ZI(a){const e=Pt();if(e.capsuleState?.gearSets)delete e.capsuleState.gearSets[a];')
+    source = replace_once(source, 'function ZI(a){const e=Pt();','function ZI(a){const e=Pt();if(e.capsuleState?.gearSets)delete e.capsuleState.gearSets[a];if(e.customRunes)delete e.customRunes[a];')
     source += "const shadowBook="+(capsule_dir / "survivor-shadow.json").read_text()+";\n"
     source += (capsule_dir / "survivor-shadow.mjs").read_text().split("\n",1)[1].replace("export function ", "function ").replace("export const ", "const ")
     source += '\nimport {costumeCatalog,costumeBytes} from "./soul_linker-JI7_ZzFw.js";\n'
@@ -4542,7 +4542,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, '<div id="cp-tab-equip" class="tab">', '''<div id="cp-tab-equip" class="tab"><div class="gear-switch" role="group" aria-label="切換裝備面板">
               <button type="button" id="gear-front" aria-pressed="true">一般裝備</button>
               <button type="button" id="shadow-flip" aria-pressed="false">影子與時裝</button>
-              <button type="button" id="gear-export" title="將一般裝備、影裝與時裝附魔石存成一張 PNG">匯出圖片</button>
+              <button type="button" id="gear-export" title="將一般裝備、影裝與時裝附魔石存成一張 PNG。開啟自創模式時，一併匯出目前職業的符文與光環。">匯出圖片</button>
             </div>''')
     html = replace_once(html, '<div id="smith-filters"', '<input id="smith-query" type="search" placeholder="搜尋裝備名稱、精煉值或 ID" aria-label="搜尋裝備" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #99b8ef;border-radius:8px;font:inherit;flex:none"><div id="smith-filters"')
     html = replace_once(html, '<div class="hud-portrait">', '<button type="button" class="hud-portrait" aria-label="展開局內角色數值" title="局內角色數值" style="pointer-events:auto;cursor:pointer;padding:0">')

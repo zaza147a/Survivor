@@ -2,17 +2,18 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),{resolve}=require('node:path');
 const read=file=>readFileSync(resolve(__dirname,'survivor-'+file),'utf8');
-async function check(browser,width){
+async function check(browser,width,loadoutOnly=false){
  const page=await browser.newPage({hasTouch:width<600,viewport:{width,height:760}});
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
  page.on('dialog',d=>d.accept());
  await page.addStyleTag({content:read('custom-gauntlet.css')});
- await page.addScriptTag({content:['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones','training'].map(n=>read(n+'.js')).join('\n')+`
+ await page.addScriptTag({content:['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones','training','gear-export','vault'].map(n=>read(n+'.js')).join('\n')+`
  const coffeeButton=()=>document.createElement("button");
- const hero={level:285,newPayonEnabled:true,upperJob:"mage",name:"QA"};
- let wallet={raidMaterials:{980203:4,980201:57,980202:1},customRunes:{c:{holes:{one:2,aura:2},one:{core:15,pair:'咒暴'}}}};
+ const hero={id:"c",job:"wizard",level:285,newPayonEnabled:true,upperJob:"mage",name:"QA",equipped:{}};
+ const shadowGear=()=>({}),costumeState=()=>({stones:{}}),costumeSlots={top:"頭上"},progressionJob=c=>c.job;
+ let wallet={raidMaterials:{980203:4,980201:57,980202:1},customRunes:{c:{holes:{one:2,aura:2}}}};
  const st=()=>hero,Pt=()=>wallet,Yo=v=>{window.writes++;wallet=v},jo=String,shadowMaterialIcon=()=>"",re={icons:new Map()},we={};
  const survivorKnownRanks=()=>({}),upperNames={mage:'禁咒魔導士'},customAuthorize=async()=>true,survivorBossRaces={Formless:"無形"};
  const draws=[.999,0,.6,.81,.92,0,.99,.9,0];
@@ -27,11 +28,27 @@ async function check(browser,width){
  assert.ok(await menu.isHidden());
  await tabView('skills');
  assert.ok(await menu.locator('.rune-aura').isHidden());
+ // An initially empty slot must accept supports immediately, including after unequipping.
+ for(const [i,core,pair] of [[0,'15','咒暴'],[1,'16','聚'],[2,'盾','守']]){
+  const slot=menu.locator('.rune-skills fieldset').nth(i);
+  const select=slot.locator(':scope > select'),support=slot.getByLabel('輔助 1');
+  assert.equal(await select.inputValue(),'');
+  assert.ok(await support.isHidden());
+  await select.selectOption(core);
+  assert.ok(await support.isVisible(),core);
+  await select.selectOption('');
+  assert.ok(await support.isHidden());
+  assert.ok(await slot.locator('.rune-auto').isVisible());
+  await select.selectOption(core);
+  for(const [n,key] of [...pair].entries())await slot.getByLabel('輔助 '+(n+1)).selectOption(key);
+  assert.equal(await support.inputValue(),pair[0]);
+ }
+ assert.equal(await page.evaluate(()=>window.writes),0);
  await menu.locator('[aria-label="打王切換門檻"]').fill('8');
  await tabView('aura');
  const auras=menu.locator('.aura-list').first().locator('input');
  assert.equal(await auras.count(),24);
- if(width<600){
+ if(width<600&&!loadoutOnly){
   const client=await page.context().newCDPSession(page);
   for(const [type,y] of [['touchStart',590],['touchMove',520],['touchMove',410],['touchMove',310],['touchEnd',0]]){
    await client.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:175,y}]:[]});
@@ -43,8 +60,41 @@ async function check(browser,width){
  assert.ok(await auras.last().isChecked());
  await auras.last().uncheck();
  await auras.first().check();
+ const enlighten=menu.locator('.rune-aura input[value="啟"]');
+ await enlighten.check();
+ assert.match(await menu.locator('.rune-aura [role="status"]').innerText(),/容量 40\/100/);
+ assert.equal(await page.evaluate(()=>window.writes),0);
  await tabView('skills');
  assert.equal(await menu.locator('[aria-label="打王切換門檻"]').inputValue(),'8');
+ if(loadoutOnly){
+  await menu.locator('.rune-actions button').click();
+  await menu.getByText('已儲存符文與光環').waitFor();
+  assert.equal(await page.evaluate(()=>window.writes),1);
+  await page.evaluate(()=>{
+   document.querySelector('dialog').close();
+   svSaveSet(wallet,hero,'測試',0);
+   svPreviewSet(wallet.capsuleState.gearSets.c[0]);
+  });
+  const preview=await page.locator('.sv-preview.runes').innerText();
+  for(const text of ['豔紅魔矢','水晶波爆','AA 盾','憤怒','啟蒙','8 隻'])assert.ok(preview.includes(text),text);
+  await page.locator('.sv-vault header button').click();
+  const heights=[];
+  for(const custom of [false,true]){
+   const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    page.evaluate(flag=>survivorExportEquipment({...hero,newPayonEnabled:flag},()=>null,document.createElement('button')),custom)
+   ]);
+   assert.equal(download.suggestedFilename(),'Survivor-裝備一覽.png');
+   const png=readFileSync(await download.path());
+   assert.equal(png.readUInt32BE(16),1480);
+   heights.push(png.readUInt32BE(20));
+  }
+  assert.ok(heights[1]>heights[0]);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('RUNE_LOADOUT_PNG_OK',width,heights);
+  return;
+ }
  const shop=menu.locator('.rune-shop'),qty=shop.locator('input'),buy=shop.locator('button').last();
  for(const value of ['','0','1.5','6','-1']){
   await qty.fill(value);assert.ok(await buy.isDisabled());
@@ -78,6 +128,9 @@ async function check(browser,width){
  assert.ok(await page.evaluate(()=>{const d=document.querySelector('dialog');return d.scrollWidth<=d.clientWidth}));
  const wallet=await page.evaluate(()=>qaWallet());
  assert.equal(wallet.customRunes.c.one.pair,'咒');
+ assert.deepEqual(wallet.customRunes.c.two,{core:16,pair:'聚'});
+ assert.deepEqual(wallet.customRunes.c.defense,{core:'盾',pair:'守'});
+ assert.deepEqual(wallet.customRunes.c.aura,{core:'怒',pair:'啟',sand:false});
  assert.equal(wallet.raidMaterials[980203],4);
  assert.equal(await menu.locator('fieldset > button:disabled').count(),0);
  assert.equal(await page.locator('.gm-medals > button').isDisabled(),true);
@@ -157,7 +210,8 @@ async function check(browser,width){
  await page.close();
  console.log('RUNE_MENU_OK',width);
 }
-(async()=>{
+module.exports=check;
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});
  try{for(const width of [390,1280])await check(browser,width)}finally{await browser.close()}
 })();
