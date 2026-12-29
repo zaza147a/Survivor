@@ -13,14 +13,16 @@ import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
-import {backgroundRun,alternate} from "./rune-background-check.mjs";
+import {backgroundRun,alternate,reworked} from "./rune-background-check.mjs";
 import {balanceConfigs,measureBalance} from "./rune-balance-check.mjs";
 export async function checkJobs(q,app,events,zone){
  const naturalGearRun=process.argv.includes("--natural");
  const background=process.argv.includes("--background");
+ const haste=process.argv.includes("--haste");
+ if(haste)assert.ok(background,"--haste requires --background");
  if(background){
   assert.ok(naturalGearRun,"--background requires --natural");
-  zone="runeField";
+  zone=process.argv.includes("--vault")?"runeVault":"runeField";
  }
  // Holy attacks cannot damage the vault's last boss. Use the mine boss for these two pairs.
  if(naturalGearRun&&!zone){
@@ -39,7 +41,7 @@ export async function checkJobs(q,app,events,zone){
  const isolation=naturalGearRun||process.argv.includes("--isolation");
  const dual=isolation||process.argv.includes("--dual");
  // One compatible attack pair per upper job. Add a second enemy midway.
- const pairs=background?alternate:{2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
+ const pairs=haste?reworked:background?alternate:{2:1,10:14,15:16,22:24,30:31,37:38,43:44,49:50,55:56,61:64,70:71,
   77:78,82:84,89:90,99:100,103:104,110:111,120:121,127:128,129:132,134:135};
  // Triggered attacks are learned but not placed in the ordinary attack queue.
  const audit=process.argv.includes("--links");
@@ -53,7 +55,7 @@ export async function checkJobs(q,app,events,zone){
   for(const k of row.allow)if(k!=="觸"&&p.length<6&&q.runePair(row,p+k))p+=k;
   assert.equal(p.length,6);return p;
  };
- const stack=row=>"殺取撲盲殊"+(row.allow.includes("武")?"武":row.allow.includes("慢")?"慢":"暈");
+ const stack=row=>(haste?"殺決撲盲殊":"殺取撲盲殊")+(row.allow.includes("武")?"武":row.allow.includes("慢")?"慢":"暈");
  const compare=process.argv.includes("--compare-core");
  const gear=process.argv.includes("--gear");
  const routes=process.argv.includes("--routes");
@@ -174,8 +176,12 @@ export async function checkJobs(q,app,events,zone){
    const equip=q.survivorEquipPreviewWeapons(c,audit||balance&&linked?[...skills,...triggerIds]:skills);
    const checkGear=naturalGearRun?naturalGear(q,c,row,partner,skills,variant===6):gear&&equipCrossGear(q,c,row,skills,speed);
    if(background){
-    const plan={holes:{one:6,two:6,defense:6},threshold:2,one:{core:id,pair},two:{core:partner.id,pair:stack(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}};
-    await backgroundRun(q,app,c,skills,plan,r,zone,mado);
+    const plan={holes:{one:6,two:6,defense:6},threshold:2,one:{core:id,pair},two:{core:partner.id,pair:haste?stack(partner).replace("殊","凍"):stack(partner)},defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}};
+    if(haste){
+     assert.ok(q.runePair(row,pair)&&q.runePair(partner,plan.two.pair),String(id));
+     q.setMovement("still");
+    }
+    await backgroundRun(q,app,c,skills,plan,r,zone,mado,haste);
     results.push(id);
     continue;
    }

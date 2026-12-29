@@ -5,7 +5,7 @@ import depth from './survivor-depth-gear.json' with {type:'json'};
 import {shadowAllowed} from './survivor-shadow.mjs';
 
 export function naturalGear(q,c,row,partner,skills,disassemble){
- const keys=[...row.keys,...partner.keys],magic=[10,15,22,49,99,110,17,23,39,45,83,112,118,125,130].includes(row.id);
+ const keys=[...row.keys,...partner.keys],magic=row.pattern?row.tags.includes("法術"):[10,15,22,49,99,110,17,23,39,45,83,112,118,125,130].includes(row.id);
  const budget=q.traitAllocation(c).budget;
  c.stats={...c.stats,vit:120,agi:90,int:magic?130:70,str:magic?30:120,dex:125,luk:50};
  const primary=magic?'SPL':'POW';

@@ -1509,7 +1509,7 @@ function survivorAttachRecovery(game){
     }
     const interval=survivorActionInterval(game);
     const basic=weapon.id===game.basicAttack;
-    if(renewalCommitAttackRecovery(game,interval,delay,basic))game.survivorRecoverySpan=Math.max(interval,delay);
+    if(renewalCommitAttackRecovery(game,interval,delay,basic,runeActionSpeed(game)))game.survivorRecoverySpan=Math.max(interval,delay);
   };
 }
 function survivorMvpWeaponPower(game,enemy){

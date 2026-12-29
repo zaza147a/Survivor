@@ -443,11 +443,14 @@ export function survivorBladeStopEnemyLocked(enemy,time){
 export function renewalAttackRecoveryReady(game){
  return Number.isFinite(game?.time)&&game.time+1e-9>=(game.survivorAttackReadyAt??0);
 }
-export function renewalCommitAttackRecovery(game,interval,skillDelay=0,basic=false){
+export function renewalCommitAttackRecovery(game,interval,skillDelay=0,basic=false,actionSpeed=1){
+ if(!Number.isFinite(actionSpeed)||actionSpeed<=0)return false;
  if(!renewalAttackRecoveryReady(game)||!Number.isFinite(interval)||interval<=0||!Number.isFinite(skillDelay)||skillDelay<0)return false;
  // Only consecutive basic attacks carry sub-frame overshoot. Never bank idle time.
  const late=game.time-game.survivorAttackReadyAt;
- const span=Math.max(.14/1.5,interval,skillDelay);
+ // The interval already includes action speed. Only the 193 ASPD / +50%
+ // safety floor needs the same adjustment. Skill delay stays in real game seconds.
+ const span=Math.max(.14/1.5/actionSpeed,interval,skillDelay);
  game.survivorBasicCarry=basic&&game.survivorPreviousBasic&&late>0&&late<game.survivorWeaponStep&&late<span?late:0;
  game.survivorPreviousBasic=basic;
  game.survivorAttackReadyAt=game.time+span-game.survivorBasicCarry;

@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -1369,7 +1369,7 @@ test('雙六孔聖痕與釋放分別記錄敵人與封印時間，雙欄交錯�
 
 // Compare slot order at the settlement boundary, with deterministic attacks.
 // The full client suite separately checks real loadouts, cast gates and timers.
-test('同職業雙六孔：逐組比對單欄、另一欄待機及兩欄交錯時交換位置',()=>{
+test('同職業雙六孔：逐組比對單欄、待機、交錯換位及迅捷開關',()=>{
  const supports=(row,i)=>{
   const p=q.runePresets(row)[2+i]?.[1];
   if(p)return p;
@@ -1377,8 +1377,10 @@ test('同職業雙六孔：逐組比對單欄、另一欄待機及兩欄交錯�
   for(const k of row.allow)if(k!=='觸'&&q.runePair(row,pair+k))pair+=k;
   return pair;
  };
- const run=(a,b,swap,both)=>{
+ const run=(a,b,swap,both,haste=false)=>{
   const {g,e,hits,drain}=setup();
+  if(haste)q.runeAuraAttach(g,{core:'迅',pair:'賦'},'runeField');
+  assert.equal(q.runeActionSpeed(g),haste?1.1875:1);
   const make=(row,id,i)=>{
    const p=supports(row,i);
    assert.ok(p.length===6&&q.runePair(row,p),row.id+' '+p);
@@ -1413,7 +1415,10 @@ test('同職業雙六孔：逐組比對單欄、另一欄待機及兩欄交錯�
    if(a.job!==b.job||q.runeOverlap(a,b))continue;
    const key=a.id+' / '+b.id;
    assert.deepEqual(run(a,b,false,false),solo,'待機 '+key);
-   assert.deepEqual(run(a,b,true,true),run(a,b,false,true),'交換 '+key);
+   const dual=run(a,b,false,true);
+   assert.deepEqual(run(a,b,true,true),dual,'交換 '+key);
+   // Hold the cast timeline fixed. Haste may change scheduling, never per-hit damage.
+   assert.deepEqual(run(a,b,false,true,true),dual,'迅捷 '+key);
    coverage.add(a.id);groups.set(a.job,(groups.get(a.job)??0)+1);
   }
  }

@@ -31,6 +31,16 @@ if(process.argv.includes("--natural")||process.argv.includes("--links")||process
  source=source.replace(start,"const linkInput=runeValue;"+start)
   .replace(end,end+"if(this.linkAudit)this.linkAudit(s,e,linkInput,direct.value,runeValue,f);");
 }
+if(process.argv.includes("--haste")){
+ const line="if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);";
+ assert.ok(source.includes(line));
+ source=source.replace(line,"if(this.runes){const beforeCore=runeValue;runeValue=runeCoreDamage(this,s,runeValue);this.coreAudit?.(s,beforeCore,runeValue);}")
+  .replace("export const qrune={","export const qrune={setMovement(mode){survivorUi={preferences:{mode,autoCards:true,retry:true}}},survivorActionInterval,survivorSkillSharedDelay,runeActionSpeed,survivorAttachRecovery,gauntletApply,gauntletSettle,runZenyIncome,")
+  .replace("runeEquip(g,st(id),Pt().customRunes?.[id]);","runeEquip(g,gearAudit.hero,gearAudit.wallet.customRunes?.[id]);")
+  .replace("...gauntletPerks(Pt(),id),mode","...gauntletPerks(gearAudit.wallet,id),mode")
+  .replace("const w=Pt(),amount=result.zeny","const w=gearAudit.wallet,amount=result.zeny")
+  .replace("if(next){Yo(next);runeSettlements.add(result)}","if(next){gearAudit.save(next);runeSettlements.add(result)}");
+}
 if(process.argv.includes("--spread")){
  const marker="let y=survivorRaidDamage(e,e.runeGuard?";
  assert.ok(source.includes(marker));

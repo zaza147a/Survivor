@@ -1375,6 +1375,30 @@ test("battle save preserves required attack recovery and independent cooldowns",
  renewalRestoreWeaponCooldown(weapon,{survivorCooldownLeft:3,survivorCooldownTotal:2});
  assert.deepEqual(weapon,bash);
 });
+test('independent action speed scales the recovery floor once and never scales skill delay',()=>{
+ for(const speed of [1,1.15,1.1875,1.24]){
+  const interval=renewalAspdInterval(193)/1.5/speed;
+  // Fractional frames must not compound or erase haste on consecutive basics.
+  const stream={time:0,survivorWeaponStep:1/60};
+  let hits=0;
+  for(let tick=0;tick<3600;tick++){
+   stream.time=tick/60;
+   if(renewalCommitAttackRecovery(stream,interval,0,true,speed))hits++;
+  }
+  assert.equal(hits,1+Math.floor(stream.time/interval));
+  for(const basic of [false,true]){
+   const g={time:0};
+   assert.ok(renewalCommitAttackRecovery(g,interval,0,basic,speed));
+   assert.equal(g.survivorAttackReadyAt,interval);
+   g.time=interval;
+   assert.ok(renewalCommitAttackRecovery(g,interval,.5,basic,speed));
+   assert.equal(g.survivorAttackReadyAt,interval+.5);
+   const slow={time:0};
+   assert.ok(renewalCommitAttackRecovery(slow,.3/speed,0,basic,speed));
+   assert.equal(slow.survivorAttackReadyAt,.3/speed);
+  }
+ }
+});
 test('shared attack recovery rejects simultaneous attacks and respects simulation clock',()=>{
  const game={time:0};
  assert.equal(renewalCommitAttackRecovery(game,.2),true);
