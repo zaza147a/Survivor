@@ -204,7 +204,7 @@ source += '\nObject.assign(survivorAudit,{mvpCardId,recyclerPools,recyclerDraw,s
 assert.ok(source.includes(" as ge,"));
 source=source.replace(" as ge,"," as clientRoll,");
 source+='\nvar probeRoll;function ge(){return probeRoll??clientRoll()}\n';
-source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,WI});';
+source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,survivorPotionPitcherHeal,WI});';
 source+="\n"+readFileSync(new URL("./upper-battle-probe.js",import.meta.url),"utf8").replace("window.upperProbe=","survivorAudit.upperProbe=");
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
