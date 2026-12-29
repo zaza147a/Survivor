@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -1185,23 +1185,28 @@ for(const row of q.runeCatalog.filter(row=>row.pattern)){
   switch(row.pattern){
    case '墓陣':cast([80,80,80],10,true);cast([],2);break;
    case '淵球':cast([],4);cast([70,70],5,true);break;
-   case '潮汐':cast([40,40,40,40],10,true);break;
-   case '追刃':cast([35]);cast([35,35]);break;
-   case '校準':cast([30]);cast([75]);break;
-   case '聖痕':cast([]);g.time+=8.1;cast([]);g.time+=7.9;cast([95]);cast([]);break;
-   case '接力':cast([30]);g.time=3;r.second={ids:new Set(['b']),last:2};cast([90]);g.time=6;cast([30]);break;
-   case '殘像':cast([35,35],3);break;
-   case '共鳴':cast([35]);cast([35]);enemies.push(...others);cast([80,80,80,80]);break;
-   case '冰裂':cast([35]);e.freezeUntil=g.time+1;cast([75]);break;
    default:{
-    const [solo,group]={
-     圍獵:[[45,45],[45,45]],折射:[[65],[45,45]],跳電:[[20,20,20],[35,35,35]],
-     環斬:[[35,35],[35,35,35,35]],震央:[[70],[70,35,35,35,35]],
-     伏雷:[[60],[60,60,60,60]],火種:[[45],[45,45,45,45]],餘震:[[50],[50,50,50,50]]
-    }[row.pattern];
-    cast(solo,3);enemies.push(...others);cast(group,3);
-    assert.equal(new Set(hits.map(x=>x.t)).size,group.length);
-    if(['圍獵','折射','跳電'].includes(row.pattern))assert.ok(hits.every(x=>x.t!==e));
+    const [lead,shape,impact]=row.pattern;
+    const singles={
+     裂:[[35,35]],移:[[40,30]],咬:[[35],[35,35]],返:[[65]],凍:[[35],[75],[35]],
+     震:[[50]],跳:[[20,20,20]],拍:[[35],[35],[80]],蓄:[[25],[25],[25,25,25,25]],
+     魂:[[35],[35,30]],獵:[[45,45]],唱:[[35],[35,15]],擺:[[40,30]],鎖:[[30],[75]],
+     射:[[25,25,25]],影:[[35,35]],爆:[[60]],星:[[25],[25,25],[25,25,25]],
+     夜:[[35],[35,40]],護:[[70]],印:[[],[95],[]],連:[[30]],火:[[45]],聯:[[30]],耗:[[35],[35,35]]
+    };
+    if(lead==='波')cast([40,40,40,40],10,true);
+    else for(const expected of singles[lead])cast(expected,3,true);
+    e.x=64;
+    for(let x=-32;x<=160;x+=16)for(let y=-96;y<=96;y+=32)
+     if(x!==64||y)enemies.push({...e,x,y,runeNext:1,runeBlink:1,runeGuard:{until:10,left:3}});
+    hits.length=0;
+    const c={primary:e,total:1,center:e,radius:96};
+    q.runeHit(g,e,{src:'a',runeCast:c,runeIndex:0},100);drain();
+    const side=hits.filter(x=>x.t!==e);
+    assert.ok(side.length>0,shape);
+    assert.ok(side.every(x=>x.h.runeEcho&&x.h.final));
+    assert.ok(new Set(side.map(x=>x.t)).size<=6);
+    if(impact==='折'||impact==='奏')assert.equal(side.length,2*new Set(side.map(x=>x.t)).size);
    }
   }
  });
@@ -1347,7 +1352,8 @@ test('雙六孔同技：自動施放的裂甲楔只讀觸發串，正常施放�
 });
 
 test('雙六孔聖痕與釋放分別記錄敵人與封印時間，雙欄交錯命中不漏追擊',()=>{
- for(const row of q.runeCatalog.filter(x=>x.pattern==='聖痕')){
+ const seals=q.runeCatalog.filter(x=>x.pattern?.startsWith('印'));assert.equal(seals.length,5);
+ for(const row of seals){
   const {g,e,hits,drain}=setup();
   const state=(id,key)=>({id,ids:new Set([key]),mode:'runeField',p:'封殺取撲凍盲',count:0,last:-Infinity,units:[]});
   const a=g.runes=state(row.id,'a'),b=a.second=state(row.id===202?203:202,'b');
@@ -1355,7 +1361,7 @@ test('雙六孔聖痕與釋放分別記錄敵人與封印時間，雙欄交錯�
   for(const [at,src] of [[0,'a'],[.2,'b'],[1,'a'],[2.5,'b']]){
    g.time=at;q.runeHit(g,e,{src,survivorAttackKind:'magic'},100);drain();
   }
-  const amounts=src=>hits.filter(x=>x.h.src===src).map(x=>x.d).sort((a,b)=>a-b);
+  const amounts=src=>hits.filter(x=>x.h.src===src&&x.t===e).map(x=>x.d).sort((a,b)=>a-b);
   assert.deepEqual(amounts('a'),[30,95],row.skill);
   assert.deepEqual(amounts('b'),[30,30,30,95],row.skill);
  }
@@ -1483,4 +1489,70 @@ test('逐格覆蓋每個核心與相容輔助，包含法暴前置和指定技�
   }
  }
  assert.equal(keys.size,109);
+});
+test('重製 240 核心各有完整且不同的追擊、選敵、旁敵效果組合',()=>{
+ const rows=q.runeCatalog.filter(r=>r.id>140&&![252,255].includes(r.id));
+ assert.equal(rows.length,240);
+ assert.equal(new Set(q.runeCatalog.map(r=>r.name)).size,382);
+ assert.equal(new Set(rows.map(r=>r.pattern)).size,240);
+ assert.equal(new Set(rows.map(r=>r.description)).size,240);
+ for(const r of rows){
+  assert.equal(r.pattern.length,3);
+  assert.ok(!r.description.includes('undefined'));
+ }
+});
+
+test('十三種旁敵效果的數值、格擋、位移、轉移與觸發間隔',()=>{
+ for(const impact of '聚逐裂釘凝折牽推絆引汲震奏'){
+  const {g,e,hits,drain}=setup();
+  const r=g.runes={mode:'runeField',id:141,ids:new Set(['a']),p:'',count:1,last:0,units:[]};
+  e.x=32;
+  const t={...e,x:80,runeNext:1,runeBlink:2,runeGuard:{left:3,until:8}};
+  const spare={...e,x:104};
+  let enemies=[e,t];
+  g.priorityEnemies=()=>[spare];
+  g.enemiesInRadius=(x,y,d)=>enemies.filter(t=>Math.hypot(t.x-x,t.y-y)<=d);
+  if(impact==='引')enemies.push(spare);
+  const run=()=>q.runePatternSides(g,r,e,'a',200,'圈',impact,g.player,'裂');
+  run();
+  if(impact==='震')enemies.push(spare);
+  if(impact==='逐')t.dead=true;
+  if(impact==='奏')g.schedule(.08,()=>{t.dead=true});
+  drain();
+  if(impact==='汲'){
+   assert.equal(r.soulFragment,true);
+   enemies=[e,spare];run();drain();assert.equal(r.soulFragment,false);
+  }
+  const ordinary=hits.filter(x=>x.t===t),other=hits.filter(x=>x.t===spare);
+  assert.deepEqual(ordinary.map(x=>x.d),({逐:[],奏:[40],折:[35,35]})[impact]??[70],impact);
+  assert.deepEqual(other.map(x=>x.d),({引:[40],逐:[70],汲:[60],震:[80],奏:[30]})[impact]??[],impact);
+  if(impact==='折')assert.ok(ordinary[1].h.runeReturn);
+  if(impact==='裂')assert.equal(t.runeGuard.left,2);
+  if(impact==='凝')assert.equal(t.upperFreezingUntil,.6);
+  if(impact==='絆'||impact==='釘'){
+   run();drain();
+   assert.equal(t.runeNext,impact==='絆'?1.35:1);
+   assert.equal(t.runeBlink,impact==='釘'?2.25:2);
+  }
+  assert.equal(t.x,({聚:64,牽:48,推:96})[impact]??80,impact);
+ }
+});
+
+test('連攜只吃另一欄的近期出手，轉敵及走位依各自條件結算',()=>{
+ for(const lead of '唱聯連移鎖星凍印射'){
+  const {g,e,hits,drain}=setup();
+  const row=q.runeCatalog.find(x=>x.pattern?.[0]===lead);
+  const r=g.runes={mode:'runeField',id:row.id,ids:new Set(['a']),p:'',count:0,last:-Infinity,units:[]};
+  r.second={mode:r.mode,id:1,ids:new Set(['b']),p:'',last:-Infinity};
+  g.enemiesInRadius=()=>[];
+  const cast=t=>{
+   hits.length=0;
+   q.runeHit(g,t,{src:'a',runeCast:{primary:t,total:1},runeIndex:0},100);
+   drain();
+   return hits.map(x=>x.d);
+  };
+  cast(e);g.time=1;r.second.last=.5;g.player.x=96;
+  assert.deepEqual(cast(e),{唱:[35,30],聯:[30,30,30],連:[90],移:[40,45],鎖:[75],星:[25,25],凍:[75],印:[95],射:[75]}[lead],lead);
+  assert.deepEqual(cast({...e}),{唱:[35,15],聯:[30],連:[30],移:[40,30],鎖:[30],星:[25],凍:[35],印:[],射:[75]}[lead],lead);
+ }
 });

@@ -5,7 +5,7 @@ const runeAuras={
  雷:["雷霆",50,"直接命中（含法術）附加 5～50% 風屬性傷害。"],
  驕:["驕傲",50,"6 格內同敵連續受擊，每秒多受 10% 物理傷害，上限 40%，斷 2 秒重算。"],
  狂:["狂熱",50,"已解鎖法術暴擊率 +30 個百分點。暴擊時腳下產生 3 格聖地，4 秒內站在其中再 +10 個百分點。"],
- 迅:["迅捷",50,"移速、變動詠唱速度、局內攻速 +15%，沿用攻速上限。"],
+ 迅:["迅捷",50,"行動速度 +15%，於局內攻速上限後獨立相乘。加快移動、普攻、攻擊動作與變動詠唱，不縮短固定詠唱及技能冷卻。"],
  準:["精準",25,"命中 +50、物理與已解鎖法術暴擊率 +15 個百分點。"],
  肉:["血肉",25,"血姿態直接傷害 +15%，沙姿態範圍半徑 +25%。"],
  定:["堅定",50,"硬 DEF +40%，物理直接受傷 -12%。"],
@@ -89,6 +89,11 @@ function runeAura(g,key,summon=false){
  const a=g.runeAura;
  if(!a||!a.ids.includes(key)||a.mode!==gauntletMode(g)||a.mods.includes("和")!==summon)return 0;
  return a.mods.includes("祝")&&(g.time-a.start)%12>=5?0:a.power;
+}
+// Apply once, after the ordinary attack-speed cap. Route and blessing uptime
+// are checked on use so neither a saved plan nor an expired buff gives speed.
+function runeActionSpeed(g){
+ return g?.runeAura ? 1+.15*runeAura(g,"迅") : 1;
 }
 function runeHpCap(g){
  const a=g.runeAura;

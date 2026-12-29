@@ -2054,6 +2054,8 @@ function survivorTimingRows(game,weapon){
     const rows=[["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
     rows.push(["每秒攻擊次數",Number((1/interval).toFixed(2))]);
     rows.push(["局內攻速加成",Number(survivorRunAspdRate(game).toFixed(2))+"%（上限 "+survivorRunAspdCap+"%）"]);
+    const speed=runeActionSpeed(game);
+    if(speed>1)rows.push(["迅捷行動速度","+"+Number(((speed-1)*100).toFixed(2))+"%（獨立加成）"]);
     if(rule?.priority)rows.push(["施放優先",rule.priority]);
     if(rule?.interval)rows.push(["最短間隔",format(rule.interval)]);
     return rows;

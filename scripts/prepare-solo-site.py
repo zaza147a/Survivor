@@ -1448,7 +1448,7 @@ function survivorRunAspdRate(game){
   const native=game.weapons.find(w=>w.id===game.basicAttack);
   // Cards and chest haste are fractions. Convert 5% haste to 1% ASPD rate.
   const haste=(native?.mod(game)?.cd??0)+(game.stats.haste??0);
-  return Math.min(survivorRunAspdCap,(game.runeAura?15*runeAura(game,"迅"):0)+Math.round(Math.max(0,haste)*20*1e8)/1e8);
+  return Math.min(survivorRunAspdCap,Math.round(Math.max(0,haste)*20*1e8)/1e8);
 }
 function survivorSharedAttackInterval(game){
   let base=game.stats.ext?.renewalDerived?.equipmentAspd;
@@ -1458,7 +1458,7 @@ function survivorSharedAttackInterval(game){
     base=renewalBaseAspd(survivorAspdTable,job,"Fist",game.stats);
   }
   const seconds=renewalAspdInterval(base);
-  return seconds===null?Infinity:seconds/(1+survivorRunAspdRate(game)/100);
+  return seconds===null?Infinity:seconds/(1+survivorRunAspdRate(game)/100)/runeActionSpeed(game);
 }
 function survivorAttachRecovery(game){
   game.survivorShowGuard=()=>{
@@ -1992,7 +1992,7 @@ function survivorStatusRows(stats,game=null){
       ["寶箱全屬性魔法傷害",(stats.ext?.chestMagic??0)/100],["寶箱近戰物理傷害",(stats.ext?.chestMelee??0)/100],
       ["寶箱遠距離物理傷害",(stats.ext?.chestRanged??0)/100],
       ["一般物品暴擊傷害",(stats.ext?.chestCritical??0)/100],["一般物品掉寶",stats.ext?.runDrop],["神器掉寶",stats.ext?.artifactDrop],
-      ["變動詠唱速度",(stats.castHaste??0)+(game.runeAura?.ids ? .15*runeAura(game,"迅") : 0)],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
+      ["變動詠唱速度",stats.castHaste??0],...(game?.runeAura ? [["迅捷行動速度",runeActionSpeed(game)-1]] : []),["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
   }
   if(game?.runes||game?.runeAura)runeAuraRows(game,rows);
@@ -2280,7 +2280,7 @@ function survivorCardLines(id){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'if(c||u)this.fourDirection={x:c/Math.hypot(c,u),y:u/Math.hypot(c,u)};const g=(this.survivorPlayerStatuses?.curse>this.time?.25:1)*(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(this.runeAura?1+.15*runeAura(this,"迅"):1)*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
+                          'if(c||u)this.fourDirection={x:c/Math.hypot(c,u),y:u/Math.hypot(c,u)};const g=(this.survivorPlayerStatuses?.curse>this.time?.25:1)*(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*runeActionSpeed(this)*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')

@@ -3813,6 +3813,19 @@ function verifyStartingCombatAndMonsterStats() {
               assert.equal(weapon.finalCooldown(game),(200-outside)/50/mult);
               assert.equal(q.survivorAllowsPaceCard(game,weapon),mult<1.5);
               assert.equal(new Map(q.survivorTimingRows(game,weapon)).get("ASPD"),want);
+              const test=Object.assign(Object.create(game),{
+                script:{},towerRun:null,trainingDamage:{custom:true},
+                runeAura:{mode:"customDummy",ids:"迅",mods:"",power:1}
+              });
+              const plain=weapon.finalCooldown(game);
+              for(const power of [1,1.25,1.6]){
+                test.runeAura.power=power;
+                assert.ok(Math.abs(weapon.finalCooldown(test)-plain/(1+.15*power))<1e-9);
+                assert.equal(q.survivorAllowsPaceCard(test,weapon),mult<1.5);
+                assert.equal(new Map(q.survivorTimingRows(test,weapon)).get("ASPD"),display(outside,mult*(1+.15*power)));
+              }
+              test.trainingDamage.custom=false;
+              assert.equal(weapon.finalCooldown(test),plain);
             }
           }
         } finally { derived.equipmentAspd=saved; }

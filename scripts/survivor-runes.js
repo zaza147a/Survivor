@@ -1115,64 +1115,178 @@ function runeHit(g,e,h,raw,accuracy){
  runeCore(g,r,cast,e,src,raw,index,first,end,hit,h);
  return value;
 }
-// One pattern activation per cast, except explicitly numbered field pulses.
+// Resolve geometry in the player's frame. Never move the player to aim an echo.
+function runePatternTargets(g,e,shape,origin){
+ const p=g.player,dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
+ const ux=dist?dx/dist:1,uy=dist?dy/dist:0;
+ const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const a=(t)=>(t.x-e.x)*ux+(t.y-e.y)*uy;
+ const b=(t)=>(t.y-e.y)*ux-(t.x-e.x)*uy;
+ const at=(q,d=128)=>runeNear(g,q,d).filter(t=>t!==e);
+ const closest=(q,x)=>x.sort((s,t)=>len(s,q)-len(t,q));
+ if(shape==="護")return closest(p,at(p,64)).slice(0,3);
+ if(shape==="鏈"){
+  const path=[];
+  for(let q=e;path.length<3;){
+   q=closest(q,at(q,96).filter(t=>!path.includes(t)))[0];
+   if(!q)break;
+   path.push(q);
+  }
+  return path;
+ }
+ if(shape==="徑"||shape==="跡"){
+  const start=shape==="徑"?p:origin,x=e.x-start.x,y=e.y-start.y,d=Math.hypot(x,y);
+  if(d<1)return closest(e,at(e,48)).slice(0,3);
+  return closest(start,at(e,Math.min(d+24,384)).filter(t=>{
+   const u=t.x-start.x,v=t.y-start.y,k=(u*x+v*y)/d;
+   return k>=0&&k<=d&&Math.abs(u*y-v*x)<=24*d;
+  })).slice(0,3);
+ }
+ const list=closest(e,at(e));
+ const sectors=(items,key)=>{
+  const map=new Map();
+  for(const t of items)if(!map.has(key(t)))map.set(key(t),t);
+  return [...map.values()];
+ };
+ switch(shape){
+ case "叉":return sectors(list.filter(t=>a(t)>=0&&Math.abs(b(t))>=a(t)*.4),t=>b(t)>=0);
+ case "夾":return sectors(list.reverse().filter(t=>Math.abs(b(t))<=48),t=>a(t)>=0);
+ case "十":return sectors(list.filter(t=>Math.min(Math.abs(a(t)),Math.abs(b(t)))<=24),
+  t=>Math.abs(a(t))>=Math.abs(b(t))?a(t)>=0?0:1:b(t)>=0?2:3);
+ case "三":return sectors(list,t=>Math.floor((Math.atan2(b(t),a(t))+Math.PI)*1.5/Math.PI)%3);
+ case "穿":return list.filter(t=>a(t)>=0&&Math.abs(b(t))<=24).slice(0,3);
+ case "橫":return list.filter(t=>Math.abs(a(t))<=24).sort((s,t)=>b(s)-b(t)).slice(0,4);
+ case "扇":return list.filter(t=>a(t)>=0&&Math.abs(b(t))<=a(t)+16).slice(0,4);
+ case "圈":return list.filter(t=>len(e,t)<=64).slice(0,4);
+ case "環":return list.filter(t=>len(e,t)>=64).slice(0,4);
+ case "群":{
+  // Bound the density pass even in very large packs.
+  let group=[];
+  const pool=list.slice(0,16);
+  for(const t of pool){
+   const cluster=pool.filter(v=>len(t,v)<=64);
+   if(cluster.length>group.length)group=cluster;
+  }
+  return group.slice(0,4);
+ }
+ case "弱":return list.sort((s,t)=>s.hp/s.maxHp-t.hp/t.maxHp).slice(0,2);
+ case "遠":return list.reverse().slice(0,2);
+ case "強":{
+  const rank=t=>t.def?.boss?2:t.runeRank?1:0;
+  return list.sort((s,t)=>rank(t)-rank(s)||t.maxHp-s.maxHp).slice(0,2);
+ }
+ default:throw Error("未知核心範圍 "+shape);
+ }
+}
+function runePatternSides(g,r,e,src,raw,shape,impact,origin,lead){
+ const targets=runePatternTargets(g,e,shape,origin);
+ if(lead==="擺"&&r.count%2===0)targets.reverse();
+ const other=(p,d)=>runeNear(g,p,d).filter(t=>t!==e&&!targets.includes(t));
+ const strike=(t,f,delay=.01,back=false)=>runeRepeat(g,r,t,src,raw*f,delay,false,back);
+ if(impact==="汲"&&r.soulFragment){
+  const t=other(e,160)[0];
+  if(t){strike(t,.3);r.soulFragment=false}
+ }
+ for(const [i,t] of targets.entries()){
+  const delay=.01+i*(lead==="跳"?.06:.035);
+  if(impact==="折"||impact==="奏"){
+   strike(t,impact==="折"?.175:.2,delay);
+   runeRepeat(g,r,t,src,raw*(impact==="折"?.175:.15),delay+.12,impact==="奏",impact==="折");
+  }else runeRepeat(g,r,t,src,.35*raw,delay,impact==="逐");
+  if(i===0&&impact==="引")for(const x of other(t,48).slice(0,2))strike(x,.2,.12);
+  if(i===0&&impact==="震"){
+   const center={x:t.x,y:t.y},inside=new Set(other(center,64));
+   runeLater(g,r,.18,()=>{
+    const x=other(center,64).find(v=>!inside.has(v));
+    if(x)strike(x,.4);
+   });
+  }
+  if(impact==="汲")r.soulFragment=true;
+  if(impact==="裂"&&t.runeGuard?.until>g.time&&t.runeGuard.left>0)t.runeGuard.left--;
+  if(impact==="釘"&&Number.isFinite(t.runeBlink)&&!(t.runePinUntil>g.time)){
+   t.runeBlink=Math.max(g.time,t.runeBlink)+.25;t.runePinUntil=g.time+2;
+  }
+  if(survivorEnemyStatusImmune(t))continue;
+  if(impact==="凝")t.upperFreezingUntil=Math.max(t.upperFreezingUntil??0,g.time+.6);
+  if(impact==="絆"&&Number.isFinite(t.runeNext)&&!(t.runeBindUntil>g.time)){
+   t.runeNext=Math.max(g.time,t.runeNext)+.35;t.runeBindUntil=g.time+2;
+  }
+  if(impact==="聚"||impact==="推"||impact==="牽"&&!i){
+   const to=impact==="聚"?e:g.player,dx=to.x-t.x,dy=to.y-t.y;
+   const k=Math.min(1,(impact==="牽"?32:16)/(Math.hypot(dx,dy)||1))*(impact==="推"?-1:1);
+   const x=t.x+dx*k,y=t.y+dy*k;
+   if(g.spawnable(x,y)&&(!g.walk?.lineClear||g.walk.lineClear(t.x,t.y,x,y))){t.x=x;t.y=y}
+  }
+  if(i===0&&"穿鏈徑叉三".includes(shape))runeFlightFx(g,e,t,false);
+ }
+}
+// Only the owning core keeps its sequence. A new cast never inherits another
+// slot's marks or targets. Field callbacks deduplicate the primary pulse.
 function runePatternHit(pattern,g,r,c,e,src,raw,index,first,hit){
- if(pattern==="淵球"||pattern==="墓陣"||pattern==="潮汐"){
+ if(pattern==="淵球"||pattern==="墓陣"||pattern[0]==="波"){
   if(c.lastPulse===index)return;
   c.lastPulse=index;
-  if(pattern==="淵球"){
-   if(index===4){hit(.7,.06);hit(.7,.15)}
-   return;
-  }
-  if(pattern==="墓陣"){
-   if(index===2||index===5||index===8)hit(.8);
-   return;
-  }
+  if(pattern==="淵球"){if(index===4){hit(.7,.06);hit(.7,.15)}return}
+  if(pattern==="墓陣"){if(index===2||index===5||index===8)hit(.8);return}
   if(index%3)return;
  }else if(!first)return;
- const nearby=(center,range)=>runeNear(g,center,range).filter(t=>t!==e);
- const around=(center,range)=>{
-  const others=nearby(center,range);
-  return (runeLive(e)&&Math.hypot(e.x-center.x,e.y-center.y)<=range?[e,...others]:others).slice(0,4);
- };
- const strike=(t,f)=>runeRepeat(g,r,t,src,raw*f);
- switch(pattern){
- case "伏雷":case "餘震":case "火種":{
-  const origin={x:e.x,y:e.y};
-  runeLater(g,r,pattern==="伏雷"?.45:pattern==="餘震"?.25:.3,()=>{
-   for(const t of around(pattern==="火種"&&runeLive(e)?e:origin,64))
-    strike(t,pattern==="伏雷"?.6:pattern==="火種"?.45:survivorEnemyStatusImmune(t)?.85:.5);
+ const [lead,shape,impact]=pattern;
+ const same=r.sequenceTarget===e,now=g.time,p=g.player;
+ const range=Math.hypot(p.x-e.x,p.y-e.y),origin=r.sequencePoint??p;
+ const moved=r.stepPoint&&Math.hypot(r.stepPoint.x-p.x,r.stepPoint.y-p.y)>=32;
+ r.sequenceTarget=e;r.sequencePoint={x:e.x,y:e.y};r.stepPoint={x:p.x,y:p.y};
+ const companion=()=>runeStates(g).find(x=>x!==r&&x.last>now-2&&x.last>=now-c.elapsed);
+ let sides=true;
+ switch(lead){
+ case "裂":hit(.35);hit(.35,.09);break;
+ case "移":hit(.4);hit(moved?.45:.3,.1);break;
+ case "咬":
+  r.bites=same?Math.min(4,(r.bites??0)+1):0;
+  hit(.35);if(same)hit(.35,.20-r.bites*.04);break;
+ case "返":
+  hit(.65,Math.min(.4,.06+range/800));runeFlightFx(g,e,p,true);break;
+ case "凍":{
+  const frozen=e.freezeUntil>now||e.upperFreezingUntil>now||same&&r.frostUntil>now;
+  hit(frozen?.75:.35);r.frostUntil=frozen?0:now+3;break;
+ }
+ case "震":
+  if(e.runeGuard?.until>now&&e.runeGuard.left>0)e.runeGuard.left--;
+  hit(survivorEnemyStatusImmune(e)?.85:.5,.25);break;
+ case "跳":for(let i=0;i<3;i++)hit(.2,.01+.06*i);break;
+ case "拍":hit(r.count%3?.35:.8);break;
+ case "蓄":hit(.25);if(r.count%3===0)for(let i=1;i<=3;i++)hit(.25,i*.06);break;
+ case "魂":hit(.35);if(r.count%2===0)hit(.3,.16);break;
+ case "獵":hit(.45);hit(.45,.12);break;
+ case "波":hit(.4);break;
+ case "唱":hit(.35);if(r.count>1)hit(companion()?.30:.15,.18);break;
+ case "擺":hit(.4);hit(.3,.14);break;
+ case "鎖":hit(same?.75:.3);break;
+ case "射":if(range>64)hit(.75);else for(let i=0;i<3;i++)hit(.25,.01+.04*i);break;
+ case "影":hit(.35,.12);hit(.35,.24);break;
+ case "爆":{
+  const point=r.sequencePoint;
+  runeLater(g,r,.18,()=>{
+   const escaped=Math.hypot(e.x-point.x,e.y-point.y)>64;
+   hit(.6,escaped?.01:.27);
   });break;
  }
- case "潮汐":for(const t of around(e,64))strike(t,.4);break;
- case "震央":hit(.7);for(const t of nearby(e,96).slice(0,4))strike(t,.35);break;
- case "殘像":hit(.35,.12);hit(.35,.24);break;
- case "接力":{
-  const other=runeStates(g).find(x=>x!==r);
-  hit(other&&other.last>g.time-2&&other.last>=g.time-c.elapsed?.9:.3);break;
- }
- case "圍獵":case "折射":case "跳電":case "環斬":{
-  const slash=pattern==="環斬",chain=pattern==="跳電";
-  const targets=nearby(e,slash?64:128).slice(0,slash||chain?3:2);
-  for(const t of targets)strike(t,slash||chain?.35:.45);
-  if(slash)hit(.35);
-  if(chain){for(let i=targets.length;i<3;i++)hit(.2,.05*i+.01)}
-  else if(!targets.length){
-   if(pattern==="圍獵"){hit(.45);hit(.45,.12)}
-   else hit(slash?.35:.65,.12);
-  }
+ case "星":r.sights=same?Math.min(3,r.sights+1):1;for(let i=0;i<r.sights;i++)hit(.25,.01+i*.08);break;
+ case "夜":hit(.35);if(e.nightmareUntil>now||same&&r.dream){hit(.4,.14);r.dream=false}else r.dream=true;break;
+ case "護":runeRepeat(g,r,e,src,raw*.7,.01,true,true);break;
+ case "印":
+  if(same&&r.sealUntil>=now){hit(.95);r.sealUntil=-1}
+  else{r.sealUntil=now+8;sides=false}
   break;
+ case "連":{
+  const other=companion(),joined=other&&r.joinedAt!==other.last;
+  hit(joined?.9:.3);if(joined)r.joinedAt=other.last;break;
  }
- case "冰裂":for(const t of around(e,64))strike(t,t.freezeUntil>g.time||t.upperFreezingUntil>g.time?.75:.35);break;
- case "聖痕":
-  if(r.seal===e&&r.sealUntil>=g.time){hit(.95);r.seal=null}
-  else{r.seal=e;r.sealUntil=g.time+8}
-  break;
- case "共鳴":if(r.count%3)hit(.35);else for(const t of around(e,96))strike(t,.8);break;
- case "追刃":hit(.35);if(r.tracked===e)hit(.35,.12);r.tracked=e;break;
- case "校準":hit(r.tracked===e?.75:.3);r.tracked=e;break;
+ case "火":hit(.45,.3);runeLater(g,r,.3,()=>runePatternSides(g,r,e,src,raw,shape,impact,origin,lead));return;
+ case "聯":hit(.3);if(companion()){hit(.3,.06);hit(.3,.12)}break;
+ case "耗":hit(.35);if(same||e.hp<e.maxHp*.5)hit(.35,.1);break;
  default:throw Error("未知核心效果 "+pattern);
  }
+ if(sides)runePatternSides(g,r,e,src,raw,shape,impact,origin,lead);
 }
 function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
  const pattern=runeCatalog[r.id-1]?.pattern;
