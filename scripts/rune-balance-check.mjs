@@ -1,5 +1,6 @@
 // node scripts/test-survivor-runes-built.mjs <site> --jobs --balance
-// IDS=17,31 restricts cores. BALANCE_SEED sets comma-separated base seeds. For retests,
+// IDS=17,31 restricts cores. BALANCE_SEED sets comma-separated base seeds.
+// BALANCE_LOW=1 keeps HP at 20%, auto does so only with 背水, last uses 1 HP. For retests,
 // BALANCE_PAIRS can name a JSON file of {coreId: [supportStrings]}.
 // Only instrument the disposable test bundle. Never change player saves.
 import assert from 'node:assert/strict';
@@ -132,6 +133,8 @@ export function measureBalance(q,game,row,ids,pair,zone,route,baseSeed){
   if(h.survivorAttackKind==='magic'||h.survivorAttackKind==='singleMagic')spell++;
  };
  // Optional ceiling scenario. Replenish prerequisites in the test only.
+ const low=process.env.BALANCE_LOW==="1"||(process.env.BALANCE_LOW==="auto"&&pair.includes("危"));
+ const oneHp=process.env.BALANCE_LOW==="last";
  const ready=process.env.BALANCE_READY==="1";
  for(let i=0;i<600;i++){
   if(ready&&id===310)game.quickDraw={e:boss,until:game.time+1.5};
@@ -141,7 +144,7 @@ export function measureBalance(q,game,row,ids,pair,zone,route,baseSeed){
   boss.y=game.player.y;
   boss.maxHp=1e14;
   boss.hp=5e13;
-  game.hp=game.stats.maxHp;
+  game.hp=oneHp ? 1 : game.stats.maxHp*(low ? .2 : 1);
   game.advance(.1);
  }
  assert.ok(Math.abs(game.time-60)<.01&&Number.isFinite(total));
@@ -151,5 +154,5 @@ export function measureBalance(q,game,row,ids,pair,zone,route,baseSeed){
  }));
  const pct=+(total*100/base/game.time).toFixed(3);
  console.log('RATE',JSON.stringify([id,pair,pct,hits,ids.some(k=>q.survivorSkillCanCrit(k)),spell,
-  !!game.spellReady,crit,game.time,game.stats.atk,game.stats.matk,total,cadence,game.runes.link?.skill,game.runes.link?.casts,scaled,ready,baseSeed]));
+  !!game.spellReady,crit,game.time,game.stats.atk,game.stats.matk,total,cadence,game.runes.link?.skill,game.runes.link?.casts,scaled,ready,baseSeed,low,oneHp]));
 }
