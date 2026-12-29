@@ -435,11 +435,11 @@ function upperEffectText(k,r){
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
  AG_CLIMAX:"入場前可在輔助設定選擇已學等級，入場後常駐。強化冰刃斬、巨石降臨、暴風加農砲及豔紅魔矢。"+[
-  "","毀滅颶風追加傷害，水晶波爆改為防禦增益，震裂術雙倍落點、單擊減半，萬紫千紅加速。",
-  "水晶波爆增至三擊，萬紫千紅雙倍落點，震裂術擴大爆炸範圍。尚未套用颶風擊退。",
-  "毀滅颶風 +150%、水晶波爆首擊 +50%、震裂術 +200%、萬紫千紅 +300%。",
-  "颶風改為風魔法增益，水晶波爆首擊 -50%、餘震 +150%。震裂術和萬紫千紅改為地、火易傷。",
-  "毀滅颶風和水晶波爆擴大範圍，颶風 -20%，震裂術集中落點，萬紫千紅追加爆炸。"][r],
+  "","毀滅颶風追加一次 MATK 12500% 風屬性魔法攻擊，依 Base 等級調整。水晶波爆改為 DEF +300、MDEF +100、水屬性抗性及水屬性魔法傷害 +30%。震裂術每輪兩個落點，技能傷害 -50%。萬紫千紅落花間隔與持續時間減半。",
+  "毀滅颶風擊退一般魔物 2 格。水晶波爆增至三擊，震裂術每次爆炸擴至 9×9 格，萬紫千紅每輪兩個落點。",
+  "以下加成與裝備的同技能增傷相加。毀滅颶風 +150%、水晶波爆首擊 +50%、震裂術 +200%、萬紫千紅 +300%。",
+  "毀滅颶風改為 MATK +100、風屬性魔法傷害 +30%。水晶波爆首擊 -50%、餘震 +150%。震裂術和萬紫千紅改為地、火易傷，持續 30 秒。",
+  "毀滅颶風擴至 19×19 格，技能傷害 -20%。水晶波爆擴至 15×15 格，每個命中目標產生 5×5 格餘震。震裂術落點集中於 7×7 格。萬紫千紅結束時追加 MATK 85000% 火屬性魔法攻擊，依 Base 等級調整。"][r],
  WL_RADIUS:"指定咒術士魔法射程 +"+r+" 格。適用的三轉魔法固定詠唱減少 "+5*r+"% 加上 (INT + Base Lv) ÷ 15 取整數的百分比，與其他固定詠唱減免取較高值。",
  WL_TELEKINESIS_INTENSE:"念屬性魔法傷害 +"+40*r+"%，變動詠唱 -"+10*r+"%，未開放 SP 消耗",
  AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r,
@@ -706,7 +706,6 @@ function survivorUpperDescription(s,r){
   if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
   if(k==="WL_CHAINLIGHTNING")parts.push("風屬性，首擊於等級調整後 +800%，每次跳躍減少 100 個百分點。每 0.65 秒於 7 × 7 格內跳躍，單一存活目標 4 擊，最多 "+(4+r)+" 擊");
   if(archFields[k])parts.push("地面持續 "+archFieldSeconds(s,r,0)+" 秒，依每次命中時的位置判定");
-  if(k==="AG_ALL_BLOOM")parts.push("採計算機預期命中數，未模擬落點");
   if(k==="AG_ASTRAL_STRIKE")parts.push("不死型、龍族首擊（"+(700+2750*r)+" + SPL × 3）%，另有 12 次地面追擊，每次（"+(650*r)+" + SPL × 3）%，依 Base 等級調整");
   if(k==="WL_TETRAVORTEX")parts.push("直接施放，火、水、風、地依序各一擊，不消耗屬性球，未附加異常");
   if(k==="WL_FROSTMISTY")parts.push("命中後 10 秒內強化凍僵術");
@@ -734,7 +733,8 @@ function survivorUpperDescription(s,r){
   if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態與召喚加成");
   if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("僅計直接攻擊，未開放地面殘留效果");
   if(k==="BO_MYSTERY_POWDER")parts.push("未開放粉末附加狀態");
-  if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 段獨立計傷，每段套用上述倍率":"總傷分 "+(-hits)+" 段顯示");
+  if(archRandomField(k))parts.push("每 0.3 秒隨機落下，共 "+hits+" 輪，每次命中落點周圍 7×7 格內的敵人");
+  else if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 段獨立計傷，每段套用上述倍率":"總傷分 "+(-hits)+" 段顯示");
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(upperEffectText(k,r));
@@ -790,16 +790,44 @@ function survivorUpperDescription(s,r){
  return parts.join(" · ");
 }
 // Field lifetime and footprint come from Renewal Unit/Duration1. Keep the
-// TW calculator's per-target hit count, including 12 Astral aftershocks.
+// TW calculator's per-target count except where individual drops are resolved.
 const archFields={
  AG_RAIN_OF_CRYSTAL:"str_ag_rain_of_crystal_0",AG_MYSTERY_ILLUSION:"str_ag_mystery_illusion_0",
  AG_TORNADO_STORM:"str_ag_tornado_storm_0",AG_STRANTUM_TREMOR:"str_ag_strantum_tremor_0",
  AG_FLORAL_FLARE_ROAD:"str_firewall1",AG_ASTRAL_STRIKE:"str_ag_astral_strike_0",
  AG_VIOLENT_QUAKE:"str_ag_violent_quake_0",AG_ALL_BLOOM:"str_ag_all_bloom_0"
 };
+// Renewal 1c330583, skills/mage. Climax adds skill-damage points after
+// MDEF, alongside gear. Crystal Impact and its aftershock have separate rates.
+function archClimaxSkillBonus(k,level,index){
+ switch(k){
+  case "AG_DESTRUCTIVE_HURRICANE":return level===3?150:level===5?-20:0;
+  case "AG_CRYSTAL_IMPACT":return level===4?(index?150:-50):level===3&&!index?50:0;
+  case "AG_VIOLENT_QUAKE":return level===1?-50:level===3?200:0;
+  case "AG_ALL_BLOOM":return level===3?300:0;
+  default:return 0;
+ }
+}
+function archRandomField(k){return k==="AG_ALL_BLOOM"||k==="AG_VIOLENT_QUAKE"}
+function archDoubleDrop(k,level){return k==="AG_ALL_BLOOM"&&level===2||k==="AG_VIOLENT_QUAKE"&&level===1}
+function archClimaxArea(k,level){
+ if(level!==5)return;
+ if(k==="AG_DESTRUCTIVE_HURRICANE")return 9;
+ if(k==="AG_CRYSTAL_IMPACT")return 7;
+ if(k==="AG_VIOLENT_QUAKE")return 3;
+}
+function archKnockBack(g,e,hit){
+ if(e.removed||e.coffeeDummy||e.stopped?.(g.time)||survivorOriginalMonster(e)?.Class==="Boss")return;
+ const dx=e.x-hit.fromX,dy=e.y-hit.fromY,length=Math.hypot(dx,dy);
+ if(!length)return;
+ const x=e.x+64*dx/length,y=e.y+64*dy/length;
+ if(!g.walk?.resolveSwept&&g.walk?.lineClear&&!g.walk.lineClear(e.x,e.y,x,y))return;
+ const [nx,ny]=g.walk?.resolveSwept?.(e.x,e.y,x,y)??[x,y];
+ if(!g.spawnable||g.spawnable(nx,ny)){e.x=nx;e.y=ny}
+}
 function archFieldSeconds(s,r,climax){
  if(!archFields[s.key])return 0;
- if(climax===4&&["AG_ALL_BLOOM","AG_VIOLENT_QUAKE"].includes(s.key))return 3;
+ if(climax===4&&archRandomField(s.key))return 3;
  return survivorRenewalValue(s.duration,r)/1000*(s.key==="AG_ALL_BLOOM"&&climax===1?.5:1);
 }
 // Cache playable frames once per STR. For example, Abyss Square has no
@@ -1371,6 +1399,7 @@ function survivorUpperDerived(stats,ctx){
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
  ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
  if(x.chattering){ext.upperMatk+=100;ext.renewalConditional.baseAtk+=100}
+ if(x.windAura)ext.upperMatk+=100;
  if(x.fairySoul)ext.upperMatk+=10*x.fairySoul;
  if(x.falconSoul)ext.renewalConditional.baseAtk+=10*x.falconSoul;
  if(x.striking)ext.renewalConditional.baseAtk+=20*x.striking*(survivorOriginalEquipment[ctx.mainWeapon?.itemId]?.WeaponLevel??0);
@@ -1508,15 +1537,15 @@ const upperDashKeys=new Set(["LG_PINPOINTATTACK","GC_CROSSIMPACT","GC_DARKILLUSI
  "SHC_SAVAGE_IMPACT","SHC_FATAL_SHADOW_CROW","ABC_UNLUCKY_RUSH","SKE_STAR_LIGHT_KICK","SKE_ALL_IN_THE_SKY",
  "MT_RUSH_QUAKE","MT_RUSH_STRIKE","IG_SHIELD_SLAM","SS_SHIMIRU","SR_KNUCKLEARROW"]);
 // kRO 5203–5205. Resolve the marks again on release, then snapshot the union for all hits.
-function servantSquare(g,center,range){
+function upperSquare(g,center,range){
  return g.enemiesInRadius(center.x,center.y,range*Math.SQRT2+1).filter(t=>
   !t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&Math.max(Math.abs(t.x-center.x),Math.abs(t.y-center.y))<=range);
 }
 function servantMarked(g,e){return fourRank(g,e,"DK_SERVANT_W_SIGN")>0}
 function servantTargets(g,w,k,center){
  const scale=32*survivorAreaScale(g,w),phantom=k==="DK_SERVANT_W_PHANTOM";
- const marks=servantSquare(g,center,(phantom?3:6)*scale).filter(t=>servantMarked(g,t));
- return phantom?marks.flatMap(t=>servantSquare(g,t,2*scale)):marks;
+ const marks=upperSquare(g,center,(phantom?3:6)*scale).filter(t=>servantMarked(g,t));
+ return phantom?marks.flatMap(t=>upperSquare(g,t,2*scale)):marks;
 }
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
@@ -1534,13 +1563,20 @@ function survivorUpperAim(g,w,s){
  if(s.key==="RL_FLICKER")return fourExplosives(g).length?{kind:"self",e:g.player}:null;
  if(s.key==="NC_INFRAREDSCAN")return g.enemiesInRadius(g.player.x,g.player.y,224).some(t=>!t.dead&&!t.removed&&(t.hiddenUntil>g.time||!fourRank(g,t,s.key)&&!survivorEnemyStatusImmune(t)))?{kind:"self",e:g.player}:null;
  if(s.key==="SHC_DANCING_KNIFE"||upperBuff[s.key])return {kind:"self",e:g.player};
+ const area=s.target==="Self"?archClimaxArea(s.key,g.stats.ext?.upper?.climax):null;
+ if(area){
+  const range=area*32*survivorAreaScale(g,w),p=g.player;
+  const e=g.priorityEnemies(32,range*Math.SQRT2+1).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+   Math.max(Math.abs(t.x-p.x),Math.abs(t.y-p.y))<=range&&(!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,t.x,t.y)));
+  return e?{kind:"enemy",e}:null;
+ }
  const reach=Math.max(w.reach(g),g.runes&&runeSkill(g,s.id)?.id===7?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  if(s.key==="DK_SERVANT_W_DEMOL"){
   const e=servantTargets(g,w,s.key,g.player)[0];
   return e?{kind:"enemy",e}:null;
  }
  if(s.key==="DK_SERVANT_W_PHANTOM"){
-  const marks=servantSquare(g,g.player,reach+3*32*survivorAreaScale(g,w)).filter(t=>servantMarked(g,t));
+  const marks=upperSquare(g,g.player,reach+3*32*survivorAreaScale(g,w)).filter(t=>servantMarked(g,t));
   if(!marks.length)return null;
   const radius=3*32*survivorAreaScale(g,w);
   const e=g.priorityEnemies(32,reach).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
@@ -2018,7 +2054,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   if(k==="AG_ROCK_DOWN"||k==="AG_STORM_CANNON")profile=[0,1850,5];
   if(k==="AG_FROZEN_SLASH")profile=[600,1300,5];
   if(k==="AG_CRYSTAL_IMPACT"&&climax===2)hits=3;
-  if(k==="AG_ALL_BLOOM"&&climax===2||k==="AG_VIOLENT_QUAKE"&&climax===1)hits*=2;
+  if(archDoubleDrop(k,climax))hits*=2;
  }
  switch(k){
   case "AG_ASTRAL_STRIKE":if(race==="Undead"||race==="Dragon")profile=[700,2750,3];break;
@@ -2376,7 +2412,13 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(k==="AG_ASTRAL_STRIKE")ticks=13;
- if(k==="AG_ALL_BLOOM"&&climax===5)ticks++;
+ const randomField=archRandomField(k),bloomFinish=k==="AG_ALL_BLOOM"&&climax===5;
+ const crystalCenters=k==="AG_CRYSTAL_IMPACT"&&climax===5?[]:null;
+ const archCell=randomField||crystalCenters?32*survivorAreaScale(g,w):0;
+ const dropRange=randomField?(archClimaxArea(k,climax)??survivorRenewalValue(s.area,r)):0;
+ const dropRadius=(k==="AG_VIOLENT_QUAKE"&&climax===2?4:3)*archCell;
+ const hurricaneExtra=k==="AG_DESTRUCTIVE_HURRICANE"&&climax===1?upperRatio(g,s,r,[12500,0]):0;
+ if(bloomFinish)ticks++;
  if(k==="AG_CRIMSON_ARROW"&&climax)ticks=3;
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
@@ -2395,14 +2437,25 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  if(g.runes&&k.startsWith("EM_")&&(runeBy(g,22)||runeBy(g,27))&&(periodic||s.pulses)){
   hit.runeField={x:center.x,y:center.y,radius,until:g.time+Math.max(.1,(s.tickMs??300)*ticks*runeSpeed/1000)};
  }
- const strike=(index=0,repeatTargets=null)=>{
-  if((fieldTime||bombard)&&g.player.dead)return;
-  const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
+ const strike=(index=0,repeatTargets=null,splash=null)=>{
+  if((fieldTime||bombard||crystalCenters)&&g.player.dead)return;
+  const finale=bloomFinish&&index===ticks-1;
+  const bonus=climax?archClimaxSkillBonus(k,climax,index):0;
+  let origin=k==="SHC_DANCING_KNIFE"?g.player:center,hitRadius=radius;
+  if(randomField&&!finale){
+   const offset=()=>(Math.floor(ge()*(2*dropRange+1))-dropRange)*archCell;
+   origin={x:center.x+offset(),y:center.y+offset()};
+   hitRadius=dropRadius;
+  }else if(splash){
+   origin=splash;hitRadius=2*archCell;
+  }
+  if(randomField||splash)repeatTargets=upperSquare(g,origin,hitRadius);
   const catMeteor=k==="SU_CN_METEOR",cell=catMeteor?radius/3:0;
   const x=catMeteor?center.x+(Math.floor(ge()*7)-3)*cell:0,y=catMeteor?center.y+(Math.floor(ge()*7)-3)*cell:0;
   let current=repeatTargets??(catMeteor?g.enemiesInRadius(x,y,3*cell).filter(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=2*cell):bombard?g.enemiesInRadius(center.x,center.y,index?radius/2:radius):gravity?g.enemiesInRadius(center.x,center.y,radius):k==="TR_ROSEBLOSSOM"?(index?g.enemiesInRadius(primary.x,primary.y,[2,2,3,3,4][r-1]*32):[primary]):bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets);
   if(runeCast){
    runeCast.origin=catMeteor?{x,y}:origin;
+   runeCast.radius=hitRadius;
    current=runeTargets(g,runeCast,current,index);
    hit.runePeriodic=periodic&&!(index===0&&["AG_ASTRAL_STRIKE","AG_ALL_BLOOM","HN_GROUND_GRAVITATION"].includes(k));
    hit.runeCast=runeCast;hit.runeIndex=index;
@@ -2410,6 +2463,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
    if(!bolt&&(fieldTime||k.startsWith("WL_")||k.startsWith("AG_"))&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
+   if((randomField||splash)&&origin!==center&&g.walk?.lineClear&&!g.walk.lineClear(origin.x,origin.y,e.x,e.y))continue;
    if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
@@ -2421,7 +2475,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
     const boosted=upperBlendProfiles[k];
     if(boosted)ratio=upperRatio(g,s,r,boosted,undefined,true);
    }
-   if(k==="AG_ALL_BLOOM"&&climax===5&&index===ticks-1)ratio=upperRatio(g,s,r,[85000,0]);
+   if(finale)ratio=upperRatio(g,s,r,[85000,0]);
    else if(k==="AG_CRIMSON_ARROW"&&climax&&index===2)hits=2;
    else if(k==="AG_ASTRAL_STRIKE"&&index)ratio=upperRatio(g,s,r,[0,650,3]);
    else if(k==="TR_ROSEBLOSSOM"&&index){ratio=upperRatio(g,s,r,[550,marked?4050:3850]);hits=1}
@@ -2448,17 +2502,6 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
     if(!index&&e!==primary)continue;
     if(index){ratio=upperRatio(g,s,r,[0,750,5]);hits=-2}
    }
-   if(k==="AG_DESTRUCTIVE_HURRICANE"){
-    if(climax===1&&index===0)ratio+=upperRatio(g,s,r,[12500,0]);
-    if(climax===3)ratio*=2.5;
-    if(climax===5)ratio*=.8;
-   }
-   if(k==="AG_VIOLENT_QUAKE")ratio*=climax===1?.5:climax===3?3:1;
-   if(k==="AG_ALL_BLOOM"&&climax===3)ratio*=4;
-   if(k==="AG_CRYSTAL_IMPACT"){
-    if(climax===3&&!index)ratio*=1.5;
-    if(climax===4)ratio*=index?2.5:.5;
-   }
    if(stats.ext.upper?.mystic){
     if(k==="TR_RHYTHMICAL_WAVE")ratio=upperRatio(g,s,r,[450,4650],undefined,true);
    }
@@ -2474,10 +2517,18 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
    if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
+   if(bonus)components.survivorClimaxBonus=bonus;
    const hpBefore=e.hp;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    // A follow-up can hit the same enemy in this call. Only count the direct strike.
    const dealt=apply(),landed=dealt>0;
+   if(landed&&!index){
+    if(crystalCenters)crystalCenters.push({x:e.x,y:e.y});
+    if(hurricaneExtra&&!e.dead&&!e.removed){
+     const extra=Math.max(1,Math.round(base*hurricaneExtra*(1+(mod.dmg??0))+1e-9));
+     g.damageEnemy(e,extra,{...hit,...survivorMagicComponents(hurricaneExtra,mod.dmg??0),survivorSecondary:true});
+    }
+   }
    if(s.druid&&landed&&!controlled.has(e)){
     controlled.add(e);drOnHit(g,s,r,e);
    }
@@ -2557,6 +2608,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
     if(index===Math.max(hits,1)-1&&wounded.has(e))e.upperCrow={rank:crowRank,until:g.time+upperDuration(s,r)};
    }
    if(!landed||survivorEnemyStatusImmune(e))continue;
+   if(k==="AG_DESTRUCTIVE_HURRICANE"&&climax===2&&!index)archKnockBack(g,e,hit);
    if(k==="GN_HELLS_PLANT")survivorGunBleeding(g,e,r,20,ge,s.id,(5+5*r)/100);
    if(k==="RA_WUGBITE"||k==="WH_SOLIDTRAP")e.stunUntil=g.time+1+.4*r;
    if(k==="WH_SWIFTTRAP"||k==="DK_DRAGONIC_PIERCE")e.slowUntil=g.time+3;
@@ -2568,6 +2620,21 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
 
   }
  };
+ if(randomField){
+  // Two drops in a round share a time but roll independently. The last
+  // Bloom blast covers the original garden, even if the last flower missed.
+  const perRound=archDoubleDrop(k,climax)?2:1,rounds=(ticks-Number(bloomFinish))/perRound;
+  const round=i=>{for(let j=0;j<perRound;j++)strike(i*perRound+j)};
+  round(0);
+  for(let i=1;i<rounds;i++)g.schedule(fieldTime*i/rounds*runeSpeed,()=>round(i));
+  if(bloomFinish)g.schedule(fieldTime*runeSpeed,()=>strike(ticks-1));
+  return;
+ }
+ if(crystalCenters){
+  strike();
+  if(crystalCenters.length)g.schedule(.09*runeSpeed,()=>{for(const point of crystalCenters)strike(1,null,point)});
+  return;
+ }
  if(k==="TR_SOUNDBLEND"){g.schedule(upperDuration(s,r),()=>strike());return}
  if(k==="SU_CN_METEOR"){
   for(let i=1;i<=ticks;i++)g.schedule(runeSpeed*i*s.tickMs/1000,()=>strike(i-1));
@@ -2586,7 +2653,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
   }
  });
  if(k==="RL_HAMMER_OF_GOD")g.survivorCoins=0;
- const interval=bombard?.25:s.tickMs?s.tickMs/1000:k==="TR_ROSEBLOSSOM"?.5:fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"||k==="AG_ALL_BLOOM"&&climax===5?ticks-1:ticks):s.target==="Ground"?.3:.09;
+ const interval=bombard?.25:s.tickMs?s.tickMs/1000:k==="TR_ROSEBLOSSOM"?.5:fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"?ticks-1:ticks):s.target==="Ground"?.3:.09;
  for(let i=1;i<ticks;i++){
   const delay=meteor?Math.floor(i/2)*.5+(i%2)*1.5:nova?i*.3:gravity?i*.5:i*interval;
   g.schedule(delay*runeSpeed,()=>strike(i));
@@ -3049,12 +3116,13 @@ function survivorUpperResolve(g,w,s,aim){
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
   if(s.druid&&!(g.runes&&runeSkill(g,s.id)?.id===135)&&!drApproach(g,s,e))return false;
-  const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
+  const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:archClimaxArea(k,climax);
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   if(k==="RK_IGNITIONBREAK"&&g.runes&&runeSkill(g,s.id)?.id===7&&
     !runeNear(g,g.player,radius).length&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192)focus=e;
   const targets=s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
-   k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
+   k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:archRandomField(k)||climax===5&&(k==="AG_CRYSTAL_IMPACT"||k==="AG_DESTRUCTIVE_HURRICANE")?upperSquare(g,focus,radius):
+   radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
   if(s.druid===6561)drIceMist(g,w,s,r,e);
@@ -3097,7 +3165,7 @@ function survivorUpperResolve(g,w,s,aim){
     const x=stats.ext.upper??={};
     x[water?"crystalAura":"windAura"]=1;
    });
-  }else if(climax===4&&(k==="AG_ALL_BLOOM"||k==="AG_VIOLENT_QUAKE")){
+  }else if(climax===4&&archRandomField(k)){
    for(const t of live)if(!g.walk?.lineClear||g.walk.lineClear(focus.x,focus.y,t.x,t.y))
     t[k==="AG_ALL_BLOOM"?"climaxFireUntil":"climaxEarthUntil"]=g.time+30;
   }else if(k==="GC_POISONSMOKE"){
@@ -3199,7 +3267,7 @@ function survivorUpperResolve(g,w,s,aim){
   if(k==="IG_HOLY_SHIELD"||k==="WH_CALAMITYGALE")survivorBuffLoop(g,s,fx,survivorVariantArt(k)?.loop);
   if((k==="DK_DRAGONIC_AURA"&&upperActive(g,k))||(k==="IG_GRAND_JUDGEMENT"&&upperStacks(g,k)>0))
    survivorOptionalImpact(g,g.player,survivorVariantArt(k)?.buff);
-  if(k==="AG_DESTRUCTIVE_HURRICANE"&&g.stats.ext?.upper?.climax)
+  if(k==="AG_DESTRUCTIVE_HURRICANE"&&g.stats.ext?.upper?.climax===1)
    survivorOptionalImpact(g,focus,survivorVariantArt(k)?.climax);
   if(k==="AG_FROZEN_SLASH"){
    // Each STR already encodes its radial offset and stagger. Do not

@@ -1,4 +1,5 @@
 import {capsuleFrontierActive,capsuleGearEffects,capsuleProcStats} from "./survivor-capsule.mjs";
+import "./test-survivor-climax.mjs";
 // Numeric fixtures from landgris ROCalculator skills.json, SHA-256
 // 737fb62c0e30e91c530de35cc541e0d15ed1bbc2886cdc6938b1e7ce0434a8a9.
 // Calculator defaults for prerequisite ranks, explicit stats below. Values are
@@ -629,7 +630,7 @@ for(const key of Object.keys(upperAttack)){
  if(!variants.length)variants.push(key);
  for(const id of variants)for(let rank=1;rank<=s.max;rank++){
   const ex=/\((ex|max)\)$/.test(id),g=setup(key,ex);
-  helpers.ge=key==="SU_CN_METEOR"?()=>.5:()=>0;
+  helpers.ge=["SU_CN_METEOR","AG_VIOLENT_QUAKE","AG_ALL_BLOOM"].includes(key)?()=>.5:()=>0;
   if(spiritBase[key])g.loadout.survivorPassiveRanks={};
   if(key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")g.spiritCastCount=1;
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
@@ -916,14 +917,16 @@ for(let r=1;r<=5;r++){
  const {archFields,archFieldEffect}=runInNewContext("({archFields,archFieldEffect})",helpers);
  const timing={AG_RAIN_OF_CRYSTAL:[4,8],AG_MYSTERY_ILLUSION:[4,14],AG_TORNADO_STORM:[3,10],
   AG_STRANTUM_TREMOR:[4,5],AG_FLORAL_FLARE_ROAD:[5,5],AG_ASTRAL_STRIKE:[6,13],
-  AG_VIOLENT_QUAKE:[6,20],AG_ALL_BLOOM:[6,10]};
+  AG_VIOLENT_QUAKE:[6,20],AG_ALL_BLOOM:[6,20]};
+ const roll=helpers.ge;
+ helpers.ge=()=>.5;
  for(const [key,[seconds,count]] of Object.entries(timing)){
-  const g=setup(key,false),s=rows[key],p={x:48,y:0},wall={},moved={},entered={},hits=[],queue=[],art=[];
+  const g=setup(key,false),s=rows[key],p={x:48,y:0},wall={x:90,y:0},moved={x:49,y:0},entered={x:50,y:0},hits=[],queue=[],art=[];
   let enemies=[p,moved,wall];
   Object.assign(g,{time:0,player:{x:0,y:0},fxRoom:()=>true,addFx:fx=>art.push(fx),
    walk:{lineClear:(x,y,x2)=>x2!==90},enemiesInRadius:()=>enemies,
    damageEnemy:(e,n)=>hits.push([e,n,g.time]),schedule:(t,fn)=>queue.push([t,fn])});
-  wall.x=90;g.stats.matk=100;
+  g.stats.matk=100;
   helpers.re.strs=new Map([[archFields[key],{data:{ready:true}}]]);
   helpers.xt=(...args)=>({args,update:()=>false});
   archFieldEffect(g,p,s,s.max,archFields[key],2);
@@ -940,6 +943,7 @@ for(let r=1;r<=5;r++){
   g.time=seconds-.01;assert.equal(art[0].update(10),false);
   g.time=seconds;assert.equal(art[0].update(10),true);
  }
+ helpers.ge=roll;
  for(const k of ["WL_TETRAVORTEX","WL_CHAINLIGHTNING"]){
   const g=setup(k,false),a={x:15,y:0},b={x:110,y:95},hits=[];
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[a,b],walk:{lineClear:()=>true},
@@ -955,22 +959,94 @@ for(let r=1;r<=5;r++){
  console.log("ARCH_FIELD_CLOCK_OK",Object.keys(timing).length);
 }
 {
- const cast=(k,level)=>{
-   const g=setup(k,false),s=rows[k],e={x:20,y:5},results=[];
-   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(t,d,h)=>results.push([d,h.element]),walk:{lineClear:()=>true}});
-   g.stats.matk=100;g.stats.ext.upper={climax:level};
-   upperStrike(g,{mod:()=>({})},s,s.max,[e],e,128,e);
-   return results;
+ // Exercise the cast dispatcher too: auras and debuffs replace attacks at specific ranks.
+ const wind="AG_DESTRUCTIVE_HURRICANE",ice="AG_CRYSTAL_IMPACT",quake="AG_VIOLENT_QUAKE",bloom="AG_ALL_BLOOM";
+ const {ge,survivorEnemyStatusImmune,survivorSetRenewalBuff}=helpers;
+ helpers.survivorEnemyStatusImmune=runInNewContext("("+read("survivor-renewal-skills.js").match(/function survivorEnemyStatusImmune[\s\S]*?\n\}/)[0]+")",helpers);
+ helpers.survivorSetRenewalBuff=(g,id,seconds,apply)=>{g.survivorRenewalBuffs.set(id,{until:g.time+seconds});apply(g.stats)};
+ const mob=(x=1,y=0)=>({x:x*32,y:y*32,hp:1e9,def:{radius:8}});
+ const cast=(k,level,enemies=[mob()],{roll=()=>.5,walk={},move,baseLevel=100}={})=>{
+  const g=setup(k,false),s=rows[k],hits=[],queue=[];
+  helpers.ge=roll;
+  g.stats.matk=100;g.charExp.level=baseLevel;
+  if(level)survivorUpperApply(g.stats,rows.AG_CLIMAX,level);
+  Object.assign(g,{time:0,player:{x:0,y:0},fxRoom:()=>false,walk:{lineClear:()=>true,...walk},
+   enemiesInRadius:(x,y,r)=>enemies.filter(e=>Math.hypot(e.x-x,e.y-y)<=r),
+   schedule:(dt,fn)=>queue.push([g.time+dt,fn]),
+   damageEnemy(e,d,h){hits.push({e,d,ms:Math.round(g.time*1000),bonus:h.survivorClimaxBonus??0,element:h.element});return d}});
+  assert.ok(survivorUpperCast(g,{id:s.id,rank:s.max,mod:()=>({}),reach:()=>288},s,{e:enemies[0]}),k);
+  move?.();
+  while(queue.length){
+   const [t,fn]=queue.sort((a,b)=>a[0]-b[0]).shift();
+   g.time=t;fn();
+  }
+  return {g,hits,count:e=>hits.filter(h=>h.e===e).length};
  };
  for(let i=0;i<=5;i++){
-   assert.equal(cast("AG_VIOLENT_QUAKE",i).length,i===1?40:20);
-   assert.equal(cast("AG_ALL_BLOOM",i).length,i===2?20:i===5?11:10);
-   assert.equal(cast("AG_CRYSTAL_IMPACT",i).length,i===2?3:2);
-   assert.equal(cast("AG_CRIMSON_ARROW",i).length,i?3:2);
-   for(const k of ["AG_ROCK_DOWN","AG_STORM_CANNON"])
-     assert.equal(cast(k,i)[0][0],Math.round(((i?1850:1550)*rows[k].max+205)*2.37));
-   assert.equal(cast("AG_DESTRUCTIVE_HURRICANE",i)[0][0],Math.round((600+3250*5+410+(i===1?12500:0))*2.37*(i===3?2.5:i===5?.8:1)));
+  const w=cast(wind,i),c=cast(ice,i),q=cast(quake,i),f=cast(bloom,i);
+  assert.deepEqual(w.hits.map(h=>h.d).sort((a,b)=>a-b),i===4?[]:[...(i===1?[12500]:[]),...Array(10).fill(17260)],wind+i);
+  assert.ok(w.hits.every(h=>h.bonus===(i===3?150:i===5?-20:0)),wind+i);
+  assert.deepEqual(c.hits.map(h=>h.bonus),[[0,0],[],[0,0,0],[50,0],[-50,150],[0,0]][i],ice+i);
+  assert.ok(c.hits.every(h=>h.d===7810),ice+i);
+  assert.equal(q.hits.length,i===4?0:i===1?40:20,quake+i);
+  q.hits.forEach(({d,ms,bonus,element},j)=>{
+   assert.deepEqual([d,ms,bonus,element],[6405,i===1?Math.floor(j/2)*300:j*300,i===1?-50:i===3?200:0,"earth"],quake+i);
+  });
+  assert.equal(f.hits.length,i===4?0:i===2?40:i===5?21:20,bloom+i);
+  f.hits.forEach(({d,ms,bonus,element},j)=>{
+   assert.deepEqual([d,ms,bonus,element],[j===20&&i===5?85000:6405,i===2?Math.floor(j/2)*300:j*(i===1?150:300),i===3?300:0,"fire"],bloom+i);
+  });
+  if(i===1||i===4){
+   const {g}=i===1?c:w;
+   assert.equal(g.survivorRenewalBuffs.get(rows[i===1?ice:wind].id).until,900);
+   assert.equal(g.stats.ext.upper[i===1?"crystalAura":"windAura"],1);
+   assert.equal(g.stats.matk,i===1?100:200);
+  }
+  for(const k of ["AG_ROCK_DOWN","AG_STORM_CANNON"])assert.equal(cast(k,i).hits[0].d,i?9455:7955,k+i);
+  assert.equal(cast("AG_FROZEN_SLASH",i).hits[0].d,i?7305:5405);
+  assert.deepEqual(cast("AG_CRIMSON_ARROW",i).hits.map(h=>h.d),i?[2123,3955,3955]:[2123,3955]);
  }
+ const wall=mob(2),walk={lineClear:(x,y,tx)=>tx!==wall.x};
+ for(const k of [quake,bloom]){
+  const center=mob(),corner=mob(4,3),outer=mob(5,4),beyond=mob(5.1,4),targets=[center,corner,outer,beyond,wall];
+  const plain=cast(k,0,targets,{walk});
+  assert.deepEqual(targets.map(plain.count),[20,20,0,0,0],k);
+  if(k===quake)assert.deepEqual(targets.map(cast(k,2,targets,{walk}).count),[20,20,20,0,0]);
+  const edge=()=>.9999;
+  assert.deepEqual(targets.map(cast(k,0,targets,{walk,roll:edge}).count),[0,20,20,20,0],k);
+  assert.deepEqual(targets.map(cast(k,5,targets,{walk,roll:edge}).count),k===quake?[20,20,20,20,0]:[1,21,21,20,0],k);
+  const blocked={lineClear:(x,y,tx)=>x!==outer.x||tx!==corner.x};
+  assert.equal(cast(k,0,targets,{walk:blocked,roll:edge}).count(corner),0,k);
+  const field=k===quake?"climaxEarthUntil":"climaxFireUntil";
+  cast(k,4,targets,{walk});
+  assert.deepEqual(targets.map(e=>e[field]),[30,30,30,undefined,undefined],k);
+  // Each simultaneous pair rolls two independent positions.
+  let n=0;
+  const pair=[mob(),mob(8,7)];
+  assert.deepEqual(pair.map(cast(k,k===quake?1:2,pair,{roll:()=>n++%4<2?.5:.9999}).count),[20,20],k);
+ }
+ // The centered finale still lands when every random drop misses the target.
+ const final=cast(bloom,5,[mob()],{roll:()=>.9999,baseLevel:285});
+ assert.deepEqual(final.hits.map(h=>[h.ms,h.d,h.element]),[[6000,242250,"fire"]]);
+ // At 90 ms each original impact has a fresh 5x5 query. Overlapping splashes stack.
+ const a=mob(6,6),b=mob(7,7),enter=mob(12,12),out=mob(9.1,9);
+ const splash=cast(ice,5,[a,b,enter,out,wall],{walk,move(){a.x=500;enter.x=enter.y=256}});
+ assert.deepEqual([a,b,enter,out,wall].map(splash.count),[1,3,2,0,0]);
+ assert.deepEqual(splash.hits.map(h=>h.ms),[0,0,90,90,90,90]);
+ const edge=mob(9,9),outside=mob(9.1,9);
+ assert.deepEqual([edge,outside].map(cast(wind,5,[mob(),edge,outside],{walk}).count),[10,0]);
+ for(const [key,range] of [[wind,9],[ice,7]]){
+  const g=setup(key,false),s=rows[key],corner=mob(range,range),tooFar=mob(range+.1);
+  g.stats.ext.upper={climax:5};g.player=mob(0);
+  g.priorityEnemies=(_,dist)=>[tooFar,corner].filter(t=>Math.hypot(t.x,t.y)<=dist);
+  assert.equal(survivorUpperAim(g,{id:s.id,rank:s.max},s)?.e,corner);
+ }
+ const normal=mob(),boss=mob(3),immune=mob(4),swept=[];
+ boss.def.boss=true;immune.Modes={StatusImmune:true};
+ cast(wind,2,[normal,boss,immune],{walk:{resolveSwept(x,y,tx,ty){swept.push([x,y,tx,ty]);return [80,0]}}});
+ assert.deepEqual(swept,[[32,0,96,0]]);
+ assert.deepEqual([normal.x,boss.x,immune.x],[80,96,128]);
+ Object.assign(helpers,{ge,survivorEnemyStatusImmune,survivorSetRenewalBuff});
  console.log("CLIMAX_LEVELS_OK");
 }
 for(const [k,rank] of [["AG_CRYSTAL_IMPACT",1],["AG_DESTRUCTIVE_HURRICANE",4]]){
