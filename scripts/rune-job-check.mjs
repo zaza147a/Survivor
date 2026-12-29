@@ -1,4 +1,6 @@
 // --jobs --gear checks the equipped skill rate at impact at both speeds.
+// --routes compares a saved rune plan with an empty one on a normal map.
+import {checkRuneRoutes} from './rune-route-check.mjs';
 import {naturalGear} from "./natural-gear.mjs";
 import {equipCrossGear,crossGearRows} from './cross-gear-check.mjs';
 // Run with node scripts/test-survivor-runes-built.mjs <built-site> --jobs.
@@ -54,7 +56,11 @@ export async function checkJobs(q,app,events,zone){
  const stack=row=>"殺取撲盲殊"+(row.allow.includes("武")?"武":row.allow.includes("慢")?"慢":"暈");
  const compare=process.argv.includes("--compare-core");
  const gear=process.argv.includes("--gear");
- const isolated=gear||compare||process.argv.includes("--core-only");
+ const routes=process.argv.includes("--routes");
+ const eachKey=process.argv.includes("--each-key");
+ if(eachKey)assert.ok(routes||compare,"--each-key requires --routes or --compare-core");
+ let expectedKeys=0;
+ const isolated=routes||gear||compare||process.argv.includes("--core-only");
  const presets=process.argv.includes("--presets");
  const six=process.argv.includes("--six");
  assert.ok([isolated,dual,six,audit].filter(Boolean).length<=1);
@@ -95,10 +101,14 @@ export async function checkJobs(q,app,events,zone){
   const otherIds=partner?partner.keys.map(key=>registry.find(([,v])=>v.key===key)[0]):[];
   const upperJob=Object.keys(q.upperNames).find(k=>q.upperNames[k]===row.job);
   const job=Object.keys(q.upperRoutes).find(k=>q.upperRoutes[k][1]===upperJob).replace("ninja_f","ninja");
-  const ids=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
+  if(eachKey&&row.keys.length===1)continue;
+  const originalIds=row.keys.map(key=>registry.find(([,v])=>v.key===key)[0]);
+  expectedKeys+=originalIds.length;
+  for(const lead of eachKey?originalIds:[originalIds[0]]){
+  const ids=[lead,...originalIds.filter(key=>key!==lead)];
   for(const variant of background?[5]:naturalGearRun?[0,1,2,3,4,5,6]:isolation?[0,1,2,3,4]:[0])
   for(const baseSeed of balance?(process.env.BALANCE_SEED??"19000").split(",").map(Number):[19000])
-  for(const pair of balance?balance(row):variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of balance||background?[3]:compare?[0,1,3]:[1,3]){
+  for(const pair of balance?balance(row):variant>=5?[stack(row)]:isolation?["殺取撲凍盲"+(variant&1?"殊":"暈")]:audit?(row.tags.includes("普攻")?["觸","觸殊"]:["觸率","觸率殊"]):dual?[fill(row)]:isolated?['']:six?[layouts.get(row.id)]:presets&&row.pattern?q.runePresets(row).slice(2).map(x=>x[1]):row.suggest)for(const run of routes?[0,3]:balance||background?[3]:compare?[0,1,3]:[1,3]){
    const speed=run||1;
    // Reproducible loadout and RNG for the two frame rates.
    assert.ok(Number.isSafeInteger(baseSeed));
@@ -173,16 +183,21 @@ export async function checkJobs(q,app,events,zone){
 
    Object.assign(load,{survivorAttackRanks:Object.fromEntries(Object.entries(ranks).filter(([id])=>q.survivorAttackCard(id))),learned:skills,survivorCastRules:Object.fromEntries(skills.map((k,i)=>[k,{priority:i+1}]))});
    if(id===26)load.survivorCastRules={basic:{priority:1},firebolt:{priority:2,interval:30}};
-   const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,runeMods:"123",finalId:r.bosses.at(-1)}},events,stage);
+   const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:routes?{sourceId:stage}:{sourceId:stage,raid:true,customRaid:true,runeZone:zone,runeMods:"123",finalId:r.bosses.at(-1)}},events,stage);
 
    game.charExp=new q.Iw(c);
    if(mado)q.survivorSelectAttackElement(game,'mado','on');
    if(id===27)q.survivorSelectAttackElement(game,'spirit','high_fire');
    const otherPair=dual&&(variant>=5?stack(partner):isolation?"殺取撲凍盲"+(variant&2||variant===4?"殊":"暈"):fill(partner));
    const swap=variant===4;
-   const one={core:row.id,pair,...(rotation?{triggerIds}:{triggerId})},two=dual&&{core:partner.id,pair:otherPair};
-   if(run)q.runeEquip(game,c,{holes:{one:6,two:6,defense:6},one:swap?two:one,
+   const one={core:row.id,pair:routes?fill(row):pair,...(rotation?{triggerIds}:{triggerId})},two=dual&&{core:partner.id,pair:otherPair};
+   if(run)q.runeEquip(game,c,{...(routes?{defense:{core:"盾",pair:""},aura:{core:"活",pair:""}}:{}),holes:{one:6,two:6,defense:6},one:swap?two:one,
     ...(dual?{threshold:2,two:swap?one:two,defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:'活',pair:''}}:{})});
+   if(routes){
+    assert.equal(q.gauntletMode(game),null);
+    assert.ok(!game.runes&&!game.runeDefense&&!game.runeAura);
+    if(run)checkRuneRoutes(q,game,c,one,ids);
+   }
    const checked=[0,0];
    if(isolation){
     assert.equal(game.runes.id,swap?partner.id:id);
@@ -307,7 +322,7 @@ export async function checkJobs(q,app,events,zone){
      if(steps===ticks+(naturalGearRun?300:600))firstReady=game.runes.prefer===game.runes;
     }
     const away=[25,94,123].includes(id)&&activeCast?.started&&steps%120>=30&&steps%120<80;
-    if(!naturalGearRun){boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;}
+    if(!naturalGearRun){boss.x=game.player.x+(away?Math.max(225,activeCast.radius+40):id===7&&!audit&&!routes?175:1);boss.y=game.player.y;if(!successor)boss.hp=boss.maxHp;}
     steps++;tick(dt);
     if(rotation){
      for(const [w] of timers)assert.ok(Math.abs(w.timer-natural.timer)<1e-6,w.id+" timer drift");
@@ -331,10 +346,26 @@ export async function checkJobs(q,app,events,zone){
     assert.ok(cycle.length>=6,JSON.stringify(cycle));
     console.log("rotation",pair,speed,triggerIds,cycle.length);
    }
+   if(eachKey&&run){
+    const casts=trace.filter(t=>t[1]==="cast"&&t[2]===lead).length;
+    const landed=trace.filter(t=>t[1]===lead&&!t[2]).length;
+    assert.ok(casts>0&&landed>0,"lead skill not exercised "+lead);
+    console.log("KEY",JSON.stringify({id,lead,casts,landed,speed}));
+   }
    const observed={trace,transfers,shield,wound,totem:game.spiritTotem?.x,crow:!!successor?.upperCrow?.moved};
    if(!run){
     assert.ok(!game.runes&&steps===ticks*2&&game.state==='playing');
     control={observed,direct,echo,heals,lightPhysical,lightMagic,second,events:trace.length};
+    game.destroy();
+    continue;
+   }
+   if(routes){
+    assert.deepEqual(observed,control.observed,"ordinary map "+id);
+    assert.equal(echo,0);
+    assert.ok(game.state==="playing"&&steps===ticks*2);
+    console.log('ROUTE',JSON.stringify({id,ids,direct,echo,basic,heals,events:trace.length,
+     casts:ids.map(key=>trace.filter(t=>t[1]==="cast"&&t[2]===key).length)}));
+    results.push(id);
     game.destroy();
     continue;
    }
@@ -377,10 +408,13 @@ export async function checkJobs(q,app,events,zone){
    console.log(JSON.stringify(record));results.push(record);
    game.destroy();
   }
+  }
  }
  Math.random=originalRandom;
  q.hm(originalContext);
- if(background){assert.equal(results.length,process.env.IDS?.split(",").length??21);return}
+ if(eachKey)assert.equal(results.length,expectedKeys*(routes?1:2));
+ if(routes&&eachKey)return;
+ if(routes||background){assert.equal(results.length,process.env.IDS?.split(",").length??(routes?selected.length:21));return}
  for(let i=0;i<results.length;i+=2){
   const a=results[i],b=results[i+1];
   if(!['direct','echo','basic','copy','second','steps','heals','effect','shield','transfers','wound'].every(k=>a[k]===b[k])){
@@ -388,7 +422,7 @@ export async function checkJobs(q,app,events,zone){
   }
  }
  if(balance)return;
- if(!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:naturalGearRun?(zone==="runeField"?2:19)*14:isolation?210:dual?42:selected.length*(isolated||six?2:4));
+ if(!eachKey&&!process.env.IDS)assert.equal(results.length,audit?Object.keys(targets).length*4:naturalGearRun?(zone==="runeField"?2:19)*14:isolation?210:dual?42:selected.length*(isolated||six?2:4));
  const failed=results.filter(x=>!x.ok);
  console.log(results.length,'runs',failed.length,'failed');
  assert.equal(failed.length,0,failed.map(x=>x.id+':'+x.pair+'@'+x.speed).join(', '));

@@ -133,7 +133,9 @@ export function measureBalance(q,game,row,ids,pair,zone,route,baseSeed){
   if(h.survivorAttackKind==='magic'||h.survivorAttackKind==='singleMagic')spell++;
  };
  // Optional ceiling scenario. Replenish prerequisites in the test only.
- const low=process.env.BALANCE_LOW==="1"||(process.env.BALANCE_LOW==="auto"&&pair.includes("危"));
+ // Missing-HP attacks are balanced at full HP. Explicit low-HP probes are diagnostic.
+ const missingHp=row.keys.some(k=>k==="LG_RAGEBURST"||k==="SR_GATEOFHELL");
+ const low=process.env.BALANCE_LOW==="1"||(!missingHp&&process.env.BALANCE_LOW==="auto"&&pair.includes("危"));
  const oneHp=process.env.BALANCE_LOW==="last";
  const ready=process.env.BALANCE_READY==="1";
  for(let i=0;i<600;i++){

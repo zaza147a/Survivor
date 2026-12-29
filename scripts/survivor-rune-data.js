@@ -834,6 +834,7 @@ for(const row of runeCatalog)if(row.pattern==="淵球")row.allow=row.allow.repla
 // Physical critical hits target 75% of the regular and spell rate after crit.
 // These are static estimates, not damage caps. Linked skills retain their own 70% rule.
 // The second value applies to the whole spell link, including non-critical hits.
+// LG_RAGEBURST and SR_GATEOFHELL use full HP for tuning, preserving lost-HP scaling.
 const runeCoreRates={
  // 盧恩龍爵
  1:[23.70339571], // 龍之氣息、龍之氣息-水
@@ -867,7 +868,7 @@ const runeCoreRates={
  354:[3.07382169], // 加農砲攻擊
  355:[4.89626947], // 重壓盾擊
  356:[6.31243713], // 精準攻擊
- 357:[0.11958697], // 憤怒突擊
+ 357:[3.86068361], // 憤怒突擊
  358:[9.42887103], // 支配烙印
  359:[22.80748882], // 半月斬
  360:[6.21489414], // 大地毀滅
@@ -978,7 +979,7 @@ const runeCoreRates={
  57:[1.56293036], // 虎砲
  58:[0.85431327], // 阿修羅霸凰拳
  59:[7.40318309], // 雷光彈
- 60:[5.35284315], // 羅剎破凰擊
+ 60:[6.66414748], // 羅剎破凰擊
  206:[1.01144215], // 聖油洗禮
  207:[0.0515934], // 焰魔散彈
  208:[1.38119952], // 第一擊:烙印
