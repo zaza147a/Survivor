@@ -47,7 +47,16 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,277);
+assert.equal(machineRows.length,279);
+for(const [id,sockets,from] of [[410235,0,undefined],[410339,1,410235]]){
+ const t=wiki.gear[id];
+ assert.ok(t.capsule&&t.name.startsWith("輕便望遠鏡"));
+ assert.equal(t.sockets,sockets);
+ assert.equal(t.from,from);
+ assert.match(t.desc.join(" "),/暗之障壁/);
+ assert.equal(t.image,"assets/capsule/"+id+"_art.png");
+ for(const suffix of [".png","_art.png"])assert.ok(existsSync(new URL("assets/capsule/"+id+suffix,output)));
+}
 assert.match(wiki.gear[470291].desc.join(" "),/智慧星團/);
 assert.doesNotMatch(wiki.gear[470291].desc.join(" "),/附魔未開放/);
 assert.match(wiki.gear[480894].desc.join(" "),/局內常駐/);
@@ -204,7 +213,7 @@ source += '\nObject.assign(survivorAudit,{mvpCardId,recyclerPools,recyclerDraw,s
 assert.ok(source.includes(" as ge,"));
 source=source.replace(" as ge,"," as clientRoll,");
 source+='\nvar probeRoll;function ge(){return probeRoll??clientRoll()}\n';
-source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,WI});';
+source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,survivorPotionPitcherHeal,WI});';
 source+="\n"+readFileSync(new URL("./upper-battle-probe.js",import.meta.url),"utf8").replace("window.upperProbe=","survivorAudit.upperProbe=");
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
@@ -4378,6 +4387,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const on=mode!=="off";
  const c={...paceCharacter(q,job,upperJob),level:upperJob?200:99,jobLevel:1};
  c.stats.agi=77;
+ if(upperJob==="spirit_handler")c.roSkills={...c.roSkills,ro_sh_commune_with_ki_sul:1};
  if(["bard","dancer"].includes(job)&&upperJob){
   const w={uid:"pace-performance",itemId:job==="bard"?570005:580005,quality:2,refine:0,cards:[]};
   c.inventory=[w];c.equipped={};q.X5(c,w.uid,"weapon");assert.equal(c.equipped.weapon,w.uid);
@@ -7499,6 +7509,12 @@ function observeNativeSupport(game, enemy, weapon, id, check, damage) {
 }
 
 const spiritEffects = {
+  // Keep the actual carried state and clock. Fix level, VIT, passives and
+  // healing roll to isolate the spirit on Lv.4 Aid Potion at Base Lv.100.
+  ro_sl_alchemist: [game => q.survivorPotionPitcherHeal({
+    time:game.time, survivorSpirit:game.survivorSpirit, charExp:{level:100},
+    stats:{vit:0,ext:{}}, skillLevel:()=>0
+  },4,()=>0), 455, 910],
   ro_sl_crusader: [game => q.survivorSpiritDamageMultiplier(game, "shield_boomerang"), 1, 2],
   ro_sl_assasin: [game => q.survivorSpiritDamageMultiplier(game, "sonic_blow"), 1, 2],
   ro_sl_priest: [game => q.survivorSpiritDamageMultiplier(game, "holy_light"), 1, 5],
@@ -8267,7 +8283,8 @@ for(const {id,key,max} of Object.values(upperCatalog)){
     assert.ok(!q.we[id].create&&!q.we[id].passive,id);
   }else assert.ok(q.we[id]?.create||q.we[id]?.passive,id);
 }
-const existingIds=[...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id)];
+// First Aid is equipment-only. Both sets are exercised by verifyCapsuleGrants.
+const existingIds=["ro_nv_firstaid",...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id)];
 assert.deepEqual(upperIds.filter(id=>existingIds.includes(id)).sort(),["ro_ch_soulcollect","ro_hw_magiccrasher","ro_mg_srecovery","ro_mo_absorbspirits","ro_wz_estimation"]);
 assert.deepEqual([...new Set([...existingIds,...upperIds])].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){
@@ -8412,4 +8429,6 @@ if(process.env.GITHUB_STEP_SUMMARY){
     "### 待驗",...pending.map(line=>"- "+line),...(issues.length?["### 失敗",...issues]:[])];
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,report.join("\n")+"\n");
 }
+// The equipment report can leave stdout buffered when CI pipes the log.
+await new Promise(resolve=>process.stdout.write("",resolve));
 process.exit(automatedPassed?0:1);

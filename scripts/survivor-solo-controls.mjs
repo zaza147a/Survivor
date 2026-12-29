@@ -69,7 +69,7 @@ function normalizeExpeditions(value) {
       ...(Object.keys(towerItems).length?{towerItems}:{}),
       ...([1,2,3].includes(row.towerSpeed)?{towerSpeed:row.towerSpeed}:{}),...(Number.isSafeInteger(row.meal)&&row.meal>0?{meal:row.meal}:{}),...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
       ...(["off","on"].includes(row.mado)?{mado:row.mado}:{}),
-      ...(["none","fire","water","wind","earth","high_fire","high_water","high_wind","high_earth","high_poison"].includes(row.spirit)?{spirit:row.spirit}:{}),
+      ...(typeof row.spirit==="string"&&/^(?:none|(?:fire|water|wind|earth)(?:[23]|2_guard)?|(?:water|wind|earth)_guard|high_(?:fire|water|wind|earth|poison)(?:_guard)?)$/.test(row.spirit)?{spirit:row.spirit}:{}),
       ...(["firebolt","coldbolt","lightning"].includes(row.fist)?{fist:row.fist}:{}),
       ...(["off","water","wind","earth","fire"].includes(row.shape)?{shape:row.shape}:{}),
     ...Object.fromEntries(["crest","enemyCrest"].filter(k=>/^(off|(fire|water|wind|earth)[123])$/.test(row[k])).map(k=>[k,row[k]])),

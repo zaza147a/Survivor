@@ -1,7 +1,7 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
 window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
  // Exercise a successful roll for chance controls, center random ground effects on the target.
- const rolls={CG_TAROTCARD:.12,KO_MAKIBISHI:.5,SU_CN_METEOR:.5,KO_ZENKAI:.05,SO_ARRULLO:.05,
+ const rolls={CG_TAROTCARD:.12,KO_MUCHANAGE:.1,KO_MAKIBISHI:.5,SU_CN_METEOR:.5,KO_ZENKAI:.05,SO_ARRULLO:.05,
   TR_ROKI_CAPRICCIO:.06,TR_NIPELHEIM_REQUIEM:.06,WM_LULLABY_DEEPSLEEP:.05,WM_VOICEOFSIREN:.05,
   KO_GENWAKU:.05,NC_ANALYZE:.05,PF_MINDBREAKER:.05,SP_SOULCURSE:.05};
  const base=route==="ninja_f"?"ninja":route;
@@ -29,6 +29,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    let learned=learnJobSkill(tree,c,key,max,true);
    if(learned&&survivorUpperData[key]?.mado&&tier===4)learned=learnJobSkill(tree,learned,"NC_MADOLICENCE",1,true)??learned;
    if(learned&&key==="SO_ELEMENTAL_SHIELD")learned=learnJobSkill(tree,learned,"SO_SUMMON_AGNI",1,true);
+   if(learned&&key==="SH_TEMPORARY_COMMUNION")learned=learnJobSkill(tree,learned,"SH_COMMUNE_WITH_KI_SUL",1,true);
    if(learned&&key==="WS_CARTTERMINATION")learned=learnJobSkill(tree,learned,"WS_CARTBOOST",1,true);
    if(learned&&key==="MT_OVERDRIVE_PROTOCAL")learned=learnJobSkill(tree,learned,"MT_SUMMON_ABR_INFINITY",1,true);
    if(!learned)throw Error("prerequisites");
@@ -49,7 +50,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
      }
    }
    if(key==="KO_MUCHANAGE")learned.stats={...learned.stats,dex:120,luk:120};
-   const allowed=survivorUpperData[key].weaponTypes;
+   const allowed=survivorUpperData[key].weaponTypes??(key==="DK_CHARGINGPIERCE"?survivorSkillEquipment[key].types:null);
    if(allowed){
      const baseWeapon=Object.values(Ae).find(t=>t.slot==="weapon"&&allowed.includes(survivorOriginalEquipment[t.id]?.SubType)&&survivorJobCanEquip(learned,t));
      if(!baseWeapon)throw Error("no valid weapon "+allowed);
@@ -86,6 +87,8 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    if(key==="SP_SWHOO"||key.endsWith("_INSIGNIA")||kind==="attack"&&(route==="priest"||route==="sage"||route==="wizard"&&lowerRanks))load.survivorCastRules={[id]:{priority:1}};
    if(["SR_TIGERCANNON","SR_RAMPAGEBLASTER"].includes(key))load.survivorSupportRanks.fury=5;
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
+   // Flash Combo triggers learned attacks even when those skills are not on the bar.
+   if(key==="SR_FLASHCOMBO")load.survivorAttackRanks={[id]:max};
    if(key==="SS_FOUR_CHARM")load.survivorSupportRanks={ro_ko_kahu_enten:1,[id]:max};
    if(key==="SO_SPELLFIST")load.survivorAttackRanks={firebolt:1,coldbolt:1,lightning:1};
    // Keep competing heals, barriers and coin generation from consuming the condition first.
@@ -107,7 +110,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
      result.push([key,"selection"]);continue;
    }
    if("upperAP" in g.snapshot().charExp||"cost" in skill||"gain" in skill)throw Error("obsolete combat resource");
-   if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","SHC_DANCING_KNIFE","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
+   if(["SH_TEMPORARY_COMMUNION","DK_CHARGINGPIERCE","LG_FORCEOFVANGUARD","LG_PRESTIGE","LG_PIETY","AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","SHC_DANCING_KNIFE","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
    if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
    if(g.survivorPermanentSkills.has(id)){
      if(key==="SO_SPELLFIST"||key==="NW_GRENADE_FRAGMENT"){
@@ -165,7 +168,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
      mob.hp=mob.maxHp=1e9;mob.speed=0;
    }
    if(key==="SS_AKUMUKESU")e.nightmareUntil=60;
+   const linked=key==="SR_FLASHCOMBO"?new Set(["ro_sr_dragoncombo","ro_sr_fallenempire","ro_sr_tigercannon"]):null;
+   const seen=new Set();
    const observed=()=>({
+     SR_FLASHCOMBO:linked&&seen.size===linked.size&&hit>0,
      SOA_SOUL_GATHERING:key==="SOA_SOUL_GATHERING"&&upperSpiritEnergy(g).count===5+(g.stats.ext.upper.soulCapacity??0),
      SOA_TOTEM_OF_TUTELARY:g.spiritTotem?.r===max&&g.spiritTotem.next>totemFirstTick&&g.hp>totemStartHp,
      SU_TUNAPARTY:g.tunaShield?.hp>0,
@@ -189,10 +195,20 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    })[key];
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
-   g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const dealt=original(enemy,value,meta);if(meta?.src===id&&dealt>0){hit++;damage+=dealt}return dealt};
+   g.damageEnemy=(enemy,value,meta)=>{
+     const selected=linked?linked.has(meta?.src):meta?.src===id;
+     if(selected){attempts++;seen.add(meta.src)}
+     const dealt=original(enemy,value,meta);
+     if(selected&&dealt>0){hit++;damage+=dealt}
+     return dealt;
+   };
    let healed=false;
    const healing=["KR_NATURE_PROTECTION","SU_TUNABELLY","SH_KI_SUL_WATER_SPRAYING","NC_REPAIR","SR_GENTLETOUCH_CURE","AB_CHEAL","AB_HIGHNESSHEAL","CD_REPARATIO","CD_DILECTIO_HEAL"].includes(key);
-   if(healing||key==="SOA_TOTEM_OF_TUTELARY")g.hp=1;
+   if(key==="LG_KINGS_GRACE"){
+     g.hp=g.stats.maxHp;
+     if(w.aim(g))throw Error("unnecessary invulnerability at full HP");
+   }
+   if(healing||key==="SOA_TOTEM_OF_TUTELARY"||key==="LG_KINGS_GRACE")g.hp=1;
    if(key==="KR_NATURE_PROTECTION"&&g.player.sprite&&!g.player.sprite.sheets?.body)g.player.sprite.sheets={body:{actions:{tree:true}}};
    // Keep prerequisite attacks from spending the souls needed by the skill under test.
    if(key==="SP_SWHOO")upperSpiritEnergy(g).count=5;

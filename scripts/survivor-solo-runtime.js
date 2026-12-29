@@ -392,6 +392,7 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
       const option=document.createElement("option");
       option.value=element;
       option.textContent=label+"："+({ro_pr_aspersio:"灑水祈福（聖）",enchant_poison:"塗毒（毒）",clear:"解除",firebolt:"火箭術",coldbolt:"冰箭術",lightning:"雷擊術",none:"不召喚",on:"啟動",off:"解除",high_fire:"阿爾多雷",high_water:"迪盧比奧",high_wind:"普羅賽拉",high_earth:"泰雷莫圖斯",high_poison:"塞爾彭斯"}[element]??names[element])+(kind==="wind"||kind==="integration"||kind==="fragment"?" Lv."+(index+1):"");
+      if(kind==="spirit"&&element!=="none")option.textContent=label+"："+survivorSpiritLabel(element);
       if((kind==="crest"||kind==="enemyCrest")&&element!=="off")option.textContent=label+"："+names[element.slice(0,-1)]+" Lv."+element.slice(-1);
       selector.append(option);
     }

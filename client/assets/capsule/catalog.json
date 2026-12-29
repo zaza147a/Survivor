@@ -2496,5 +2496,17 @@
     "source": "user",
     "item": "a775f2029edcd792be75f6fc44ea72a8dcea94b4433b8a2dc1199f86851241ad",
     "collection": "a775f2029edcd792be75f6fc44ea72a8dcea94b4433b8a2dc1199f86851241ad"
+  },
+  "410235": {
+    "resource": "Handiness_Telescope",
+    "source": "user",
+    "item": "d31e72b9dc6d1509eb1cf15ef879debe304a33fc60247eed80b4c30b749a4add",
+    "collection": "ee6388bfad7b27c07e9bd2ba70cebd3051e5cb617f669d6d580c661ddb2c3f5c"
+  },
+  "410339": {
+    "resource": "Handiness_Telescope_LT",
+    "source": "user",
+    "item": "4bb06a42fe72e299fa88173e85b8bd5d85acd800f75f18c284c6b684dcc88769",
+    "collection": "016623fee633cf12088bd2e76a58974e771419d4d1f1819784b21abe3607fe38"
   }
 }

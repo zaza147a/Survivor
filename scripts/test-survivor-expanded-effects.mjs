@@ -1,3 +1,9 @@
+// Run the numeric regressions in the existing PR acceptance suite.
+import "./test-survivor-buff-damage.mjs";
+import "./test-survivor-spirit-buffs.mjs";
+import "./test-survivor-summon-buffs.mjs";
+import "./test-survivor-upper-buffs.mjs";
+import "./test-survivor-telescope-aid.mjs";
 // Renewal 1c330583, db/re/skill_db.yml and src/map/skills. Solo exceptions
 // (full charms, no Zeny or SP, permanent songs, duet) are explicit fixtures.
 import test from "node:test";
@@ -77,6 +83,19 @@ test("coins use one probability roll, no Zeny, boss and mastery penalties",()=>{
  g.stats.ext.renewalLoadout.upperRanks.dagger_throwing=0;
  api.upperCoinCast(g,{},[b],10,()=>0);assert.equal(b.maxHp-b.hp,37500);
  api.upperCoinCast(g,{},[b],10,()=>.99);assert.equal(b.maxHp-b.hp,37500);assert.equal(g.zeny,3);
+});
+test("Muchanage can miss at DEX + LUK 240 even at max rank",()=>{
+ const {g,e}=setup();g.stats.dex=g.stats.luk=120;
+ const damage=()=>e.maxHp-e.hp;
+ for(const [rank,threshold] of [[1,.4],[10,.8]]){
+  const before=damage();
+  api.upperCoinCast(g,{},[e],rank,()=>threshold);
+  assert.equal(damage(),before);
+  const rolls=[threshold-.001,0];
+  api.upperCoinCast(g,{},[e],rank,()=>rolls.shift());
+  assert.equal(damage()-before,5000*rank);
+  assert.equal(rolls.length,0);
+ }
 });
 test("whips and ring conditional effects",()=>{
  const gear=(itemId,refine=0)=>capsuleGearEffects({},[{slot:itemId===2679?"accessory":"weapon",inst:{itemId,refine}}],{}).extra;

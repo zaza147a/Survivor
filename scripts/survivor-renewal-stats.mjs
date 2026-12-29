@@ -411,8 +411,11 @@ export function renewalVariableCastFactor({dex=0,int=0}={}){
 }
 
 // Pinned status_calc_regen and the 6000 ms natural HP recovery interval.
-export function renewalNaturalHpPerSecond({vit=0,maxHp=1}={}){
-  return (Math.trunc(vit/5)+Math.max(1,Math.trunc(maxHp/200)))/6;
+export function renewalNaturalHpPerSecond({vit=0,maxHp=1,ext}={}){
+  if(ext?.upper?.throttleRebound)return 0;
+  const base=Math.trunc(vit/5)+Math.max(1,Math.trunc(maxHp/200)),rank=ext?.upper?.gtVital;
+  // Renewal 1c330583, status.cpp SC_GT_REVITALIZE. Exclude spells and fixed heals.
+  return (base+(rank?Math.max(1,Math.floor(base*(50+30*rank)/100)):0))/6;
 }
 
 // Renewal player attack delay: 20 milliseconds per point below 200 ASPD.
@@ -873,7 +876,7 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
 // Player status timers use simulation seconds, never wall-clock time.
 // Application is explicit; native generic slows are not guessed as Freeze.
 export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random,sourceLevel=null){
- if(game.survivorRunes?.has(12725))return false;
+ if(game?.survivorRunes?.has(12725)||game?.stats?.ext?.upper?.inspiration||game?.stats?.ext?.upper?.grace)return false;
  const coating=game.stats?.ext?.newPoison;
  if(coating===12718&&["blind","stun"].includes(status)||coating===12719&&["silence","curse"].includes(status))return false;
  if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
@@ -904,8 +907,9 @@ export function renewalPlayerStatusActive(game,status){
 }
 export function renewalPlayerStatusBlocks(game,action){
  const active=status=>renewalPlayerStatusActive(game,status);
- const disabled=["freeze","stun","sleep","stone"].some(active);
- return action==="move"||action==="basic"?disabled:action==="skill"?disabled||active("silence"):false;
+ const disabled=game?.stats?.ext?.upper?.grace||["freeze","stun","sleep","stone"].some(active);
+ if(disabled||game?.flashComboUntil>game?.time)return ["move","basic","skill"].includes(action);
+ return action==="skill"&&active("silence");
 }
 
 // Constant equipment-granted skills and ordinary on-hit autocasts.
