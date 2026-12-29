@@ -7500,6 +7500,12 @@ function observeNativeSupport(game, enemy, weapon, id, check, damage) {
 }
 
 const spiritEffects = {
+  // Keep the actual carried state and clock. Fix level, VIT, passives and
+  // healing roll to isolate the spirit on Lv.4 Aid Potion at Base Lv.100.
+  ro_sl_alchemist: [game => q.survivorPotionPitcherHeal({
+    time:game.time, survivorSpirit:game.survivorSpirit, charExp:{level:100},
+    stats:{vit:0,ext:{}}, skillLevel:()=>0
+  },4,()=>0), 455, 910],
   ro_sl_crusader: [game => q.survivorSpiritDamageMultiplier(game, "shield_boomerang"), 1, 2],
   ro_sl_assasin: [game => q.survivorSpiritDamageMultiplier(game, "sonic_blow"), 1, 2],
   ro_sl_priest: [game => q.survivorSpiritDamageMultiplier(game, "holy_light"), 1, 5],
@@ -8413,4 +8419,6 @@ if(process.env.GITHUB_STEP_SUMMARY){
     "### 待驗",...pending.map(line=>"- "+line),...(issues.length?["### 失敗",...issues]:[])];
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,report.join("\n")+"\n");
 }
+// The equipment report can leave stdout buffered when CI pipes the log.
+await new Promise(resolve=>process.stdout.write("",resolve));
 process.exit(automatedPassed?0:1);

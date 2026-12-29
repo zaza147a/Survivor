@@ -115,6 +115,12 @@ for(let r=1;r<=5;r++){
  plain.advance(1.25);assert.deepEqual(plain.hits.map(x=>x[0]),["ro_sr_dragoncombo","ro_sr_fallenempire","ro_sr_tigercannon"]);
  assert.equal(renewalPlayerStatusBlocks(plain,"skill"),false);
  plain.advance(3);assert.equal(plain.stats.ext.renewalConditional.baseAtk,0);
+ // Extra target cards should not make overlapping Tiger Cannon splashes hit twice.
+ const multi=game(),second={...multi.target,x:42};
+ multi.priorityEnemies=multi.enemiesInRadius=()=>[multi.target,second];
+ const w={...weapon("SR_FLASHCOMBO",2),reach:()=>64,up:{targets:1}};
+ assert.ok(q.survivorUpperCast(multi,w,skill("SR_FLASHCOMBO"),{e:multi.target}));
+ multi.advance(1.3);assert.equal(multi.hits.length,6);
  c.cast("SR_FLASHCOMBO",1);c.target.x=96;c.advance(3);assert.equal(c.hits.length,1);
 }
 {
