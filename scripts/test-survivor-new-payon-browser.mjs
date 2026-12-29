@@ -435,7 +435,9 @@ try{
   assert.match(await page.locator("#go-title").innerText(),/極限勳章 × 1/);
   assert.equal(await page.evaluate(()=>window.qaMedals()),1);
   await page.evaluate(()=>window.qaOfflineClock(0));
-  await page.locator("#solo-offline-start").click({timeout:5000});
+  // The runner can spend over 5 s completing the click after the 15-boss raid.
+  // Use the raid entry budget and verify the dialog and receipt separately.
+  await page.locator("#solo-offline-start").click({timeout:25000});
   const offline=page.locator("#solo-offline");
   await offline.waitFor({timeout:6000});
   await page.evaluate(()=>window.qaOfflineClock(2.5));
