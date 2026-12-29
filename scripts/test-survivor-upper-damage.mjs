@@ -630,7 +630,7 @@ for(const key of Object.keys(upperAttack)){
  if(!variants.length)variants.push(key);
  for(const id of variants)for(let rank=1;rank<=s.max;rank++){
   const ex=/\((ex|max)\)$/.test(id),g=setup(key,ex);
-  helpers.ge=["SU_CN_METEOR","AG_VIOLENT_QUAKE","AG_ALL_BLOOM"].includes(key)?()=>.5:()=>0;
+  helpers.ge=key==="SU_CN_METEOR"?()=>.5:()=>0;
   if(spiritBase[key])g.loadout.survivorPassiveRanks={};
   if(key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")g.spiritCastCount=1;
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
@@ -917,9 +917,7 @@ for(let r=1;r<=5;r++){
  const {archFields,archFieldEffect}=runInNewContext("({archFields,archFieldEffect})",helpers);
  const timing={AG_RAIN_OF_CRYSTAL:[4,8],AG_MYSTERY_ILLUSION:[4,14],AG_TORNADO_STORM:[3,10],
   AG_STRANTUM_TREMOR:[4,5],AG_FLORAL_FLARE_ROAD:[5,5],AG_ASTRAL_STRIKE:[6,13],
-  AG_VIOLENT_QUAKE:[6,20],AG_ALL_BLOOM:[6,20]};
- const roll=helpers.ge;
- helpers.ge=()=>.5;
+  AG_VIOLENT_QUAKE:[6,20],AG_ALL_BLOOM:[6,10]};
  for(const [key,[seconds,count]] of Object.entries(timing)){
   const g=setup(key,false),s=rows[key],p={x:48,y:0},wall={x:90,y:0},moved={x:49,y:0},entered={x:50,y:0},hits=[],queue=[],art=[];
   let enemies=[p,moved,wall];
@@ -943,7 +941,6 @@ for(let r=1;r<=5;r++){
   g.time=seconds-.01;assert.equal(art[0].update(10),false);
   g.time=seconds;assert.equal(art[0].update(10),true);
  }
- helpers.ge=roll;
  for(const k of ["WL_TETRAVORTEX","WL_CHAINLIGHTNING"]){
   const g=setup(k,false),a={x:15,y:0},b={x:110,y:95},hits=[];
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[a,b],walk:{lineClear:()=>true},
@@ -992,9 +989,9 @@ for(let r=1;r<=5;r++){
   q.hits.forEach(({d,ms,bonus,element},j)=>{
    assert.deepEqual([d,ms,bonus,element],[6405,i===1?Math.floor(j/2)*300:j*300,i===1?-50:i===3?200:0,"earth"],quake+i);
   });
-  assert.equal(f.hits.length,i===4?0:i===2?40:i===5?21:20,bloom+i);
+  assert.equal(f.hits.length,!i?10:i===4?0:i===2?40:i===5?21:20,bloom+i);
   f.hits.forEach(({d,ms,bonus,element},j)=>{
-   assert.deepEqual([d,ms,bonus,element],[j===20&&i===5?85000:6405,i===2?Math.floor(j/2)*300:j*(i===1?150:300),i===3?300:0,"fire"],bloom+i);
+   assert.deepEqual([d,ms,bonus,element],[j===20&&i===5?85000:6405,i===2?Math.floor(j/2)*300:j*(!i?600:i===1?150:300),i===3?300:0,"fire"],bloom+i);
   });
   if(i===1||i===4){
    const {g}=i===1?c:w;
@@ -1009,14 +1006,17 @@ for(let r=1;r<=5;r++){
  const wall=mob(2),walk={lineClear:(x,y,tx)=>tx!==wall.x};
  for(const k of [quake,bloom]){
   const center=mob(),corner=mob(4,3),outer=mob(5,4),beyond=mob(5.1,4),targets=[center,corner,outer,beyond,wall];
-  const plain=cast(k,0,targets,{walk});
+  // The original circular, fixed-pulse spell must not roll drop positions without Climax.
+  const off=cast(k,0,targets,{walk,roll:()=>assert.fail("Unexpected random drop without Climax")});
+  assert.deepEqual(targets.map(off.count),[k===quake?20:10,0,0,0,0],k);
+  const plain=cast(k,3,targets,{walk});
   assert.deepEqual(targets.map(plain.count),[20,20,0,0,0],k);
   if(k===quake)assert.deepEqual(targets.map(cast(k,2,targets,{walk}).count),[20,20,20,0,0]);
   const edge=()=>.9999;
-  assert.deepEqual(targets.map(cast(k,0,targets,{walk,roll:edge}).count),[0,20,20,20,0],k);
+  assert.deepEqual(targets.map(cast(k,3,targets,{walk,roll:edge}).count),[0,20,20,20,0],k);
   assert.deepEqual(targets.map(cast(k,5,targets,{walk,roll:edge}).count),k===quake?[20,20,20,20,0]:[1,21,21,20,0],k);
   const blocked={lineClear:(x,y,tx)=>x!==outer.x||tx!==corner.x};
-  assert.equal(cast(k,0,targets,{walk:blocked,roll:edge}).count(corner),0,k);
+  assert.equal(cast(k,3,targets,{walk:blocked,roll:edge}).count(corner),0,k);
   const field=k===quake?"climaxEarthUntil":"climaxFireUntil";
   cast(k,4,targets,{walk});
   assert.deepEqual(targets.map(e=>e[field]),[30,30,30,undefined,undefined],k);
@@ -1038,7 +1038,7 @@ for(let r=1;r<=5;r++){
  for(const [key,range] of [[wind,9],[ice,7]]){
   const g=setup(key,false),s=rows[key],corner=mob(range,range),tooFar=mob(range+.1);
   g.stats.ext.upper={climax:5};g.player=mob(0);
-  g.priorityEnemies=(_,dist)=>[tooFar,corner].filter(t=>Math.hypot(t.x,t.y)<=dist);
+  g.priorityEnemies=(n,dist)=>[...Array(32).fill(tooFar),corner].filter(t=>Math.hypot(t.x,t.y)<=dist).slice(0,n);
   assert.equal(survivorUpperAim(g,{id:s.id,rank:s.max},s)?.e,corner);
  }
  const normal=mob(),boss=mob(3),immune=mob(4),swept=[];

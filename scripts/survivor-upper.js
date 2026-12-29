@@ -733,7 +733,7 @@ function survivorUpperDescription(s,r){
   if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態與召喚加成");
   if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("僅計直接攻擊，未開放地面殘留效果");
   if(k==="BO_MYSTERY_POWDER")parts.push("未開放粉末附加狀態");
-  if(archRandomField(k))parts.push("每 0.3 秒隨機落下，共 "+hits+" 輪，每次命中落點周圍 7×7 格內的敵人");
+  if(archRandomField(k))parts.push("未啟用巔峰時 "+hits+" 段。啟用巔峰後依落點判定，基礎每 0.3 秒一輪，共 "+archDropRounds(s,r)+" 輪，每個落點基礎範圍 7×7 格");
   else if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 段獨立計傷，每段套用上述倍率":"總傷分 "+(-hits)+" 段顯示");
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
@@ -809,6 +809,7 @@ function archClimaxSkillBonus(k,level,index){
  }
 }
 function archRandomField(k){return k==="AG_ALL_BLOOM"||k==="AG_VIOLENT_QUAKE"}
+function archDropRounds(s,r){return survivorRenewalValue(s.duration,r)/300}
 function archDoubleDrop(k,level){return k==="AG_ALL_BLOOM"&&level===2||k==="AG_VIOLENT_QUAKE"&&level===1}
 function archClimaxArea(k,level){
  if(level!==5)return;
@@ -1566,7 +1567,7 @@ function survivorUpperAim(g,w,s){
  const area=s.target==="Self"?archClimaxArea(s.key,g.stats.ext?.upper?.climax):null;
  if(area){
   const range=area*32*survivorAreaScale(g,w),p=g.player;
-  const e=g.priorityEnemies(32,range*Math.SQRT2+1).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+  const e=g.priorityEnemies(Infinity,range*Math.SQRT2+1).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
    Math.max(Math.abs(t.x-p.x),Math.abs(t.y-p.y))<=range&&(!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,t.x,t.y)));
   return e?{kind:"enemy",e}:null;
  }
@@ -2054,7 +2055,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   if(k==="AG_ROCK_DOWN"||k==="AG_STORM_CANNON")profile=[0,1850,5];
   if(k==="AG_FROZEN_SLASH")profile=[600,1300,5];
   if(k==="AG_CRYSTAL_IMPACT"&&climax===2)hits=3;
-  if(archDoubleDrop(k,climax))hits*=2;
+  if(archRandomField(k))hits=archDropRounds(s,r)*(archDoubleDrop(k,climax)?2:1);
  }
  switch(k){
   case "AG_ASTRAL_STRIKE":if(race==="Undead"||race==="Dragon")profile=[700,2750,3];break;
@@ -2412,7 +2413,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(k==="AG_ASTRAL_STRIKE")ticks=13;
- const randomField=archRandomField(k),bloomFinish=k==="AG_ALL_BLOOM"&&climax===5;
+ const randomField=!!climax&&archRandomField(k),bloomFinish=k==="AG_ALL_BLOOM"&&climax===5;
  const crystalCenters=k==="AG_CRYSTAL_IMPACT"&&climax===5?[]:null;
  const archCell=randomField||crystalCenters?32*survivorAreaScale(g,w):0;
  const dropRange=randomField?(archClimaxArea(k,climax)??survivorRenewalValue(s.area,r)):0;
@@ -3121,7 +3122,7 @@ function survivorUpperResolve(g,w,s,aim){
   if(k==="RK_IGNITIONBREAK"&&g.runes&&runeSkill(g,s.id)?.id===7&&
     !runeNear(g,g.player,radius).length&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192)focus=e;
   const targets=s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
-   k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:archRandomField(k)||climax===5&&(k==="AG_CRYSTAL_IMPACT"||k==="AG_DESTRUCTIVE_HURRICANE")?upperSquare(g,focus,radius):
+   k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:climax&&archRandomField(k)||climax===5&&(k==="AG_CRYSTAL_IMPACT"||k==="AG_DESTRUCTIVE_HURRICANE")?upperSquare(g,focus,radius):
    radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;

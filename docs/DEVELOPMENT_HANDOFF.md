@@ -2,10 +2,10 @@
 
 ## 禁咒魔導士魔力巔峰（2026-12-29）
 
-修正分支 `fix/arch-mage-climax` 從 `c8e29fbdf` 建立，未更新正式站。
+修正分支 `fix/arch-mage-climax` 從 `c8e29fbdf` 建立。
 
 - 三階以每次命中的 `survivorClimaxBonus` 傳遞百分點。毀滅颶風 +150、水晶波爆首擊 +50、震裂術 +200、萬紫千紅 +300。與裝備及卡片的同技能增傷一起套用於扣防後的傷害。震裂術一階、颶風五階及水晶四階也走相同計算。
-- 保留專案 kRO 285 主倍率。地、火改以落點為單位，滿級 20 輪，雙發是同輪兩個獨立落點。四階只對範圍內目標施加 30 秒對應屬性易傷。水晶五階每個首擊命中位置各判定一次餘震。
+- 保留專案 kRO 285 主倍率。未啟用巔峰時，震裂術與萬紫千紅滿級維持原本 20 與 10 段。啟用巔峰時地、火以落點為單位，滿級 20 輪，雙發是同輪兩個獨立落點。四階只對範圍內目標施加 30 秒對應屬性易傷。水晶五階每個首擊命中位置各判定一次餘震。
 - 依據為使用者確認的裝備加算規則及火屬性截圖，並對照 [rAthena 技能實作](https://github.com/rathena/rathena/tree/1c3305835acb7387463b9e1395c2b58082bc8a1b/src/map/skills/mage) 和 [技能資料](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/skill_db.yml)。颶風一階 12500% 與萬紫五階 85000% 沿用 [Landgris](https://github.com/Landgris/ROCalculator/blob/358c75f518c72950acf72f14dc09a6e8651de4e8/data/skills.json#L33-L44) 的 Base Lv ÷ 100 修正。rAthena 兩段採固定值，尚缺台服跨等級實測。
 - `node scripts/test-survivor-climax.mjs` 驗證輔助設定、裝備、卡片、魔防及四階效果。以 +12 邊界雙手魔杖和邊界符文冠冕的技能加成 +60% 隔離測試地火，風水使用相同數值的測試加成。完整傷害驗收 `node scripts/test-survivor-upper-damage.mjs` 會一併執行，另測落點、時序、牆壁、擊退與重疊。雙核心追擊距離另見 `node --test scripts/test-survivor-runes.mjs`。
 

@@ -68,7 +68,7 @@ for(const [key,base,points] of [[wind,16850,150],[water,7400,50],[earth,6200,200
  for(const rank of [0,3])for(const bonus of [0,actual[key]??60])for(const mdef of [0,100]){
   const {events}=cast(key,rank,bonus,{mdef});
   const defended=mdef?Math.floor(base*55/100)-100:base;
-  assert.equal(events.length,key===wind?10:key===water?2:20);
+  assert.equal(events.length,key===wind||key===fire&&!rank?10:key===water?2:20);
   events.forEach((n,i)=>{
    const extra=rank===3&&(key!==water||!i)?points:0;
    assert.equal(n,Math.floor(defended*(100+bonus+extra)/100),[key,rank,bonus,mdef,i].join("/"));
