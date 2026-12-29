@@ -47,7 +47,16 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,277);
+assert.equal(machineRows.length,279);
+for(const [id,sockets,from] of [[410235,0,undefined],[410339,1,410235]]){
+ const t=wiki.gear[id];
+ assert.ok(t.capsule&&t.name.startsWith("輕便望遠鏡"));
+ assert.equal(t.sockets,sockets);
+ assert.equal(t.from,from);
+ assert.match(t.desc.join(" "),/暗之障壁/);
+ assert.equal(t.image,"assets/capsule/"+id+"_art.png");
+ for(const suffix of [".png","_art.png"])assert.ok(existsSync(new URL("assets/capsule/"+id+suffix,output)));
+}
 assert.match(wiki.gear[470291].desc.join(" "),/智慧星團/);
 assert.doesNotMatch(wiki.gear[470291].desc.join(" "),/附魔未開放/);
 assert.match(wiki.gear[480894].desc.join(" "),/局內常駐/);
