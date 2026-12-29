@@ -8274,7 +8274,8 @@ for(const {id,key,max} of Object.values(upperCatalog)){
     assert.ok(!q.we[id].create&&!q.we[id].passive,id);
   }else assert.ok(q.we[id]?.create||q.we[id]?.passive,id);
 }
-const existingIds=[...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id)];
+// First Aid is equipment-only. Both sets are exercised by verifyCapsuleGrants.
+const existingIds=["ro_nv_firstaid",...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id)];
 assert.deepEqual(upperIds.filter(id=>existingIds.includes(id)).sort(),["ro_ch_soulcollect","ro_hw_magiccrasher","ro_mg_srecovery","ro_mo_absorbspirits","ro_wz_estimation"]);
 assert.deepEqual([...new Set([...existingIds,...upperIds])].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){

@@ -3,6 +3,7 @@ import "./test-survivor-buff-damage.mjs";
 import "./test-survivor-spirit-buffs.mjs";
 import "./test-survivor-summon-buffs.mjs";
 import "./test-survivor-upper-buffs.mjs";
+import "./test-survivor-telescope-aid.mjs";
 // Renewal 1c330583, db/re/skill_db.yml and src/map/skills. Solo exceptions
 // (full charms, no Zeny or SP, permanent songs, duet) are explicit fixtures.
 import test from "node:test";

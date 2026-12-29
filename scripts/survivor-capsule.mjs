@@ -1318,6 +1318,19 @@ export function capsuleGearEffects(character,equipped,traits){
           for(const k of [410256,420301])if(has(k)){add(extra,"cast",10);fixed(100);add(special,"smatk",5)}
           if(has(410256)&&has(420301))group("magicDamageClass",20);
         }break;
+      case 410235:case 410339:{
+        const lt=id===410339;
+        add(flat,"hit",lt?20:10);
+        // RC_Player_Human and RC_Player_Doram are distinct from monster races.
+        ["formless undead","brute plant","insect fish","demon demihuman","angel dragon","playerhuman playerdoram"]
+          .forEach((races,j)=>group("damageRace",(lt?2:1)*floor(base[j]/20),races));
+        if(total>=600){
+          group("damageRace",10);add(flat,"hit",10);
+          if(lt)add(special,"res",10);
+        }
+        if(lt&&eligible){add(traits,"POW",5);add(special,"patk",5)}
+        break;
+      }
       case 420343:
         add(flat,"flee",20);["all","neutral","water","earth","fire","wind"].forEach((t,j)=>group("damageElement",2*floor(base[j]/20),t));
         if(total>=600){group("damageElement",10);add(flat,"flee",10);add(special,"mres",10)}
@@ -1955,7 +1968,14 @@ export function capsuleGearEffects(character,equipped,traits){
   const frontier=has(510192)&&has(400980);
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
+  const telescopeAid=has(410235)&&has(420194)||has(410339)&&has(420343);
+  if(telescopeAid){
+    add(extra,"delay",has(410339)?15:10);
+    add(extra,"fixed",200);
+    cd("NV_FIRSTAID",5000);
+  }
   const procs={
+    telescopeAid,
     ghostLude:character.job==="super_novice"&&card(300242)&&card(300243),
     dawnCluster,judgementBook:grade(540119)>=2,blackmist:grade(480894)===4,evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
     guitarDrain:has(1920),pickaxe:has(28116),recordBook:has(540005),

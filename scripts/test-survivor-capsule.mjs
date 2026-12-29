@@ -729,7 +729,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,44);
+  assert.equal(ltGear.length,45);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -811,6 +811,7 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     450358:"extra.atk=510 rates.meleeDamage=20 affinity.damageSize.medium=30",
     470269:"stats.dex=18 rates.rangedDamage=10 special.res=30",
     480428:"affinity.magicAttackElement.holy=60 extra.delay=12",
+    410339:"flat.hit=30 affinity.damageRace.all=10 affinity.damageRace.formless=12 special.res=10",
     420343:"affinity.damageElement.all=22 flat.flee=30",
     480453:"rates.rangedDamage=30 flat.critical=30 special.crate=7",
     480454:"rates.meleeDamage=42 extra.perfectHit=35",
@@ -2525,4 +2526,63 @@ test("忍者雙刃、副手與終極初學者冠冕的雙 A 加成",()=>{
  }
  assert.equal(depthEffect(["weapon",650046],hat).extra.cooldowns.KO_JYUMONJIKIRI,-1500);
  assert.equal(depthEffect(["weapon",500094],["head_top",400545]).extra.skills.HN_DOUBLEBOWLINGBASH,69);
+});
+
+import {renewalAffinityMultiplier} from "./survivor-renewal-stats.mjs";
+test("輕便望遠鏡只抽普通版，保底、卸下改造、空卡槽及碎片扣除",()=>{
+ const seed={...wallet,capsuleState:{bag:{1001256:1},misses:149}};
+ const prize=capsuleDraw(seed,410235,1,item=>({...create(item),uid:"glass",refine:0}),()=>.999);
+ assert.deepEqual(prize.results,["保底"]);
+ const base=prize.wallet;
+ assert.deepEqual(base.inventory[0].cards,[]);
+ assert.throws(()=>capsuleDraw(seed,410339,1,create,()=>0));
+ assert.throws(()=>capsuleUpgrade(base,"glass",new Set(["glass"])));
+ const next=capsuleUpgrade(base,"glass",new Set());
+ assert.equal(next.capsuleState.bag[1001256],0);
+ assert.equal(next.inventory[0].itemId,410339);
+ assert.deepEqual(next.inventory[0].cards,[null]);
+ assert.equal(next.inventory[0].uid,"glass");
+ assert.equal(base.inventory[0].itemId,410235);
+ assert.throws(()=>capsuleUpgrade(next,"glass",new Set()));
+});
+test("望遠鏡每 20 點只增加對應兩種族的物理傷害，600 和 160 分開計算",()=>{
+ const groups={str:["Formless","Undead"],agi:["Brute","Plant"],vit:["Insect","Fish"],
+  int:["Demon","DemiHuman"],dex:["Angel","Dragon"],luk:["Player_Human","Player_Doram"]};
+ for(const id of [410235,410339]){
+  const lt=id===410339,hit=lt?20:10,unit=lt?2:1;
+  const effect=(stats,traits={})=>{
+   const grant={};
+   return {...capsuleGearEffects({stats,traits},[{slot:"head_mid",inst:{itemId:id}}],grant),grant};
+  };
+  for(const [stat,races] of Object.entries(groups))for(const n of [19,20,39,40,120]){
+   const ctx=effect({[stat]:n});
+   assert.equal(ctx.flat.hit,hit);
+   for(const Race of Object.values(groups).flat()){
+    const f=kind=>renewalAffinityMultiplier(ctx.affinity,{Race},{kind});
+    assert.equal(f("weapon"),1+(races.includes(Race)?unit*Math.floor(n/20):0)/100,stat+" "+n+" "+Race);
+    assert.equal(f("magic"),1);
+   }
+  }
+  for(const luk of [99,100])for(const CRT of [9,10]){
+   const ctx=effect({str:100,agi:100,vit:100,int:100,dex:100,luk},{POW:50,STA:30,WIS:20,SPL:25,CON:25,CRT});
+   const full=luk===100,high=lt&&CRT===10;
+   assert.equal(ctx.flat.hit,hit+(full?10:0));
+   assert.equal(ctx.special.res??0,lt&&full?10:0);
+   assert.equal(ctx.affinity.damageRace.all??0,full?10:0);
+   assert.equal(renewalAffinityMultiplier(ctx.affinity,{Race:"Dragon"}),1+(5*unit+(full?10:0))/100);
+   assert.equal(ctx.special.patk??0,high?5:0);
+   assert.equal(ctx.grant.POW??0,high?5:0);
+  }
+ }
+});
+test("望遠鏡及求生哨只開放同版本套裝，卸下與混搭均無套裝效果",()=>{
+ for(const glass of [410235,410339,null])for(const whistle of [420194,420343,null]){
+  const eq=[glass,whistle].filter(Boolean).map(itemId=>({inst:{itemId}}));
+  const {extra}=capsuleGearEffects({},eq,{});
+  const value=glass===410235&&whistle===420194?10:glass===410339&&whistle===420343?15:0;
+  assert.equal(extra.delay??0,value);
+  assert.equal(extra.fixed??0,value?200:0);
+  assert.equal(extra.cooldowns?.NV_FIRSTAID??0,value?5000:0);
+  assert.equal(!!extra.procs?.telescopeAid,!!value);
+ }
 });

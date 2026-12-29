@@ -16,6 +16,7 @@ export function verifyCapsuleGear(q){
     2936:"jobBonus.vit=1",
     410254:"equipAtk=180 otherMatk=180",420236:"traits.patk=5 traits.smatk=5 affinityRates.resistRace.angel=3",
     420199:"skillWeapons.cast=8 skillWeapons.delay=5 castHeal.fixedMs=100",19181:"skillWeapons.delay=5",
+    410235:"bonuses.hit=20 affinityRates.damageRace.all=10 affinityRates.damageRace.dragon=6",
     420194:"bonuses.flee=20 affinityRates.damageElement.all=16 affinityRates.damageElement.wind=6",
     410215:"traitValues.POW=16 damageRates.meleeDamage=8",410213:"traitValues.CON=16 damageRates.rangedDamage=8",
     410216:"traitValues.SPL=16 affinityRates.magicDamageRace.all=8",
@@ -196,8 +197,8 @@ export function verifyCapsuleGear(q){
     assert.equal(q.survivorEquipmentGrantedRanks(novice,null,false,()=>true).energy_coat,1);
     console.log("GARNET_ASPRIKA_OK");
   }
-  assert.equal(q.baseGear.length,69);
-  assert.equal(Object.keys(expected).length,69);
+  assert.equal(q.baseGear.length,70);
+  assert.equal(Object.keys(expected).length,70);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
@@ -570,6 +571,25 @@ export function verifyCapsuleGear(q){
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
+    for(const [lens,whistle,delay] of [[410235,420194,10],[410339,420343,15],[410235,420343,0],[410339,420194,0]]){
+      const c=make(),id="ro_nv_firstaid";
+      wear(c,lens,0,lens===410339?[null]:[]);
+      const grants=()=>q.survivorEquipmentGrantedRanks(c,null,false,q.survivorAutomaticSupport);
+      assert.equal(grants()[id],undefined);
+      wear(c,whistle,0);
+      const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
+      assert.equal(ctx.skillWeapons.delay,delay);
+      assert.equal(ctx.castHeal.fixedMs??0,delay?200:0);
+      assert.equal(grants()[id],delay?1:undefined);
+      const g={time:0,hp:1,player:{x:80,y:48},stats,loadout:{survivorSupportRanks:grants()},
+        healPlayer(n){this.hp+=n},fxRoom:()=>false};
+      const skill=q.survivorRenewal[id],w={id,survivorCastRank:1};
+      assert.equal(q.survivorIndependentCooldown(g,w),delay?5:0);
+      assert.equal(q.survivorRenewalSupport(g,w,skill,{kind:"self"}),!!delay);
+      assert.equal(g.hp,delay?6:1);
+      assert.equal(g.firstAidWall?.hits??0,delay?6:0);
+      c.equipped={};assert.equal(grants()[id],undefined);
+    }
     for(const [id,want] of [[460133,{ro_sa_magicrod:5}],[480471,{ro_pa_gospel:1}],[420425,{ro_sa_spellbreaker:2}],[460115,{decrease_agi:10,ro_wz_quagmire:3}],[480454,{call_spirits:5,fury:5}],[480070,{ro_pa_gospel:1}],[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
       const character=make();
       wear(character,id,0);
@@ -647,7 +667,7 @@ export function verifyPrizeCombat(q,app,events,map){
       wear(id,id===470095?[4168]:id===480242?[4568]:id===15367?[4141]:Array(q.Ae[id].cardSlots).fill(null));
       if(gradable||upper)c.inventory.at(-1).equipmentGrade="A";
       if(hat){wear(hat,[null]);c.inventory.at(-1).equipmentGrade="A"}
-      const pair={28502:2202,2202:28502,490030:22202,490097:22202,420087:19393,420199:19181,19181:420199,480149:470187}[id];
+      const pair={410235:420194,410339:420343,28502:2202,2202:28502,490030:22202,490097:22202,420087:19393,420199:19181,19181:420199,480149:470187}[id];
       if(pair)wear(pair);
       let choose,landed=0,bossHits=0;
       const results=[];

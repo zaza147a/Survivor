@@ -524,6 +524,10 @@ function upperEffectText(k,r){
 }
 const upperId=key=>"ro_"+key.toLowerCase();
 function survivorRegisterUpper(){
+ // Quest skill 142 is available to every class through the two telescope sets.
+ // Keep the grant out of job trees, random skill rolls and prerequisite points.
+ const aid=survivorRenewal.ro_nv_firstaid={id:"ro_nv_firstaid",key:"NV_FIRSTAID",name:"緊急治療",rank:1,kind:"firstAid",target:"Self",equipment:true};
+ we[aid.id]={...we.bash,id:aid.id,name:aid.name,rank:1,maxLevel:1,icon:re.icons.has("nv_firstaid")?"nv_firstaid":"al_heal",weapons:undefined,tags:["buff"]};
  for(const row of Object.values(survivorUpperData)){
   const {key,id,name,max}=row,attack=!!upperAttack[key]||key==="SR_FLASHCOMBO",control=!!upperControl[key];
   if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]??="目前尚未支援此效果";
@@ -1833,8 +1837,9 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  const buffs=game.stats.ext?.upper;
  if(weapon&&ranged&&buffs?.neutralBarrier&&game.stats.ext.madoActive)return 0;
  if(game.PF_FOGWALL&&fourInside(game,game.PF_FOGWALL,game.player,80,48))damage*=normal?(ranged&&weapon?.25:1):.75;
- if(weapon&&!ranged&&game.fourWall?.hits>0&&game.fourWall.hp>0&&fourInside(game,game.fourWall,game.player,16)){
-  game.fourWall.hits--;game.fourWall.hp-=damage;return 0;
+ if(weapon&&!ranged&&damage>0&&(game.fourWall||game.firstAidWall)){
+  const wall=fourSafetyWallAtPlayer(game);
+  if(wall){wall.hits--;wall.hp-=damage;return 0}
  }
  if(weapon&&buffs?.researchFE&&["Earth","Fire"].includes(survivorOriginalMonster(enemy)?.Element))damage=Math.max(0,damage-10*buffs.researchFE);
  const axe=game.stats.ext?.upper?.twoAxe;
@@ -3746,6 +3751,20 @@ function fourRank(g,e,key){
 }
 function fourInside(g,point,e,x,y=x){
  return point?.until>g.time&&Math.abs(point.x-e.x)<x&&Math.abs(point.y-e.y)<y;
+}
+function fourSafetyWallAtPlayer(g){
+ const shield=g.fourWall,aid=g.firstAidWall;
+ if(shield?.hits>0&&shield.hp>0&&fourInside(g,shield,g.player,16))return shield;
+ if(aid?.hits>0&&aid.hp>0&&fourInside(g,aid,g.player,16))return aid;
+}
+// rAthena 1c330583, MG_SAFETYWALL in skill.cpp and db/re/skill_db.yml.
+// The proc creates only Safety Wall. Keep Elemental Shield's own timer and Pneuma separate.
+function firstAidSafetyWall(g){
+ if(fourSafetyWallAtPlayer(g)||survivorPneumaGuard(g,false,true))return;
+ const rank=5,seconds=5*rank;
+ const wall=g.firstAidWall={x:g.player.x,y:g.player.y,until:g.time+seconds,hits:rank+1,
+  hp:300*rank+65*(upperLevel(g)+g.stats.int)+(g.stats.maxSp??0)};
+ survivorFieldLoop(g,wall,"str_angelus",seconds,()=>g.firstAidWall===wall&&wall.hits>0&&wall.hp>0);
 }
 function fourEnemyCrest(g,e){
  return fourInside(g,g.enemyInsignia,e,48)?g.enemyInsignia.value:null;
