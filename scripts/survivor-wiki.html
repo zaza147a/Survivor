@@ -143,6 +143,11 @@ main.r-catalog{display:block}
 @media(max-width:600px){.r-tabs,.r-jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.r-tabs a,.r-jobs a{padding:6px 1px;font-size:14px}.r-jobs{display:none}.r-job-select{display:block;width:100%}.r-catalog article{padding:12px}.r-search input{font-size:14px}}
 .rune-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:5px;text-align:center}
 .rune-odds b{display:block}
+/*__SKILL_TIME_CSS__*/
+#skillTiming:not(:empty){margin:12px 0}
+#skillTiming .sv-time-band{margin-top:6px}
+#skillTiming .sv-skill-time [data-time]{padding-block:9px}
+#skillTiming .sv-time-hint{display:block;font-size:13px;color:#4c627f;line-height:1.6}
 </style>
 </head>
 <body>
@@ -155,6 +160,7 @@ main.r-catalog{display:block}
 <script type="application/json" id="data">__DATA__</script>
 <script>
 "use strict";
+/*__SKILL_TIME_JS__*/
 const $=selector=>document.querySelector(selector),db=JSON.parse($('#data').textContent);
 for(const r of db.routes){
  const base=Object.values(db.maps).find(m=>m.code===r.sourceId);
@@ -500,9 +506,9 @@ function classPage(r){
  title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
 }
 function skillPage(r){
- return hero(r,[...new Set(r.jobs.map(j=>db.classes[j].stage))].join('／')+' · '+r.key,'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
+ return hero(r,[...new Set(r.jobs.map(j=>db.classes[j].stage))].join('／')+' · '+r.key+(r.alias?' · 別名 '+r.alias:''),'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
  '<div class="path">'+r.jobs.map(j=>'<a href="#classes/'+j+'">'+esc(db.classes[j].name)+'</a>').join('')+'</div>'+
- '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><p id="effect"></p>'+(r.note?note(r.note):'')+
+ '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><div id="skillTiming"></div><p id="effect"></p>'+(r.note?note(r.note):'')+
  r.jobs.map(k=>title(db.classes[k].name+' · 前置技能')+(r.requires[k].length?grid(r.requires[k].map(([skill,n])=>tile('skills',skill,'需 Lv.'+n))):'<p>沒有前置技能</p>')+
  '<div class="line"><a href="#classes/'+k+'">查看職業</a>'+(db.classes[k].gate?'':'<a href="talents.html#'+k+'">模擬配點 →</a>')+'</div>').join('');
 }
@@ -541,7 +547,17 @@ function levelSelect(key,count,initial,change,min=1){
 function controls(r){
  if(type==='enchants')showEnchants(r);
  if(type==='skills'){
-   const show=()=>$('#effect').textContent=r.descriptions[$('#skillLv').value-1].replace(/。\s*(?=\S)/g,'。\n');
+   const show=()=>{
+     const index=Number($('#skillLv').value)-1,timing=r.timings?.[index];
+     $('#effect').textContent=r.descriptions[index].replace(/。\s*(?=\S)/g,'。\n');
+     const box=$('#skillTiming');
+     box.replaceChildren();
+     if(!timing)return;
+     const hint=document.createElement('span');
+     hint.className='sv-time-hint';
+     hint.textContent='基礎時間，未計入裝備與戰鬥效果。';
+     box.append(hint,survivorSkillTimePanel(timing));
+   };
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){
@@ -571,7 +587,7 @@ const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):'');
  const tags=t==='maps'?[...(r.hardBand?['高難地圖',r.hardBand]:['一般地圖']),r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
  const extra=t==='runes'?[...(r.tags??[]),...(r.mods??[]),r.kind]:t==='runItems'?[r.note]:t==='pets'?[r.kind,...r.effects,r.limited?'暫時絕版':'',r.cost?'強烈靈魂精髓 '+r.cost:'自選頭獎 寵物蛋',r.effects.some(Boolean)?'':'無額外能力']:t==='shadow'?[r.job,r.origin,...r.sources,...r.desc]:t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
- const haystack=[...extra,...(r.affixSlots??[]).flatMap(x=>['詞綴',x.material,...x.options]),r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[...extra,...(r.affixSlots??[]).flatMap(x=>['詞綴',x.material,...x.options]),r.name,r.alias,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 let facet='';
