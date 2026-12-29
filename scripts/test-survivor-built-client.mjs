@@ -4378,6 +4378,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const on=mode!=="off";
  const c={...paceCharacter(q,job,upperJob),level:upperJob?200:99,jobLevel:1};
  c.stats.agi=77;
+ if(upperJob==="spirit_handler")c.roSkills={...c.roSkills,ro_sh_commune_with_ki_sul:1};
  if(["bard","dancer"].includes(job)&&upperJob){
   const w={uid:"pace-performance",itemId:job==="bard"?570005:580005,quality:2,refine:0,cards:[]};
   c.inventory=[w];c.equipped={};q.X5(c,w.uid,"weapon");assert.equal(c.equipped.weapon,w.uid);

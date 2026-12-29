@@ -3880,8 +3880,22 @@ test("Advanced Adrenaline requires Smith Spirit, an eligible weapon and no overl
 });
 
 
+test("Alchemist Spirit increases only carried Aid Potion healing, for the entire run",()=>{
+ const id="ro_sl_alchemist",game={time:0,charExp:{level:100},stats:{ext:{},vit:0},skillLevel:()=>0,
+  loadout:{survivorSupportRanks:{[id]:1}},weapons:[],slots:[],addWeapon(key){this.weapons.push(registry[key].create())}};
+ assert.equal(abilities.survivorRenewalAllowed(id),true);
+ assert.equal(abilities.survivorAutomaticSupport(id),true);
+ const heal=()=>abilities.survivorPotionPitcherHeal(game,4,()=>0);
+ assert.equal(heal(),455);
+ abilities.survivorEquipLoadoutSupports(game);game.time=601;
+ assert.equal(heal(),910);
+ assert.equal(abilities.survivorSpiritDamageMultiplier(game,"demonstration"),1);
+ game.loadout.survivorSupportRanks={};abilities.survivorEquipLoadoutSupports(game);
+ assert.equal(heal(),455);
+});
+
 test("unsupported party effects cannot be selected or grant substitute damage",()=>{
- for(const id of ["ro_sl_monk","ro_sl_wizard","ro_sl_alchemist","ro_sl_rogue","ro_sl_soullinker","ro_sl_barddancer","peaceful_break","ro_sg_friend"]){
+ for(const id of ["ro_sl_monk","ro_sl_wizard","ro_sl_rogue","ro_sl_soullinker","ro_sl_barddancer","peaceful_break","ro_sg_friend"]){
   assert.equal(abilities.survivorRenewalAllowed(id),false,id);
   assert.equal(abilities.survivorAutomaticSupport(id),false,id);
   const game={time:601,survivorSpirit:{id,until:Infinity}};

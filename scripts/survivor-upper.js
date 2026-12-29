@@ -160,7 +160,7 @@ const upperPrerequisites={
  SU_BASIC_SKILL:"基本操作已直接開放",
  SU_HIDE:"躲藏與敵方偵測尚未開放",SU_LOPE:"指定落點跳躍尚未開放",
  SU_POWEROFFLOCK:"恐懼與冰凍的持續時間及成功率待核對，尚未開放",
- SO_EL_CONTROL:"精靈由場內選單切換或解除，沒有實體可切換攻守模式",
+ SO_EL_CONTROL:"場內選擇一種精靈。Lv.1 解鎖被動模式，Lv.2 可選自身防禦效果。未開放精靈實體攻擊、分攤承傷與地面結界",
  SO_EL_ACTION:"沒有精靈實體可指揮攻擊",
  SO_EL_ANALYSIS:"未開放元素礦石分解與合成",
  SO_EL_SYMPATHY:"沒有精靈實體可提升生命與攻擊，未開放 SP 消耗",
@@ -210,7 +210,7 @@ const upperPrerequisites={
  WL_WHITEIMPRISON:"未開放白色監獄",
  SR_CURSEDCIRCLE:"咒縛未開放",
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
- SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
+ SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",
 
  ...Object.fromEntries(["GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
@@ -219,19 +219,19 @@ const upperPrerequisites={
    .map(key=>[key,"尚未開放製作系統"])),
  BO_THE_WHOLE_PROTECTION:"未開放化學保護",BO_ADVANCE_PROTECTION:"未開放化學保護",
  RK_DEATHBOUND:"未開放特殊反擊",LG_REFLECTDAMAGE:"未開放反射",CR_REFLECTSHIELD:"未開放反射",
- LG_FORCEOFVANGUARD:"未開放憤怒計數",LG_PRESTIGE:"防禦與魔法迴避公式待核對",LG_BANDING:"需要隊友",
- LG_PIETY:"尚未支援聖屬性鎧甲",LG_TRAMPLE:"沒有可踩除的敵方陷阱",
+ LG_BANDING:"需要隊友",
+ LG_TRAMPLE:"沒有可踩除的敵方陷阱",
  RA_WUGDASH:"騎狼尚未開放，無法使用疾狼術",NC_PILEBUNKER:"需裝備衝擊椎，目前武器清單未開放",
- RA_WUGMASTERY:"尚未開放獨立狼隻",RA_WUGRIDER:"未開放騎狼",RA_CAMOUFLAGE:"未開放偽裝",
+ RA_WUGMASTERY:"學會狼突擊後隨普攻觸發，未開放獨立狼隻",RA_WUGRIDER:"未開放騎狼",RA_CAMOUFLAGE:"未開放偽裝",
  GC_CLOAKINGEXCEED:"未開放偽裝強化，野蠻衝擊維持 3 擊",SC_MAELSTROM:"未開放地面魔法吸收",SC_BLOODYLUST:"未開放狂暴領域",
  SC_ESCAPE:"未開放後退設陷阱",SC_MANHOLE:"未開放隔離目標",SC_DIMENSIONDOOR:"未開放傳送",SC_CHAOSPANIC:"未開放混亂領域",
- DK_CHARGINGPIERCE:"未開放刺擊累積",IG_REBOUND_SHIELD:"需保護隊友",IG_ULTIMATE_SACRIFICE:"需保護隊友",
- WH_HAWK_M:"未開放獨立獵鷹",
+ IG_REBOUND_SHIELD:"需保護隊友",IG_ULTIMATE_SACRIFICE:"需保護隊友",
+ WH_HAWK_M:"學會獵鷹奇襲後隨弓普攻觸發，未開放獨立獵鷹",
  RG_GANGSTER:"需要隊友",RG_CLEANER:"未開放塗鴉",RG_FLAGGRAFFITI:"未開放塗鴉",
  HT_SHOCKWAVE:"魔物沒有 SP",RK_DRAGONHOWLING:"未開放恐懼狀態",
- ALL_FULL_THROTTLE:"尚未支援反作用與 SP 消耗",
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
+const upperGraceStatuses=["stone","freeze","stun","poison","silence","blind","sleep","bleeding","curse","confusion","hallucination","burning","crystalize","freezing","deepSleep","fear","mandragora"];
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 // twRO 5002 / 5328, 2026-12-20. Percentage points in the long-range physical pool.
 const upperUnlimitRates=[0,150,200,250,300,350];
@@ -241,7 +241,7 @@ const upperGeneticCartSpeed=[0,50,50,75,75,100];
 // TWRO percentages added to the skill's base ratio, before equipment skill damage.
 function survivorPhysicalRatioBonus(ext){
  const x=ext.upper;
- return 2*(ext.sight??0)+20*(x?.overMax??0)+(x?.heatBarrel?60+20*x.heatBarrel:0);
+ return 2*(ext.sight??0)+(x?.overMax?20*x.overMax:ext.renewalOverthrust??0)+(x?.heatBarrel?60+20*x.heatBarrel:0);
 }
 function survivorNoboruRangeBonus(ext){
  return 30*(ext.upper?.noboru??0)+5*(ext.upper?.rushQuake??0);
@@ -266,7 +266,7 @@ const upperBuff={
  SP_SOULENERGY:{soulCapacity:3},SP_SOULCOLLECT:{soulCollect:1},SP_SOULREAPER:{soulHarvest:1},
  SOA_SOUL_GATHERING:{},SH_COMMUNE_WITH_KI_SUL:{turtleLink:1},SH_KI_SUL_WATER_SPRAYING:{},
  SH_BLESSING_OF_MYSTICAL_CREATURES:{spiritMagic:10,spiritPhysical:10},SH_COLORS_OF_HYUN_ROK:{deerColor:1},
- SU_SPRITEMABLE:{doramHealth:1000},SU_POWEROFLAND:{int:20},SU_POWEROFLIFE:{doramLife:20},
+ SU_SPRITEMABLE:{doramHealth:1000},SU_POWEROFLAND:{landPower:1,int:20},SU_POWEROFLIFE:{doramLife:20},
  SOA_TALISMAN_MASTERY:{spiritMagic:1},SOA_SOUL_MASTERY:{spiritSpl:1},
  SOA_TALISMAN_OF_MAGICIAN:{spiritMagic:2},SOA_TALISMAN_OF_WARRIOR:{spiritPhysical:2},
  SOA_TALISMAN_OF_FIVE_ELEMENTS:{fiveElements:4},SOA_SOUL_OF_HEAVEN_AND_EARTH:{spiritEarth:1},
@@ -331,6 +331,8 @@ const upperBuff={
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
  SR_GENTLETOUCH_CHANGE:{gtChange:1},SR_GENTLETOUCH_REVITALIZE:{gtVital:1},
+ DK_CHARGINGPIERCE:{chargingPierce:1},ALL_FULL_THROTTLE:{fullThrottle:1},
+ LG_FORCEOFVANGUARD:{vanguard:1},LG_PRESTIGE:{prestige:1},LG_PIETY:{piety:1},
  BO_RESEARCHREPORT:{},
  RK_ENCHANTBLADE:{blade:1},RK_DRAGONTRAINING:{dragon:1},RK_RUNEMASTERY:{},LG_SHIELDSPELL:{shieldSpell:1},LG_EXEEDBREAK:{next:100},
  LG_INSPIRATION:{inspiration:1},LG_KINGS_GRACE:{grace:1},RA_FEARBREEZE:{breeze:1},RA_RANGERMAIN:{ranger:5},
@@ -342,7 +344,7 @@ const upperBuff={
  DK_SERVANTWEAPON:{servant:1},DK_TWOHANDDEF:{twoHand:1},DK_VIGOR:{vigor:1},
  IG_GUARD_STANCE:{guardStance:1},IG_GUARDIAN_SHIELD:{barrier:25},IG_SHIELD_MASTERY:{shield:3},
  IG_SPEAR_SWORD_M:{spear:3},IG_ATTACK_STANCE:{attackStance:1},IG_HOLY_SHIELD:{holy:1},
- WH_ADVANCED_TRAP:{advancedTrap:20},WH_NATUREFRIENDLY:{nature:1},WH_CALAMITYGALE:{gale:1},
+ WH_ADVANCED_TRAP:{advancedTrap:20},WH_NATUREFRIENDLY:{hawkNature:1},WH_CALAMITYGALE:{gale:1},
  SHC_SHADOW_EXCEED:{exceed:1},SHC_SHADOW_SENSE:{sense:1,flee:10},
  ABC_DAGGER_AND_BOW_M:{dagger:1},ABC_MAGIC_SWORD_M:{sword:1},ABC_FROM_THE_ABYSS:{abyss:1},ABC_ABYSS_SLAYER:{slayer:1},
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
@@ -383,20 +385,20 @@ const upperLabels={defenseDevice:"啟動防禦裝置",doubleBolt:"雙倍投擲",
 function upperEffectText(k,r){
  const description={
   SU_HISS:"完全迴避 +50，移動延遲 −50%",
-  SU_GROOMING:"FLEE +100，與咕嚕咕嚕不疊加。異常解除尚未開放",
-  SU_PURRING:"FLEE +100，與舔毛不疊加。異常解除尚未開放",
+  SU_GROOMING:"FLEE +100，與咕嚕咕嚕不疊加。可施法時以輔助技能解除中毒、出血等異常",
+  SU_PURRING:"FLEE +100，與舔毛不疊加。可施法時以輔助技能解除中毒、出血等異常",
   SU_FRESHSHRIMP:"每 "+(11-r)+" 秒回復 HP，依基礎魔攻、武器魔攻與海洋系技能計算",
   SU_SHRIMPARTY:"依已學活蝦等級回復自身，與活蝦不疊加。單人無 SP",
   SU_SPIRITOFSEA:"活蝦治療、鮪魚派對護盾加倍",
   SP_SOULUNITY:"每 3 秒回復 "+150*r+" HP",
   SU_STOOP:"受到傷害 −90%，擊退解除尚未支援",
   SU_SPIRITOFLIFE:"小雞啄擊、白鼠創傷、瘋兔胡蘿蔔重擊與野豬之魂依剩餘 HP 比例增傷，滿血 +100%",
-  SU_SPIRITOFLAND:"喵喵草、獼猴桃根莖纏繞施放後 3 秒 MATK +Base 等級。其他植物招式連動尚未開放",
+  SU_SPIRITOFLAND:"植物技能各觸發 3 秒增益。喵喵草、獼猴桃根莖纏繞使 MATK 增加 Base 等級。獼猴桃梗槍使移動延遲 −50%，貓薄荷灑粉增加完全迴避（Base 等級 ÷ 12），貓薄荷隕石期間受到遠距物理或魔法傷害會以獼猴桃梗槍反擊",
   SU_SOULATTACK:"普攻改為遠距離物理攻擊，射程增加 14 格",
   SU_NYANGGRASS:"區域內魔物 DEF、MDEF 減半，離開立即解除",
   SU_CN_POWDERING:"區域內一般魔物武器攻擊、魔法攻擊減半，移動延遲 +"+25*r+"%。自然回復與材料消耗尚未開放",
   SU_SV_ROOTTWIST:"束縛單一非首領目標，32 格內每秒 100 點無屬性傷害",
-  SU_POWEROFSEA:"MHP +1000、治療量 +10%，海鮮系四招合計 20 點再加 MHP 3000、治療量 20%",
+  SU_POWEROFSEA:"MHP +1000、治療量 +10%，海鮮系七招合計 20 點再加 MHP 3000、治療量 20%",
   SU_MEOWMEOW:"ATK、MATK +100，與喵喵不休不重複，移動延遲 −50%",
   SU_TUNAPARTY:"30 秒內最多吸收最大 HP 的 "+10*r+"% 傷害，耗盡後依冷卻補盾",
   SOA_TALISMAN_OF_PROTECTION:"每 3 秒回復 HP，基礎 "+500*r+" + 符咒研究每級 "+50*r+"，另計等級、INT 和 CRT",
@@ -407,16 +409,16 @@ function upperEffectText(k,r){
   SP_SOULFAIRY:"靈魂擇一，依裝配順序。MATK +"+10*r+"、變動詠唱 −"+[0,5,5,7,7,10][r]+"%",
   SU_ARCLOUSEDASH:"AGI +"+(15+5*r)+"、遠距離物理傷害 +10%，移動延遲 −25%",
   SU_CHATTERING:"ATK、MATK +100，移動延遲 −50%",
-  SU_BUNCHOFSHRIMP:"ATK、MATK +10%。瞬間治療尚未開放",
+  SU_BUNCHOFSHRIMP:"ATK、MATK +10%。HP 低於 70% 時另以輔助技能恢復自身 HP",
   SU_TUNABELLY:"生命低於 70% 時回復最大 HP 的 "+(20*r-10)+"%",
-  SU_SPRITEMABLE:"MHP +1000",SU_POWEROFLAND:"INT +20，分支 20 點效果尚未開放",SU_POWEROFLIFE:"HIT、FLEE、CRI +20，分支 20 點效果尚未開放",
+  SU_SPRITEMABLE:"MHP +1000",SU_POWEROFLAND:"INT +20，植物系合計 20 點再加 MATK 20%",SU_POWEROFLIFE:"HIT、FLEE、CRI +20，動物系合計 20 點再加遠距離物理傷害 20%",
   SP_SOULENERGY:"靈魂能量上限 "+(5+3*r)+" 顆",
   SP_SOULCOLLECT:"每 "+(70-10*r)+" 秒獲得 1 顆靈魂能量",
   SP_SOULREAPER:"攻擊時有 "+(10+5*r)+"% 機率取得 1 顆靈魂能量",
   SP_SOULCURSE:"消耗 3 顆靈魂能量，"+20*r+"% 機率施加詛咒 20 秒，暗屬性抗性降低 100%（首領 20%）。",
   SOA_SOUL_GATHERING:"靈魂蓄積時補滿能量。冷卻 "+(6-r)+" 秒。",
   SH_COMMUNE_WITH_KI_SUL:"強化神龜灑水砲的回復量。",
-  SH_KI_SUL_WATER_SPRAYING:"生命低於 70% 時回復自身 HP。基礎 "+500*r+"，交流時 "+750*r+"，另計靈物理解、INT、CRT 及等級。",
+  SH_KI_SUL_WATER_SPRAYING:"生命低於 70% 時回復自身 HP。基礎 "+500*r+"，交流時 "+750*r+"，另計靈物互動、INT、H.PLUS（含 CRT）及等級。",
   SH_BLESSING_OF_MYSTICAL_CREATURES:"P.ATK、S.MATK +"+10*r,
   SH_COLORS_OF_HYUN_ROK:"貓薄荷隕石、玄鹿葉風、玄鹿砲與玄鹿靈力發揮："+["水","風","地","火","暗","聖","解除"][r-1]+(r===7?"":"屬性"),
   SOA_TALISMAN_MASTERY:"S.MATK +"+r+"，提升符咒倍率",SOA_SOUL_MASTERY:"SPL +"+r+"，提升引魂技能倍率",
@@ -424,11 +426,11 @@ function upperEffectText(k,r){
   SOA_TALISMAN_OF_FIVE_ELEMENTS:"裝備武器時，對水風地火無屬性敵人物魔傷害 +"+4*r+"%。不消耗渡靈符。",
   SOA_SOUL_OF_HEAVEN_AND_EARTH:"近距、遠距物傷及全屬性魔傷 +"+(5+2*r)+"%",
   SH_MYSTICAL_CREATURE_MASTERY:"P.ATK、S.MATK +"+r+"，提升靈物技能倍率",
-  SH_COMMUNE_WITH_CHUL_HO:"鐵虎空心爪、鐵虎咆哮及虎高空亂打改用交流倍率",
+  SH_COMMUNE_WITH_CHUL_HO:"鐵虎空心爪可暴擊，鐵虎咆哮範圍半徑增加 1 格，兩招及虎高空亂打改用交流倍率",
   SH_COMMUNE_WITH_HYUN_ROK:"玄鹿葉風與玄鹿砲改用交流倍率",
   SH_KI_SUL_AND_CHUL_HO:"鐵虎空心爪、鐵虎亂舞 +50%，鐵虎咆哮 +30%，虎高空亂打 +60%",
   SH_KI_SUL_AND_HYUN_ROK:"玄鹿葉風 +50%，玄鹿砲 +30%，玄鹿靈力發揮 +60%",
-  SH_TEMPORARY_COMMUNION:"開啟鐵虎與玄鹿交流，P.ATK、S.MATK、H.PLUS +"+3*r+"。",
+  SH_TEMPORARY_COMMUNION:"須先學會至少一種靈物交流，開啟鐵虎、玄鹿及神龜交流，P.ATK、S.MATK、H.PLUS +"+3*r+"。",
   SH_MARINE_FESTIVAL_OF_KI_SUL:"POW、CRT、CON +"+2*r,SH_SANDY_FESTIVAL_OF_KI_SUL:"SPL、WIS、STA +"+2*r
  }[k];
  if(description)return description;
@@ -454,8 +456,8 @@ function upperEffectText(k,r){
  IQ_SINCERE_FAITH:"ASPD +"+Math.floor((1+r)/2)+"，必中率 +"+4*r+"%",
  IQ_WILL_OF_FAITH:"裝備拳套對惡魔與不死種族物理傷害 +"+(2+r)+"%，受到這兩種族的傷害 −"+r+"%",
  SR_RAISINGDRAGON:"最大 HP +"+r+"%，氣彈已按滿額計算，未開放 SP 效果",
- SR_GENTLETOUCH_CHANGE:"ATK +"+8*r+"，攻速增加 AGI × "+r+" ÷ 60 %（無條件捨去）",
- SR_GENTLETOUCH_REVITALIZE:"最大 HP +"+2*r+"%，未開放自然恢復與素質防禦加成",
+ SR_GENTLETOUCH_CHANGE:"ATK +"+8*r+"，攻速增加 AGI × "+r+" ÷ 60 %（無條件捨去），爆氣散彈與修羅身彈倍率提高 30%。與點穴-活擇一",
+ SR_GENTLETOUCH_REVITALIZE:"最大 HP +"+2*r+"%，HP 自然恢復量 +"+(50+30*r)+"%，素質 DEF +"+20*r+"，虎砲與羅剎破凰擊倍率提高 30%。與點穴-反擇一",
  RK_ENCHANTBLADE:"近戰普攻追加 MATK + INT + "+(100+r*20)+" × Base Lv ÷ 150，扣除魔物魔法防禦",
  CG_TAROTCARD:"成功率 "+8*r+"%，依原牌組抽取效果。無 SP、裝備破壞不生效，攻防減益持續 30 秒",
  CG_MOONLIT:"將周圍一般魔物推開兩格",KO_YAMIKUMO:"隱匿，攻擊後解除",KO_ZANZOU:"殘影 HP "+3000*(r+1)+"，吸引一般魔物普攻",
@@ -495,9 +497,14 @@ function upperEffectText(k,r){
  WA_MOONLIT_SERENADE:"MATK +"+(4+3*r)+" + 課程等級 + Job Lv ÷ 5",
  RK_DRAGONTRAINING:"龍息補正 "+(90+r*10)+"%，未開放坐騎負重",
  RA_FEARBREEZE:"弓普攻有 "+[0,12,12,21,27,30][r]+"% 機率連射，最多 "+Math.max(2,r)+" 擊",
- LG_INSPIRATION:"全素質 +"+6*r+"，HIT +"+12*r+"，最大 HP +"+4*r+"%，ATK、MATK +"+40*r+"，每 5 秒消耗 "+(3.5-.5*r)+"% HP。異常免疫與 SP 消耗未開放",
+ DK_CHARGINGPIERCE:"連刺攻擊、螺旋擊刺、百矛穿刺、狂暴粉碎每次施放命中累積 1 層。每層刷新 5 秒期限，滿 10 層後下次命中的指定技能倍率加倍並清空",
+ ALL_FULL_THROTTLE:"立即恢復全部 HP，六項基本素質 +20%，移動延遲減少 25%。結束後反作用 10 秒，移動延遲增加 25% 並停止自然恢復。單人模式不消耗 SP",
+ LG_FORCEOFVANGUARD:"最大 HP +"+3*r+"%，裝備 DEF +"+2*r+"%。單人模式不使用憤怒球",
+ LG_PRESTIGE:"裝備 DEF 增加（"+15*r+" + 光之盾等級 × 10）× Base 等級 ÷ 100。魔法迴避率依 INT、LUK、Base 等級增加，基本值 "+r+"%",
+ LG_PIETY:"自身鎧甲轉為聖屬性 Lv.1，不影響武器屬性",
+ LG_INSPIRATION:"全素質 +"+6*r+"，HIT +"+12*r+"，最大 HP +"+4*r+"%，ATK、MATK +"+40*r+"，每 5 秒消耗 "+(3.5-.5*r)+"% HP。免疫中毒、黑暗、暈眩、沉默、混亂、石化、睡眠、出血、詛咒與冰凍。單人模式不消耗 SP",
  LG_SHIELDSPELL:["","每 3 秒恢復最大 HP 的 3%","SP 恢復未開放","ATK、MATK +150"][r],
- LG_KINGS_GRACE:"5 秒內每秒恢復最大 HP 的 "+(3+r)+"%，異常解除及無敵未開放",
+ LG_KINGS_GRACE:"HP 低於 70% 或有可解除的異常時發動。解除異常，無敵並免疫異常，每秒恢復最大 HP 的 "+(3+r)+"%，期間無法移動、攻擊或施放技能",
  SHC_POTENT_VENOM:"致命塗毒生效時無視目標 "+2*r+"% 物理抗性（RES），與其他穿透合計上限 50%",
  SHC_ENCHANTING_SHADOW:"物理命中有 "+r+"% 機率賦予影子傷口，每層物理增傷 3%，上限 10 層，再次觸發刷新 15 秒",
  GC_WEAPONBLOCKING:"近距離武器攻擊格擋率 "+(10+2*r)+"%",
@@ -505,7 +512,7 @@ function upperEffectText(k,r){
  SHC_SHADOW_SENSE:"迴避 +"+10*r+"，短劍 CRI +"+(10+4*r)+"，拳刃 CRI +"+(5+2*r),
  SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，天晨一陽與天陽可暴擊",
  SKE_WAR_BOOK_MASTERY:"裝備書本時 P.ATK +"+(2+r)+"，HIT +"+3*r,
- WH_NATUREFRIENDLY:"強化風鷹技能倍率，未開放獨立獵鷹自動觸發",
+ WH_NATUREFRIENDLY:"強化風鷹技能倍率，獵鷹奇襲的自動觸發機率提高 "+20*r+"%",
  RA_UNLIMIT:"遠距離物理傷害 +"+upperUnlimitRates[r]+"%，與裝備遠傷相加，與憤怒暴風取高、不重複",
  WH_CALAMITYGALE:"獲得菁英狙擊 Lv5（遠距離物理傷害 +"+upperUnlimitRates[5]+"%，與菁英狙擊不重複），毀滅風暴可暴擊，漸進狙擊傷害 +20%，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
  IG_HOLY_SHIELD:"盾牌限定，暗與不死屬性耐性、聖屬性魔法傷害 +"+(5+2*r)+"%",
@@ -518,7 +525,7 @@ function upperEffectText(k,r){
 const upperId=key=>"ro_"+key.toLowerCase();
 function survivorRegisterUpper(){
  for(const row of Object.values(survivorUpperData)){
-  const {key,id,name,max}=row,attack=!!upperAttack[key],control=!!upperControl[key];
+  const {key,id,name,max}=row,attack=!!upperAttack[key]||key==="SR_FLASHCOMBO",control=!!upperControl[key];
   if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]??="目前尚未支援此效果";
   if(!upperPrerequisites[key]&&!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
   const passive=key!=="SA_CASTCANCEL"&&!row.target&&!control&&!attack;
@@ -527,7 +534,7 @@ function survivorRegisterUpper(){
   const icon=key.toLowerCase();
   const area=key==="SU_NYANGGRASS"?[2,2,3,3,4]:key==="SU_CN_POWDERING"?[1,1,2,2,3]:windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
   survivorRenewal[id]={...row,upper:true,rank:max,kind,area,ranged,control,
-    ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
+    ratio:upperAttack[key]?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
   if(attack&&!row.magic)survivorWeaponAttackKeys.add(key);
   we[id]={...we.bash,id,name,icon:re.icons.has(icon)?icon:we.bash.icon,rank:max,maxLevel:max,
     weapons:row.weapons??(row.weaponTypes&&!row.weaponTypes.includes("Fist")?row.weaponTypes.map(t=>upperWeaponKinds[t]):undefined),needsShield:!!row.shield,tags:[ranged?"ranged":"melee",area?"aoe":"single",row.magic?"magic":"physical"]};
@@ -538,6 +545,7 @@ function survivorUpperDescription(s,r){
  if(s.druid)return drDescription(s,r);
  if(s.key==="HN_OVERCOMING_CRISIS")return upperEffectText(s.key,r);
  switch(s.key){
+  case "SR_FLASHCOMBO":return "3 秒內 ATK +"+(20+20*r)+"，依習得等級依序施放雙龍腳、大纏崩墜、虎砲。連擊 1.25 秒內無法移動或發動其他攻擊與技能，目標距離達 3 格或死亡時不追擊。";
   case "NW_GRENADE_MASTERY":return "被動。CON +"+r+"。以下為基礎倍率增加的百分點，另計 CON 與 Base 等級。初階手榴彈 +"+50*r+"、洞中急火 +"+20*r+"、落空手榴彈 +"+30*r+"。任務轟炸機主炸彈 +"+100*r+"、小型炸彈 +"+30*r+"。";
   case "TR_STAGE_MANNER":return "被動。裝備樂器、鞭子或弓時，P.ATK、S.MATK 各 +"+3*r+"。基礎倍率另加下列百分點。玫瑰箭矢兩段各加 CON × "+3*r+"。節奏射擊加 CON × "+5*r+"，混聲烙印時改為 × "+7*r+"。節奏戰波加 SPL × "+4*r+"，神秘交響曲時改為 × "+7*r+"。箭矢賦格曲學會後固定加 CON × 5。";
   case "MT_ABR_M":return "被動。超載協定基礎倍率增加 "+50*r+" 個百分點。單人模式的 ABR 只提供狀態，未開放召喚物獨立攻擊與防禦。";
@@ -552,9 +560,9 @@ function survivorUpperDescription(s,r){
   MI_ECHOSONG:"DEF +"+6*r+"，另加課程等級及 Job Lv ÷ 4。",
   MT_D_MACHINE:"常駐。DEF +"+(200+50*r)+"、RES +"+(20*r)+"。",
   PF_DOUBLECASTING:"火箭術、冰箭術、雷擊術命中後有 "+(30+10*r)+"% 機率追加一次同等級攻擊，追擊不會再次觸發。",
-  MT_OVERDRIVE_PROTOCAL:"需 ABR 無限戰火。每級 ABR 精熟 +50%，雙子加農砲期間改為 4 擊。POW 係數暫定。",
-  MT_SUMMON_ABR_DUAL_CANNON:"常駐。超載協定變為 4 擊，未開放獨立攻擊。",
-  MT_SUMMON_ABR_INFINITY:"常駐。可使用超載協定，未開放獨立攻擊。",
+  MT_OVERDRIVE_PROTOCAL:"每級 ABR 精熟 +50%，雙子加農砲期間改為 4 擊，無限戰火期間可暴擊。POW 係數暫定。",
+  MT_SUMMON_ABR_DUAL_CANNON:"常駐。噴射飛拳、火神砲、加農砲各變為 2 擊，超載協定變為 4 擊。未開放獨立攻擊。",
+  MT_SUMMON_ABR_INFINITY:"常駐。使超載協定可暴擊，未開放獨立攻擊。",
   MT_SUMMON_ABR_BATTLE_WARIOR:"常駐。揮斧重擊傷害加倍，未開放獨立攻擊。",
   NC_MADOLICENCE:"ATK +"+15*r+"。場內可切換魔導機甲並記憶。",
   NC_MAINFRAME:"搭乘魔導機甲時 DEF +"+(20+20*r)+"。",
@@ -571,7 +579,7 @@ function survivorUpperDescription(s,r){
   RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
   RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
   RL_HAMMER_OF_GOD:"消耗全部硬幣。每枚增加 150 個百分點，主目標有血色烙印時每枚增加 400 個百分點，再依 Base 等級調整。",
-  SO_SPELLFIST:"場內選擇已學火箭術、冰箭術或雷擊術，將武器普攻轉為該屬性的魔法傷害。倍率為箭術等級 × 100% + "+(50*r-50)+"%。",
+  SO_SPELLFIST:"場內選擇已學火箭術、冰箭術或雷擊術，將武器普攻轉為該屬性的魔法傷害。倍率為箭術等級 × 100% + "+(50*r-50)+"%，對應高階精靈被動模式再加 400 個倍率百分點。",
   NW_GRENADE_FRAGMENT:"場內可選已學等級對應的榴彈屬性，依序為水、風、地、火、暗、聖，第 7 級可解除。",
   NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。基本榴彈 "+(5+r)+"%"+(r>=3?"、快速投擲 "+(2*r-3)+"%":"")+(r===5?"、榴彈雨 3%":"")+"。",
   NW_HIDDEN_CARD:"P.ATK +"+3*r+"、遠距離物理傷害 +"+10*r+"%，強化狂野射擊和午夜殞落。",
@@ -664,7 +672,15 @@ function survivorUpperDescription(s,r){
  if(k==="KO_KAIHOU")return "需選配忍符。消耗 10 張符造成對應屬性魔法 2000%，依 Base 等級調整，立即補滿。";
  if(k==="KO_DOHU_KOUKAI")return "四符擇一。入場與消耗後自動補滿 10 張，武器轉為地屬性。普攻時主手武器 ATK +150%（2.5 倍），只加成主手武器部分，副手與技能不套用此倍率。";
  if(upperBuff[k]&&Object.keys(upperBuff[k])[0]?.endsWith("Charm")&&k!=="SS_FOUR_CHARM")return upperEffectText(k,r)+"。四符擇一，入場與消耗後自動補滿 10 張，武器賦予對應屬性。";
- if(/^(EM_SUMMON_ELEMENTAL_|SO_SUMMON_)/.test(k))return upperPrerequisites[k]+"。";
+ if(["SO_EL_CONTROL","RA_WUGMASTERY","WH_HAWK_M"].includes(k))return upperPrerequisites[k]+"。";
+ if(k.startsWith("EM_SUMMON_ELEMENTAL_")){
+  const bonus={ARDOR:"火箭術倍率 +400%",DILUVIO:"冰箭術倍率 +400%",PROCELLA:"雷擊術倍率 +400%",TERREMOTUS:"地震術倍率 +800%",SERPENS:"雲殺倍率 +1500%，自詠劇毒猛擊"}[k.slice(20)];
+  return upperPrerequisites[k]+"。對應屬性魔法傷害 +10%。被動模式使超自然波轉屬、"+bonus+"，普攻有 7% 機率自詠。防禦模式改為同屬性抗性 +100%、弱點抗性 −30%。";
+ }
+ if(k.startsWith("SO_SUMMON_")){
+  const info={AGNI:"ATK +"+60*r,AQUA:"MATK +"+40*r,VENTUS:"ASPD +5、固定詠唱 −1 秒",TERA:"最大 HP +"+5*r+"%"}[k.slice(10)];
+  return upperPrerequisites[k]+"。被動模式 "+info+"，"+["","小型強化對應基礎法術","中型使超自然波轉屬並強化對應技能","大型普攻有 25% 機率自詠對應法術 Lv.5"][r]+"。";
+ }
  if(fourNotes[k])return fourNotes[k](r);
  if(k.endsWith("_INSIGNIA"))return "場內分別選擇自身常駐與對敵紋章的屬性和等級。對敵 3×3 格持續 60 秒，已有相同紋章的目標不重放。相剋屬性傷害加深，每 5 秒依防禦屬性恢復或減少 1% HP。Lv.1 精靈實體加成未開放，Lv.2 武器賦予屬性，Lv.3 強化同屬魔法。";
  if(upperPrerequisites[k])return "僅作學習前置。"+upperPrerequisites[k]+"。";
@@ -697,6 +713,7 @@ function survivorUpperDescription(s,r){
   if(k==="SU_SCAROFTAROU")parts.push("對首領傷害加倍，創傷持續扣血尚未開放");
   if(k==="SU_PICKYPECK")parts.push("目標 HP 低於一半時傷害加倍");
   if(k==="SU_CN_METEOR")parts.push("每顆隨機落點，各影響 5×5 格");
+  if(k==="SH_HOWLING_OF_CHUL_HO")parts.push("鐵虎交流時範圍半徑增加 1 格");
   if(k==="SU_SCRATCH"||k==="SU_SV_STEMSPEAR")parts.push("出血機率 "+(k==="SU_SCRATCH"?70+10*r:10)+"%");
   if(k==="SP_SHA")parts.push("移動速度減半 "+upperDuration(s,r)+" 秒");
   if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+survivorRenewalValue(s.pulses,r)+" 次");
@@ -757,6 +774,10 @@ function survivorUpperDescription(s,r){
  if(k==="ABC_FRENZY_SHOT")parts.push("每次施放有 "+5*r+"% 機率追加第 3 擊");
  if(k==="ABC_CHASING_BREAK"||k==="ABC_CHASING_SHOT")parts.push("追擊中改為 "+(k==="ABC_CHASING_BREAK"?7:3)+" 次");
  if(k==="RA_WUGBITE"&&r===5)parts.push("滿級額外 +100%");
+ if(k==="RA_WUGSTRIKE")parts.push("開啟此招後，普攻命中依 LUK 自動觸發，同時開啟獵鷹追擊時機率降為三分之一");
+ if(k==="WH_HAWKRUSH")parts.push("開啟此招後，弓普攻命中依 CON 自動觸發，熱愛自然提高觸發率");
+ if(k==="SO_PSYCHIC_WAVE")parts.push("中型或高階精靈被動模式轉為對應屬性，中型每擊另加 20 個倍率百分點");
+ if(["NC_BOOSTKNUCKLE","NC_VULCANARM","NC_ARMSCANNON"].includes(k))parts.push("ABR 雙子加農砲期間改為 2 擊");
  if(k==="RA_CLUSTERBOMB"||k==="RA_FIRINGTRAP"||k==="RA_ICEBOUNDTRAP")parts.push("另加 DEX、INT、Base 等級及陷阱研究計算的傷害");
  if(k==="WH_ADVANCED_TRAP")parts.push("風鷹陷阱持續時間增加 "+r+" 秒");
  if(windhawkFields.has(k))parts.push("每 0.5 秒攻擊範圍內敵人，基礎持續 "+upperDuration(s,r)+" 秒");
@@ -774,6 +795,8 @@ function survivorUpperDescription(s,r){
  if(k==="IG_GUARDIAN_SHIELD")parts.push("需防禦架式");
  if(skyStanceSkills.has(k))parts.push("需天機合一");
  if(chapterSkills[k])parts.push("需"+chapterSkills[k].map(key=>survivorUpperData[key].name).join("或")+"，免前招");
+ if(k==="SR_TIGERCANNON"||k==="SR_GATEOFHELL")parts.push("點穴-活期間倍率提高 30%");
+ if(k==="SR_KNUCKLEARROW"||k==="SR_RAMPAGEBLASTER")parts.push("點穴-反期間倍率提高 30%");
  if(k==="SR_TIGERCANNON"||k==="SR_RAMPAGEBLASTER")parts.push(k==="SR_TIGERCANNON"?"需爆氣":"需爆氣或焰魔散彈效果");
  if(upperDashKeys.has(k))parts.push(k==="SS_SHIMIRU"?"移至目標對面，無法抵達時不能施放":"突進至目標身前");
  if(k==="SHC_SHADOW_STAB")parts.push("無視目標物理防禦力");
@@ -1270,6 +1293,16 @@ function cardinalHeal(g,k,r){
  const amount=(k==="CD_REPARATIO"?g.stats.maxHp:Math.floor(base*factor*((heal.healRate??1)+(k==="CD_MEDIALE_VOTUM"?.02*r:0))*(1+(heal.receivedHeal??0)/100)));
  if(k==="CD_DILECTIO_HEAL")upperRuneHeal(g,53,amount);else g.healPlayer(amount);
 }
+// Renewal 1c330583 pc_checkskill_summoner counts all seven branch skills,
+// including utility ranks even when their automatic use is switched off.
+const doramBranches={
+ seaPower:["TUNABELLY","TUNAPARTY","BUNCHOFSHRIMP","FRESHSHRIMP","GROOMING","PURRING","SHRIMPARTY"],
+ landPower:["SV_STEMSPEAR","CN_POWDERING","CN_METEOR","SV_ROOTTWIST","CHATTERING","MEOWMEOW","NYANGGRASS"],
+ doramLife:["SCAROFTAROU","PICKYPECK","ARCLOUSEDASH","LUNATICCARROTBEAT","HISS","POWEROFFLOCK","SVG_SPIRIT"]
+};
+function doramBranchFull(key,ranks){
+ return doramBranches[key].reduce((sum,k)=>sum+(ranks?.[upperId("SU_"+k)]??0),0)>=20;
+}
 function survivorUpperApply(stats,s,r){
  if(s.druid)return drApply(stats,s,r);
  const ext=stats.ext,x=ext.upper??={};
@@ -1299,12 +1332,15 @@ function survivorUpperApply(stats,s,r){
   }
   if(key==="seaPower"){
    const ranks=ext.renewalLoadout?.upperRanks??{};
-   const full=["SU_TUNABELLY","SU_TUNAPARTY","SU_BUNCHOFSHRIMP","SU_FRESHSHRIMP"].reduce((sum,k)=>sum+(ranks[upperId(k)]??0),0)>=20;
+   const full=doramBranchFull(key,ranks);
    survivorModifyHp(stats,hp=>hp+(full?4000:1000));x.seaHeal=full?.3:.1;
   }
   if(key==="doramHealth")survivorModifyHp(stats,hp=>hp+n);
   if(key==="int")stats.int+=n;
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
+  if(key==="vanguard")survivorModifyHp(stats,hp=>Math.floor(hp*(100+3*r)/100));
+  if(key==="piety"){ext.renewalArmorEndowElement="Holy";ext.renewalArmorEndowLevel=1}
+  if(key==="fullThrottle")for(const stat of ["str","agi","vit","int","dex","luk"])stats[stat]+=Math.floor(stats[stat]/5);
   if(key==="inspiration"){
    for(const stat of ["agi","vit","dex","luk","str","int"])stats[stat]+=6*r;
    survivorModifyHp(stats,hp=>Math.floor(hp*(1+.04*r)));
@@ -1315,10 +1351,20 @@ function survivorUpperDerived(stats,ctx){
  const ext=stats.ext,d=ext.renewalDerived,w=ctx.weaponType,x=ext.upper;
  if(x?.venomIgnition)d.hit+=50+20*x.venomIgnition;
  if(ext.sight)d.hit+=Math.floor(d.hit*.03*ext.sight);
+ // Renewal status.cpp SC_INCREASEAGI / SC_WINDWALK / SC_CARTBOOST:
+ // strongest walk-delay reduction wins. Keep AGI, FLEE and ASPD independent.
+ const wind=x?.elemental,windGuard=wind?.guard&&wind.size===1&&wind.element==="wind";
+ if(ext.renewalIncreaseAgi||ext.windWalk||x?.geneticCart||x?.wsBoost||x?.fullThrottle||x?.throttleRebound||windGuard){
+  const agi=ext.renewalIncreaseAgi?25:0;
+  const boost=Math.max(agi,ext.windWalk??0,x?.wsBoost?20:0,upperGeneticCartSpeed[x?.geneticCart??0],x?.fullThrottle?25:0,windGuard?50:0)-(x?.throttleRebound?25:0);
+  const delay=Math.max(60,Math.floor(150*(100-boost)/100));
+  stats.speedMult=stats.speedMult/(1+agi/100)*(ext.madoActive&&!windGuard?1:150/delay);
+ }
  if(!x)return;
  if(x.catGroom)d.flee+=100;
  if(x.catHiss)d.perfectFleeTenths+=500;
- if(x.chattering||x.catHiss)stats.speedMult*=2;
+ if(x.landDodge)d.perfectFleeTenths+=x.landDodge;
+ if(x.chattering||x.catHiss||x.landHaste)stats.speedMult*=2;
  else if(x.arclouse)stats.speedMult/=.75;
  if(x.doramLife){d.hit+=x.doramLife;d.flee+=x.doramLife}
  if(x.golemSoul){d.hardDef+=60*x.golemSoul;d.hardMdef+=15+5*x.golemSoul}
@@ -1327,29 +1373,37 @@ function survivorUpperDerived(stats,ctx){
  if(extraCrit){d.criticalTenths+=extraCrit;ext.additionalCri=(ext.additionalCri??0)+extraCrit}
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
  const pfi=x.pfi&&["Revolver","Rifle","Shotgun","Gatling","Grenade"].includes(w)?x.pfi+2:0;
- const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
+ const power=3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
- const values=ext.spiritBaseValues??=ctx.traitValues??{};
+ const values=ext.spiritBaseValues??={POW:0,CRT:0,CON:0,SPL:0,WIS:0,STA:0,...ctx.traitValues};
  const traitValues={...values};
  for(const name of ["POW","CRT","CON"])traitValues[name]=(values[name]??0)+(x.turtlePhysical??0);
  for(const name of ["SPL","WIS","STA"])traitValues[name]=(values[name]??0)+(x.turtleMagic??0);
  traitValues.SPL+=x.spiritSpl??0;
- ext.renewalLoadout={...ctx,traitValues,traits:{...traits,patk:(traits.patk??0)+3*(x.overcomingCrisis??0)+(x.spiritPhysical??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(book?2+book:0),
+ ext.renewalLoadout={...ctx,traitValues,traits:{...traits,patk:(traits.patk??0)+3*(x.overcomingCrisis??0)+(x.spiritPhysical??0)+pfi+3*(x.hiddenCard??0)+upperSongBonus(x,3*(x.march??0))+power+(x.powerfulFaith?5+2*x.powerfulFaith:0)+(book?2+book:0),
   smatk:(traits.smatk??0)+3*(x.overcomingCrisis??0)+(x.spiritMagic??0)+4*(x.spellEnchant??0)+upperSongBonus(x,3*(x.jawaii??0))+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+20*(x.defenseDevice??0)+(x.interlude?upperSongBonus(x,5+5*x.interlude):0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  const spiritLoad=ext.renewalLoadout;
  if(x.turtlePhysical||x.turtleMagic||x.spiritSpl){
   const before=traitBonuses(null,values),after=traitBonuses(null,traitValues);
   for(const key of Object.keys(after))spiritLoad.traits[key]=(spiritLoad.traits[key]??0)+after[key]-before[key];
+  d.hit+=after.accuracy-before.accuracy;
+  d.flee+=after.accuracy-before.accuracy;
  }
  // twRO BO_HELLTREE #5348. Keep range and race in separate equipment pools.
- if(x.arclouse||x.shrimp||x.hellTree){
-  const rates=spiritLoad.damageRates={...spiritLoad.damageRates};
+ if(x.arclouse||x.shrimp||x.hellTree||x.landPower||x.doramLife){
+  const rates=spiritLoad.damageRates={...(ext.upperBaseDamageRates??={...ctx.damageRates})};
+  if(x.landPower&&doramBranchFull("landPower",ctx.upperRanks))rates.matkRate=(rates.matkRate??0)+20;
+  if(x.doramLife&&doramBranchFull("doramLife",ctx.upperRanks))rates.rangedDamage=(rates.rangedDamage??0)+20;
   if(x.arclouse)rates.rangedDamage=(rates.rangedDamage??0)+10;
   if(x.hellTree)rates.rangedDamage=(rates.rangedDamage??0)+20;
   if(x.shrimp)for(const key of ["atkRate","matkRate"])rates[key]=(rates[key]??0)+10;
  }
- if(x.seaHeal)spiritLoad.castHeal={...ctx.castHeal,healRate:(ctx.castHeal?.healRate??1)+x.seaHeal};
- if(x.spiritHeal)spiritLoad.traits.hplus=(traits.hplus??0)+x.spiritHeal;
+ if(x.spiritHeal)spiritLoad.traits.hplus=(spiritLoad.traits.hplus??0)+x.spiritHeal;
+ if(x.seaHeal||x.turtlePhysical||x.spiritHeal){
+  const cast=ext.upperBaseCastHeal??={...ctx.castHeal};
+  const base=(cast.healRate??1)/(1+(traits.hplus??0)/100);
+  spiritLoad.castHeal={...cast,healRate:(base+(x.seaHeal??0))*(1+(spiritLoad.traits.hplus??0)/100)};
+ }
  if(x.spiritEarth){
   const rate=5+2*x.spiritEarth,rates=spiritLoad.damageRates??{};
   spiritLoad.damageRates={...rates,meleeDamage:(rates.meleeDamage??0)+rate,rangedDamage:(rates.rangedDamage??0)+rate};
@@ -1360,14 +1414,6 @@ function survivorUpperDerived(stats,ctx){
  if(x.defenseDevice)d.hardDef+=200+50*x.defenseDevice;
  if(x.echoSong)d.hardDef+=6*x.echoSong+lesson+Math.floor(job/4);
  if(x.heatBarrel)d.hit-=25+5*x.heatBarrel;
- if(x.geneticCart||x.wsBoost){
-  // Replace the flat Increase AGI speed already applied in the passive pass.
-  // Its AGI and ASPD still apply. Madogear ignores both movement buffs.
-  const agi=ext.renewalIncreaseAgi?25:0;
-  const boost=Math.max(agi,x.wsBoost?20:0,upperGeneticCartSpeed[x.geneticCart??0]);
-  const delay=Math.max(60,Math.floor(150*(100-boost)/100));
-  stats.speedMult=(stats.speedMult-agi/100)*(ext.madoActive?1:150/delay);
- }
  if(ext.madoActive){
   if(x.accelMado||x.hoverMado)stats.speedMult/=x.accelMado?.75:.9;
   if(x.neutralBarrier)for(const key of ["hardDef","hardMdef"])d[key]+=Math.floor(d[key]*(10+5*x.neutralBarrier)/100);
@@ -1387,9 +1433,16 @@ function survivorUpperDerived(stats,ctx){
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
  if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
- if(x.spiritEarth||x.fiveElements||x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica||x.hellTree){
+ const elemental=x.elemental;
+ if(elemental?.high||elemental?.guard&&elemental.size===2||x.spiritEarth||x.fiveElements||x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica||x.hellTree){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
+  // status.cpp 1c330583, SC_SUMMON_ELEMENTAL_* survives a switch to assist.
+  if(elemental?.high)boost("magicAttackElement",elemental.element,10);
+  if(elemental?.guard&&(elemental.high||elemental.size===2)){
+   boost("resistElement",elemental.element,100);
+   boost("resistElement",({fire:"water",water:"wind",wind:"earth",earth:"fire",poison:"holy"})[elemental.element],elemental.high?-30:-100);
+  }
   if(x.spiritEarth)boost("magicAttackElement","all",5+2*x.spiritEarth);
   if(x.fiveElements&&ctx.mainWeapon)for(const element of ["water","wind","earth","fire","neutral"]){
    boost("damageElement",element,x.fiveElements);boost("magicDamageElement",element,x.fiveElements);
@@ -1407,15 +1460,25 @@ function survivorUpperDerived(stats,ctx){
  }
  d.hit+=3*book+(x.slayer?100+20*x.slayer:0)+12*(x.inspiration??0)+(["1hSword","1hSpear","2hSpear"].includes(w)?x.spear??0:0);
  d.hardDef+=(guard?50+50*guard:0)-40*attack;
+ // Pinned Renewal 1c330583 status.cpp SC_PRESTIGE, SC_GT_REVITALIZE and battle.cpp.
+ if(x.prestige){
+  const level=ctx.level,r=x.prestige;
+  d.hardDef+=Math.floor((15*r+10*(ctx.upperRanks?.ro_cr_defender??0))*level/100);
+  x.prestigeDodge=r+Math.floor(Math.floor((stats.int+stats.luk)*r/20)*level/200);
+ }
+ if(x.vanguard)d.hardDef=Math.floor(d.hardDef*(100+2*x.vanguard)/100);
+ if(x.gtVital)d.softDef=(d.softDef??0)+20*x.gtVital;
+ if(x.flashCombo)ext.renewalConditional.baseAtk+=20+20*x.flashCombo;
  if(x.sense){
   const sense=10*(w==="Dagger"?10+4*x.sense:w==="Katar"?5+2*x.sense:0);
   d.criticalTenths+=sense;
   ext.additionalCri=(ext.additionalCri??0)+sense;
  }
- ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
+ const sharedAttack=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
+ ext.upperMatk=sharedAttack+(x.landMatk??0);
  if(x.druid){drDerived(stats,d,spiritLoad,x.druid);if(x.druid[6548])ext.upperMatk+=20+5*x.druid[6548]}
  const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
- ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ ext.renewalConditional.baseAtk+=15*(x.madoLicense??0)+(x.windmill?4+3*x.windmill+lesson+Math.floor(job/5):0)+sharedAttack+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
  if(x.chattering){ext.upperMatk+=100;ext.renewalConditional.baseAtk+=100}
  if(x.windAura)ext.upperMatk+=100;
  if(x.fairySoul)ext.upperMatk+=10*x.fairySoul;
@@ -1424,6 +1487,17 @@ function survivorUpperDerived(stats,ctx){
  if(x.pAlter)ext.renewalConditional.baseAtk+=100;
  if(x.crest==="fire3")ext.upperMatk+=50;
  if(x.crest==="fire2")ext.renewalConditional.baseAtk+=50;
+ if(elemental&&!elemental.high){
+  const {element,size,guard}=elemental;
+  if(!guard){
+   if(element==="fire")ext.renewalConditional.baseAtk+=60*size;
+   if(element==="water")ext.upperMatk+=40*size;
+   if(element==="earth")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*size)/100));
+  }else if(size===1){
+   if(element==="wind")d.flee+=Math.floor(d.flee/2);
+   if(element==="earth"){d.hardDef+=Math.floor(d.hardDef*.33);survivorModifyHp(stats,hp=>hp+2000)}
+  }
+ }
  ext.upperMatk+=25*(x.izayoi??0)+novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
 }
 upperSizes.CD_MACE_BOOK_M=upperSizes.DK_TWOHANDDEF;
@@ -1458,7 +1532,23 @@ function upperSpiritCost(k,r){
  if(k==="SP_SWHOO")return r===10?1:2;
  return k==="SP_SOULCURSE"?3:0;
 }
+function spiritLinked(g,type){
+ const ext=g.stats.ext;
+ return !!(ext.renewalLoadout?.upperRanks?.[upperId("SH_COMMUNE_WITH_"+type)]||
+  g.loadout?.survivorPassiveRanks?.[upperId("SH_COMMUNE_WITH_"+type)]||
+  ext.upper?.[type==="CHUL_HO"?"tigerLink":type==="KI_SUL"?"turtleLink":"deerLink"]||
+  upperActive(g,"SH_TEMPORARY_COMMUNION"));
+}
+// Grooming's FLEE and the shrimp ATK/MATK buff are permanent. Only
+// the dispel / instant heal use the timed support channel after entry.
+const doramCures=["stun","freeze","stone","sleep","silence","bleeding","poison","fear","mandragora","crystalize","freezing","deepSleep"];
+function doramSupportNeeded(g,id){
+ if(id==="ro_su_bunchofshrimp")return survivorNeedsHealing(g);
+ return (id==="ro_su_grooming"||id==="ro_su_purring")&&doramCures.some(k=>g.survivorPlayerStatuses?.[k]>g.time);
+}
 function survivorUpperReady(g,s,r){
+ if(g.survivorPermanentSkills?.has(s.id)&&upperActive(g,s.key))return doramSupportNeeded(g,s.id);
+ if(s.key==="SH_TEMPORARY_COMMUNION"&&!["CHUL_HO","KI_SUL","HYUN_ROK"].some(type=>spiritLinked(g,type)))return false;
  if(s.druid)return drReady(g,s);
  if(s.key==="SOA_SOUL_GATHERING")return !!g.stats.ext?.upper?.soulCollect&&upperSpiritEnergy(g).count<5+(g.stats.ext.upper.soulCapacity??0);
  if(s.key==="SU_TUNAPARTY")return !(g.tunaShield?.hp>0&&g.tunaShield.until>g.time);
@@ -1475,6 +1565,9 @@ function survivorUpperReady(g,s,r){
  if(key==="IG_GUARDIAN_SHIELD"&&!upperActive(g,"IG_GUARD_STANCE"))return false;
  if((key==="SR_TIGERCANNON"||key==="SR_RAMPAGEBLASTER")&&!g.stats.ext?.renewalFury&&!(g.massiveFlameUntil>g.time&&key==="SR_RAMPAGEBLASTER"))return false;
  if(chapterSkills[key]&&!chapterSkills[key].some(status=>upperActive(g,status)))return false;
+ if(key==="LG_KINGS_GRACE"&&!survivorNeedsHealing(g)&&!upperGraceStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
+ if(key==="DK_CHARGINGPIERCE"&&!["1hSpear","2hSpear","2hSword"].includes(g.stats.ext?.renewalLoadout?.weaponType))return false;
+ if(key==="SR_FLASHCOMBO"&&!upperFlashSteps.every(([k])=>g.stats.ext?.renewalLoadout?.upperRanks?.[upperId(k)]>0))return false;
  if(key==="SA_CASTCANCEL")return false;
  if(key.endsWith("_SIDESLIDE"))return g.fourSlide?.key===key&&g.fourSlide.until>g.time;
  if(key==="NC_REPAIR")return survivorNeedsHealing(g);
@@ -1485,7 +1578,6 @@ function survivorUpperReady(g,s,r){
  if(key==="RL_QD_SHOT"&&!(g.quickDraw?.until>g.time))return false;
  if(key.endsWith("_INSIGNIA")&&!g.survivorEnemyCrest?.startsWith(key.split("_")[1].toLowerCase()))return false;
  if(s.weaponTypes&&!s.weaponTypes.includes(g.stats.ext?.renewalLoadout?.weaponType??"Fist"))return false;
- if(s.key==="MT_OVERDRIVE_PROTOCAL"&&!upperActive(g,"MT_SUMMON_ABR_INFINITY"))return false;
  if(s.key==="EM_ELEMENTAL_BUSTER"&&!g.survivorElementalSpirit?.startsWith("high_"))return false;
  if(s.key==="RL_RICHS_COIN"&&g.survivorCoins>=10)return false;
  if(s.key==="NW_TACTICAL_REPOSITIONING"&&!upperActive(g,"NW_INTENSIVE_AIM"))return false;
@@ -1565,6 +1657,10 @@ function servantTargets(g,w,k,center){
  const marks=upperSquare(g,center,(phantom?3:6)*scale).filter(t=>servantMarked(g,t));
  return phantom?marks.flatMap(t=>upperSquare(g,t,2*scale)):marks;
 }
+function upperCastArea(g,s,r){
+ if(s.key==="SH_HOWLING_OF_CHUL_HO")return survivorRenewalValue(s.area,r)+(spiritLinked(g,"CHUL_HO")?1:0);
+ return archClimaxArea(s.key,g.stats.ext?.upper?.climax);
+}
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
@@ -1581,11 +1677,11 @@ function survivorUpperAim(g,w,s){
  if(s.key==="RL_FLICKER")return fourExplosives(g).length?{kind:"self",e:g.player}:null;
  if(s.key==="NC_INFRAREDSCAN")return g.enemiesInRadius(g.player.x,g.player.y,224).some(t=>!t.dead&&!t.removed&&(t.hiddenUntil>g.time||!fourRank(g,t,s.key)&&!survivorEnemyStatusImmune(t)))?{kind:"self",e:g.player}:null;
  if(s.key==="SHC_DANCING_KNIFE"||upperBuff[s.key])return {kind:"self",e:g.player};
- const area=s.target==="Self"?archClimaxArea(s.key,g.stats.ext?.upper?.climax):null;
+ const area=s.target==="Self"?upperCastArea(g,s,r):null;
  if(area){
   const range=area*32*survivorAreaScale(g,w),p=g.player;
   const e=g.priorityEnemies(Infinity,range*Math.SQRT2+1).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
-   Math.max(Math.abs(t.x-p.x),Math.abs(t.y-p.y))<=range&&(!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,t.x,t.y)));
+   (s.key==="SH_HOWLING_OF_CHUL_HO"?Math.hypot(t.x-p.x,t.y-p.y):Math.max(Math.abs(t.x-p.x),Math.abs(t.y-p.y)))<=range&&(!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,t.x,t.y)));
   return e?{kind:"enemy",e}:null;
  }
  const reach=Math.max(w.reach(g),g.runes&&runeSkill(g,s.id)?.id===7?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
@@ -1622,6 +1718,17 @@ function survivorUpperAim(g,w,s){
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&!survivorEnemyStatusImmune(e)));
  return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
+}
+// twRO SU_SPIRITOFLAND #5054. Each timer refreshes independently.
+// The two MATK triggers share one state, never additive with each other.
+function doramLandTrigger(g,key){
+ if(!g.stats.ext?.renewalLoadout?.upperRanks?.ro_su_spiritofland)return;
+ const level=upperLevel(g);
+ const grant=(id,field,n)=>survivorSetRenewalBuff(g,id,3,stats=>{(stats.ext.upper??={})[field]=n});
+ if(key==="SU_SV_ROOTTWIST"||key==="SU_NYANGGRASS")grant("ro_su_spiritofland","landMatk",level);
+ else if(key==="SU_SV_STEMSPEAR")grant("ro_su_sv_stemspear","landHaste",1);
+ else if(key==="SU_CN_POWDERING")grant("ro_su_cn_powdering","landDodge",Math.floor(level*10/12));
+ else if(key==="SU_CN_METEOR")grant("ro_su_cn_meteor","landCounter",1);
 }
 function doramRootAllowed(e){
  return !e.def?.boss&&!e.def?.t3&&survivorOriginalMonster(e)?.Class!=="Boss"&&!survivorEnemyStatusImmune(e);
@@ -1672,6 +1779,10 @@ function upperDebuff(g,e,key,r,duration){
 }
 // db/re 1c330583: status.cpp SC_TALISMAN_OF_PROTECTION and skill.cpp UNT_TOTEM_OF_TUTELARY.
 function upperSpiritHealing(g){
+ if(g.survivorElementalSpirit==="water_guard"&&g.survivorWaterScreenAt!=null&&g.time>=g.survivorWaterScreenAt){
+  g.survivorWaterScreenAt=g.time+10;
+  g.healPlayer(1000);
+ }
  if(g.runeAura)runeAuraTick(g);
  if(g.runeDefense)runeDefenseTick(g);
  if(g.runes)runeTick(g);
@@ -1715,6 +1826,7 @@ function upperSpiritHealing(g){
  if(t&&g.time>=t.until)g.spiritTotem=null;
 }
 function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
+ if(magic&&game.stats.ext?.upper?.prestigeDodge&&ge()*100<game.stats.ext.upper.prestigeDodge)return 0;
  if(enemy?.runeKind===0&&game.runes){const ready=runeStates(game).find(r=>r.guard);if(ready){ready.guard=false;damage*=.75}}
  if(!magic&&weapon&&game.drStomp?.until>game.time)damage*=1-.03*game.drStomp.rank;
  if(game.stats.ext?.upper?.druid)damage=drDefend(game.stats.ext.upper.druid,damage,element);
@@ -1805,6 +1917,16 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
    else rune.pending=(rune.pending??0)+count;
   }
   game.upperBarrier-=blocked;raw-=blocked;
+ }
+ if(raw>0&&x.landCounter&&(magic||ranged&&weapon)&&enemy&&!enemy.dead&&!enemy.removed){
+  // Check the final target again after damage resolution. No recursive cast
+  // through the action queue or interaction with the manually carried skill.
+  const id="ro_su_sv_stemspear",r=game.stats.ext.renewalLoadout.upperRanks[id]||1;
+  game.schedule(.01,()=>{
+   if(game.player.dead||game.hp<=0||enemy.dead||enemy.removed)return;
+   upperStrike(game,{id,mod:shadowBasicMod},survivorRenewal[id],r,[enemy],enemy,0,enemy);
+   doramLandTrigger(game,"SU_SV_STEMSPEAR");
+  });
  }
  return raw;
 }
@@ -2061,7 +2183,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const ctx=g.stats.ext.renewalLoadout,wp=ctx.weaponType,k=s.key;
  const active=key=>upperActive(g,key)||upperStacks(g,key)>0;
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
- const spirit=g.survivorElementalSpirit,stomp=active("MT_AXE_STOMP"),aim=nightAimSkills.has(k)?nightAimCount(g):0;
+ const spirit=g.survivorElementalSpirit?.replace(/_guard$/,""),stomp=active("MT_AXE_STOMP"),aim=nightAimSkills.has(k)?nightAimCount(g):0;
  const hidden=active("NW_HIDDEN_CARD");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k]??upperFuture285[k],ranged=s.ranged;
@@ -2122,6 +2244,9 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "MT_AXE_STOMP":hits=wp==="2hAxe"?3:1;break;
   case "MT_RUSH_STRIKE":hits=1;break;
   case "MT_OVERDRIVE_PROTOCAL":hits=active("MT_SUMMON_ABR_DUAL_CANNON")?4:2;break;
+  case "NC_BOOSTKNUCKLE":case "NC_VULCANARM":case "NC_ARMSCANNON":
+   if(active("MT_SUMMON_ABR_DUAL_CANNON"))hits=2;
+   break;
   case "MT_MIGHTY_SMASH":if(stomp){hits=7;profile=[100,240,10]}break;
   case "MT_POWERFUL_SWING":if(stomp)profile=[400,980,1];break;
   case "NC_AXETORNADO":if(stomp)profile=[230,250];break;
@@ -2185,7 +2310,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  }
  if(k.startsWith("SH_")){
   const mastery=learned("SH_MYSTICAL_CREATURE_MASTERY"),link=spiritCommunion[k],deer=k.startsWith("SH_HYUN");
-  const connected=learned(deer?"SH_COMMUNE_WITH_HYUN_ROK":"SH_COMMUNE_WITH_CHUL_HO")||upperActive(g,"SH_TEMPORARY_COMMUNION");
+  const connected=spiritLinked(g,deer?"HYUN_ROK":"CHUL_HO");
   if(link){
    if(connected)value+=link[0]+link[1]*r-base-step*r;
    value+=mastery*link[connected?3:2];
@@ -2206,7 +2331,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  }
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  if(s.kro){
-  if(elementalBolts.includes(k)&&g.survivorElementalSpirit==="high_"+spiritElements[elementalBolts.indexOf(k)])value+=700;
+  if(elementalBolts.includes(k)&&g.survivorElementalSpirit?.replace(/_guard$/,"")==="high_"+spiritElements[elementalBolts.indexOf(k)])value+=700;
   // Solo 285 also scales Wraith Dash, Shadow Torrent and Nature Rage.
   if(k==="SS_KAGEGEKIRYU")value+=120*learned("SS_KAGENOMAI");
   if(k==="MT_OVERDRIVE_PROTOCAL")value+=50*learned("MT_ABR_M");
@@ -2221,7 +2346,13 @@ function upperRatio(g,s,r,profile,race,marked=false){
   return renewal(value);
  }
  switch(k){
-  case "SO_PSYCHIC_WAVE":value=(value+stats.int*3)*(["Book","Staff","2hStaff"].includes(ctx.weaponType)?2:1);break;
+  case "SO_PSYCHIC_WAVE":{
+   const spirit=stats.ext.upper?.elemental;
+   const repeats=["Book","Staff","2hStaff"].includes(ctx.weaponType)?2:1;
+   value=(value+stats.int*3)*repeats;
+   if(spirit?.size===2&&!spirit.guard)flat=20*repeats;
+   break;
+  }
   case "SO_EARTHGRAVE":case "SO_DIAMONDDUST":value+=200*learned(k==="SO_EARTHGRAVE"?"SA_SEISMICWEAPON":"SA_FROSTWEAPON")+(r+2)*stats.int;break;
   case "SO_VARETYR_SPEAR":value+=150*(learned("SA_LIGHTNINGLOADER")+learned("SO_STRIKING"))+(r/2+2)*stats.int;break;
   case "SO_CLOUD_KILL":value+=3*stats.int;break;
@@ -2334,11 +2465,24 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_SKY_SUN":value+=7*r*learned("SKE_SKY_MASTERY");break;
   case "SKE_SKY_MOON":value+=9*r*learned("SKE_SKY_MASTERY");break;
  }
+ // Pinned skills/mage/*.cpp. Elemental owner bonuses follow Base-level scaling.
+ const elemental=stats.ext.upper?.elemental;
+ if(elemental&&!elemental.guard){
+  if(elemental.size===2){
+   if(k==="SO_EARTHGRAVE"&&elemental.element==="earth"||k==="SO_DIAMONDDUST"&&elemental.element==="water"||
+    k==="SO_VARETYR_SPEAR"&&elemental.element==="wind"||k==="SO_POISON_BUSTER"&&elemental.element==="earth")flat=5*job;
+   if(k==="SO_CLOUD_KILL"&&elemental.element==="earth")flat=job;
+  }
+  if(k==="SO_CLOUD_KILL"&&elemental.high&&elemental.element==="poison")value*=16;
+ }
  if(stats.ext.upper?.fourCharm){
   const entry={SS_SEKIENHOU:["fire",8500],SS_REIKETSUHOU:["water",7000],SS_RAIDENPOU:["wind",8500],SS_KINRYUUHOU:["earth",5500]}[k];
   if(entry&&upperCharm(stats.ext.upper)===entry[0])value+=entry[1];
  }
- return (value*level/100+flat)/100;
+ // The four Gentle Touch bonuses affect the skill ratio, before fixed follow-up damage.
+ const touch=(stats.ext.upper?.gtVital&&(k==="SR_TIGERCANNON"||k==="SR_GATEOFHELL"))||
+   (stats.ext.upper?.gtChange&&(k==="SR_KNUCKLEARROW"||k==="SR_RAMPAGEBLASTER"));
+ return (value*level/100+flat)/100*(touch?1.3:1);
 }
 function upperTrapBonus(g,k,r){
  if(!["RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP"].includes(k))return 0;
@@ -2346,6 +2490,21 @@ function upperTrapBonus(g,k,r){
  const v=r*g.stats.dex+5*g.stats.int;
  const amount=upperLevel(g)>99?Math.floor(v*1.5)+Math.floor(v*upperLevel(g)/100):v;
  return Math.floor(amount*20*rank/(k==="RA_CLUSTERBOMB"?50:100));
+}
+// Renewal 1c330583, skill.cpp 2950 and the four swordman skill ratios.
+// One charge per successful cast, shared by all damage pulses and splash targets.
+function upperPierceCast(g,key){
+ if(!["KN_PIERCE","LK_SPIRALPIERCE","RK_HUNDREDSPEAR","DK_MADNESS_CRUSHER"].includes(key))return null;
+ const weapon=g.stats.ext.renewalLoadout?.weaponType;
+ if(!["1hSpear","2hSpear","2hSword"].includes(weapon))return null;
+ if(key==="DK_MADNESS_CRUSHER"?weapon==="1hSpear":key!=="LK_SPIRALPIERCE"&&weapon==="2hSword")return null;
+ const id="DK_CHARGINGPIERCE_COUNT",boost=upperStacks(g,id)===10;
+ let counted=false;
+ return {boost,landed(){
+  if(counted)return;
+  counted=true;
+  upperPush(g,id,boost?0:Math.min(10,upperStacks(g,id)+1),5);
+ }};
 }
 function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  const k=s.key,stats=g.stats,ctx=stats.ext.renewalLoadout??{},mod=w.mod(g);
@@ -2359,7 +2518,11 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  if(k==="KO_KAIHOU")element=upperCharm(stats.ext.upper);
  if(k==="RK_DRAGONBREATH_WATER")element="water";
  if(stats.ext.upper?.fragment&&["NW_BASIC_GRENADE","NW_HASTY_FIRE_IN_THE_HOLE","NW_GRENADES_DROPPING","NW_MISSION_BOMBARD"].includes(k)&&g.survivorFragment!=="clear")element=g.survivorFragment??"water";
- if(k==="EM_ELEMENTAL_BUSTER")element=g.survivorElementalSpirit?.slice(5);
+ if(k==="EM_ELEMENTAL_BUSTER")element=g.survivorElementalSpirit?.slice(5).replace(/_guard$/,"");
+ if(k==="SO_PSYCHIC_WAVE"){
+  const spirit=stats.ext.upper?.elemental;
+  if(spirit&&!spirit.guard&&(spirit.high||spirit.size===2))element=spirit.element;
+ }
  if(k==="RK_DRAGONBREATH")element="fire";
 
  const breath=k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER";
@@ -2380,6 +2543,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  // Snapshot cast modifiers before consuming stacks. Race and distance are per target.
  const crowRank=k==="GC_DARKCROW"?r:k==="SHC_FATAL_SHADOW_CROW"?(ctx.upperRanks?.ro_gc_darkcrow??0):0;
  const wounded=crowRank?new Set():null;
+ const pierceCharge=stats.ext.upper?.chargingPierce&&upperPierceCast(g,k);
  const profiles=new Map(),normal=upperProfile(g,s,r);
  if(k==="ABC_PHANTOM_DAGGER"&&ge()<.15*r)normal.hits=4;
  if(k==="ABC_FRENZY_SHOT"&&ge()<r/20)normal.hits=3;
@@ -2491,6 +2655,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
    if(k==="SU_CN_METEOR"&&color>0&&color<7&&(stats.ext.upper.deerLink||upperActive(g,"SH_TEMPORARY_COMMUNION")))ratio*=1.5;
+   if(pierceCharge?.boost)ratio*=2;
    if(k==="SR_RAMPAGEBLASTER"&&e.earthShakerUntil>g.time)ratio=upperRatio(g,s,r,[0,550]);
    if(k==="SR_KNUCKLEARROW"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"))ratio=upperRatio(g,s,r,[500,200]);
    const marked=e.upperSoundBlendUntil>g.time;
@@ -2545,6 +2710,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    // A follow-up can hit the same enemy in this call. Only count the direct strike.
    const dealt=apply(),landed=dealt>0;
+   if(landed&&pierceCharge)pierceCharge.landed();
    if(landed&&!index){
     if(crystalCenters)crystalCenters.push({x:e.x,y:e.y});
     if(hurricaneExtra&&!e.dead&&!e.removed){
@@ -2996,6 +3162,7 @@ function upperStartDancingKnife(g,w,s,r){
 function survivorUpperCast(g,w,s,aim){
  const count=g.fx?.length;
  const ok=survivorUpperResolve(g,w,s,aim);
+ if(ok===true&&s.key?.startsWith("SU_"))doramLandTrigger(g,s.key);
  if(ok===true&&s.druid)drAfterCast(g,w,s,survivorBaseSkillRank(g,w),aim);
  if(ok===true&&count!==undefined&&g.fx?.length===count&&g.fxRoom?.()&&s.key!=="SHC_DANCING_KNIFE"&&
     !upperVisualSeconds(g,s,survivorBaseSkillRank(g,w))){
@@ -3004,9 +3171,45 @@ function survivorUpperCast(g,w,s,aim){
  }
  return ok;
 }
+// db/re, acolyte/flashcombo.cpp and skill.cpp 3887. The three linked skills
+// use learned ranks. Tiger Cannon is centered on the marked target and does
+// not require Fury or receive the manual Fallen Empire combo multiplier.
+const upperFlashSteps=[["SR_DRAGONCOMBO",0],["SR_FALLENEMPIRE",.75],["SR_TIGERCANNON",1.25]];
+function upperFlashCombo(g,w,s,r,target){
+ const ranks=g.stats.ext.renewalLoadout.upperRanks;
+ const inReach=e=>e&&e!==g.player&&!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+  Math.max(Math.abs(e.x-g.player.x),Math.abs(e.y-g.player.y))<96;
+ if(!inReach(target))return false;
+ const extra=survivorExtraTargetCount(w,g);
+ const selected=extra?[...new Set([target,...g.priorityEnemies(extra+1,w.reach(g))])].filter(inReach).slice(0,extra+1):[target];
+ g.flashComboUntil=g.time+1.25;
+ survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>{(stats.ext.upper??={}).flashCombo=r});
+ for(const [key,delay] of upperFlashSteps){
+  const id=upperId(key),skill=survivorRenewal[id],rank=ranks[id];
+  const fire=()=>{
+   if(g.player.dead||g.state==="over")return;
+   const live=selected.filter(inReach),primary=live[0];
+   if(!primary)return;
+   const radius=survivorRenewalValue(skill.area,rank)*32*survivorAreaScale(g,w);
+   // Overlapping Tiger Cannon areas still represent a single activation.
+   const targets=radius?[...new Set(live.flatMap(e=>g.enemiesInRadius(e.x,e.y,radius)))]:live;
+   upperStrike(g,{id,element:w.element,mod:game=>w.mod(game)},skill,rank,targets,{x:primary.x,y:primary.y},radius,primary);
+  };
+  if(delay)g.schedule(delay,fire);else fire();
+ }
+ return true;
+}
 function survivorUpperResolve(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
+ if(g.survivorPermanentSkills?.has(s.id)&&upperActive(g,k)){
+  if(k==="SU_BUNCHOFSHRIMP"){
+   const heal=Math.floor((upperLevel(g)+g.stats.int)/5)*15;
+   g.healPlayer(Math.floor(heal*(g.stats.ext.renewalLoadout.castHeal?.healRate??1)));
+  }else for(const name of doramCures)delete g.survivorPlayerStatuses[name];
+  return true;
+ }
+ if(k==="SR_FLASHCOMBO")return upperFlashCombo(g,w,s,r,aim?.e);
  if(k==="SHC_DANCING_KNIFE")return upperStartDancingKnife(g,w,s,r);
  let focus=g.player;
  const handled=fourSpecialCast(g,w,s,r,aim);
@@ -3046,9 +3249,11 @@ function survivorUpperResolve(g,w,s,aim){
   g.healPlayer(Math.floor(g.stats.maxHp*(20*r-10)/100));
  }else if(k==="SH_KI_SUL_WATER_SPRAYING"){
   const ctx=g.stats.ext.renewalLoadout,mastery=ctx.upperRanks?.ro_sh_mystical_creature_mastery??0;
-  const linked=g.stats.ext.upper?.turtleLink||upperActive(g,"SH_TEMPORARY_COMMUNION");
+  const linked=spiritLinked(g,"KI_SUL");
   const value=(500*r+100*mastery)*(linked?1.5:1)+5*g.stats.int;
-  upperRuneHeal(g,131,Math.floor(value*(100+(ctx.traitValues?.CRT??0))*upperLevel(g)/10000));
+  // Each point of CRT is already included in H.PLUS.
+  const hplus=ctx.traits?.hplus??ctx.traitValues?.CRT??0;
+  upperRuneHeal(g,131,Math.floor(value*(100+hplus)*upperLevel(g)/10000));
  }else if(["AB_CHEAL","AB_HIGHNESSHEAL","CD_DILECTIO_HEAL","CD_REPARATIO"].includes(k)){
   cardinalHeal(g,k,r);
  }else if(k==="AB_PRAEFATIO"){
@@ -3073,6 +3278,7 @@ function survivorUpperResolve(g,w,s,aim){
   }
   if(k==="SS_NOBORU")g.survivorPermanentSkills?.add(s.id);
   if(k==="IG_GUARDIAN_SHIELD"){g.upperBarrier=Math.floor(Math.floor(g.stats.maxHp*.3)*.25*r)+15*(g.stats.ext.renewalLoadout?.traitValues?.STA??0);if(g.runes&&runeBy(g,13))runeBy(g,13).shield=g.upperBarrier}
+  if(k==="LG_KINGS_GRACE"&&g.survivorPlayerStatuses)for(const status of upperGraceStatuses)delete g.survivorPlayerStatuses[status];
   if(k==="LG_EXEEDBREAK")g.upperNext=true;
   if(k==="CG_MOONLIT")upperMoonlit(g);
   if(k==="KO_ZANZOU"){upperDecoy(g,r,upperDuration(s,r));return true;}
@@ -3101,28 +3307,43 @@ function survivorUpperResolve(g,w,s,aim){
   const interval=k==="AB_RENOVATIO"?5:k==="CD_MEDIALE_VOTUM"?2:k==="NV_HELPANGEL"||k==="KO_MEIKYOUSISUI"||k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
   if(interval){
    const tick=()=>{
-    if(!upperActive(g,k)&&!(k==="LG_KINGS_GRACE"&&g.time<=end+.05))return;
+    if(!upperActive(g,k))return;
     if(k==="AB_RENOVATIO")g.healPlayer(Math.floor(g.stats.maxHp*(4+r)/100));
     else if(k==="CD_MEDIALE_VOTUM")cardinalHeal(g,k,r);
     else if(k==="LG_INSPIRATION")g.hp=Math.max(1,g.hp-Math.floor(g.stats.maxHp*(35-5*r)/1000));
     else if(k==="NV_HELPANGEL")g.healPlayer(1000);
     else if(k==="KO_MEIKYOUSISUI")g.healPlayer(Math.floor(g.stats.maxHp*r/50));
     else if(k==="WM_FRIGG_SONG")g.healPlayer(80+20*r);
-    else g.healPlayer(Math.floor(g.stats.maxHp*(k==="LG_KINGS_GRACE"?3+r:3)/100));
-    if(k!=="LG_KINGS_GRACE"||g.time<end-.05)g.schedule(interval,tick);
+    else g.healPlayer(Math.floor(g.stats.maxHp*3/100));
+    g.schedule(interval,tick);
    };
-   const end=g.time+5;
-   g.schedule(interval,tick);
+   if(k==="LG_KINGS_GRACE"){
+    // Schedule exactly five pulses, before the expiry event, even on a coarse game tick.
+    for(let i=1;i<=5;i++)g.schedule(i,()=>{
+     if(!g.player.dead&&g.survivorRenewalBuffs?.has(s.id))g.healPlayer(Math.floor(g.stats.maxHp*(3+r)/100));
+    });
+   }else g.schedule(interval,tick);
   }
   if(k==="GC_POISONINGWEAPON"){
    const poison=g.loadout.survivorConsumables.poison;
    survivorSetRenewalBuff(g,s.id,Infinity,stats=>{
     stats.ext.newPoison=poison;
     if(poison===12717)stats.speedMult*=1.5;
-    if(poison===12722)stats.ext.runCritical=(stats.ext.runCritical??0)+15;
+    if(poison===12722){
+     // Basic and skill critical modifiers read separate fields, as for chest rewards.
+     stats.ext.runCritical=(stats.ext.runCritical??0)+15;
+     stats.critMult=(stats.critMult??1.4)+.15;
+    }
     if(poison===12720)stats.regen+=stats.maxHp*.01;
    });
   }else survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>survivorUpperApply(stats,s,r));
+  if(k==="ALL_FULL_THROTTLE"){
+   const duration=upperDuration(s,r);
+   g.hp=g.runeAura?runeHpCap(g):g.stats.maxHp;
+   // The buff expiry already recomputes stats at the start of the ten-second rebound.
+   g.throttleReboundEnd=g.time+duration+10;
+   g.schedule(duration+10,()=>g.recomputeStats());
+  }
   if(k==="HN_OVERCOMING_CRISIS")g.hp=g.stats.maxHp;
   if(k==="NV_HELPANGEL"&&g.stats.ext.renewalLoadout?.angelMagic){
    const bonus=g.stats.ext.renewalLoadout.angelMagic;
@@ -3139,7 +3360,7 @@ function survivorUpperResolve(g,w,s,aim){
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
   if(s.druid&&!(g.runes&&runeSkill(g,s.id)?.id===135)&&!drApproach(g,s,e))return false;
-  const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:archClimaxArea(k,climax);
+  const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:upperCastArea(g,s,r);
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   if(k==="RK_IGNITIONBREAK"&&g.runes&&runeSkill(g,s.id)?.id===7&&
     !runeNear(g,g.player,radius).length&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192)focus=e;
@@ -3205,8 +3426,6 @@ function survivorUpperResolve(g,w,s,aim){
    const field=k==="SU_NYANGGRASS"||k==="SU_CN_POWDERING";
    const affected=field?live:(k==="SU_SV_ROOTTWIST"?[e]:live).filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r)));
    if(field)(g.doramFields??={})[k]={x:focus.x,y:focus.y,radius,r,until:g.time+upperDuration(s,r)};
-   if(affected.length&&(k==="SU_SV_ROOTTWIST"||k==="SU_NYANGGRASS")&&g.stats.ext.renewalLoadout?.upperRanks?.ro_su_spiritofland)
-    survivorSetRenewalBuff(g,"ro_su_spiritofland",3,stats=>{stats.matk+=upperLevel(g)});
    if(!affected.length)return false;
    if(k==="SO_VACUUM_EXTREME"){
     const {x,y}=focus;
@@ -3363,7 +3582,7 @@ function upperPerformance(g,e,key,r,duration,random=ge){
   if(!survivorSkillLandingSafe(g,e.x,e.y))return 0;
   Object.assign(g.player,{x:e.x,y:e.y});
   Object.assign(e,{x,y});
-  if(random()<.25)(g.survivorPlayerStatuses??={}).confusion=g.time+duration;
+  if(!g.stats.ext?.upper?.inspiration&&!g.stats.ext?.upper?.grace&&random()<.25)(g.survivorPlayerStatuses??={}).confusion=g.time+duration;
   if(random()<.75)e.upperConfusedUntil=g.time+duration;
  }
  return duration;
@@ -3587,7 +3806,9 @@ function fourSpecialCast(g,w,s,r,aim){
     if(g[k]!==point||point.until<=g.time||p.dead)return;
     if(fourInside(g,point,p,112)){
      for(const status of ["freeze","freezing","crystalize"])if(g.survivorPlayerStatuses)delete g.survivorPlayerStatuses[status];
-     g.healPlayer(Math.floor(g.stats.maxHp*r/100));
+     const spirit=g.stats.ext?.upper?.elemental;
+     const heater=spirit?.size===2&&spirit.element==="fire"&&!spirit.guard;
+     g.healPlayer(Math.floor(g.stats.maxHp*r*(heater?3:1)/100));
     }
     g.schedule(3,warm);
    };
@@ -3644,7 +3865,9 @@ function fourTrail(g,s,r){
    if(t.end<=g.time){tiles.delete(id);continue}
    if(t.next>g.time)continue;
    t.next=g.time+1;
-   const ratio=Math.floor(60*r*Math.max(1,upperLevel(g)/100))/100;
+   const spirit=g.stats.ext?.upper?.elemental;
+   const bonus=spirit?.size===2&&spirit.element===element&&!spirit.guard?Math.floor((g.charExp?.jobLevel??1)/2):0;
+   const ratio=(Math.floor(60*r*Math.max(1,upperLevel(g)/100))+bonus)/100;
    for(const e of g.enemiesInRadius(t.x,t.y,23))if(Math.max(Math.abs(t.x-e.x),Math.abs(t.y-e.y))<16)
     g.damageEnemy(e,Math.round(g.stats.matk*ratio),{src:s.id,element,part:"技能",survivorAttackKind:"magic",...survivorMagicComponents(ratio,0)});
   }

@@ -160,7 +160,7 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>300+200*r
 };
 const survivorHighText={
- HW_MAGICCRASHER:()=>"遠距物理，將 MATK 加入武器攻擊，套用武器屬性與目標 DEF。",HW_MAGICPOWER:r=>"MATK +"+5*r+"%。",HW_GRAVITATION:r=>"重力原野，無屬性魔法",HW_NAPALMVULCAN:r=>"念屬性魔法",
+ HW_MAGICCRASHER:()=>"遠距物理，將 MATK 加入武器攻擊，套用武器屬性與目標 DEF。",HW_MAGICPOWER:r=>"素質與武器 MATK +"+5*r+"%，不增幅其他裝備的固定 MATK。",HW_GRAVITATION:r=>"重力原野，無屬性魔法",HW_NAPALMVULCAN:r=>"念屬性魔法",
  CH_PALMSTRIKE:()=>"另加 STR%，未開放擊退",CH_TIGERFIST:()=>"可直接施放，不消耗氣彈",
  CH_CHAINCRUSH:()=>"可直接施放，不消耗氣彈",
  PA_GOSPEL:r=>"持續 60 秒，十字範圍每 10 秒有 "+(50+5*r)+"% 機率對各敵人造成隨機傷害或負面效果。每 10 秒消耗 30 HP。單人場無隊友效果。",
@@ -173,7 +173,7 @@ const survivorHighText={
   LK_SPIRALPIERCE:()=>"使用劍或長矛連續攻擊五次。",LK_HEADCRUSH:()=>"攻擊敵人，有機率造成出血。",
   LK_JOINTBEAT:()=>"長矛限定。命中後有機率降低敵人移動速度。",
   SN_SIGHT:r=>"全素質 +5，命中 +"+3*r+"%，暴擊率增加 "+r+"%，普攻傷害 +"+2*r+"%，物理技能倍率增加 "+2*r+" 個百分點。",
-  SN_WINDWALK:r=>"移速提升 "+2*r+"%，增加迴避。",
+  SN_WINDWALK:r=>"移動延遲降低 "+2*r+"%，與加速術取較高效果，迴避 +"+Math.ceil(r/2)+"。",
   SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成遠距離物理傷害。",
   SN_FALCONASSAULT:()=>"以獵鷹突擊為基礎，集中攻擊單一目標。",
   ASC_KATAR:r=>"裝備拳刃時，物理傷害提高 "+(10+2*r)+"%。",
@@ -243,10 +243,10 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="LK_CONCENTRATION"){x.highHit=10*rank;x.highDefense=1-(5+2*rank)/100;x.highAtkRate=5+2*rank}
     if(key==="LK_TENSIONRELAX")s.regenStill+=2*Math.max(1,s.regen);
     if(key==="LK_BERSERK"){survivorModifyHp(s,hp=>hp*3);s.speedMult*=100/75;x.renewalBerserk=true}
-    if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
+    if(key==="SN_WINDWALK"){x.windWalk=2*rank;x.highFlee=Math.ceil(rank/2)}
     if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank}
     if(key==="SN_SIGHT")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=5;
-    if(key==="HW_MAGICPOWER")s.matk*=1+.05*rank;
+    if(key==="HW_MAGICPOWER"){x.magicPower=rank;s.matk*=1+.05*rank}
     if(key==="ASC_EDP")x.edpRank=rank;
     if(key==="ST_REJECTSWORD")x.highRejectRate=.15*rank;
   });
