@@ -4396,7 +4396,11 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  if(job==="monk")ids.push({id:"fury",max:q.survivorRenewal.fury.rank});
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
- if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
+ const bioBuffIds=["ro_bo_researchreport","ro_gn_cartboost","ro_bo_creeper","ro_bo_woodenwarrior","ro_bo_wooden_fairy","ro_bo_helltree"];
+ if(upperJob==="biolo")for(const id of bioBuffIds){
+   assert.ok(q.survivorAutomaticSupport(id),id);
+   ids.push(q.survivorRenewal[id]);
+ }
  const solo=job==="priest"?["hp_assumptio",...(upperJob?["ab_secrament","ab_expiatio","ab_highnessheal"]:[]),...(upperJob==="cardinal"?["cd_competentia","cd_argutus_vita","cd_argutus_telum","cd_benedictum","cd_religio"]:[])]:
   ["trouvere","troubadour"].includes(upperJob)?["tr_pron_march","tr_musical_interlude","tr_jawaii_serenade","tr_mystic_symphony",...(mode==="sonata"?["tr_kvasir_sonata"]:[])]:
   upperJob==="wanderer"?["wa_swing_dance","wa_symphony_of_lover","wa_moonlit_serenade","wm_dance_with_wug","wm_lerads_dew","wm_frigg_song","wm_sircleofnature","wm_unlimited_humming_voice"]:
@@ -4454,8 +4458,10 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  }
  if(upperJob==="biolo"){
    assert.ok(!("upperAP" in game.snapshot().charExp));
-   assert.equal(game.survivorPermanentSkills.has("ro_bo_researchreport"),on,label);
-   assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
+   for(const id of bioBuffIds){
+     assert.equal(game.survivorPermanentSkills.has(id),on,label+" "+id);
+     assert.equal(actions.filter(([key])=>key===id).length,0,label+" "+id);
+   }
  }
  if(solo.length||job==="monk"||job==="wizard")for(const row of ids){
    if(row.id==="ro_su_stoop"){
@@ -4482,6 +4488,40 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  game.destroy();
  }}}
 console.log("ADVANCED_SUPPORT_PACE_OK");
+{
+ const c={...paceCharacter(q,"alchemist","biolo"),level:200,jobLevel:1,roSkills:{call_homunculus:1}};
+ assert.ok(q.survivorAutomaticSupport("call_homunculus"));
+ const sample=(id,carry=true,boost=true)=>{
+   const actor={...c,homunculusS:id,overedBoost:boost};
+   const load=q.yg(actor);
+   if(id)assert.equal(load.survivorConsumables.homunculusS,id);
+   assert.equal(load.survivorSupportRanks.call_homunculus,1);
+   load.survivorSupportRanks=carry?{call_homunculus:1}:{};
+   load.survivorAttackRanks={};
+   const game=new q.Is(app,q.Oc(actor),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+   game.recomputeStats();game.recomputeStats();
+   const {ext}=game.stats,d=ext.renewalDerived,t=ext.renewalLoadout.traits;
+   const result={key:ext.homunculusS,atk:game.stats.atk,baseAtk:ext.renewalConditional.baseAtk,
+    patk:t.patk??0,res:t.res??0,mres:t.mres??0,def:d.hardDef,mdef:d.hardMdef,flee:d.flee,interval:q.survivorSharedAttackInterval(game)};
+   if(id==="eira"&&carry){
+    game.hp=0;game.runeResolveDeath();
+    assert.equal(game.revivesUsed,1);assert.equal(game.hp,game.stats.maxHp);
+   }
+   game.destroy();
+   return result;
+ };
+ const base=sample(""),fire=sample("dieter"),wall=sample("bayeri"),wind=sample("eira");
+ assert.deepEqual(sample("eleanor"),base);
+ assert.deepEqual(sample("dieter",false),base);
+ assert.deepEqual(sample("sera"),{...base,key:"sera"});
+ assert.deepEqual(sample("eira",true,false),{...base,key:"eira"});
+ assert.equal(fire.key,"dieter");
+ assert.equal(fire.baseAtk-base.baseAtk,475);assert.equal(fire.patk-base.patk,15);
+ assert.equal(wall.def-base.def,500);assert.equal(wall.mdef-base.mdef,150);
+ assert.equal(wall.res-base.res,30);assert.equal(wall.mres-base.mres,30);
+ assert.equal(wind.flee,600);assert.equal(wind.interval,.2);assert.equal(wind.def,Math.floor(base.def/2));
+ console.log("HOMUNCULUS_OWNER_BUFFS_OK");
+}
 {
  const id="ro_st_rejectsword",mob={},hits=[];
  const game={time:0,highReject:3,stats:{ext:{highRejectRate:.75}},survivorRenewalBuffs:new Map([[id,{until:300}]]),

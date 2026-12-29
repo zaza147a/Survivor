@@ -254,8 +254,7 @@ function survivorBackslide(game){
 function survivorCrowKeys(game){
   return ["GC_DARKCROW","SHC_FATAL_SHADOW_CROW"].filter(key=>game.weapons?.some(w=>w.id===survivorUpperData[key].id));
 }
-function survivorBindCrowControls(game,active=()=>W===game,remember=null){
-  const crowBar=document.getElementById("solo-crow-controls");
+function survivorBindCrowControls(game,active=()=>W===game,remember=null,crowBar=document.getElementById("solo-crow-controls")){
   if(crowBar){
     crowBar.replaceChildren();
     for(const key of survivorCrowKeys(game)){
@@ -1938,6 +1937,10 @@ function survivorReadyClock(game,weapon){
 }
 function survivorBuffDescription(game,buff){
  const id=buff.skill,s=survivorRenewal[id],text=buff.text?.trim();
+ if(id==="homunculus"&&game.stats.ext?.homunculusS){
+  const [name,detail]=survivorHomunculi[game.stats.ext.homunculusS];
+  return name+"　"+detail+(game.stats.ext.overedBoost?survivorOveredText:"");
+ }
  if(id==="ro_rk_runemastery"&&game.survivorRunes)return survivorRunes.filter(([key])=>game.survivorRunes.has(key)).map(([, ,name,body])=>name+"　"+body).join(" · ");
  if(id==="ro_gc_poisoningweapon"&&game.loadout.survivorConsumables?.poison){
   const row=survivorPoisons.find(([key])=>key===game.loadout.survivorConsumables.poison);

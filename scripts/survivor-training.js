@@ -32,9 +32,17 @@ function survivorDummyDialog(c,room,custom=false){
  panel.innerHTML='<form style="display:grid;gap:12px"><strong style="font-size:19px;color:#214f9c">傷害測試區</strong><div>固定木樁 · 無限 HP · 不消耗道具</div><div class="dummy-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><small>與世界王相同，逐次命中記錄最近 1 秒的最高總傷害。套用設定會重新開始測試，不計入關卡獎勵。</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ro-btn">取消</button><button type="submit" class="ro-btn primary">開始測試</button></div></form>';
  const form=panel.querySelector("form"),grid=panel.querySelector(".dummy-grid");
  const cancel=form.querySelector("button");
- const prior={Size:"Medium",...room?.target};
+ const prior={Size:"Medium",...room?.game?.enemies?.find(e=>e.coffeeDummy)?.survivorDummyRecord,...room?.target};
+ const weekly=document.createElement("button"),status=document.createElement("small");
+ weekly.type="button";weekly.className="ro-btn";weekly.id="dummy-weekly";
+ weekly.textContent="世界首領 99.99%";
+ status.setAttribute("role","status");
+ status.textContent="載入本週 MVP 完整資料與入場設定。";
+ grid.before(weekly,status);
+ let toggle;
  if(survivorCanTrainCustom(c)){
-   const label=document.createElement("label"),toggle=document.createElement("input");
+   const label=document.createElement("label");
+   toggle=document.createElement("input");
    toggle.type="checkbox";toggle.name="customDummy";toggle.value="1";
    toggle.checked=room?prior.customDummy===1:custom;
    label.append(toggle," 自創木樁（符文、光環與勳章強化生效，不套用隨機詞綴）");
@@ -46,16 +54,20 @@ function survivorDummyDialog(c,room,custom=false){
    caption.append("自創減傷（%） ",rate);
    const presets=document.createElement("div");
    presets.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px";
-   for(const [name,pct] of [["無減傷",0],["世界首領",99.99],["裂隙採掘場",parseFloat(gauntletReductionLabel)]]){
+   for(const [name,pct] of [["無減傷",0],["裂隙採掘場",parseFloat(gauntletReductionLabel)]]){
      const btn=document.createElement("button");
      btn.type="button";btn.className="ro-btn";btn.textContent=name+" "+pct+"%";
      btn.onclick=()=>{rate.value=String(pct)};
      presets.append(btn);
    }
    group.append(caption,presets);
-   toggle.onchange=()=>{group.hidden=rate.disabled=!toggle.checked};
+   toggle.onchange=()=>{
+     group.hidden=rate.disabled=!toggle.checked;
+     status.textContent=toggle.checked?"載入本週世界首領 B 與入場設定，套用角色的勳章強化。":"載入本週世界首領 A 與入場設定。";
+   };
    toggle.onchange();
-   grid.before(label,group);
+   weekly.before(label);
+   grid.before(group);
  }
  for(const [key,name,options] of [["Element","防禦屬性",survivorDummyElements],["ElementLevel","屬性等級",{1:"Lv.1",2:"Lv.2",3:"Lv.3",4:"Lv.4"}],["Size","體型",survivorDummySizes],["Race","種族",survivorBossRaces],["Class","階級",survivorDummyClasses],["Defense","物理防禦 DEF"],["MagicDefense","魔法防禦 MDEF"],["Res","物理抗性 RES"],["Mres","魔法抗性 MRES"]]){
    const label=document.createElement("label"),input=document.createElement(options?"select":"input");
@@ -74,12 +86,38 @@ function survivorDummyDialog(c,room,custom=false){
  };
  panel.oncancel=e=>{e.preventDefault();close()};
  cancel.onclick=close;
+ const start=cfg=>{
+   close();
+   if(room){survivorDummyStart(room,cfg);if(cfg.worldBoss)survivorDummyWorldSetup(room);return}
+   ve("stages");void coffeeEnterTraining(c,cfg);
+ };
+ weekly.onclick=async()=>{
+   if(weekly.disabled)return;
+   const client=towerClient(),worldB=!!toggle?.checked;
+   if(!client){status.textContent="請先登入才能讀取本週首領。";return}
+   weekly.disabled=true;
+   if(toggle)toggle.disabled=true;
+   status.textContent="讀取本週首領…";
+   try{
+     if(worldB&&!await customAuthorize(c.id)){
+       status.textContent="請確認登入狀態與自創模式權限。";return;
+     }
+     if(!panel.open)return;
+     const board=await client.towerBoard(worldB?"worldB":"world");
+     if(!panel.open)return;
+     if(!towerPool().includes(board.boss)||!survivorMonsterCatalog[survivorMonsterMapping[board.boss]]||!Xe[board.boss])throw Error();
+     start({worldBoss:board.boss,customDummy:Number(worldB),dummyReduction:99.99});
+   }catch{
+     status.textContent="無法載入本週首領，請重試或使用手動設定。";
+   }finally{
+     weekly.disabled=false;
+     if(toggle)toggle.disabled=false;
+   }
+ };
  form.onsubmit=e=>{
    e.preventDefault();
-   const cfg=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,["Element","Size","Race","Class"].includes(k)?v:Number(v)]));
-   close();
-   if(room){survivorDummyStart(room,cfg);return}
-   ve("stages");void coffeeEnterTraining(c,cfg);
+   if(weekly.disabled)return;
+   start(Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,["Element","Size","Race","Class"].includes(k)?v:Number(v)])));
  };
  document.body.append(panel);panel.showModal();
 }
@@ -112,9 +150,43 @@ function survivorConfigureDummy(e,target){
  e.def={...e.def,boss:boss?"mini":undefined,name:"無限木樁"};
  Object.defineProperty(e,"hp",{configurable:true,get:()=>e.maxHp,set(){}});
 }
+function survivorWeeklyDummy(g,e,id){
+ // Keep the wooden post and skip enemy AI, but resolve every hit against the
+ // same monster record, identity and HP scale as an actual weekly spawn.
+ const mob=survivorMonsterCatalog[survivorMonsterMapping[id]];
+ e.survivorDummyRecord=structuredClone(mob);
+ e.def={...Xe[id],id,boss:"mvp"};
+ e.maxHp=Math.max(1,Math.round(mob.Hp*g.mobHp));
+ Object.defineProperty(e,"hp",{configurable:true,get:()=>e.maxHp,set(){}});
+ g.bosses=[e];g.towerRun.boss=e;
+}
+function survivorDummyEntry(room,entry,restored=false){
+ const g=room.game;
+ room.target.worldEntry=entry;
+ room.speed=entry.worldSpeed;g.towerRun.mode=entry.worldMode;
+ g.survivorManualCrow={...entry.worldCrow};
+ if(!restored)survivorRestoreAttackElements(g,entry);
+ // Check affordability and stock on a private copy. Never persist a practice debit.
+ const {meal,used,usedLife}=towerSupplies(structuredClone(Pt()),entry.meal,entry.power,entry.life);
+ if(meal){
+   g.loadout.applyStats=yg(room.original,meal).applyStats;
+   g.loadout.survivorMeal=meal.value;
+ }else if(entry.meal)survivorMealWarning();
+ if(used||usedLife)g.capsuleBuffs={power:used,life:usedLife};
+ g.recomputeStats();g.hp=runeHpCap(g);
+ if(room.crow)survivorBindCrowControls(g,()=>room.game===g&&!room.paused,
+   (key,manual)=>{entry.worldCrow[key]=manual},room.crow);
+ room.paused=false;
+}
+function survivorDummyWorldSetup(room){
+ room.paused=true;
+ worldSetup(room.game,room.original,(_items,_power,_auto,_life,entry)=>survivorDummyEntry(room,entry,true),room.exit,room);
+}
 function survivorDummyStart(room,target){
  room.game?.destroy();
  room.target=target;
+ room.speed=1;
+ if(room.crow){room.crow.replaceChildren();room.crow.hidden=true}
  const c=structuredClone(room.original),load=yg(c);
  load.survivorCompactArena=true;
  const g=room.game=new Is(Es,Oc(c),room.sheets,load,room.events,coffeeTrainingId);
@@ -124,17 +196,21 @@ function survivorDummyStart(room,target){
  const custom=target.customDummy===1&&survivorCanTrainCustom(c);
  const pct=Number.isFinite(target.dummyReduction)?Math.max(0,Math.min(100,target.dummyReduction)):parseFloat(gauntletReductionLabel);
  const reduction=Math.round(pct*1e6);
- g.trainingDamage={recentDamage:0,recentHits:[],peak:0,custom,reduction:custom?reduction:0};
- g.recomputeStats();g.hp=g.stats.maxHp;
- if(custom){
-   gauntletApply(g,c.id);
-   g.hp=runeHpCap(g);
- }
+ const worldBoss=target.worldBoss;
+ g.trainingDamage={recentDamage:0,recentHits:[],peak:0,custom,worldBoss,reduction:worldBoss?99990000:custom?reduction:0};
+ // Share world targeting, movement, elements and perks without tower timers,
+ // scoring, rewards, or a live boss AI.
+ if(worldBoss)g.towerRun={world:true,worldB:custom,pool:[worldBoss],mode:"hunt"};
+ if(custom)gauntletApply(g,c.id);
+ g.recomputeStats();g.hp=runeHpCap(g);
  coffeePlaceTargets(g,"poring",true);
  const e=g.enemies.find(x=>x.coffeeDummy);
- const {customDummy,dummyReduction,...defense}=target;
- survivorConfigureDummy(e,defense);
- if(custom)e.def.name="自創木樁";
+ if(worldBoss)survivorWeeklyDummy(g,e,worldBoss);
+ else{
+   const {customDummy,dummyReduction,...defense}=target;
+   survivorConfigureDummy(e,defense);
+   if(custom)e.def.name="自創木樁";
+ }
  survivorAttachPost(e);
  survivorTrackSecond(g,g.trainingDamage,()=>true);
  room.peak.textContent="最高 DPS 0";
@@ -145,13 +221,19 @@ function survivorDummyStart(room,target){
    room.dps.list.replaceChildren();
    room.dps.apply();
  }
- room.info.textContent=(custom?"自創木樁 ∞ · 減傷 "+(reduction/1e6)+"% · ":"木樁 ∞ · ")+survivorDummyClasses[e.survivorDummyRecord.Class]+" · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · "+survivorDummySizes[e.survivorDummyRecord.Size]+" · "+survivorBossRaces[e.survivorDummyRecord.Race]+"種族 · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
+ const m=e.survivorDummyRecord,perk=g.survivorCustomPerks;
+ const label=worldBoss?"世界首領 "+(custom?"B":"A")+" 木樁 ∞ · "+d(Xe[worldBoss].name)+" Lv."+m.Level:custom?"自創木樁 ∞":"木樁 ∞";
+ room.info.textContent=label+((custom||worldBoss)?" · 減傷 "+(g.trainingDamage.reduction/1e6)+"%":"")+" · "+
+   (worldBoss?"MVP":survivorDummyClasses[m.Class])+" · "+survivorDummyElements[m.Element]+" Lv."+m.ElementLevel+" · "+
+   survivorDummySizes[m.Size]+" · "+(survivorBossRaces[m.Race]??m.Race)+"種族 · DEF "+m.Defense+" / MDEF "+m.MagicDefense+
+   " · RES "+(m.Res??0)+" / MRES "+(m.Mres??0)+(perk?" · 自動轉屬"+(perk.autoElement?"開啟":"關閉")+" · 獨延減免 "+perk.level+"%":"");
+ if(worldBoss&&target.worldEntry)survivorDummyEntry(room,target.worldEntry);
 
 }
 async function coffeeEnterTraining(c,target){
  if(coffeeTraining)return;
  const room=coffeeTraining={id:c.id,original:structuredClone(c),rewardSettings:{},speed:1,paused:true,events:{onBosses(){},onAnnounce(){},onLoot(){},onDrop(){},onGameOver(){},onLevelUp(){},onChest(){},onRoulette(){}}};
- const exit=async()=>{
+ const exit=room.exit=async()=>{
    if(coffeeTraining!==room)return;
    room.paused=true;
    if(room.tick)Es.ticker.remove(room.tick);
@@ -187,7 +269,8 @@ async function coffeeEnterTraining(c,target){
    controls.append(coffeeButton("設定木樁",()=>survivorDummyDialog(c,room)),coffeeButton("重測",()=>survivorDummyStart(room,room.target)),coffeeButton("離開",exit));
    room.peak=coffeeElement("strong");
    room.peak.style.cssText="color:#144d9c;font-size:16px";
-   hud.append(room.info,room.peak,controls);
+   room.crow=coffeeElement("div");
+   hud.append(room.info,room.peak,controls,room.crow);
    survivorDummyStart(room,target);
    // Reuse the battle damage window without mounting the expedition save HUD.
    const dps=room.dps=new gR(room.game);
@@ -211,12 +294,13 @@ async function coffeeEnterTraining(c,target){
    room.tick=ticker=>{
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
      if(g.world3d.loading)return;
-     survivorForeground(g,ticker.deltaMS/1000);
+     survivorForeground(g,ticker.deltaMS*room.speed/1000);
      const score="最高 DPS "+Math.floor(g.trainingDamage.peak).toLocaleString("zh-TW");
      if(room.peak.textContent!==score)room.peak.textContent=score;
      room.dps.update();
      g.renderWorld();
    };
    Es.ticker.add(room.tick);
+   if(target.worldBoss)survivorDummyWorldSetup(room);
  }catch(error){console.error('Practice failed',error);await exit();qe("無法進入傷害測試區",cW(error.message),[{label:"確定",primary:true}])}
 }

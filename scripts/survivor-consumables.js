@@ -42,7 +42,7 @@ const survivorMeals=[
  {name:"普通料理＋20 料理",value:30,cost:5000000},
  {name:"棒棒條＋20 料理",value:35,cost:8000000,sticks:true}
 ];
-function survivorMealSelector(c){
+function survivorMealSelector(c,practice=false){
  const select=document.createElement("select");
  select.id="solo-meal";
  select.add(new Option("不攜帶","0"));
@@ -56,9 +56,9 @@ function survivorMealSelector(c){
  const refresh=()=>{
   const meal=survivorMealByValue(Number(select.value));
   note.textContent=!meal?"":(meal.sticks?"另加 ATK、MATK、CRI 各 11。":"")+
-   (meal.cost?"可用 "+zenyAvailable(Pt()).toLocaleString()+" Zeny（含代幣）。再戰與離線逐場扣款，現金不足自動兌換，餘額不足時該場不吃。":"");
+   (meal.cost?"可用 "+zenyAvailable(Pt()).toLocaleString()+" Zeny（含代幣）。"+(practice?"練習只檢查餘額，不扣款。":"再戰與離線逐場扣款，現金不足自動兌換，餘額不足時該場不吃。"):"");
  };
- select.onchange=()=>{survivorRememberExpedition(c.id,{meal:Number(select.value)});refresh()};
+ select.onchange=()=>{if(!practice)survivorRememberExpedition(c.id,{meal:Number(select.value)});refresh()};
  refresh();
  return box;
 }
@@ -108,15 +108,92 @@ function survivorPotionSelector(c){
  select.onchange=()=>survivorRememberExpedition(c.id,{potions:{...survivorExpeditionSettings(c.id).potions,[c.job]:Number(select.value)}});
  return select;
 }
+// Homunculus S, owner effects only. Use the project's pinned rAthena
+// 1c330583 conf/battle/homunc.conf and SC_* in src/map/status.cpp.
+// TW measurements https://www.pttweb.cc/bbs/RO/M.1685366220.A.F40
+// take precedence for Pain Killer and Overed Boost. This is a single
+// species selection, independent of the native attack of AM_CALLHOMUN.
+const survivorHomunculi=Object.freeze({
+ dieter:["迪爾特","火山塵暴 Lv.10 後段 ATK +475，回火 Lv.10 P.ATK +15，花崗岩鎧甲 Lv.5 受到的非固定傷害減少 10%。"],
+ bayeri:["巴耶黎","岩壁 Lv.5 裝備 DEF +500、MDEF +150，黃金音調 Lv.10 RES、MRES 各 +30。"],
+ eira:["艾蘿","重生之光 Lv.5 每場可滿血復活一次。"],
+ sera:["賽拉","鎮痛劑 Lv.10 受到的普通攻擊傷害減少 1,600，最低為 0。"],
+ eleanor:["伊琳諾雅","生命體 S 技能僅強化生命體本身，沒有額外的主人增益。"]
+});
+const survivorOveredText="瞬間增壓 Lv.5 固定 FLEE 600、ASPD 190，裝備 DEF 減半。";
+function survivorHomunculusJob(c){
+ return c.job==="alchemist"&&(c.upperJob==="genetic"||c.upperJob==="biolo");
+}
+function survivorHomunculusPanel(root,c,l,save){
+ const box=document.createElement("fieldset"),title=document.createElement("legend");
+ box.style.cssText="border:1px solid #b5c9f6;border-radius:10px;padding:10px;line-height:1.6;min-width:0";
+ title.textContent="生命體 S · Lv.275 · 單選";
+ box.append(title,"學習並攜帶「生命體召喚」後，選中的主人增益進場常駐。原有召喚攻擊照常生效。");
+ const enabled=l.call_homunculus>0;
+ const chosen=enabled&&typeof c.homunculusS==="string"&&Object.hasOwn(survivorHomunculi,c.homunculusS)?c.homunculusS:"";
+ for(const [id,[name,detail]] of [["",["不使用額外增益",""]],...Object.entries(survivorHomunculi)]){
+   const row=document.createElement("label"),input=document.createElement("input");
+   input.type="radio";input.name="homunculus-s";input.value=id;
+   input.checked=chosen===id;input.disabled=!enabled;
+   input.onchange=()=>{if(input.checked)save({...c,homunculusS:id})};
+   row.style.cssText="display:block;padding:5px 0";
+   row.append(input," "+name);
+   if(detail){
+     const desc=document.createElement("small");
+     desc.style.cssText="display:block;margin-left:1.6em";desc.textContent=detail;row.append(desc);
+   }
+   box.append(row);
+   if(id==="eira"&&chosen===id){
+     const line=document.createElement("label"),boost=document.createElement("input");
+     boost.type="checkbox";boost.checked=c.overedBoost!==false;
+     boost.onchange=()=>save({...c,overedBoost:boost.checked});
+     line.style.cssText="display:block;margin-left:1.6em";
+     line.append(boost," "+survivorOveredText);box.append(line);
+   }
+ }
+ root.append(box);
+}
+function survivorHomunculusStart(g,items){
+ const id=items.homunculusS;
+ if(typeof id!=="string"||!Object.hasOwn(survivorHomunculi,id)||!(g.loadout.survivorSupportRanks?.call_homunculus>0)||id==="eleanor")return;
+ // Give the passive its own buff key so it never blocks native summons.
+ survivorSetRenewalBuff(g,"homunculus",Infinity,s=>{
+   const x=s.ext,load=x.renewalLoadout;
+   x.homunculusS=id;
+   if(id==="eira")x.overedBoost=items.overedBoost!==false;
+   if(id==="dieter"){x.pyroclastic=200+275;s.atk+=x.pyroclastic}
+   if(load&&(id==="dieter"||id==="bayeri")){
+     const traits={...load.traits};
+     if(id==="dieter")traits.patk=(traits.patk??0)+15;
+     else for(const k of ["res","mres"])traits[k]=(traits[k]??0)+30;
+     x.renewalLoadout={...load,traits};
+   }
+ });
+}
+function survivorHomunculusDerived(x){
+ const d=x.renewalDerived;
+ if(x.homunculusS==="bayeri"){d.hardDef+=500;d.hardMdef+=150}
+ if(x.overedBoost){
+   d.flee=600;d.hardDef=Math.floor(d.hardDef/2);
+   d.equipmentAspd=190;d.baseAttackInterval=renewalAspdInterval(190);
+ }
+}
+function survivorHomunculusDamage(id,damage,normal){
+ if(id==="dieter")return damage-Math.floor(damage/10);
+ if(id==="sera"&&normal)return Math.max(0,damage-1600);
+ return damage;
+}
 function survivorConsumableLoadout(c,learned){
  if(!c?.upperJob)return {runes:[]};
  const l=learned??inheritedSkills(c,survivorHighTree(c));
  const mastery=l.ro_rk_runemastery||0,research=l.ro_gc_researchnewpoison||0;
  const runes=survivorRunes.filter(([id,min])=>min&&mastery>=min&&Array.isArray(c.runeIds)&&c.runeIds.includes(id)).slice(0,4).map(row=>row[0]);
  const poison=l.ro_gc_createnewpoison&&l.ro_gc_poisoningweapon?survivorPoisons.find(([id,min])=>id===c.newPoisonId&&research>=min)?.[0]:0;
- return {mastery,research,runes,poison,jobLevel:c.jobLevel};
+ const choice=survivorHomunculusJob(c)&&l.call_homunculus>0&&typeof c.homunculusS==="string"&&Object.hasOwn(survivorHomunculi,c.homunculusS)?c.homunculusS:null;
+ return {mastery,research,runes,poison,jobLevel:c.jobLevel,...(choice?{homunculusS:choice,overedBoost:choice==="eira"&&c.overedBoost!==false}:{})};
 }
 function survivorConsumablePanel(root,c,l,save){
+ if(survivorHomunculusJob(c))survivorHomunculusPanel(root,c,l,save);
  const {mastery,research,runes,poison}=survivorConsumableLoadout(c,l);
  if(!mastery&&!research)return;
  const box=document.createElement("fieldset");
@@ -137,6 +214,7 @@ function survivorConsumablePanel(root,c,l,save){
  root.append(box);
 }
 function survivorStartRunes(g){
+ if(g.loadout.survivorConsumables?.homunculusS)survivorHomunculusStart(g,g.loadout.survivorConsumables);
  const {runes,mastery}=g.loadout.survivorConsumables??{};
  if(!runes?.length)return;
  g.survivorRunes=new Set(runes);

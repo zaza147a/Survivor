@@ -1,3 +1,4 @@
+import "./test-survivor-consumables.mjs";
 import {capsuleFrontierActive,capsuleGearEffects,capsuleProcStats} from "./survivor-capsule.mjs";
 import "./test-survivor-climax.mjs";
 // Numeric fixtures from landgris ROCalculator skills.json, SHA-256
@@ -296,6 +297,83 @@ for(const [str,percent] of [[1,2320],[90,2425],[120,2600],[130,2600]]){
 }
 for(const [key,n] of Object.entries({GN_CRAZYWEED:-2,GN_HELLS_PLANT:1,GN_SPORE_EXPLOSION:-2,BO_MYSTERY_POWDER:1,GN_CARTCANNON:1,BO_DUST_EXPLOSION:5})){
  assert.equal(upperProfile(setup(key,false),rows[key],1).hits,n,key);
+}
+// Run registration and entry casting, including the difference between learning
+// a summon and carrying it. The four Biolo species may coexist.
+{
+ const source=read("survivor-renewal-skills.js"),fn=name=>source.match(new RegExp("function "+name+"\\([\\s\\S]*?\\n\\}"))[0];
+ const skills=["GN_CARTBOOST","WS_CARTBOOST","BO_CREEPER","BO_WOODENWARRIOR","BO_WOODEN_FAIRY","BO_HELLTREE","BO_BIONICS_M",
+  "WS_CARTTERMINATION","GN_CART_TORNADO","GN_CARTCANNON","GN_SPORE_EXPLOSION","BO_RAMPANT_VINE"];
+ const q={...helpers,we:{bash:{}},re:{icons:new Set(),strs:new Map()},survivorRenewal:{},survivorRenewalClients:{},survivorRenewalWeapons:{},
+  survivorUpperData:Object.fromEntries(skills.map(k=>[k,rows[k]])),survivorWeaponAttackKeys:new Set(),survivorEntrySupports:new Set(),survivorPrerequisiteOnly:{}};
+ runInNewContext([read("survivor-skill-hp.js"),read("survivor-upper.js"),...["survivorWeaponMasteryBonus","survivorTenRank","survivorRenewalAllowed",
+  "survivorAutomaticSupport","survivorUsesSupportChannel","survivorPersistentBuff","survivorBuffBlocksRefresh",
+  "survivorSetRenewalBuff","survivorStartBuffs","survivorRenewalIsPassive","survivorApplyRenewalDefinitions"].map(fn),
+  "survivorRegisterUpper();survivorApplyRenewalDefinitions(we)"].join("\n"),q);
+ const skill=k=>q.survivorRenewal[rows[k].id];
+ assert.equal(skill("BO_BIONICS_M").kind,"upperPassive");
+ const enter=(supports,agi=false,mado=false)=>{
+  const g=setup("GN_CARTCANNON",false),ctx={...g.stats.ext.renewalLoadout,weaponType:"1hSword",
+   damageRates:{rangedDamage:45},affinityRates:{damageRace:{formless:12,plant:5,demon:7},magicDamageRace:{plant:20}}};
+  g.drEntryPlayed=true;g.player={x:0,y:0};g.buffs=new Map();g.addBuff=(id,_,t)=>g.buffs.set(id,t);
+  g.weapons=Object.entries(supports).map(([key,rank])=>({id:skill(key).id,rank,mod:()=>({})}));
+  g.loadout.survivorSupportRanks=Object.fromEntries(g.weapons.map(w=>[w.id,w.rank]));
+  g.recomputeStats=()=>{
+   g.stats.speedMult=agi?1.25:1;
+   g.stats.ext={renewalLoadout:ctx,renewalIncreaseAgi:agi?10:0,madoActive:mado,renewalConditional:{baseAtk:0},renewalDerived:{hit:0,hardDef:0,geneticSwordAtk:60}};
+   q.we[rows.BO_BIONICS_M.id].passive(g.stats,1,10);
+   for(const entry of g.survivorRenewalBuffs.values())entry.apply(g.stats);
+   q.survivorUpperDerived(g.stats,ctx);
+  };
+  g.recomputeStats();q.survivorStartBuffs(g);g.recomputeStats();
+  for(const {id,rank} of g.weapons){
+   assert.ok(q.survivorAutomaticSupport(id)&&q.survivorUsesSupportChannel(id),id);
+   assert.ok(g.survivorPermanentSkills.has(id),id);
+   assert.equal(g.survivorRenewalBuffs.get(id).until,Infinity,id);
+   assert.equal(q.survivorUpperReady(g,q.survivorRenewal[id],rank),false,id);
+   assert.doesNotMatch(q.survivorUpperDescription(q.survivorRenewal[id],rank),/undefined|NaN/);
+  }
+  assert.equal(ctx.damageRates.rangedDamage,45);
+  assert.equal(ctx.affinityRates.damageRace.formless,12);
+  return g;
+ };
+ for(const enabled of [false,true]){
+  const g=enter(enabled?{BO_CREEPER:3,BO_WOODENWARRIOR:3,BO_WOODEN_FAIRY:3,BO_HELLTREE:1}:{});
+  const load=g.stats.ext.renewalLoadout;
+  assert.equal(load.damageRates.rangedDamage,enabled?65:45);
+  assert.deepEqual({...load.affinityRates.damageRace},{formless:enabled?62:12,plant:enabled?55:5,demon:7});
+  assert.deepEqual({...load.affinityRates.magicDamageRace},{plant:20});
+  const check=(key,r,hits,ratio)=>{
+   const p=q.upperProfile(g,skill(key),r);
+   assert.equal(p.hits,hits,key);
+   assert.ok(Math.abs(p.ratio-ratio)<1e-9,key+" Lv."+r+" "+p.ratio+" vs "+ratio);
+  };
+  for(let r=1;r<=10;r++){
+   check("GN_CART_TORNADO",r,-3,((enabled?400:200)*r+250+256)/100);
+   check("GN_SPORE_EXPLOSION",r,-2,(400+(enabled?500:200)*r+76)*237/10000);
+  }
+  check("GN_CARTCANNON",5,enabled?2:1,1902*237/10000);
+  check("BO_RAMPANT_VINE",5,enabled?5:2,Math.floor(5175*237/100)/100);
+  const e={x:24,y:0,hp:1e12,def:{}},hits=[],s=skill("GN_CARTCANNON");
+  Object.assign(g.stats,{atk:100,atkRanged:100});
+  g.damageEnemy=(_,n)=>{hits.push(n);return n};
+  q.upperStrike(g,{id:s.id,rank:5,mod:()=>({})},s,5,[e],e,96,e);
+  assert.equal(hits.length,enabled?2:1);
+  assert.ok(hits.every(n=>n>0&&n===hits[0]));
+ }
+ for(let r=1;r<=5;r++)for(const agi of [false,true]){
+  const g=enter({GN_CARTBOOST:r},agi),ext=g.stats.ext;
+  assert.equal(g.stats.speedMult,r<3?2:2.5);
+  assert.equal(q.survivorWeaponMasteryBonus(ext),60+10*r);
+  assert.equal(q.survivorWeaponMasteryBonus({...ext,renewalLoadout:{weaponType:"Mace"}}),10*r);
+  assert.equal(q.survivorUpperReady(g,skill("WS_CARTTERMINATION"),10),false);
+ }
+ const ws=enter({WS_CARTBOOST:1});
+ assert.equal(q.survivorUpperReady(ws,skill("WS_CARTTERMINATION"),10),true);
+ assert.equal(q.survivorWeaponMasteryBonus(ws.stats.ext),60);
+ assert.equal(ws.stats.speedMult,1.25);
+ assert.equal(enter({WS_CARTBOOST:1},true).stats.speedMult,150/112);
+ assert.equal(enter({WS_CARTBOOST:1},false,true).stats.speedMult,1);
 }
 const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Other direct attacks use rAthena renewal at 1c3305835acb7387463b9e1395c2b58082bc8a1b.

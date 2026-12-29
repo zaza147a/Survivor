@@ -5,6 +5,7 @@ import {join} from "node:path";
 import {execFileSync} from "node:child_process";
 import vm from "node:vm";
 import test from "node:test";
+import "./test-survivor-weekly-training.mjs";
 import {renewalAttributeRate} from "./survivor-renewal-stats.mjs";
 const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
 const ctx=vm.createContext({renewalAttributeRate,survivorAttributeTable:table,survivorMonsterCatalog:{1:{}},survivorMonsterMapping:{a:1},survivorOriginalDropItems:{},Zt:{7:{}},mvpCardId:m=>m?7:null});
