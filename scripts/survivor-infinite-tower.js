@@ -318,9 +318,15 @@ function worldLobby(c,worldB=false){
 }
 function worldSetup(game,c,begin,cancel,room){
   const panel=towerPanel();
+  const practice=!!game.trainingDamage?.worldBoss;
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
-  panel.append(coffeeElement("h3",game.towerRun.worldB?"世界首領 B · 入場設定":"世界首領 · 入場設定"),worldBossProfile(game.towerRun.pool[0]),coffeeElement("p","首領出現才開始倒數。溫暖的風優先於肯貝特。"));
+  panel.append(coffeeElement("h3",(practice?"木樁練習 · ":"")+(game.towerRun.worldB?"世界首領 B · 入場設定":"世界首領 · 入場設定")),worldBossProfile(game.towerRun.pool[0]),
+    coffeeElement("p",practice?"固定木樁，無限時間。練習不扣款、不消耗道具、不上榜。溫暖的風優先於肯貝特。":"首領出現才開始倒數。溫暖的風優先於肯貝特。"));
+  if(practice&&game.survivorCustomPerks){
+    const p=game.survivorCustomPerks;
+    panel.append(coffeeElement("strong","自動轉屬"+(p.autoElement?"開啟":"關閉")+" · 獨立冷卻減免 "+p.level+"%"));
+  }
   const settings=survivorExpeditionSettings(c.id);
   function choice(label,source,value){
     const wrap=coffeeElement("label",label),select=va(source).cloneNode(true);
@@ -328,7 +334,7 @@ function worldSetup(game,c,begin,cancel,room){
     select.setAttribute("aria-label",label);wrap.append(select);panel.append(wrap);
     return select;
   }
-  const speed=choice("倍速","solo-speed",settings.worldSpeed??room.speed);
+  const speed=choice("倍速","solo-speed",settings.worldSpeed??(practice?settings.towerSpeed??survivorUi.preferences.speed:room.speed));
   const mode=choice("掛機","solo-movement",settings.worldMode??game.towerRun.mode);
   const crowChoices=new Map();
   for(const key of survivorCrowKeys(game)){
@@ -342,9 +348,11 @@ function worldSetup(game,c,begin,cancel,room){
     wrap.append(select);panel.append(wrap);crowChoices.set(key,select);
   }
   survivorRestoreAttackElements(game,settings);
+  const elements=new Map();
   for(const kind of ["wind","converter","arrow","spirit","integration","shape","mado","fist","fragment","crest","enemyCrest"]){
     const select=document.createElement("select");
     select.id="world-attack-"+kind;
+    elements.set(kind,select);
     panel.append(select);
   }
   survivorBindAttackElementSelectors(game,"world-attack-",()=>!started);
@@ -354,15 +362,21 @@ function worldSetup(game,c,begin,cancel,room){
   const lifeLabel=coffeeElement("label","小型生命水 ×1（持有 "+stock+"）");
   life.type="checkbox";life.id="world-life";life.disabled=!Number.isSafeInteger(stock)||stock<1;
   lifeLabel.append(life);
-  panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,lifeLabel,
+  const meal=survivorMealSelector(c,practice);
+  panel.append(coffeeElement("div","料理"),meal,label,lifeLabel,
     coffeeElement("small","小型生命水每 5 秒回復最大 HP 的 5%，狂怒時無效。"),
-    coffeeButton("開始挑戰 · 01:00",()=>{
+    coffeeButton(practice?"開始木樁測試":"開始挑戰 · 01:00",()=>{
+      if(started)return;
       room.speed=Number(speed.value);game.towerRun.mode=mode.value;
       const worldCrow={...settings.worldCrow};
       for(const [key,select] of crowChoices)worldCrow[key]=select.value==="manual";
       game.survivorManualCrow={...worldCrow};
-      survivorRememberExpedition(c.id,{worldSpeed:room.speed,worldMode:mode.value,worldCrow});
-      if(started)return;started=true;panel.close();begin(null,power.checked,false,life.checked);
+      const entry={worldSpeed:room.speed,worldMode:mode.value,worldCrow};
+      if(practice){
+        for(const [kind,select] of elements)if(!select.hidden)entry[kind]=select.value;
+        Object.assign(entry,{meal:Number(meal.querySelector("select").value),power:power.checked,life:life.checked});
+      }else survivorRememberExpedition(c.id,entry);
+      started=true;panel.close();begin(null,power.checked,false,life.checked,entry);
     }),
     coffeeButton("返回主城",()=>panel.close()));
 }

@@ -418,7 +418,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
 
 // Read through a copy so curing the status restores the exact original stats.
 function survivorAilmentStats(game,base){
-  if(base&&game.runeAura)base={...base,hit:base.hit+50*runeAura(game,"準"),flee:base.flee+50*runeAura(game,"雅")};
+  if(base&&game.runeAura)base={...base,hit:base.hit+50*runeAura(game,"準"),flee:game.stats?.ext?.overedBoost?600:base.flee+50*runeAura(game,"雅")};
   const timers=game.survivorPlayerStatuses;
   if(!base||!timers)return base;
   const blind=timers.blind>game.time,poison=timers.poison>game.time;
@@ -426,7 +426,7 @@ function survivorAilmentStats(game,base){
   const effective={...base};
   if(blind){
     effective.hit-=Math.trunc(base.hit/4);
-    effective.flee-=Math.trunc(base.flee/4);
+    if(!game.stats?.ext?.overedBoost)effective.flee-=Math.trunc(base.flee/4);
   }
   if(poison)effective.softDef=Math.trunc(base.softDef*.75);
   return effective;

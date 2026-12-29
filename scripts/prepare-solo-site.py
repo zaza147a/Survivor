@@ -1445,12 +1445,14 @@ function survivorEffectiveRunAspd(game){
 }
 const survivorRunAspdCap=50;
 function survivorRunAspdRate(game){
+  if(game.stats.ext?.overedBoost)return 0;
   const native=game.weapons.find(w=>w.id===game.basicAttack);
   // Cards and chest haste are fractions. Convert 5% haste to 1% ASPD rate.
   const haste=(native?.mod(game)?.cd??0)+(game.stats.haste??0);
   return Math.min(survivorRunAspdCap,Math.round(Math.max(0,haste)*20*1e8)/1e8);
 }
 function survivorSharedAttackInterval(game){
+  if(game.stats.ext?.overedBoost)return renewalAspdInterval(190);
   let base=game.stats.ext?.renewalDerived?.equipmentAspd;
   if(!Number.isFinite(base)){
     const loadout=game.stats.ext?.renewalLoadout;
@@ -2010,7 +2012,7 @@ function survivorStatusRows(stats,game=null){
       let value=data[key];
       if(game?.runeAura){
         if(key==="hit")value+=50*runeAura(game,"準");
-        if(key==="flee")value+=50*runeAura(game,"雅");
+        if(key==="flee"&&!stats.ext.overedBoost)value+=50*runeAura(game,"雅");
         if(key==="hardDef")value=Math.floor(value*(1+.4*runeAura(game,"定")));
       }
       rows.push([label,value]);
@@ -2025,7 +2027,7 @@ function survivorStatusRows(stats,game=null){
 function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
-  const conditional={baseAtk:(stats.ext.runeAtk??0)+(stats.ext.impositio??0)+(stats.ext.drumAtk??0),hit:0};
+  const conditional={baseAtk:(stats.ext.runeAtk??0)+(stats.ext.pyroclastic??0)+(stats.ext.impositio??0)+(stats.ext.drumAtk??0),hit:0};
   for(const id of context.equipmentIds??[]){const effects=renewalConditionalEquipmentBonuses(survivorOriginalEquipment[id],stats);conditional.baseAtk+=effects.baseAtk??0;conditional.hit+=effects.hit??0;for(const key of ["critical","flee"])if(effects[key])conditional[key]=(conditional[key]??0)+effects[key];}
   const whisper=context.cardSpecial?.giantWhisperCount??0;
   if(stats.str>=80)conditional.baseAtk+=20*whisper;
@@ -2092,6 +2094,7 @@ function survivorRefreshRenewalStats(stats){
   const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+Math.ceil((ext.upper?.shadowSoul??0)/2)+(ext.upper?.heatBarrel??0)+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate+(ext.upper?.druid?.[6530]??0)-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
+  if(ext.homunculusS)survivorHomunculusDerived(ext);
 }
 """
     # Render the floor deadline in the normal timer without enabling the expedition time limit.
@@ -2695,8 +2698,8 @@ function survivorOriginalMvpBrain(enemy){
                           'if(!s&&["singleMagic","magic"].includes(survivorAttackKind)&&this.chameleonUntil>this.time)return;const weaponHit=!s&&(survivorNormal||survivorAttackKind==="weapon");if(weaponHit&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;if(!s&&t&&this.runeAura&&["magic","singleMagic"].includes(survivorAttackKind)&&runeStormBlock(this,t,e))return;if(this.runeDefense&&t&&weaponHit&&e>0&&runeAvoid(this,"roll"))return;if(!s){e=upperIncoming(this,t,e,survivorAttackKind==="magic"||survivorAttackKind==="singleMagic",survivorNormal,survivorRanged,weaponHit,element);e=survivorRejectSword(this,t,e,weaponHit);if(this.runeState)e=survivorRuneShield(this,e);if(e<=0)return}let l=r();if(!s&&l>0&&["singleMagic","magic"].includes(survivorAttackKind)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2386)&&ge()<.01)this.chameleonUntil=this.time+2;for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
                           'if(!s&&(survivorAttackKind==="singleMagic"||survivorAttackKind==="magic")){const resisted=traitResistanceDamage(e,this.stats.ext?.renewalLoadout?.traits?.mres);if(survivorIgnoreMdef)return Math.round(resisted*(1-y));const d=survivorPlayerDefense(this);const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(resisted,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
-    # Osiris uses the native, persisted once-per-run revive counter.
-    source = replace_once(source, 'this.hp<=0&&this.revivesUsed<this.stats.revives', 'this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives??0,this.stats.ext?.renewalLoadout?.cardSpecial?.osirisRevive?1:0)')
+    # Eira adds one use to the same persisted counter, separate from Osiris.
+    source = replace_once(source, 'this.hp<=0&&this.revivesUsed<this.stats.revives', 'this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives??0,this.stats.ext?.renewalLoadout?.cardSpecial?.osirisRevive?1:0)+(this.stats.ext?.homunculusS==="eira"?1:0)')
     source = replace_once(source, 'if(this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives',
                           'this.runeResolveDeath()}runeResolveDeath(){const n=this.player;var f;if(this.hp<=0&&this.runeDefense)this.runeDefense.debt.clear();if(this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives')
     source = replace_once(source, 'this.hp=Math.min(this.stats.maxHp,this.hp+e);const s=Math.round(this.hp-t)', 'this.hp=Math.min(this.runeAura?runeHpCap(this):this.stats.maxHp,this.hp+e);const s=Math.round(this.hp-t)')
@@ -2704,9 +2707,9 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'const u=this.buffs.get("reduction");if(t&&!t.dead&&this.stats.endureReflect>0&&(u==null?void 0:u.skill)==="endure"&&u.until>this.time){const reflect=this.independentDamageScale("endure")*(coffeeEffects(this,"endure")?.damage??1);if(reflect>0){const g=Math.max(1,Math.round(e*this.stats.endureReflect*reflect*coffeeTargetMultiplier(this.stats,t.def.id)));this.logDamage("endure","Reflejo (talento)",g,t.hp),t.hp-=g,this.addNumber(g,t.x,t.y,50*(t.def.scale??1),16756832,1.4),t.hp<=0&&this.killEnemy(t)}}', '')
     # The shield is consumed once, including when a low-HP effect recalculates damage.
     source = replace_once(source, 'if(l<=0)return;this.hp-l<this.stats.maxHp*o7',
-                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged&&survivorAttackKind!=="misc");l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
+                          'const ownerDamage=v=>!s&&t&&this.stats.ext?.homunculusS?survivorHomunculusDamage(this.stats.ext.homunculusS,v,survivorNormal):v;l=ownerDamage(l);const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged&&survivorAttackKind!=="misc");l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
-                          'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
+                          'g.onLowHp(this))&&(l=Math.max(0,ownerDamage(r())-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(!s&&t&&this.runes)l=runeGemDefense(this,l);if(!s&&t?.runeKind!=null)l=runeIncoming(this,t,l,weaponHit);if(!s&&t&&this.runeAura){l=runeAuraIncoming(this,l,weaponHit,element);if(l<=0)return}if(!s&&t&&this.runeDefense){l=runeMitigate(this,l,weaponHit,["magic","singleMagic"].includes(survivorAttackKind));if(l<=0)return}if(!s&&t&&this.runes&&l>0)runeGemCounter(this,t,Math.min(l,this.hp));if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,(!s&&t&&petHurt(this,l,survivorNormal||survivorAttackKind==="weapon"||survivorRanged&&survivorAttackKind==null,ge)),survivorCardOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss",n.x,n.y-95,{add:!1,ms:600}),95));',
                           'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null&&survivorAvoidance!=="hit")){if(this.runeDefense&&t)runeAvoid(this,"dodge");this.addFx(survivorCombatMessage(survivorAvoidance,n,95));')

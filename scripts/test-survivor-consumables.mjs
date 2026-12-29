@@ -93,3 +93,121 @@ import {spendZeny} from "./survivor-solo-controls.mjs";
  assert.deepEqual(wallet,{zeny:0,zenyTokens:0});
  assert.equal(api.survivorTakeMeal(wallet,35),undefined);
 }
+
+// Keep the real entry and stat refresh paths separate from the rune stub above.
+import * as renewalStats from "./survivor-renewal-stats.mjs";
+{
+ const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
+ const site=read("prepare-solo-site.py");
+ const refresh=site.match(/function survivorRefreshRenewalStats\(stats\)\{[\s\S]*?\n\}/)[0];
+ const timing=site.slice(site.indexOf("function survivorEffectiveRunAspd("),site.indexOf("function survivorAttachRecovery("));
+ const revive=site.match(/'(this\.hp<=0&&this\.revivesUsed<Math\.max[^']+)'/)[1];
+ const damage=site.match(/const ownerDamage=([^;]+);/)[1];
+ const ui={preferences:{}},inputs=[];
+ const document={createElement(tag){
+  const el={style:{},append(){}};
+  if(tag==="input")inputs.push(el);
+  return el;
+ }};
+ const engine=runInNewContext([
+  read("survivor-consumables.js"),read("survivor-renewal-skills.js"),refresh,timing,
+  "({survivorConsumablePanel,survivorConsumableLoadout,survivorSupportSelection,survivorStartBuffs,"+
+  "survivorRenewalStats,survivorRefreshRenewalStats,survivorSharedAttackInterval,survivorHomunculusDamage,"+
+  "damage(s,t,survivorNormal){return "+damage+"},canRevive(){return "+revive+"}})"
+ ].join("\n"),{
+  ...renewalStats,document,survivorUi:ui,survivorSkillCatalog:{renewal:{}},survivorDamageSp:{},
+  survivorAspdTable:{genetic:{Fist:150},biolo:{Fist:150}},runeActionSpeed:()=>1
+ });
+ const owner={id:7,job:"alchemist",upperJob:"biolo",homunculusS:"dieter"};
+ const learned={call_homunculus:1};
+ const species=["dieter","bayeri","eira","sera","eleanor"];
+ let saved;
+ function panel(character,skills){
+  inputs.length=0;
+  engine.survivorConsumablePanel(document.createElement("div"),character,skills,value=>saved=value);
+ }
+ panel(owner,{homunculus:1});
+ assert.ok(inputs.length===6&&inputs.every(el=>el.disabled));
+ assert.equal(engine.survivorConsumableLoadout(owner,{homunculus:1}).homunculusS,undefined);
+ panel(owner,learned);
+ assert.deepEqual(inputs.map(el=>el.value).sort(),["",...species].sort());
+ assert.ok(inputs.every(el=>el.type==="radio"&&el.name===inputs[0].name&&!el.disabled));
+ assert.deepEqual(inputs.filter(el=>el.checked).map(el=>el.value),["dieter"]);
+ const eira=inputs.find(el=>el.value==="eira");
+ eira.checked=true;eira.onchange();
+ assert.equal(saved.homunculusS,"eira");
+ panel(saved,learned);
+ const boost=inputs.find(el=>el.type==="checkbox");
+ assert.equal(boost.checked,true);
+ boost.checked=false;boost.onchange();
+ assert.equal(saved.overedBoost,false);
+
+ // Reuse the same gear and trait objects across runs to catch leaked bonuses.
+ const traits=Object.freeze({patk:12,res:18,mres:26});
+ const bonuses=Object.freeze({def:101,mdef:42,aspdFlat:50,aspdRate:0});
+ function enter(character,skills=learned,disabled=false){
+  ui.preferences.supportDisabled={"7-alchemist":disabled?["call_homunculus"]:[]};
+  const loadout={survivorConsumables:engine.survivorConsumableLoadout(character,skills),
+   survivorSupportRanks:engine.survivorSupportSelection(character,skills)};
+  const context={level:275,upperJob:character.upperJob,weaponType:"Fist",traits,bonuses};
+  const game={time:0,loadout,weapons:[{id:"call_homunculus"}],hp:0,revivesUsed:0,
+   addBuff(id,value,duration){assert.equal(id,"ro_homunculus");assert.equal(duration,Infinity)},
+   recomputeStats(){
+    this.stats={atk:100,agi:60,dex:50,luk:25,haste:.5,ext:{renewalLoadout:context,impositio:25}};
+    engine.survivorRenewalStats(this,this.stats);
+    engine.survivorRefreshRenewalStats(this.stats);
+   }};
+  game.recomputeStats();
+  engine.survivorStartBuffs(game);
+  assert.equal(game.survivorPermanentSkills.has("call_homunculus"),false);
+  return game;
+ }
+ const disabled=enter(owner,learned,true);
+ assert.equal(disabled.loadout.survivorConsumables.homunculusS,"dieter");
+ assert.equal(disabled.loadout.survivorSupportRanks.call_homunculus,undefined);
+ for(const game of [
+  enter(owner,{homunculus:1}),disabled,enter({...owner,upperJob:"creator"}),
+  enter({...owner,job:"knight"}),enter({...owner,homunculusS:""}),enter({...owner,homunculusS:"constructor"}),
+  enter({...owner,homunculusS:["dieter"]}),enter({...owner,homunculusS:["dieter","bayeri"]})
+ ]){
+  assert.equal(game.survivorRenewalBuffs?.size??0,0);
+  assert.equal(game.stats.ext.homunculusS,undefined);
+  assert.equal(game.stats.atk,100);
+ }
+ for(const upperJob of ["genetic","biolo"])for(const choice of [...species,"eira-off"]){
+  const character=choice==="eira-off"?saved:{...owner,homunculusS:choice};
+  const game=enter({...character,upperJob});
+  const id=character.homunculusS,active=id!=="eleanor";
+  assert.equal(game.loadout.survivorConsumables.homunculusS,id);
+  assert.equal(game.survivorRenewalBuffs?.size??0,active?1:0);
+  if(active)assert.equal(game.survivorRenewalBuffs.get("homunculus").until,Infinity);
+  for(const time of [0,720,3600]){
+   game.time=time;
+   if(time)game.recomputeStats();
+   const {ext,atk}=game.stats,d=ext.renewalDerived;
+   assert.equal(ext.homunculusS,active?id:undefined);
+   assert.equal(atk,id==="dieter"?575:100);
+   assert.equal(ext.renewalConditional.baseAtk,id==="dieter"?500:25);
+   assert.deepEqual({...ext.renewalLoadout.traits},id==="dieter"?{...traits,patk:27}:id==="bayeri"?{...traits,res:48,mres:56}:traits);
+   assert.equal(d.hardDef,id==="bayeri"?601:choice==="eira"?50:101);
+   assert.equal(d.hardMdef,id==="bayeri"?192:42);
+   assert.equal(d.flee,choice==="eira"?600:440);
+   assert.equal(d.equipmentAspd,choice==="eira"?190:193);
+   assert.equal(d.baseAttackInterval,choice==="eira"?0.2:0.14);
+   assert.equal(engine.survivorSharedAttackInterval(game),choice==="eira"?0.2:0.14/1.1);
+   assert.equal(engine.damage.call(game,false,{},true)(2009),id==="dieter"?1809:id==="sera"?409:2009);
+   assert.equal(engine.damage.call(game,false,{},false)(2009),id==="dieter"?1809:2009);
+   assert.equal(engine.damage.call(game,true,{},true)(2009),2009,"Fixed damage");
+   assert.equal(engine.damage.call(game,false,null,true)(2009),2009,"No attacker");
+   assert.equal(engine.canRevive.call(game),id==="eira"&&time===0);
+   if(id==="eira")game.revivesUsed=1;
+  }
+ }
+ assert.equal(engine.survivorHomunculusDamage("sera",1599,true),0);
+ assert.equal(engine.survivorHomunculusDamage("sera",1600,true),0);
+ const withOsiris=enter(saved);
+ withOsiris.stats.ext.renewalLoadout.cardSpecial={osirisRevive:true};
+ withOsiris.revivesUsed=1;assert.equal(engine.canRevive.call(withOsiris),true);
+ withOsiris.revivesUsed=2;assert.equal(engine.canRevive.call(withOsiris),false);
+ console.log("Homunculus S selection, support requirements, owner effects and stat refresh passed");
+}

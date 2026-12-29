@@ -2,6 +2,102 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),{resolve}=require('node:path');
 const read=file=>readFileSync(resolve(__dirname,'survivor-'+file),'utf8');
+async function checkWeeklyTraining(page){
+ // Use the live training button and world setup panel. Replace the network and
+ // the renderer here. test-survivor-weekly-training.mjs exercises the arena.
+ const bind=read('solo-runtime.js').match(/function survivorBindAttackElementSelectors\([\s\S]*?\n}/)[0];
+ await page.addScriptTag({content:`(()=>{
+  const survivorSkillCatalog={renewal:{}},survivorBossSizes={Large:'大型'};
+  ${['skill-hp','renewal-skills','infinite-tower','consumables'].map(n=>read(n+'.js')).join('\n')}
+  ${bind}
+  const qa=window.qaWeekly={calls:[],starts:[],reply:'ok'};
+  window.towerClient=()=>({async towerBoard(mode){
+   qa.calls.push(mode);
+   if(qa.reply==='fail')throw Error('offline');
+   if(qa.reply==='pending')await new Promise(done=>qa.finish=done);
+   return {boss:'kades'};
+  }});
+  window.towerPool=()=>['kades'];
+  window.survivorMonsterMapping={kades:2255};
+  window.survivorMonsterCatalog={2255:{Level:143,Element:'Dark',ElementLevel:3,Size:'Large',Race:'Formless'}};
+  window.Xe={kades:{name:'Kades'}};
+  window.ve=()=>{};
+  const coffeeElement=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text??''});
+  const coffeeButton=(text,onclick)=>Object.assign(coffeeElement('button',text),{onclick});
+  const va=id=>{
+   const el=document.createElement('select');
+   for(const value of id==='solo-speed'?['1','2']:['smart','hunt'])el.add(new Option(value,value));
+   return el;
+  };
+  const survivorExpeditionSettings=()=>({worldMode:'smart',worldSpeed:2,converter:'holy',meal:10,worldCrow:{GC_DARKCROW:true}});
+  const survivorRememberExpedition=()=>{throw Error('practice changed saved options')};
+  const survivorUpperData={GC_DARKCROW:{name:'致命爪痕'}},survivorCrowKeys=()=>['GC_DARKCROW'];
+  const survivorMapFace=()=>'',d=String,zenyAvailable=()=>10000000;
+  const Pt=()=>({capsuleState:{bag:{power:2,life:1}}});
+  window.coffeeEnterTraining=(c,target)=>{
+   qa.starts.push(target);
+   if(!target.worldBoss)return;
+   const game={trainingDamage:target,towerRun:{world:true,worldB:!!target.customDummy,pool:[target.worldBoss]},
+    stats:{ext:{}},loadout:{weapon:{}}};
+   if(target.customDummy)game.survivorCustomPerks={autoElement:true,level:95};
+   worldSetup(game,c,(_items,_power,_auto,_life,entry)=>qa.entry=entry,()=>qa.cancelled=true,{speed:1});
+  };
+ })()`});
+ await page.evaluate(()=>{document.querySelector('dialog[open]')?.close();survivorDummyDialog(hero,null,true)});
+ const settings=page.locator('#dummy-settings'),button=settings.getByText('世界首領 99.99%',{exact:true});
+ const reduction=settings.locator('[name=dummyReduction]'),toggle=settings.locator('[name=customDummy]');
+ assert.ok(await toggle.isChecked());
+ assert.equal(await reduction.inputValue(),'99.995');
+ for(const value of ['-1','100.1','99.9999999','','0','62.5','99.999999','100']){
+  await reduction.fill(value);
+  assert.equal(await reduction.evaluate(input=>input.checkValidity()),['0','62.5','99.999999','100'].includes(value));
+ }
+ await toggle.uncheck();
+ assert.ok(await reduction.isDisabled());
+ await toggle.check();
+ await reduction.fill('62.5');
+ await page.evaluate(()=>qaWeekly.reply='fail');
+ await button.click();
+ await settings.getByText(/無法載入本週首領/).waitFor();
+ assert.equal(await reduction.inputValue(),'62.5');
+ await settings.getByText('開始測試',{exact:true}).click();
+ assert.equal(await page.evaluate(()=>qaWeekly.starts[0].dummyReduction),62.5);
+ await page.evaluate(()=>{qaWeekly.reply='pending';survivorDummyDialog(hero,null,true)});
+ await button.click();
+ await page.waitForFunction(()=>!!qaWeekly.finish);
+ assert.ok(await button.isDisabled());
+ await settings.getByText('取消',{exact:true}).click();
+ await page.evaluate(()=>qaWeekly.finish());
+ assert.equal(await page.evaluate(()=>qaWeekly.starts.length),1);
+
+ const setup=page.locator('dialog.infinite-tower[open]');
+ await page.evaluate(()=>{qaWeekly.reply='ok';survivorDummyDialog(hero,null,true)});
+ await button.click();
+ await setup.getByText(/木樁練習.*世界首領 B/).waitFor();
+ await setup.getByText(/自動轉屬開啟.*95%/).waitFor();
+ await setup.getByText(/Kades.*143/).waitFor();
+ assert.equal(await setup.getByLabel('倍速').inputValue(),'2');
+ assert.equal(await setup.getByLabel('掛機').inputValue(),'smart');
+ assert.equal(await setup.getByLabel('致命爪痕施放方式').inputValue(),'manual');
+ assert.equal(await setup.locator('#world-attack-converter').inputValue(),'holy');
+ assert.equal(await setup.locator('#solo-meal').inputValue(),'10');
+ await setup.locator('#solo-meal').selectOption('35');
+ await setup.locator('#world-attack-converter').selectOption('fire');
+ await setup.getByLabel(/戰鬥藥/).check();
+ await setup.locator('#world-life').check();
+ await setup.getByText('開始木樁測試',{exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>qaWeekly.entry),{worldMode:'smart',worldSpeed:2,worldCrow:{GC_DARKCROW:true},
+  meal:35,power:true,life:true,converter:'fire'});
+ await page.evaluate(()=>survivorDummyDialog({...hero,level:284}));
+ assert.equal(await toggle.count(),0);
+ await button.click();
+ await setup.getByText(/木樁練習.*世界首領 · 入場設定/).waitFor();
+ assert.equal(await setup.getByText(/自動轉屬開啟/).count(),0);
+ assert.deepEqual(await page.evaluate(()=>qaWeekly.calls),['worldB','worldB','worldB','world']);
+ assert.deepEqual(await page.evaluate(()=>qaWeekly.starts.slice(1).map(t=>[t.worldBoss,t.customDummy])),[['kades',1],['kades',0]]);
+ await setup.getByText('返回主城').click();
+ await page.waitForFunction(()=>qaWeekly.cancelled);
+}
 async function check(browser,width,loadoutOnly=false){
  const page=await browser.newPage({hasTouch:width<600,viewport:{width,height:760}});
  page.setDefaultTimeout(5000);
@@ -90,6 +186,7 @@ async function check(browser,width,loadoutOnly=false){
    heights.push(png.readUInt32BE(20));
   }
   assert.ok(heights[1]>heights[0]);
+  await checkWeeklyTraining(page);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('RUNE_LOADOUT_PNG_OK',width,heights);
@@ -155,21 +252,8 @@ async function check(browser,width,loadoutOnly=false){
  assert.equal(await auto.first().locator('select').inputValue(),'6');
  assert.equal(await page.evaluate(()=>qaWallet().customRunes.c.holes.aura),6);
 
- await page.evaluate(()=>{document.querySelector('dialog').close();survivorDummyDialog(hero,null,true)});
- assert.ok(await page.locator('[name=customDummy]').isChecked());
- const reduction=page.locator('[name=dummyReduction]');
- assert.equal(await reduction.inputValue(),'99.995');
- await page.getByText('世界首領 99.99%',{exact:true}).click();
- assert.equal(await reduction.inputValue(),'99.99');
- for(const value of ['-1','100.1','99.9999999','','0','62.5','99.999999','100']){
-  await reduction.fill(value);
-  assert.equal(await reduction.evaluate(input=>input.checkValidity()),['0','62.5','99.999999','100'].includes(value));
- }
- await page.locator('[name=customDummy]').uncheck();
- assert.ok(await reduction.isDisabled());
- await page.getByText('取消',{exact:true}).click();
- await page.evaluate(()=>survivorDummyDialog({...hero,level:284}));
- assert.equal(await page.locator('[name=customDummy]').count(),0);
+ await checkWeeklyTraining(page);
+ assert.deepEqual(errors,[]);
  await page.route('https://wiki.test/',route=>route.fulfill({contentType:'text/html',path:resolve(process.argv[2],'wiki.html')}));
  await page.goto('https://wiki.test/#runes');
  const cards=page.locator('.r-grid a');

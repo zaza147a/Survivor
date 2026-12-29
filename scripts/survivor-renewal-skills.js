@@ -2,6 +2,7 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
+  if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.trainingDamage?.custom===true){
     // Millionths of one percent keep the preset ratios exact near 100%.
     const remaining=100000000-game.trainingDamage.reduction;
@@ -10,7 +11,6 @@ function survivorRaidDamage(enemy,amount,game){
     return Math.max(1,Math.floor(amount*remaining/100000000));
   }
   if(game?.script?.survivorRaid?.custom)return amount>0?Math.max(1,Math.floor(amount/gauntletDamageDivisor)):amount;
-  if(game?.towerRun?.world)return amount>0?amount/10000:0;
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;
   const area=sourceId&&survivorAreas[sourceId];
@@ -77,7 +77,7 @@ const survivorNativeDescriptions = {
   magnus_exorcismus: "以聖屬性魔法持續攻擊指定地面上的適用目標。",
   blitz_beat: "命令獵鷹攻擊目標及其周圍的敵人。",
   homunculus: "取得使用生命體相關技能的資格。",
-  call_homunculus: "召喚生命體協助戰鬥。",
+  call_homunculus: "召喚生命體協助戰鬥。基因學者、生命締造者可在技能樹選一種生命體 S，攜帶本技能時套用其主人增益。",
   summon_flora: "召喚植物型魔物。",
   demonstration: "向目標位置投擲火煙瓶，每秒造成火屬性傷害。延遲結束即可再次投擲，每瓶獨立計時。",
   potion_pitcher: "投擲藥水回復生命。",
@@ -2024,16 +2024,19 @@ function survivorTenRank(rank) {
 
 function survivorWeaponMasteryBonus(ext) {
   const context = ext?.renewalLoadout;
+  // twRO Cart Boost is mastery ATK, independent of weapon and card multipliers.
+  // https://forum.gamer.com.tw/G2.php?bsn=4212&sn=16105
+  const cart = 10 * (ext?.upper?.geneticCart ?? 0);
   if (context?.dualWield) return 0;
   switch (context?.weaponType) {
     case "1hSword":
-    case "Dagger": return ext.renewalDerived?.geneticSwordAtk ?? 0;
+    case "Dagger": return cart + (ext.renewalDerived?.geneticSwordAtk ?? 0);
     case "Fist":
-    case "Knuckle": return 3 * survivorTenRank(ext.renewalIronHand);
-    case "Book": return 3 * survivorTenRank(ext.renewalAdvancedBook);
-    case "Musical": return 3 * survivorTenRank(ext.renewalMusicLesson);
-    case "Whip": return 3 * survivorTenRank(ext.renewalDanceLesson);
-    default: return 0;
+    case "Knuckle": return cart + 3 * survivorTenRank(ext.renewalIronHand);
+    case "Book": return cart + 3 * survivorTenRank(ext.renewalAdvancedBook);
+    case "Musical": return cart + 3 * survivorTenRank(ext.renewalMusicLesson);
+    case "Whip": return cart + 3 * survivorTenRank(ext.renewalDanceLesson);
+    default: return cart;
   }
 }
 

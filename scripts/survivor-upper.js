@@ -212,13 +212,12 @@ const upperPrerequisites={
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
 
- ...Object.fromEntries(["GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
+ ...Object.fromEntries(["GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
-  "GN_MANDRAGORA","GN_ILLUSIONDOPING","BO_BIONICS_M"].map(key=>[key,"尚未開放此技能的戰鬥效果"])),
+  "GN_MANDRAGORA","GN_ILLUSIONDOPING"].map(key=>[key,"尚未開放此技能的戰鬥效果"])),
  ...Object.fromEntries(["GN_CHANGEMATERIAL","GN_MIX_COOKING","GN_S_PHARMACY","BO_BIONIC_PHARMACY"]
    .map(key=>[key,"尚未開放製作系統"])),
  BO_THE_WHOLE_PROTECTION:"未開放化學保護",BO_ADVANCE_PROTECTION:"未開放化學保護",
- BO_WOODENWARRIOR:"未開放召喚",BO_WOODEN_FAIRY:"未開放召喚",BO_HELLTREE:"未開放召喚",
  RK_DEATHBOUND:"未開放特殊反擊",LG_REFLECTDAMAGE:"未開放反射",CR_REFLECTSHIELD:"未開放反射",
  LG_FORCEOFVANGUARD:"未開放憤怒計數",LG_PRESTIGE:"防禦與魔法迴避公式待核對",LG_BANDING:"需要隊友",
  LG_PIETY:"尚未支援聖屬性鎧甲",LG_TRAMPLE:"沒有可踩除的敵方陷阱",
@@ -236,6 +235,9 @@ const upperPrerequisites={
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 // twRO 5002 / 5328, 2026-12-20. Percentage points in the long-range physical pool.
 const upperUnlimitRates=[0,150,200,250,300,350];
+// twRO GN_CARTBOOST #2478. Speed is a reduction in walk delay, capped at 60%.
+// https://www.pttweb.cc/bbs/RO/M.1788655059.A.918
+const upperGeneticCartSpeed=[0,50,50,75,75,100];
 // TWRO percentages added to the skill's base ratio, before equipment skill damage.
 function survivorPhysicalRatioBonus(ext){
  const x=ext.upper;
@@ -298,7 +300,7 @@ const upperBuff={
 
  MI_RUSH_WINDMILL:{windmill:1},MI_ECHOSONG:{echoSong:1},
  EM_SPELL_ENCHANTING:{spellEnchant:1},EM_MAGIC_BOOK_M:{magicBook:1},EM_ELEMENTAL_INTEGRATION:{integration:1},
- GN_TRAINING_SWORD:{geneticSword:1},GN_REMODELING_CART:{},
+ GN_TRAINING_SWORD:{geneticSword:1},GN_REMODELING_CART:{},GN_CARTBOOST:{geneticCart:1},
  NC_MADOLICENCE:{madoLicense:1},NC_TRAININGAXE:{axeTraining:1},NC_MAINFRAME:{mainframe:1},
  MT_D_MACHINE:{defenseDevice:1},PF_DOUBLECASTING:{doubleBolt:1},MT_TWOAXEDEF:{twoAxe:1},MT_ABR_M:{study:1},MT_SUMMON_ABR_BATTLE_WARIOR:{abrWarrior:1},MT_SUMMON_ABR_DUAL_CANNON:{abrDual:1},MT_SUMMON_ABR_INFINITY:{abrInfinity:1},
  RL_RICHS_COIN:{},SO_SPELLFIST:{spellFist:1},NW_GRENADE_FRAGMENT:{fragment:1},NW_AUTO_FIRING_LAUNCHER:{launcher:1},NW_P_F_I:{pfi:1},NW_GRENADE_MASTERY:{study:1},NW_INTENSIVE_AIM:{aimCount:10},NW_HIDDEN_CARD:{hiddenCard:1},NW_TACTICAL_REPOSITIONING:{},
@@ -310,7 +312,8 @@ const upperBuff={
  CD_ARGUTUS_TELUM:{telum:1},CD_PRESENS_ACIES:{acies:1},CD_FIDUS_ANIMUS:{fidus:1},
  CD_COMPETENTIA:{competentia:1},CD_DILECTIO_HEAL:{},CD_RELIGIO:{religio:1},CD_BENEDICTUM:{benedictum:1},
  SHC_VENOMIGNITION:{venomIgnition:1},WH_PRIMED_TRAP:{primedTrap:1},
- SS_SHINKIROU_GUNSHU:{},SS_NOBORU:{noboru:1},BO_CREEPER:{creeper:1},
+ SS_SHINKIROU_GUNSHU:{},SS_NOBORU:{noboru:1},
+ BO_BIONICS_M:{bionics:1},BO_CREEPER:{creeper:1},BO_WOODENWARRIOR:{woodenWarrior:1},BO_WOODEN_FAIRY:{woodenFairy:1},BO_HELLTREE:{hellTree:1},
  IQ_FIRST_FAITH_POWER:{faithChapter:1},IQ_JUDGE:{judgeChapter:1},IQ_THIRD_EXOR_FLAME:{flameChapter:1},
  CG_MOONLIT:{moonlit:1},KO_YAMIKUMO:{cloudHide:1},KO_ZANZOU:{decoy:1},NV_HELPANGEL:{angel:1},WM_SIRCLEOFNATURE:{nature:1},WM_UNLIMITED_HUMMING_VOICE:{humming:1},
  KO_MEIKYOUSISUI:{calm:1},KO_IZAYOI:{izayoi:1},KG_KAGEMUSYA:{warrior:1},OB_ZANGETSU:{crescent:1},
@@ -556,6 +559,7 @@ function survivorUpperDescription(s,r){
   NC_MADOLICENCE:"ATK +"+15*r+"。場內可切換魔導機甲並記憶。",
   NC_MAINFRAME:"搭乘魔導機甲時 DEF +"+(20+20*r)+"。",
   GN_TRAINING_SWORD:"被動。裝備單手劍或短劍時，熟練 ATK +"+10*r+"，命中 +"+3*r+"。",
+  GN_CARTBOOST:"入場常駐。移動延遲 -"+Math.min(60,upperGeneticCartSpeed[r])+"%（與加速術取較高，最多減少 60%），熟練 ATK +"+10*r+"。視為已裝備手推車。",
   NC_TRAININGAXE:"斧頭 HIT +"+3*r+"，鈍器 HIT +"+2*r+"。",
   MT_TWOAXEDEF:"裝備雙手斧依敵人體型減少承受傷害。",
   EM_MAGIC_BOOK_M:"裝備書籍時，對火、水、風、地、毒屬性目標魔法傷害 +"+r+"%。",
@@ -575,7 +579,10 @@ function survivorUpperDescription(s,r){
   CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
   CD_LEX_EXPIATRIX:"每段另加靈魂忠誠等級 × 50%，神聖權能期間每級倍率改為 1350%。",
   BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
-  BO_BIONICS_M:"狂暴藤蔓每擊倍率 +"+40*r+"%。",
+  BO_BIONICS_M:"被動。狂暴藤蔓每擊基礎倍率增加 "+40*r+" 個百分點。",
+  BO_WOODENWARRIOR:"入場常駐。手推車龍捲風每級基礎倍率由 200% 提高至 400%，手推車加農砲每次攻擊 2 擊。僅套用主人增益。",
+  BO_WOODEN_FAIRY:"入場常駐。爆炸孢子每級基礎倍率由 200% 提高至 500%。僅套用主人增益。",
+  BO_HELLTREE:"入場常駐。地獄樹粉使遠距離物理傷害 +20%，對無形與植物種族的物理傷害 +50%，各與同類裝備加成相加。僅套用主人增益。",
   IQ_FIRST_FAITH_POWER:"破天擊 3 擊，可暴擊。攜帶多章時採最高章。",
   IQ_JUDGE:"破天擊 4 擊，不暴擊。攜帶多章時採最高章。",
   IQ_THIRD_EXOR_FLAME:"破天擊 2 擊，不暴擊並吸血。攜帶多章時採最高章。",
@@ -667,11 +674,11 @@ function survivorUpperDescription(s,r){
   else if(k==="SR_TIGERCANNON")parts.push("物理（最大 HP × "+(10+2*r)+"% + 最大 SP × "+(5+r)+"%）÷ 4，依 Base 等級調整。估算 SP "+survivorDamageSp.inquisitor);
   else if(k==="SR_WINDMILL")parts.push("物理（Base 等級 + DEX）%，依 Base 等級調整");
   else if(k==="SR_RIDEINLIGHTNING")parts.push("每段物理 "+40*r+"%，拳套改為 "+90*r+"%，依 Base 等級調整");
-  else if(k==="GN_CART_TORNADO")parts.push("基礎 "+200*r+"% + 手推車改良每級 50%，另依滿載重量與 STR 加成，STR 最高計 120");
-  else if(k==="GN_CARTCANNON")parts.push("（"+350*r+" + INT × 2）% × Base 等級 ÷ 100，按改良 Lv.5 計");
+  else if(k==="GN_CART_TORNADO")parts.push("基礎 "+200*r+"%（神木戰士期間 "+400*r+"%）+ 手推車改良每級 50%，另依滿載重量與 STR 加成，STR 最高計 120");
+  else if(k==="GN_CARTCANNON")parts.push("每擊（"+350*r+" + INT × 2）% × Base 等級 ÷ 100，按改良 Lv.5 計，神木戰士期間改為 2 擊");
   else if(k==="GN_CRAZYWEED")parts.push("目標周圍隨機 "+(3+Math.floor(r/2))+" 個落點，間隔 0.15 秒，每處物理 "+(700+100*r)+"% × Base 等級 ÷ 100，不消耗道具");
   else if(k==="GN_HELLS_PLANT")parts.push("跟隨自身 "+upperDuration(s,r)+" 秒，每 0.333 秒物理（"+100*r+" + INT × 5）% × Base 等級 ÷ 100，命中有 "+(20+10*r)+"% 機率暈眩、"+(5+5*r)+"% 機率出血，每次施放獨立攻擊，不消耗道具");
-  else if(k==="GN_SPORE_EXPLOSION")parts.push("（"+(400+200*r)+" + INT）% × Base 等級 ÷ 100");
+  else if(k==="GN_SPORE_EXPLOSION")parts.push("（"+(400+200*r)+" + INT）% × Base 等級 ÷ 100，神木妖精期間改為（"+(400+500*r)+" + INT）% × Base 等級 ÷ 100");
   else if(k==="WL_HELLINFERNO")parts.push("火屬性 "+400*r+"% 和暗屬性 "+600*r+"% 分別計算，依 Base 等級調整");
   else if(k==="AG_CRIMSON_ARROW")parts.push("火屬性 "+400*r+"% + SPL × 3，爆炸 "+750*r+"% + SPL × 5，依 Base 等級調整");
   else if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
@@ -730,7 +737,7 @@ function survivorUpperDescription(s,r){
   if(k==="BO_DUST_EXPLOSION")parts.push("研究報告期間每段（"+(550+830*r)+" + POW）% × Base 等級 ÷ 100");
   if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("研究報告期間每段（"+600*r+" + POW × 9）% × Base 等級 ÷ 100，對無形與植物改為 POW × 13.5");
   if(k==="GN_CARTCANNON")parts.push("未開放砲彈屬性與改良命中修正");
-  if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態與召喚加成");
+  if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態");
   if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("僅計直接攻擊，未開放地面殘留效果");
   if(k==="BO_MYSTERY_POWDER")parts.push("未開放粉末附加狀態");
   if(archRandomField(k))parts.push("未啟用巔峰時 "+hits+" 段。啟用巔峰後依落點判定，基礎每 0.3 秒一輪，共 "+archDropRounds(s,r)+" 輪，每個落點基礎範圍 7×7 格");
@@ -1334,9 +1341,11 @@ function survivorUpperDerived(stats,ctx){
   const before=traitBonuses(null,values),after=traitBonuses(null,traitValues);
   for(const key of Object.keys(after))spiritLoad.traits[key]=(spiritLoad.traits[key]??0)+after[key]-before[key];
  }
- if(x.arclouse||x.shrimp){
+ // twRO BO_HELLTREE #5348. Keep range and race in separate equipment pools.
+ if(x.arclouse||x.shrimp||x.hellTree){
   const rates=spiritLoad.damageRates={...spiritLoad.damageRates};
   if(x.arclouse)rates.rangedDamage=(rates.rangedDamage??0)+10;
+  if(x.hellTree)rates.rangedDamage=(rates.rangedDamage??0)+20;
   if(x.shrimp)for(const key of ["atkRate","matkRate"])rates[key]=(rates[key]??0)+10;
  }
  if(x.seaHeal)spiritLoad.castHeal={...ctx.castHeal,healRate:(ctx.castHeal?.healRate??1)+x.seaHeal};
@@ -1351,7 +1360,14 @@ function survivorUpperDerived(stats,ctx){
  if(x.defenseDevice)d.hardDef+=200+50*x.defenseDevice;
  if(x.echoSong)d.hardDef+=6*x.echoSong+lesson+Math.floor(job/4);
  if(x.heatBarrel)d.hit-=25+5*x.heatBarrel;
- if(x.wsBoost)stats.speedMult/=.8;
+ if(x.geneticCart||x.wsBoost){
+  // Replace the flat Increase AGI speed already applied in the passive pass.
+  // Its AGI and ASPD still apply. Madogear ignores both movement buffs.
+  const agi=ext.renewalIncreaseAgi?25:0;
+  const boost=Math.max(agi,x.wsBoost?20:0,upperGeneticCartSpeed[x.geneticCart??0]);
+  const delay=Math.max(60,Math.floor(150*(100-boost)/100));
+  stats.speedMult=(stats.speedMult-agi/100)*(ext.madoActive?1:150/delay);
+ }
  if(ext.madoActive){
   if(x.accelMado||x.hoverMado)stats.speedMult/=x.accelMado?.75:.9;
   if(x.neutralBarrier)for(const key of ["hardDef","hardMdef"])d[key]+=Math.floor(d[key]*(10+5*x.neutralBarrier)/100);
@@ -1371,7 +1387,7 @@ function survivorUpperDerived(stats,ctx){
  }
  if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
  if(x.assumptio||ctx.job==="priest"||ctx.upperJob==="arch_bishop"||ctx.upperJob==="cardinal")cardinalDerived(stats,ctx,x,d);
- if(x.spiritEarth||x.fiveElements||x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica){
+ if(x.spiritEarth||x.fiveElements||x.mystic||x.magicBook||x.crystalAura||x.windAura||x.symphony||x.fidus||x.basilica||x.hellTree){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
   const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
   if(x.spiritEarth)boost("magicAttackElement","all",5+2*x.spiritEarth);
@@ -1379,6 +1395,7 @@ function survivorUpperDerived(stats,ctx){
    boost("damageElement",element,x.fiveElements);boost("magicDamageElement",element,x.fiveElements);
   }
   if(x.mystic)for(const race of ["fish","demihuman"]){boost("damageRace",race,50);boost("magicDamageRace",race,50)}
+  if(x.hellTree)for(const race of ["formless","plant"])boost("damageRace",race,50);
   if(x.magicBook&&w==="Book")for(const element of spiritElements)boost("magicDamageElement",element,x.magicBook);
   if(x.fidus||x.basilica)boost("magicAttackElement","holy",Math.floor((x.fidus??0)*1.5)+3*(x.basilica??0));
   if(x.basilica)for(const e of ["dark","undead"])boost("damageElement",e,5*x.basilica);
@@ -2061,6 +2078,11 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "AG_ASTRAL_STRIKE":if(race==="Undead"||race==="Dragon")profile=[700,2750,3];break;
   case "IQ_MASSIVE_F_BLASTER":if(race==="Brute"||race==="Demon")profile=[0,2650,30];break;
   case "IQ_BLAZING_FLAME_BLAST":if(g.massiveFlameUntil>g.time)profile=[3500,4200,8];break;
+  // twRO 5344/5345, forum.gamer.com.tw/Co.php?bsn=4212&sn=2911072.
+  // Keep the original stat and cart terms. Only Cart Cannon adds a real hit.
+  case "GN_CART_TORNADO":if(active("BO_WOODENWARRIOR"))profile=[0,400];break;
+  case "GN_CARTCANNON":if(active("BO_WOODENWARRIOR"))hits=2;break;
+  case "GN_SPORE_EXPLOSION":if(active("BO_WOODEN_FAIRY"))profile=[400,500];break;
   case "BO_EXPLOSIVE_POWDER":if(upperActive(g,"BO_RESEARCHREPORT")){hits=5;profile=[500,750,10]}break;
   case "BO_MAYHEMIC_THORNS":if(upperActive(g,"BO_RESEARCHREPORT")){hits=4;profile=[400,340,10]}break;
   case "BO_DUST_EXPLOSION":if(upperActive(g,"BO_RESEARCHREPORT"))profile=[550,830,1];break;
@@ -2192,7 +2214,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   if(k==="CD_LEX_EXPIATRIX")value+=50*learned("CD_FIDUS_ANIMUS");
   if(k==="SOA_FIELD_OF_KIRIN")value+=100*learned("SOA_TALISMAN_MASTERY");
   if(k==="IG_SHIELD_SLAM")value+=300*learned("IG_SHIELD_MASTERY");
-  if(k==="BO_RAMPANT_VINE")value+=40*learned("BO_BIONICS_M");
+  if(k==="BO_RAMPANT_VINE")value+=40*(stats.ext.upper?.bionics??learned("BO_BIONICS_M"));
   if(k==="TR_FUGUE_DES_FLECHES"&&learned("TR_STAGE_MANNER"))value+=5*(ctx.traitValues?.CON??0);
   if(s.kro>=6626&&s.kro<=6629)value+=50*learned("WH_ADVANCED_TRAP");
   if(k.startsWith("HN_"))value+=15*learned("HN_SELFSTUDY_TATICS");
