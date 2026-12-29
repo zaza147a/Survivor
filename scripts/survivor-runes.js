@@ -160,6 +160,20 @@ function runePreferred(g){
   r.inspectAt=g.time+.15;
   const count=g.priorityEnemies(r.threshold,480).filter(runeLive).length;
   r.prefer=count<r.threshold?r.second:r;
+  // A projectile basic can outrange a self-centred damage skill. Refresh
+  // alongside the actual priority choice, including changes in area bonuses.
+  if(r.mode==="runeField"||r.mode==="runeVault"){
+   delete r.huntReach;
+   if(!runeBasicCores.has(r.prefer.id)&&runeCatalog[r.prefer.id-1]?.pattern!=="淵球"){
+    for(const w of g.weapons??[]){
+     if(!r.prefer.ids.has(w.id))continue;
+     const s=survivorRenewal[w.id];
+     if(s?.target!=="Self"||!s.area||!survivorAttackCard(w.id))continue;
+     const radius=survivorRenewalValue(s.area,survivorBaseSkillRank(g,w))*32*survivorAreaScale(g,w);
+     if(radius>0)r.huntReach=Math.min(r.huntReach??200,Math.max(24,radius-8));
+    }
+   }
+  }
  }
  const other=r.prefer===r?r.second:r;
  const keys=state=>runeBasicCores.has(state.id)||runeCatalog[state.id-1]?.pattern==="淵球"?new Set([g.basicAttack]):state.ids;

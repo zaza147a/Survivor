@@ -1561,3 +1561,27 @@ test('連攜只吃另一欄的近期出手，轉敵及走位依各自條件結�
   assert.deepEqual(cast({...e}),{唱:[35,15],聯:[30],連:[30],移:[40,30],鎖:[30],星:[25],凍:[35],印:[],射:[75]}[lead],lead);
  }
 });
+
+test("preferred self-area rune changes hunt distance with skill, radius and zone",()=>{
+ const prefer=vm.runInNewContext(src+"\n;runePreferred",{
+  survivorRenewal:{knife:{target:"Self",area:2},throw:{target:"Attack",area:3}},
+  survivorRenewalValue:v=>v,survivorBaseSkillRank:()=>10,survivorAreaScale:g=>g.scale,
+  survivorAttackCard:()=>true
+ });
+ for(const mode of ["runeField","runeVault","customDummy"]){
+  const r={mode,id:182,threshold:2,ids:new Set(["throw"]),second:{id:187,ids:new Set(["knife"])}};
+  const g={runes:r,time:0,scale:1.4,weapons:[{id:"throw"},{id:"knife"}],
+   priorityEnemies:()=>[{hp:1}]};
+  if(mode==="customDummy")g.trainingDamage={custom:true};
+  else g.script={survivorRaid:{custom:true,routeId:mode},survivorExpedition:{customRaid:true,runeZone:mode}};
+  assert.ok(prefer(g).first.has("knife"));
+  if(mode==="customDummy"){assert.equal(r.huntReach,undefined);continue}
+  assert.equal(r.huntReach,81.6);
+  g.scale=.7;g.time+=.2;
+  prefer(g);
+  assert.equal(r.huntReach,36.8);
+  g.time+=.2;g.priorityEnemies=()=>[{hp:1},{hp:1}];
+  assert.ok(prefer(g).first.has("throw"));
+  assert.equal(r.huntReach,undefined);
+ }
+});

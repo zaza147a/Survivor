@@ -16,10 +16,10 @@ export const reworked={141:142,154:284,156:157,292:293,162:163,168:305,171:172,
  239:240,249:250,254:376,260:261,362:363};
 const src=readFileSync(new URL('./survivor-solo-runtime.js',import.meta.url),'utf8');
 const slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
-const runtime=slice('function survivorNormalRun','function survivorOpenCardSettings')+slice('const survivorRetrySeconds=','// Captain, map picker');
+export const runtime=slice('function survivorNormalRun','function survivorOpenCardSettings')+slice('const survivorRetrySeconds=','// Captain, map picker');
 // The runtime creates its worker from a Blob. Run that same script on a Node
 // thread in wall-clock mode, with a hidden document and no animation frames.
-class WakeWorker {
+export class WakeWorker {
  constructor(url){
   this.ready=resolveObjectURL(url).text().then(code=>{
    if(this.closed)return;

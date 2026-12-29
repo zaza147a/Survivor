@@ -836,3 +836,20 @@ for(const mode of ["smart","hunt"])test(mode+" reacquires distant MVP after dodg
   shooter.x=player.x+240;
   assert.ok(move().x>0);
 });
+
+test("hunt closes to the preferred rune radius only against a boss with a projectile basic",()=>{
+  const boss={x:140,y:0,hp:100,def:{boss:"mvp"}};
+  const game={player:{x:0,y:0},time:0,bounds:{x0:-500,x1:500,y0:-500,y1:500},
+    enemiesInRadius:()=>[boss],pickups:[],bosses:[boss]};
+  const move=(mode="hunt",projectile=true)=>soloMovement(game,mode,undefined,projectile).x;
+  assert.equal(move(),0);
+  game.runes={huntReach:85};
+  assert.equal(move(),1);
+  assert.equal(move("smart"),0);
+  boss.x=80;
+  assert.equal(move(),0);
+  assert.equal(move("hunt",false),1);
+  boss.x=140;
+  delete game.runes.huntReach;
+  assert.equal(move(),0);
+});

@@ -21,7 +21,7 @@ for (const [original, substitute] of [
 source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 // Fix only the custom spell roll and collect settlement values before the
 // route divisor. All weapon aim, cast, damage and buff code runs normally.
-source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
+if(!process.argv.includes("--clear"))source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
  'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
 // Capture the amounts on both sides of the actual hit pipeline, before raid reduction.
 if(process.argv.includes("--natural")||process.argv.includes("--links")||process.argv.includes("--isolation")){
@@ -30,6 +30,9 @@ if(process.argv.includes("--natural")||process.argv.includes("--links")||process
  assert.ok(source.includes(start)&&source.indexOf(end)>source.indexOf(start));
  source=source.replace(start,"const linkInput=runeValue;"+start)
   .replace(end,end+"if(this.linkAudit)this.linkAudit(s,e,linkInput,direct.value,runeValue,f);");
+}
+if(process.argv.includes("--clear")){
+ source=source.replace("export const qrune={","export const qrune={Ae,Pt,Yo,sd,st,Rw,survivorCleanEquipment,LE,Zt,capsuleCardFits,shadowAllowed,shadowBook,enchantCompatible,capsuleSlotAllowed,capsulePlan,costumeStones,runeActionSpeed,runeBonus,gauntletApply,runZenyIncome,shadowRoute,survivorChooseLevelCard,survivorChooseChestCard,traitAllocation,initBattle(preferences){survivorUi={preferences}},");
 }
 if(process.argv.includes("--haste")){
  const line="if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);";
@@ -155,6 +158,10 @@ q.Is.prototype.setStageMood=()=>{};
  console.log('RUNE_NOVA_RETURN_FX_OK');
 }
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
+if(process.argv.includes("--clear")){
+ await (await import("./rune-clear-check.mjs")).checkClears(q,app);
+ process.exit(0);
+}
 // Learn the field without putting it in the attack queue. Only a normal hit
 // can create its cast, and the active weapon's timer must keep ticking.
 if(process.argv.includes("--abyss")){

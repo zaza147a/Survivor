@@ -487,7 +487,8 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     if(boss)navigation.delete(game);
     const dx = target.x-player.x, dy = target.y-player.y;
     // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
-    if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) { navigation.delete(game); return ZERO; }
+    const reach = hunt && boss ? game.runes?.huntReach ?? 200 : 200;
+    if (Math.hypot(dx,dy) <= (projectile ? reach : 55)) { navigation.delete(game); return ZERO; }
     desired = normalized(dx,dy);
   } else if (smart) {
     const enemies = game.enemiesInRadius(player.x, player.y, 150,true);
