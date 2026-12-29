@@ -323,6 +323,10 @@ try{
   if(process.env.GATE_SHOT)await page.screenshot({path:process.env.GATE_SHOT,animations:"disabled"});
   if(touch)await prompt.tap();
   else await prompt.click();
+  // The guide opens the route menu even below Base 285.
+  const gauntlet=option("極限連戰");
+  if(touch)await gauntlet.tap();
+  else await gauntlet.click();
   await page.locator("#stages").waitFor();
   assert.equal(await page.locator("#stages .stg-bosses .stg-boss").count(),15);
   assert.match(await page.locator("#stg-detail").innerText(),/每隻 MVP 各計時 10 分鐘/);
@@ -344,6 +348,7 @@ try{
     const id={"極限連戰":"customGate","世界首領 B":"customWorld","勳章強化":"customMedals"}[name];
     assert.ok(await page.evaluate(id=>window.qaApproachGate(id),id),name);
     await prompt.click();
+    if(id==="customGate"&&!denied)await gauntlet.click();
   };
   denied=true;
   await visit("極限連戰");
