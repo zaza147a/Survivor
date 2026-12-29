@@ -83,6 +83,19 @@ test("coins use one probability roll, no Zeny, boss and mastery penalties",()=>{
  api.upperCoinCast(g,{},[b],10,()=>0);assert.equal(b.maxHp-b.hp,37500);
  api.upperCoinCast(g,{},[b],10,()=>.99);assert.equal(b.maxHp-b.hp,37500);assert.equal(g.zeny,3);
 });
+test("Muchanage can miss at DEX + LUK 240 even at max rank",()=>{
+ const {g,e}=setup();g.stats.dex=g.stats.luk=120;
+ const damage=()=>e.maxHp-e.hp;
+ for(const [rank,threshold] of [[1,.4],[10,.8]]){
+  const before=damage();
+  api.upperCoinCast(g,{},[e],rank,()=>threshold);
+  assert.equal(damage(),before);
+  const rolls=[threshold-.001,0];
+  api.upperCoinCast(g,{},[e],rank,()=>rolls.shift());
+  assert.equal(damage()-before,5000*rank);
+  assert.equal(rolls.length,0);
+ }
+});
 test("whips and ring conditional effects",()=>{
  const gear=(itemId,refine=0)=>capsuleGearEffects({},[{slot:itemId===2679?"accessory":"weapon",inst:{itemId,refine}}],{}).extra;
  assert.equal(gear(1984).skillVariableMs.WM_LULLABY_DEEPSLEEP,2000);

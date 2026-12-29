@@ -1,7 +1,7 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
 window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
  // Exercise a successful roll for chance controls, center random ground effects on the target.
- const rolls={CG_TAROTCARD:.12,KO_MAKIBISHI:.5,SU_CN_METEOR:.5,KO_ZENKAI:.05,SO_ARRULLO:.05,
+ const rolls={CG_TAROTCARD:.12,KO_MUCHANAGE:.1,KO_MAKIBISHI:.5,SU_CN_METEOR:.5,KO_ZENKAI:.05,SO_ARRULLO:.05,
   TR_ROKI_CAPRICCIO:.06,TR_NIPELHEIM_REQUIEM:.06,WM_LULLABY_DEEPSLEEP:.05,WM_VOICEOFSIREN:.05,
   KO_GENWAKU:.05,NC_ANALYZE:.05,PF_MINDBREAKER:.05,SP_SOULCURSE:.05};
  const base=route==="ninja_f"?"ninja":route;
