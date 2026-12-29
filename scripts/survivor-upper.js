@@ -416,7 +416,7 @@ function upperEffectText(k,r){
   SP_SOULCOLLECT:"每 "+(70-10*r)+" 秒獲得 1 顆靈魂能量",
   SP_SOULREAPER:"攻擊時有 "+(10+5*r)+"% 機率取得 1 顆靈魂能量",
   SP_SOULCURSE:"消耗 3 顆靈魂能量，"+20*r+"% 機率施加詛咒 20 秒，暗屬性抗性降低 100%（首領 20%）。",
-  SOA_SOUL_GATHERING:"靈魂蓄積時補滿能量。冷卻 "+(6-r)+" 秒。",
+  SOA_SOUL_GATHERING:"靈魂蓄積時補滿能量。",
   SH_COMMUNE_WITH_KI_SUL:"強化神龜灑水砲的回復量。",
   SH_KI_SUL_WATER_SPRAYING:"生命低於 70% 時回復自身 HP。基礎 "+500*r+"，交流時 "+750*r+"，另計靈物互動、INT、H.PLUS（含 CRT）及等級。",
   SH_BLESSING_OF_MYSTICAL_CREATURES:"P.ATK、S.MATK +"+10*r,
@@ -620,15 +620,15 @@ function survivorUpperDescription(s,r){
  if(s.key==="SOA_FIELD_OF_KIRIN")return "需北方或四方五行的保佑。自身周圍 9×9 格，MATK "+(850+1550*r)+"% × 3，四方五行時 "+(850+1950*r)+"% × 3。每段另加符咒研究等級 × 100%，依 Base Lv 與 SPL 增傷。預設無屬性，跟隨溫暖的風。不消耗渡靈符。";
  if(s.kro||special[s.key]){
   const p=upperAttack[s.key],a=survivorRenewalValue(s.area,r);
-  const text=special[s.key]??(s.key==="WH_FRAGMENT_BOLT"?"可暴擊。":"需強化陷阱準備，高階陷阱每級 +50%。");
+  const text=special[s.key]??(s.key==="WH_FRAGMENT_BOLT"?"":"需強化陷阱準備，高階陷阱每級 +50%。");
   if(!p)return text;
   return (s.magic?"MATK ":"ATK ")+(p[0]+p[1]*r)+"% × "+s.hits+(a?"，範圍 "+(2*a+1)+"×"+(2*a+1):"")+
    (p[2]?"，依 Base Lv 與 "+upperTrait(s.key,s)+" 增傷":"，依 Base Lv 增傷")+"。"+text;
  }
  if(s.key==="WL_RECOGNIZEDSPELL")return "入場常駐。武器 MATK 浮動取最大值，過度精煉隨機加成另計，與同效果裝備不重複。";
  if(s.key==="WL_MARSHOFABYSS")return "單體，AGI、DEX 各降低 "+6*r+"%，移動每格耗時增加 "+10*r+"%，持續 30 秒。首領與狀態免疫目標無效。";
- if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
- if(s.key==="SHC_FATAL_SHADOW_CROW")return "突進至目標身前，近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，獨立冷卻 60 秒。未實裝反射解除。";
+ if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。未實裝反射解除。";
+ if(s.key==="SHC_FATAL_SHADOW_CROW")return "突進至目標身前，近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格。未實裝反射解除。";
  if(s.key==="GC_POISONSMOKE")return "需選配新毒。5 × 5 格內每 2 秒有 20% 機率施加新毒，持續 "+(8+2*r)+" 秒。";
  if(s.key==="GC_VENOMPRESSURE")return "近距離物理傷害 1000%，有 "+(70+5*r)+"% 機率施加所選新毒。";
  if(s.key==="RK_RUNEMASTERY")return "技能樹最多選四種已解鎖的盧恩石，整場生效。";
@@ -766,8 +766,8 @@ function survivorUpperDescription(s,r){
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(upperEffectText(k,r));
-  if(upperBuff[k]&&!["SU_STOOP","KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","LG_KINGS_GRACE","LG_EXEEDBREAK","SR_GENTLETOUCH_CURE","SR_CRESCENTELBOW","SR_LIGHTNINGWALK"].includes(k)&&s.expanded)parts.push("入場常駐");
-  else if(!["KO_HAPPOKUNAI","CG_TAROTCARD","KO_MUCHANAGE","SS_AKUMUKESU","KO_ZENKAI"].includes(k)&&s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
+  const entryBuff=upperBuff[k]&&!["SU_STOOP","KO_ZANZOU","KO_YAMIKUMO","KG_KAGEMUSYA","LG_KINGS_GRACE","LG_EXEEDBREAK","SR_GENTLETOUCH_CURE","SR_CRESCENTELBOW","SR_LIGHTNINGWALK"].includes(k)&&s.expanded;
+  if(!entryBuff&&!["KO_HAPPOKUNAI","CG_TAROTCARD","KO_MUCHANAGE","SS_AKUMUKESU","KO_ZENKAI"].includes(k)&&s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
  }
  if(k==="KO_HUUMARANKA")parts.push("另加 STR 與投擲風魔飛鏢每級 100%");
  if(k==="MT_RUSH_QUAKE")parts.push("施放後自身近、遠物傷 +"+5*r+"%，命中目標 30 秒內受到物理傷害 +50%");
@@ -820,7 +820,6 @@ function survivorUpperDescription(s,r){
  if(k==="DK_SERVANTWEAPON")parts.push("普攻觸發 "+s.hits+" 次追擊");
  if(s.shield)parts.push("需盾牌");
  if(s.weapons)parts.push(s.weapons.map(w=>({"채찍":"鞭子","수리검":"風魔飛鏢","검":"單手劍","단검":"短劍","활":"弓","양손검":"雙手劍","창":"矛","양손창":"雙手矛","카타르":"拳刃","양손도끼":"雙手斧"})[w]).join("／"));
- if(s.cd)parts.push("獨立冷卻 "+survivorRenewalValue(s.cd,r)/1000+" 秒");
  return parts.join(" · ");
 }
 // Field lifetime and footprint come from Renewal Unit/Duration1. Keep the

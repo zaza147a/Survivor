@@ -25,6 +25,39 @@ try{
     assert.ok((await effect.innerText()).includes("小型敵人的物理傷害 +1%，中型 +1%，大型 +1%"));
     assert.ok(await effect.evaluate(node=>node.scrollWidth<=node.clientWidth+2));
   }
+  {
+   const openSkill=async(term,key)=>{
+    await p.locator('#query').fill(term);
+    const link='#results a[href="#skills/'+key+'"]';
+    await p.locator(link).click();
+    await p.locator(link+'.active').waitFor();
+    await p.locator('#skillTiming').waitFor();
+    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,#skillTiming,#skillTiming [data-time]')]
+      .filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.dataset.time||n.id||n.tagName)),[],term+' '+width);
+   };
+   const checkTime=async(field,expected)=>{
+    const cell=p.locator('#skillTiming [data-time="'+field+'"]');
+    await cell.waitFor();
+    assert.equal((await cell.textContent()).replace(/\s/g,''),expected);
+   };
+   await openSkill('碎片之箭','ro_wh_fragment_bolt');
+   await checkTime('delay','共通延遲0.5秒');
+   await checkTime('cd','獨立延遲0.7秒');
+   await checkTime('cast','變動詠唱1秒');
+   await checkTime('fixed','固定詠唱1秒');
+   await p.locator('#skillLv').selectOption('5');
+   assert.match(await p.locator('#effect').innerText(),/7000%/);
+   await checkTime('delay','共通延遲0.5秒');
+   await openSkill('十字斬','ro_gc_crossimpact');
+   for(const [rank,delay] of [[1,2.5],[3,1.5],[5,0.5],[1,2.5]]){
+    await p.locator('#skillLv').selectOption(String(rank));
+    await checkTime('delay','共通延遲'+delay+'秒');
+    await checkTime('cd','獨立延遲0.35秒');
+   }
+   await openSkill('獵鷹奇襲','ro_wh_hawkrush');
+   await checkTime('delay','共通延遲無');
+   await checkTime('cd','獨立延遲0.15秒');
+  }
   await p.goto(url+'#cards');
   const rows=p.locator('#results a');
   const facet=name=>p.locator('#facets').getByRole('button',{name,exact:true}).click();

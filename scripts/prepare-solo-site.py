@@ -3465,7 +3465,7 @@ function survivorRenderSkillTree(character,save){
     root.append(banner);
   }
   const hint=document.createElement("small");
-  hint.textContent="額外技能滿足前置後自動學滿，不耗技能點。按「＋」可自動補齊一般技能的前置。";
+  hint.textContent="額外技能滿足前置後自動學滿，不耗技能點。按「＋」可自動補齊一般技能的前置。延遲與詠唱顯示基礎時間，未計入裝備與戰鬥效果。";
   root.append(hint);
   const name=row=>row.name??survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
   const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
@@ -3500,23 +3500,30 @@ function survivorRenderSkillTree(character,save){
         list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]+" · 剩餘 "+remaining[row.owner]+" 點");
       }
       const rank=row.automatic?(learned[row.id]??0):(progress[owner]?.skills?.[row.id]??0);
-      const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
-      const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
-      label.style.minWidth="0";
+      const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;
+      const head=document.createElement("div");head.className="sv-skill-head";
+      const src=re.icons.get(we[row.id]?.icon);
+      if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";head.append(icon)}
+      const title=document.createElement("strong"),level=document.createElement("span");
+      title.textContent=name(row);
+      level.textContent="Lv "+rank+"/"+row.max;
+      head.append(title,level);
       const effect=document.createElement("small");
       effect.className="survivor-tree-effect";
       effect.textContent=survivorTreeEffect(row.id,rank);
-      label.append(effect);
+      line.append(head,effect);
+      const timing=survivorBaseSkillTiming(row.id,Math.max(1,rank));
+      if(timing)line.append(survivorSkillTimePanel(timing));
+      const details=document.createElement("div");details.className="sv-skill-requirements";
+      line.append(details);
       const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
       if(row.jobLevel)req.push("Job Lv."+row.jobLevel);
-      if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
-      if(copyControls.has(row.id))label.append(copyControls.get(row.id)());
-      const icon=document.createElement("img");const src=re.icons.get(we[row.id]?.icon);if(src){icon.src=src;icon.alt="";icon.style.width="32px";icon.style.height="32px";icon.style.objectFit="contain";line.append(icon)}
-      line.style.padding="8px";line.style.borderRadius="10px";line.append(label);
+      if(req.length){const small=document.createElement("small");small.textContent="前置："+req.join("、");details.append(small)}
+      if(copyControls.has(row.id))details.append(copyControls.get(row.id)());
       if(row.automatic){
         const tag=document.createElement("small");tag.style.color=rank?"#12643e":"#715014";
         tag.textContent=rank?"已自動學滿 · 免點":"前置達成後自動學習 · 免點";
-        line.append(tag);list.append(line);continue;
+        details.append(tag);list.append(line);continue;
       }
       for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
         const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
@@ -3529,10 +3536,10 @@ function survivorRenderSkillTree(character,save){
             if(used>0)costs.push(poolName(id)+" "+used+" 點");
           }
           const note=document.createElement("small");note.style.display="block";
-          note.textContent="本次消耗："+costs.join("、");label.append(note);
+          note.textContent="本次消耗："+costs.join("、");details.append(note);
         }
         button.dataset.skillAction=owner+":"+row.key+":"+delta;
-        button.disabled=!next;button.onclick=()=>{if(next)saveAt(next,button)};line.append(button);
+        button.disabled=!next;button.onclick=()=>{if(next)saveAt(next,button)};head.append(button);
       }
       list.append(line);
     }
@@ -3778,7 +3785,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "isSpecialDrop(e.ref)?[]:Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-rune-auras.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
+    for script in ("survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-skill-timing.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-rune-auras.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
@@ -5042,8 +5049,22 @@ for (const [id, node] of Object.entries(Js)) {
         #cp-trees{overflow-anchor:none}
         #cp-trees .skill-refund{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 12px;margin-bottom:8px;color:#38578c}
         #cp-trees .skill-refund button{white-space:nowrap}
-        #cp-trees .ore-row[data-skill-key] {height:auto;white-space:normal}
-        #cp-trees .survivor-tree-effect {display:block;margin:4px 0;color:#344d72;font-size:12px;font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+        #cp-trees .ore-row[data-skill-key] {display:block;box-sizing:border-box;min-width:0;padding:10px 12px;height:auto;white-space:normal;text-align:left;overflow-wrap:anywhere}
+        #cp-trees .sv-skill-head {display:flex;gap:6px;align-items:center}
+        #cp-trees .sv-skill-head img {width:32px;height:32px;object-fit:contain;margin:0;flex:none}
+        #cp-trees .sv-skill-head strong {flex:1;min-width:0;color:#1e3b65;font-size:16px;line-height:1.4}
+        #cp-trees .sv-skill-head span {font-weight:600;color:#465f84;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+        #cp-trees .sv-skill-head button {width:34px;min-width:34px;min-height:34px;padding:2px;font-size:18px;flex:none}
+        #cp-trees .survivor-tree-effect {display:block;margin:5px 0 0;color:#344d72;font-size:14px;font-weight:400;line-height:1.55;white-space:pre-wrap}
+        #cp-trees .sv-skill-requirements:not(:empty) {display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;color:#526580;line-height:1.5}
+        #cp-trees .sv-skill-requirements>small {font-size:12px;font-weight:400}
+        @media(max-width:520px){
+          #cp-trees .ore-row[data-skill-key] {padding:8px}
+          #cp-trees .sv-skill-head {gap:4px}
+          #cp-trees .sv-skill-head img {width:26px;height:26px}
+          #cp-trees .sv-skill-head strong {font-size:15px}
+          #cp-trees .sv-skill-head button {width:36px;min-height:36px}
+        }
         .solo-cast-settings {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;padding:5px 8px;background:#edf4ff;border-radius:6px;color:#23457c}
         .solo-cast-settings label {display:inline-flex;align-items:center;gap:5px;font-weight:600}
         .solo-skill-grid .solo-cast-settings input {width:4.4rem;font-weight:400}
@@ -5186,6 +5207,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, "</head>", "<style>" + pet_style + "</style></head>")
     town_style = (ROOT / "scripts/survivor-town-minimap.css").read_text(encoding="utf-8")
     town_style += "\n" + (ROOT / "scripts/survivor-custom-gauntlet.css").read_text(encoding="utf-8")
+    town_style += "\n" + (ROOT / "scripts/survivor-skill-timing.css").read_text(encoding="utf-8")
     town_style += "\n" + (ROOT / "scripts/survivor-detail-panel.css").read_text(encoding="utf-8")
     html = replace_once(html, "</head>", "<style>" + town_style + "</style></head>")
     entry.write_text(html, encoding="utf-8")

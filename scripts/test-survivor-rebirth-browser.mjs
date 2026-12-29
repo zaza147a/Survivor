@@ -1840,6 +1840,13 @@ try{
    await open();
    assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,285,65,65,body]);
    await p.evaluate(()=>qa.tree());
+   if(body==="windhawk"){
+     const row=p.locator('#cp-trees [data-skill-key="WH_FRAGMENT_BOLT"]');
+     assert.deepEqual((await row.locator("[data-time]").allTextContents()).map(t=>t.replace(/\s/g,"")),
+       ["獨立延遲0.7秒","共通延遲0.5秒","變動詠唱1秒","固定詠唱1秒"]);
+     assert.equal(await p.locator('#cp-trees [data-skill-key="WH_PRIMED_TRAP"] [data-time]').count(),0);
+     assert.ok(await row.evaluate(el=>[el,...el.querySelectorAll("[data-time]")].every(n=>n.scrollWidth<=n.clientWidth+2)));
+   }
    if(body==="biolo"){
      const groups=p.locator("#cp-trees details[data-skill-group]");
      assert.deepEqual(await groups.evaluateAll(nodes=>nodes.map(n=>n.dataset.skillGroup)),["merchant","alchemist","genetic","biolo"]);

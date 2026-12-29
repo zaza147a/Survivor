@@ -148,6 +148,21 @@ function survivorRenewalValue(value, rank, fallback = 0) {
   return (Array.isArray(value) ? value[Math.max(0, Math.min(rank - 1, value.length - 1))] : value) ?? fallback;
 }
 
+// Unmodified milliseconds for the selected rank. Entry effects and manual
+// actions do not use the recurring cast timers, even if the source lists them.
+function survivorBaseSkillTiming(id,rank=1){
+  const s=survivorRenewal[id];
+  if(!s||s.triggerOnly||s.equipment||!survivorRenewalAllowed(id))return null;
+  if(!survivorAttackCard(id)&&!survivorAutomaticSupport(id))return null;
+  if(["selfSong","trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort","starFusion"].includes(s.kind))return null;
+  // These three permanent buffs can also recast a heal or a cleanse.
+  if(survivorPersistentBuff(id)&&!["SU_BUNCHOFSHRIMP","SU_GROOMING","SU_PURRING"].includes(s.key))return null;
+  return {
+    cd:survivorRenewalValue(s.cd,rank),delay:survivorRenewalValue(s.delay,rank),
+    cast:survivorRenewalValue(s.cast,rank),fixed:survivorRenewalValue(s.fixed,rank)
+  };
+}
+
 // Only explicitly audited damaging native skills enter the combat card pool.
 const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova","chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus","demonstration","venom_dust"]);
 const survivorNativeAttackIds = new Set(["demonstration","venom_dust","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
@@ -386,8 +401,8 @@ function survivorCriticalText(id,rank){
 function survivorRenewalDescription(id,rank=1){
  const details=survivorSkillDetails(id,rank);
  const crit=survivorCriticalText(id,rank);
- const text=crit?(survivorRenewal[id]?.druid&&details.endsWith("。")?details+crit+"。":details+" · "+crit):details;
- return survivorPersistentBuff(id)?"進場後整場有效 · "+text.replace(/(?: · |，)?(?:持續|獨立冷卻|冷卻|共通延遲|固定詠唱) *[0-9.]+ *秒(?:（倖存者適配）)?/g,"").replace(/10 *秒內|短時間內|暫時/g,"").replace(/^，/,""):text;
+ const text=crit?(survivorRenewal[id]?.druid&&details.endsWith("。")?details+crit+"。":details+(details.endsWith("。")?"":" · ")+crit):details;
+ return survivorPersistentBuff(id)?"進場後整場有效 · "+text.replace(/^入場常駐。/,"").replace(/(?: · |，)?(?:持續|獨立冷卻|冷卻|共通延遲|固定詠唱) *[0-9.]+ *秒(?:（倖存者適配）)?/g,"").replace(/10 *秒內|短時間內|暫時/g,"").replace(/^，/,""):text;
 }
 function survivorSkillDetails(id, rank = 1) {
   if(id==="ro_wz_estimation")return "學習後可在戰鬥中手動查詢附近魔物的情報。";
@@ -447,7 +462,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
   if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
-  if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒，無獨立冷卻。";
+  if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。";
   if (id === "ro_sa_freecast") return "減輕詠唱移動懲罰（未學習時為50％），移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
   if(id==="enchant_poison")return "賦予武器毒屬性，整場有效，局內可切換或解除。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
@@ -476,7 +491,7 @@ function survivorSkillDetails(id, rank = 1) {
   }
   if (id === "ro_nj_zenynage") {
     const min = survivorRenewalValue(skill.damageBase, rank);
-    return "造成 " + min + "～" + 2 * min + " 點基礎傷害，對 Boss 為三分之一，不消耗 Zeny。攻擊後延遲5秒。";
+    return "造成 " + min + "～" + 2 * min + " 點基礎傷害，對 Boss 為三分之一，不消耗 Zeny。";
   }
   if (id === "ro_nj_kasumikiri") return "造成 " + (100 + 20 * rank) + "％武器傷害，顯示2段，命中後進入隱匿，最長 "+30*rank+" 秒。";
   if (id === "chain_action") return "手槍普攻有 " + 5 * rank + "％機率發射兩段，可暴擊。";

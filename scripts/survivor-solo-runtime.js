@@ -544,7 +544,7 @@ function survivorCastEditor(character,id,name,reset){
   }
   return editor;
 }
-const survivorCastHelp="施放優先 1 最高，留空自動。最短間隔從施放成功後起算，仍需等冷卻與共通延遲。下次進場生效。";
+const survivorCastHelp="施放優先 1 最高，留空自動。最短間隔從施放成功後起算，仍需等獨立與共通延遲結束。設定下次進場生效。技能說明列出未計入裝備與戰鬥效果的基礎時間。";
 
 function survivorRenderSupportOptions(character,game,help,panel,list,reset,rerender=survivorRenderSkillOptions){
   const key=survivorSupportPreferenceKey(character);
@@ -593,6 +593,8 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";name.append(icon);}
     name.append(we[id].name);
     const description=document.createElement("small");description.className="solo-skill-description";description.textContent=(survivorUsesSupportChannel(id)?"【獨立輔助】":"")+survivorRenewalDescription(id,ranks[id]);name.append(description);
+    const timing=survivorBaseSkillTiming(id,ranks[id]);
+    if(timing)description.append(survivorSkillTimePanel(timing));
     const level=document.createElement("span");level.textContent="Lv."+ranks[id];
     if(id==="ro_ag_climax"){
       const choice=document.createElement("select");
@@ -874,9 +876,16 @@ function survivorRenderSkillOptions(focusId) {
       label.append(icon);
     }
     label.append(!chest&&!survivorAttackCard(id)?"普攻 · "+skill.name:skill.name);
-    if(!chest&&survivorRenewal[id]){const description=document.createElement("small");description.className="solo-skill-description";const loadout=game?.loadout??yg(character);const ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield);description.textContent=survivorRenewalDescription(id,ranks[id]??1);label.append(description);}
     if(!chest){
       const loadout=game?.loadout??yg(character), ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield), key=survivorSupportPreferenceKey(character);
+      if(survivorRenewal[id]){
+        const description=document.createElement("small"),rank=ranks[id]??1;
+        description.className="solo-skill-description";
+        description.textContent=survivorRenewalDescription(id,rank);
+        const timing=survivorBaseSkillTiming(id,rank);
+        if(timing)description.append(survivorSkillTimePanel(timing));
+        label.append(description);
+      }
       if(key&&Object.hasOwn(ranks,id)){
         const carry=document.createElement("input");carry.type="checkbox";
         carry.checked=!(survivorUi.preferences.attackDisabled?.[key]??[]).includes(id);

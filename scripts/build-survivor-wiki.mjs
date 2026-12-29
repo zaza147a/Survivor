@@ -10,7 +10,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={gauntletReductionLabel,runeCatalog,runePresets,runeSupports,runeConflicts,runeVitals,runeDefenses,runeDefMods,runeDefAllow,runeAuras,runeAuraMods,Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorBaseSkillTiming,gauntletReductionLabel,runeCatalog,runePresets,runeSupports,runeConflicts,runeVitals,runeDefenses,runeDefMods,runeDefAllow,runeAuras,runeAuraMods,Rs,tabletBook,tabletChance,petBook,petCost,petRecipes,towerPool,towerDraw,survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterSourceSkills,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -140,7 +140,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
 }
 for(const route of JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url))).routes)for(const id of route.bosses)monster(id);
 q.re.icons=new Map(Object.entries(manifest.icons));
-q.survivorRegisterHigh();
+q.survivorRegisterSourceSkills();
 const upperRows=Object.values(q.survivorUpperData).filter(r=>!r.triggerOnly);
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
@@ -173,6 +173,8 @@ for(const [id,job] of Object.entries(jobs)){
   for(const row of job.skills){
     const skill=q.survivorRenewal[row.id];
     const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon??(manifest.icons[row.key.toLowerCase()]?"assets/"+manifest.icons[row.key.toLowerCase()]:undefined),jobs:[],max:row.max,requires:{},
+      alias:row.key==="WH_FRAGMENT_BOLT"?"碎片之箭":undefined,
+      timings:q.survivorBaseSkillTiming(row.id,1)?Array.from({length:row.max},(_,n)=>q.survivorBaseSkillTiming(row.id,n+1)):undefined,
       descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
     const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];
     record.requires[id]=Object.entries(["high_bard","minstrel","troubadour"].includes(id)&&row.bardRequires||row.requires).map(([key,level])=>{
@@ -414,7 +416,9 @@ for(const skill of Object.values(skills)){
   assert(skill.descriptions.every(line=>line&&!/undefined|NaN/.test(line)),skill.name);
 }
 for(const row of [...Object.values(cards),...Object.values(gear),...Object.values(shadow)])assert(row.slot,row.name);
-const template=readFileSync(new URL('./survivor-wiki.html',import.meta.url),'utf8');
+const template=readFileSync(new URL('./survivor-wiki.html',import.meta.url),'utf8')
+  .replace('/*__SKILL_TIME_CSS__*/',()=>readFileSync(new URL('./survivor-skill-timing.css',import.meta.url),'utf8'))
+  .replace('/*__SKILL_TIME_JS__*/',()=>readFileSync(new URL('./survivor-skill-timing.js',import.meta.url),'utf8'));
 assert(template.includes('__DATA__'));
 writeFileSync(resolve(root,'wiki.html'),template.replace('__DATA__',()=>JSON.stringify(data).replaceAll('<','\\u003c')));
 process.exit(0);
