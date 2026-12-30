@@ -3,6 +3,7 @@
 // mount and summon effects without native mechanics remain prerequisites.
 // kRO 285. rAthena PRs 10114–10131, client tables 2026-09-30.
 // Trait and BaseLv scaling are provisional. Keep AP out of solo combat.
+const lexCompetentia=[1500,1350,5];
 // Formula-only entries for unplayable jobs. No registry or loadout entries.
 const upperFuture285={
  AT_NATURE_RAGE:[0,700],AT_PLUME_PIERCER:[0,900,5],
@@ -180,7 +181,7 @@ const upperPrerequisites={
  ...Object.fromEntries(["SO_SUMMON_AGNI","SO_SUMMON_AQUA","SO_SUMMON_VENTUS","SO_SUMMON_TERA","EM_SUMMON_ELEMENTAL_ARDOR","EM_SUMMON_ELEMENTAL_DILUVIO","EM_SUMMON_ELEMENTAL_PROCELLA","EM_SUMMON_ELEMENTAL_TERREMOTUS","EM_SUMMON_ELEMENTAL_SERPENS"].map(k=>[k,"學會後可在場內選擇單一精靈，切換後記憶，不獨立攻擊"])),
  PF_HPCONVERSION:"單人模式未啟用 SP",PF_SOULCHANGE:"無隊友與 SP 系統",PF_SOULBURN:"未開放對玩家使用",
  EM_ACTIVITY_BURN:"尚未啟用行動點數",EM_INCREASING_ACTIVITY:"尚未啟用行動點數",WS_WEAPONREFINE:"精煉請使用城內 NPC",MT_M_MACHINE:"施法免耗材料",
- HP_MANARECHARGE:"未開放 SP 消耗",AB_ANCILLA:"未開放製作與使用安希拉道具",
+ HP_MANARECHARGE:"未開放 SP 消耗",
  AB_CONVENIO:"單人模式沒有可召集的隊友",
  WM_RANDOMIZESPELL:"僅能解除其他玩家的高級合奏",PR_MAGNIFICAT:"未開放 SP 回復",MG_SRECOVERY:"未開放 SP 回復",NJ_NINPOU:"未開放 SP 回復",
  WM_SONG_OF_MANA:"未開放 SP 回復",DC_UGLYDANCE:"限有 SP 的敵方玩家",MO_ABSORBSPIRITS:"未開放 SP 與氣彈吸取",
@@ -305,7 +306,7 @@ const upperBuff={
  MT_D_MACHINE:{defenseDevice:1},PF_DOUBLECASTING:{doubleBolt:1},MT_TWOAXEDEF:{twoAxe:1},MT_ABR_M:{study:1},MT_SUMMON_ABR_BATTLE_WARIOR:{abrWarrior:1},MT_SUMMON_ABR_DUAL_CANNON:{abrDual:1},MT_SUMMON_ABR_INFINITY:{abrInfinity:1},
  RL_RICHS_COIN:{},SO_SPELLFIST:{spellFist:1},NW_GRENADE_FRAGMENT:{fragment:1},NW_AUTO_FIRING_LAUNCHER:{launcher:1},NW_P_F_I:{pfi:1},NW_GRENADE_MASTERY:{study:1},NW_INTENSIVE_AIM:{aimCount:10},NW_HIDDEN_CARD:{hiddenCard:1},NW_TACTICAL_REPOSITIONING:{},
  PR_SLOWPOISON:{slowPoison:1},HP_ASSUMPTIO:{assumptio:1},HP_BASILICA:{basilica:1},HP_MEDITATIO:{meditation:1},
- AB_CLEMENTIA:{clementia:1},AB_CANTO:{canto:1},AB_CHEAL:{},AB_EPICLESIS:{epiclesis:1},AB_PRAEFATIO:{},
+ AB_ANCILLA:{},AB_CLEMENTIA:{clementia:1},AB_CANTO:{canto:1},AB_CHEAL:{},AB_EPICLESIS:{epiclesis:1},AB_PRAEFATIO:{},
  AB_LAUDAAGNUS:{agnus:1},AB_LAUDARAMUS:{ramus:1},AB_RENOVATIO:{renovatio:1},AB_HIGHNESSHEAL:{},
  AB_EXPIATIO:{expiatio:1},AB_DUPLELIGHT:{duple:1},AB_SECRAMENT:{secrament:1},AB_OFFERTORIUM:{offertorium:1},
  CD_REPARATIO:{},CD_MEDIALE_VOTUM:{mediale:1},CD_MACE_BOOK_M:{maceBook:1},CD_ARGUTUS_VITA:{vita:1},
@@ -549,6 +550,12 @@ function survivorUpperDescription(s,r){
  if(s.druid)return drDescription(s,r);
  if(s.key==="HN_OVERCOMING_CRISIS")return upperEffectText(s.key,r);
  switch(s.key){
+  case "CD_LEX_EXPIATRIX":{
+   const percent=([base,step])=>base+step*r;
+   return "對單一目標造成 3 次聖屬性魔法傷害。攜帶安希拉時改為無屬性。"+
+    "每擊 MATK "+percent(upperAttack[s.key])+"%，神聖權能生效時改為每擊 MATK "+percent(lexCompetentia)+"%。"+
+    "兩者每擊皆另加靈魂忠誠等級 × 50 個百分點，再依 Base Lv 與 SPL 增傷。";
+  }
   case "SR_FLASHCOMBO":return "3 秒內 ATK +"+(20+20*r)+"，依習得等級依序施放雙龍腳、大纏崩墜、虎砲。連擊 1.25 秒內無法移動或發動其他攻擊與技能，目標距離達 3 格或死亡時不追擊。";
   case "NW_GRENADE_MASTERY":return "被動。CON +"+r+"。以下為基礎倍率增加的百分點，另計 CON 與 Base 等級。初階手榴彈 +"+50*r+"、洞中急火 +"+20*r+"、落空手榴彈 +"+30*r+"。任務轟炸機主炸彈 +"+100*r+"、小型炸彈 +"+30*r+"。";
   case "TR_STAGE_MANNER":return "被動。裝備樂器、鞭子或弓時，P.ATK、S.MATK 各 +"+3*r+"。基礎倍率另加下列百分點。玫瑰箭矢兩段各加 CON × "+3*r+"。節奏射擊加 CON × "+5*r+"，混聲烙印時改為 × "+7*r+"。節奏戰波加 SPL × "+4*r+"，神秘交響曲時改為 × "+7*r+"。箭矢賦格曲學會後固定加 CON × 5。";
@@ -583,13 +590,12 @@ function survivorUpperDescription(s,r){
   RL_RICHS_COIN:"立即補滿至 10 枚硬幣。",
   RL_C_MARKER:"單一目標迴避 -10，持續 30 秒，最多標記 3 個目標。強化天神憤怒。",
   RL_HAMMER_OF_GOD:"消耗全部硬幣。每枚增加 150 個百分點，主目標有血色烙印時每枚增加 400 個百分點，再依 Base 等級調整。",
-  SO_SPELLFIST:"場內選擇已學火箭術、冰箭術或雷擊術，將武器普攻轉為該屬性的魔法傷害。倍率為箭術等級 × 100% + "+(50*r-50)+"%，對應高階精靈被動模式再加 400 個倍率百分點。",
+  SO_SPELLFIST:"場內選擇已學的火箭術、冰箭術或雷擊術，無須另行攜帶箭術。武器普攻造成對應屬性的魔法傷害，可觸發二刀連擊及物理吸血，保留魔力迴響。倍率為箭術等級 × 100% + "+(50*r-50)+"%，對應高階精靈被動模式再加 400 個倍率百分點。",
   NW_GRENADE_FRAGMENT:"場內可選已學等級對應的榴彈屬性，依序為水、風、地、火、暗、聖，第 7 級可解除。",
   NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。基本榴彈 "+(5+r)+"%"+(r>=3?"、快速投擲 "+(2*r-3)+"%":"")+(r===5?"、榴彈雨 3%":"")+"。",
   NW_HIDDEN_CARD:"P.ATK +"+3*r+"、遠距離物理傷害 +"+10*r+"%，強化狂野射擊和午夜殞落。",
   NW_TACTICAL_REPOSITIONING:"需專注瞄準。向目標方向移動最多 9 格，瞄準維持 10 層。",
   CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
-  CD_LEX_EXPIATRIX:"每段另加靈魂忠誠等級 × 50%，神聖權能期間每級倍率改為 1350%。",
   BO_CREEPER:"入場常駐。狂暴藤蔓改為 5 擊，未開放召喚物獨立攻擊。",
   BO_BIONICS_M:"被動。狂暴藤蔓每擊基礎倍率增加 "+40*r+" 個百分點。",
   BO_WOODENWARRIOR:"入場常駐。手推車龍捲風每級基礎倍率由 200% 提高至 400%，手推車加農砲每次攻擊 2 擊。僅套用主人增益。",
@@ -641,8 +647,9 @@ function survivorUpperDescription(s,r){
   PR_SLOWPOISON:"中毒期間暫停毒傷，不解除中毒。",
   HP_ASSUMPTIO:"DEF +"+50*r+"，治癒加成 +"+2*r+"%。",HP_BASILICA:"對暗、不死屬性物傷 +"+5*r+"%，聖屬性魔法傷害 +"+3*r+"%。",
   HP_MEDITATIO:"治癒量 +"+2*r+"%。本模式無 SP。",
-  AB_CLEMENTIA:"天使之賜福的 STR、INT、DEX 另加 Job 等級每 10 級 1 點。",
-  AB_CANTO:"加速術的 AGI 另加 Job 等級每 10 級 1 點。",
+  AB_ANCILLA:"預設不攜帶。勾選攜帶後，戒律贖罪者由聖屬性改為無屬性，其他技能的屬性不變。單人模式免製作與消耗道具。",
+  AB_CLEMENTIA:"天使之賜福每學 1 級，STR、INT、DEX 各 +1，HIT +2。Job 每 10 級，STR、INT、DEX 再各 +1。無須另帶天使之賜福，同時攜帶不重複計算。",
+  AB_CANTO:"AGI 增加已學加速術等級 + 2，攻速每級 +1%，移速固定 +25%。Job 每 10 級再增加 AGI 1。無須另帶加速術，同時攜帶不重複計算。",
   AB_CHEAL:"依習得的治癒術等級恢復自身 HP。",
   AB_EPICLESIS:"自身位置半徑 2 格，每 3 秒回復 "+(3+Math.floor((r-1)/2))+"% HP，最大 HP +"+5*r+"%。單人無復活對象。",
   AB_PRAEFATIO:"與霸邪之陣共用護盾，吸收最大 HP 的 "+(10+2*r)+"% + 2，最多 "+(6+r)+" 次。",
@@ -1320,8 +1327,13 @@ function survivorUpperApply(stats,s,r){
   if(key==="overcomingCrisis")survivorModifyHp(stats,hp=>hp+15000*n);
   if(key==="agnus")survivorModifyHp(stats,hp=>Math.floor(hp*(102+2*r)/100));
   if(key==="epiclesis")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
-  if(key==="clementia")for(const field of ["str","dex","int"])stats[field]+=Math.floor((ext.renewalLoadout?.jobLevel??1)/10);
-  if(key==="canto")stats.agi+=Math.floor((ext.renewalLoadout?.jobLevel??1)/10);
+  if((key==="clementia"||key==="canto")&&x[key]===n){
+   const bless=key==="clementia",ctx=ext.renewalLoadout;
+   const rank=ctx?.upperRanks?.[bless?"blessing":"increase_agi"];
+   if(rank>0)survivorAcolyteBuff(stats,bless?"blessing":"increaseAgi",rank);
+   const bonus=Math.floor((ctx?.jobLevel??1)/10);
+   for(const field of bless?["str","dex","int"]:["agi"])stats[field]+=bonus;
+  }
   if(key==="firmFaith"||key==="gtVital"||key==="raisingDragon")
    survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
   if(key==="breakthrough"||key==="transcendence")survivorModifyHp(stats,hp=>hp+350*r+(r>=5?250:0));
@@ -1358,10 +1370,11 @@ function survivorUpperDerived(stats,ctx){
  // strongest walk-delay reduction wins. Keep AGI, FLEE and ASPD independent.
  const wind=x?.elemental,windGuard=wind?.guard&&wind.size===1&&wind.element==="wind";
  if(ext.renewalIncreaseAgi||ext.windWalk||x?.geneticCart||x?.wsBoost||x?.fullThrottle||x?.throttleRebound||windGuard){
-  const agi=ext.renewalIncreaseAgi?25:0;
+  // Increase AGI is +25% movement speed, equivalent to 20% less walk delay.
+  const agi=ext.renewalIncreaseAgi?20:0;
   const boost=Math.max(agi,ext.windWalk??0,x?.wsBoost?20:0,upperGeneticCartSpeed[x?.geneticCart??0],x?.fullThrottle?25:0,windGuard?50:0)-(x?.throttleRebound?25:0);
   const delay=Math.max(60,Math.floor(150*(100-boost)/100));
-  stats.speedMult=stats.speedMult/(1+agi/100)*(ext.madoActive&&!windGuard?1:150/delay);
+  stats.speedMult=stats.speedMult/(agi?1.25:1)*(ext.madoActive&&!windGuard?1:150/delay);
  }
  if(!x)return;
  if(x.catGroom)d.flee+=100;
@@ -2266,7 +2279,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "NW_WILD_FIRE":profile=[1500,(wp==="Grenade"?3450:3550)+500*aim,3];break;
   case "NW_WILD_SHOT":if(hidden)profile=[850,wp==="Rifle"?380:330,1];break;
   case "NW_MIDNIGHT_FALLEN":if(hidden)profile=wp==="Shotgun"?[2500,1250,10]:wp==="Gatling"?[2500,1050,7]:[2500,1190,8];break;
-  case "CD_LEX_EXPIATRIX":if(active("CD_COMPETENTIA"))profile=[1500,1350,5];break;
+  case "CD_LEX_EXPIATRIX":if(active("CD_COMPETENTIA"))profile=lexCompetentia;break;
   case "SOA_FIELD_OF_KIRIN":if(upperStacks(g,"directionsCircle"))profile=[850,1950,7];break;
   case "DK_SERVANT_W_CLEAVE":if(active("DK_VIGOR")){profile=[150,1050,5];hits=4}break;
   case "IG_SHIELD_SLAM":ranged=active("IG_HOLY_SHIELD");break;
@@ -2517,6 +2530,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
  const base=Math.max(1,s.magic?stats.matk:bow?stats.atkRanged??stats.atk:stats.atk);
  const elementKey=Array.isArray(s.element)?s.element[r-1]:s.element;
  let element=elementKey&&elementKey!=="Weapon"&&elementKey!=="Endowed"?elementKey.toLowerCase():survivorEndowedWeaponElement(g,w.element);
+ if(k==="CD_LEX_EXPIATRIX"&&upperActive(g,"AB_ANCILLA"))element="neutral";
  const color=stats.ext.upper?.deerColor;
  if(color>0&&color<7&&(k==="SU_CN_METEOR"||k.startsWith("SH_HYUN_ROK")))element=["water","wind","earth","fire","dark","holy"][color-1];
  if(k==="KO_KAIHOU")element=upperCharm(stats.ext.upper);

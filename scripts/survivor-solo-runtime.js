@@ -552,7 +552,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const loadout=yg(character);
   const ranks=survivorConfiguredSupportRanks(character,loadout.weapon?.wtype,loadout.shield);
   const prefs=survivorUi.preferences;
-  const disabled=new Set(prefs.supportDisabled?.[key]??[]);
+  const disabled=survivorDisabledSupports(prefs,key);
   const previous=prefs.supportPriorities?.[key]??[];
   const order=[...new Set([...previous,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id));
   const {active,blocked}=survivorResolveSongs(Object.fromEntries(order.filter(id=>!disabled.has(id)).map(id=>[id,ranks[id]])));
@@ -577,7 +577,8 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     const supportDisabled={...prefs.supportDisabled},supportPriorities={...prefs.supportPriorities};
     delete supportDisabled[key];delete supportPriorities[key];
     const climaxLevels={...prefs.climaxLevels};delete climaxLevels[key];
-    survivorUi.update({climaxLevels,supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true)});rerender();
+    const ancillaEnabled={...prefs.ancillaEnabled};delete ancillaEnabled[key];
+    survivorUi.update({ancillaEnabled,climaxLevels,supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true)});rerender();
   };
   for(const [index,id] of order.entries()){
     const row=document.createElement("li");row.className="solo-skill-grid";
@@ -621,7 +622,13 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
       const values=new Set(survivorUi.preferences.supportDisabled?.[key]??[]);
       if(enabled.checked)values.delete(id);else values.add(id);
       for(const peer of peers)values.add(peer);
-      survivorUi.update({supportDisabled:{...survivorUi.preferences.supportDisabled,[key]:[...values]}});
+      const patch={supportDisabled:{...survivorUi.preferences.supportDisabled,[key]:[...values]}};
+      if(id==="ro_ab_ancilla"){
+        patch.ancillaEnabled={...survivorUi.preferences.ancillaEnabled};
+        if(enabled.checked)patch.ancillaEnabled[key]=true;
+        else delete patch.ancillaEnabled[key];
+      }
+      survivorUi.update(patch);
       if(peers.length)rerender();
     };
     name.insertBefore(survivorCarryLabel(enabled,true),description);

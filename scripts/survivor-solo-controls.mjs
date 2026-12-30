@@ -104,6 +104,8 @@ export function soloSettings(value = {}) {
     attackDisabled: normalizePriorities(value?.attackDisabled),
     ...(record(value?.climaxLevels)?{climaxLevels:Object.fromEntries(Object.entries(value.climaxLevels)
       .filter(([key,n])=>validId(key)&&key!=="__proto__"&&Number.isInteger(n)&&n>=1&&n<=5))}:{}),
+    ...(record(value?.ancillaEnabled)?{ancillaEnabled:Object.fromEntries(Object.entries(value.ancillaEnabled)
+      .filter(([key,flag])=>validId(key)&&key!=="__proto__"&&flag===true))}:{}),
     supportDisabled: normalizePriorities(value?.supportDisabled),
     supportPriorities: normalizePriorities(value?.supportPriorities),
   };

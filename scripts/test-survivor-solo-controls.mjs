@@ -139,6 +139,13 @@ const account = "survivor-solo.account.v1";
 const run = "survivor-solo.run.v1.example";
 const character = {id: "example", name: "測試", job: "swordsman", look: {hair: 1}, equipped: {}, slot: 0};
 
+test("Ancilla changes element only for characters that explicitly opted in",()=>{
+ const key="survivor-solo.automation.v1";
+ const storage=memoryStorage({[key]:JSON.stringify({ancillaEnabled:{"hero-priest":true,other:false,old:1,"":true}})});
+ assert.deepEqual(readSoloSettings(storage).ancillaEnabled,{"hero-priest":true});
+ assert.equal(readSoloSettings(memoryStorage({})).ancillaEnabled,undefined);
+});
+
 test("supports 3× independently of farming, automatic cards and retries", () => {
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
