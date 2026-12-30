@@ -153,6 +153,32 @@ function setup(key,ex){
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
 }
+// Lex Expiatrix uses a different per-hit table during Competentia. Ancilla
+// changes all three hits without changing the ratio or other holy spells.
+{
+ const s=rows.CD_LEX_EXPIATRIX,normal=[2500,3500,4500,5500,6500],powered=[2850,4200,5550,6900,8250];
+ assert.deepEqual([s.max,s.requires,s.cast,s.fixed,s.delay,s.cd],[5,{CD_FRAMEN:5},3000,1500,350,500]);
+ for(let r=1;r<=5;r++){
+  const tip=survivorUpperDescription(s,r);
+  for(const text of ["3 次聖屬性魔法","安希拉","無屬性","MATK "+normal[r-1]+"%","神聖權能","MATK "+powered[r-1]+"%","靈魂忠誠等級 × 50"])
+   assert.ok(tip.includes(text),tip);
+  for(const [level,SPL,fidus] of [[100,0,0],[237,41,5],[285,43,10]])
+  for(const empowered of [false,true])for(const ancilla of [false,true]){
+   const g=setup(s.key,false),e={x:32,y:0,hp:1e12,def:{boss:true}},hits=[];
+   g.time=510;g.charExp.level=level;g.stats.matk=100;g.player={x:0,y:0};
+   g.stats.ext.renewalLoadout.traitValues.SPL=SPL;
+   g.loadout.survivorPassiveRanks[rows.CD_FIDUS_ANIMUS.id]=fidus;
+   if(empowered)g.survivorRenewalBuffs.set(rows.CD_COMPETENTIA.id,{until:Infinity});
+   if(ancilla)g.survivorRenewalBuffs.set(rows.AB_ANCILLA.id,{until:Infinity});
+   g.damageEnemy=(_,n,h)=>{hits.push([n,h.element,h.survivorAttackKind]);return n};
+   upperStrike(g,{mod:()=>({})},s,r,[e],e,0,e);
+   const value=Math.floor(((empowered?powered:normal)[r-1]+fidus*50+SPL*5)*level/100);
+   assert.deepEqual(hits,Array(3).fill([value,ancilla?"neutral":"holy","magic"]));
+   upperStrike(g,{mod:()=>({})},rows.CD_FRAMEN,5,[e],e,0,e);
+   assert.equal(hits[3][1],"holy");
+  }
+ }
+}
 // Target-specific Renewal checks in addition to the per-rank tables below.
 {
  const roll=helpers.ge,immune=helpers.survivorEnemyStatusImmune;
@@ -372,7 +398,7 @@ for(const [key,n] of Object.entries({GN_CRAZYWEED:-2,GN_HELLS_PLANT:1,GN_SPORE_E
  assert.equal(q.survivorUpperReady(ws,skill("WS_CARTTERMINATION"),10),true);
  assert.equal(q.survivorWeaponMasteryBonus(ws.stats.ext),60);
  assert.equal(ws.stats.speedMult,1.25);
- assert.equal(enter({WS_CARTBOOST:1},true).stats.speedMult,150/112);
+ assert.equal(enter({WS_CARTBOOST:1},true).stats.speedMult,1.25);
  assert.equal(enter({WS_CARTBOOST:1},false,true).stats.speedMult,1);
 }
 const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));

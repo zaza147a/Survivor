@@ -173,7 +173,7 @@ for(const [id,job] of Object.entries(jobs)){
   for(const row of job.skills){
     const skill=q.survivorRenewal[row.id];
     const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon??(manifest.icons[row.key.toLowerCase()]?"assets/"+manifest.icons[row.key.toLowerCase()]:undefined),jobs:[],max:row.max,requires:{},
-      alias:row.key==="WH_FRAGMENT_BOLT"?"碎片之箭":undefined,
+      alias:row.key==="WH_FRAGMENT_BOLT"?"碎片之箭":row.key==="CD_LEX_EXPIATRIX"?"贖罪律令":undefined,
       timings:q.survivorBaseSkillTiming(row.id,1)?Array.from({length:row.max},(_,n)=>q.survivorBaseSkillTiming(row.id,n+1)):undefined,
       descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
     const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];

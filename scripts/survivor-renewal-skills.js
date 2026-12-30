@@ -421,8 +421,8 @@ function survivorSkillDetails(id, rank = 1) {
     return text+"　基礎倍率 "+summary+scaling;
   }
   if (!skill) return "本階段額外技能，暫停使用。";
-  if(skill.kind==="blessing")return "勾選攜帶時 STR、INT、DEX 各 +"+rank+"，另加 HIT "+2*rank+"。不占用技能欄。";
-  if(skill.kind==="increaseAgi")return "勾選攜帶時 AGI +"+(rank+2)+"，攻擊速度 +"+rank+"%，提高移動速度。不占用技能欄。";
+  if(skill.kind==="blessing")return "勾選攜帶時 STR、INT、DEX 各 +"+rank+"，另加 HIT "+2*rank+"。與慈悲術共用基礎加成，不占用技能欄。";
+  if(skill.kind==="increaseAgi")return "勾選攜帶時 AGI +"+(rank+2)+"，攻擊速度 +"+rank+"%，移動速度 +25%。同類移速增益取最高，不占用技能欄。";
   if(skill.kind==="firstAid")return "輕便望遠鏡與求生哨須同為普通版或同為 LT 版。HP 低於 70% 時自動恢復 5 HP，並在腳下施放暗之障壁 Lv.5。站在該格可阻擋最多 6 次近距離物理攻擊，持續 25 秒或至耐久耗盡，與其他障壁不重疊。獨立冷卻 +5 秒。";
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
@@ -831,6 +831,24 @@ function survivorDoubleAttackProfile(rank,weaponType,roll){
   if(weaponType==="단검"&&lv>0&&roll<.07*lv)return {multiplier:2,hits:2,hitBonus:lv};
   return {multiplier:1,hits:1,hitBonus:0};
 }
+// The party and single-target skills grant the same status. Add only the
+// difference when a higher rank appears, regardless of entry buff order.
+function survivorAcolyteBuff(stats,kind,rank){
+  if(!(rank>0))return;
+  const ext=stats.ext??={};
+  if(kind==="blessing"){
+    const current=(ext.renewalBlessingHit??0)/2;
+    if(rank<=current)return;
+    for(const key of ["str","int","dex"])stats[key]+=rank-current;
+    ext.renewalBlessingHit=2*rank;
+  }else{
+    const current=ext.renewalIncreaseAgi??0;
+    if(rank<=current)return;
+    stats.agi+=rank-current+(current?0:2);
+    if(!current)stats.speedMult*=1.25;
+    ext.renewalIncreaseAgi=rank;
+  }
+}
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
   if(kind==="potionResearch")stats.ext.renewalPotionResearch=Math.min(10,Math.max(0,Math.floor(rank)||0));
@@ -863,8 +881,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
-  if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; (stats.ext??={}).renewalBlessingHit=2*rank; }
-  if (kind === "increaseAgi") { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=rank; stats.speedMult *= 1.25; }
+  if (kind==="blessing"||kind==="increaseAgi") survivorAcolyteBuff(stats,kind,rank);
   if (kind === "angelus") {
     // Renewal status.cpp SC_ANGELUS boosts only the VIT term of soft DEF.
     stats.def += Math.floor(Math.floor(stats.vit / 2) * rank / 20);
@@ -2403,6 +2420,12 @@ function survivorRestoreWeaponEndow(game, id) {
 
 const survivorArrowElements=Object.freeze(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"]);
 const survivorConverterElements=Object.freeze(["fire","water","wind","earth"]);
+const survivorSpellFistBolts=Object.freeze(["firebolt","coldbolt","lightning"]);
+function survivorSpellFistRank(game,id){
+  // Inherited ranks include learned bolts even when their automatic casts are off.
+  // A carried bolt may have a higher rank from equipment or the tower rules.
+  return Math.max(game.stats?.ext?.renewalLoadout?.upperRanks?.[id]??0,game.loadout?.survivorAttackRanks?.[id]??0);
+}
 function survivorElementalBoltFactor(game,id){
   const spirit=game.stats?.ext?.upper?.elemental;
   if(!spirit?.high||spirit.guard)return 1;
@@ -2467,7 +2490,7 @@ function survivorElementOptions(game,kind){
     return list.length?["off",...list]:[];
   }
   if(kind==="mado")return ranks.ro_nc_madolicence>0?["off","on"]:[];
-  if(kind==="fist")return game.stats?.ext?.upper?.spellFist?["firebolt","coldbolt","lightning"].filter(id=>game.loadout?.survivorAttackRanks?.[id]>0):[];
+  if(kind==="fist")return game.stats?.ext?.upper?.spellFist?survivorSpellFistBolts.filter(id=>survivorSpellFistRank(game,id)>0):[];
   if(kind==="fragment")return ["water","wind","earth","fire","dark","holy","clear"].slice(0,game.stats?.ext?.upper?.fragment??0);
   if(kind==="integration")return ["fire","water","wind","earth","poison"].slice(0,game.stats?.ext?.upper?.integration??0);
   if(kind==="spirit")return survivorElementalOptions(ranks);
@@ -2526,8 +2549,11 @@ function survivorBasicElementOverride(game,hit){
     const id=options.includes(game.survivorFist)?game.survivorFist:options[0];
     if(id){
       // The elemental boost changes only the bolt's base 100%, before Spell Fist.
-      const ratio=game.loadout.survivorAttackRanks[id]+(game.stats.ext.upper.spellFist-1)*.5+survivorElementalBoltFactor(game,id)-1;
-      return {...hit,...survivorMagicComponents(ratio,0),src:id,element:({firebolt:"fire",coldbolt:"water",lightning:"wind"})[id],survivorAttackKind:"magic",survivorFistRatio:ratio};
+      const ratio=survivorSpellFistRank(game,id)+(game.stats.ext.upper.spellFist-1)*.5+survivorElementalBoltFactor(game,id)-1;
+      const bolt=game.weapons?.find(w=>w.id===id);
+      const damage=bolt&&game.sharedUpgrades?.(bolt)?.up?.dmg;
+      const bonus=damage>0?survivorUpgradeRate("dmg",damage):0;
+      return {...hit,...survivorMagicComponents(ratio,bonus),src:id,element:({firebolt:"fire",coldbolt:"water",lightning:"wind"})[id],survivorFistRatio:ratio};
     }
   }
   const switched=game.survivorMildWind||(isWeapon&&(game.stats?.ext?.crestWeapon||(typeof upperCharm==="function"&&upperCharm(game.stats?.ext?.upper))||game.survivorConverterElement||(survivorElementOptions(game,"arrow").length&&game.survivorArrowElement)));
@@ -4684,6 +4710,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if(survivorBerserkBlocks(game,id)||game.survivorPermanentSkills?.has(id)&&!doramSupportNeeded(game,id))return null;
+    if(skill.key==="SO_SPELLFIST"&&!survivorSpellFistBolts.some(bolt=>survivorSpellFistRank(game,bolt)>0))return null;
     if(skill.upper)return survivorUpperAim(game,weapon,skill);
     if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return null;
     if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
@@ -5080,10 +5107,16 @@ function survivorResolveSongs(ranks){
  }
  return {active,blocked};
 }
+// Ancilla changes Lex's element, so an existing Holy build must opt in.
+function survivorDisabledSupports(preferences,key){
+  const disabled=new Set(preferences?.supportDisabled?.[key]??[]);
+  if(preferences?.ancillaEnabled?.[key]!==true)disabled.add("ro_ab_ancilla");
+  return disabled;
+}
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);
   const preferences=typeof survivorUi!=="undefined"?survivorUi?.preferences:null;
-  const disabled=new Set(preferences?.supportDisabled?.[key]??[]);
+  const disabled=survivorDisabledSupports(preferences,key);
   const priority=preferences?.supportPriorities?.[key]??[];
   const selected=Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,id==="ro_ag_climax"?survivorClimaxLevel(preferences,key,ranks[id]):ranks[id]]));
   return survivorResolveSongs(selected).active;
@@ -5122,6 +5155,11 @@ function survivorStartBuffs(game){
   if(w.id==="ro_gc_poisoningweapon"&&!game.loadout.survivorConsumables?.poison)continue;
   if(!survivorPersistentBuff(w.id)||!(game.loadout.survivorSupportRanks?.[w.id]>0))continue;
   const s=survivorRenewal[w.id],aim={kind:"self",e:game.player};
+  if(s.key==="SO_SPELLFIST"&&!survivorSpellFistBolts.some(id=>survivorSpellFistRank(game,id)>0)){
+   game.survivorRenewalBuffs?.delete(w.id);
+   game.buffs?.delete("ro_"+w.id);
+   continue;
+  }
   active.add(w.id);
   if(game.survivorRenewalBuffs?.get(w.id)?.until===Infinity)continue;
   if(!(s.upper?survivorUpperCast(game,w,s,aim):survivorRenewalSupport(game,w,s,aim)))active.delete(w.id);

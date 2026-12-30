@@ -184,11 +184,36 @@ assert.deepEqual([basic(plain),strike(plain),spell(plain)],[300,600,200]);
 }
 {
  const agi=[["increaseAgi",10]];
- assert.equal(fixture({}, {},agi).stats.speedMult,150/112);
+ assert.equal(fixture({}, {},agi).stats.speedMult,1.25);
  assert.equal(fixture({windWalk:20}).stats.speedMult,150/120);
- assert.equal(fixture({windWalk:20}, {},agi).stats.speedMult,150/112);
- assert.equal(fixture({upper:{wsBoost:1}}, {},agi).stats.speedMult,150/112);
+ assert.equal(fixture({windWalk:20}, {},agi).stats.speedMult,1.25);
+ assert.equal(fixture({upper:{wsBoost:1}}, {},agi).stats.speedMult,1.25);
  assert.equal(fixture({upper:{geneticCart:5}}, {},agi).stats.speedMult,2.5);
  assert.equal(fixture({upper:{wsBoost:1},madoActive:true}, {},agi).stats.speedMult,1);
+}
+// Party versions inherit learned levels even when the solo toggles are off.
+for(let rank=1;rank<=10;rank++)for(const jobLevel of [9,10,65,70]){
+ for(const order of ["solo","party","solo-first","party-first"]){
+  const stats={str:0,dex:0,int:0,agi:0,speedMult:1,ext:{renewalLoadout:{jobLevel,upperRanks:{blessing:rank,increase_agi:rank}}}};
+  const solo=()=>{for(const kind of ["increaseAgi","blessing"])q.survivorRenewalPassive(stats,rank,{kind})};
+  const party=()=>{for(const key of ["AB_CLEMENTIA","AB_CANTO"])q.survivorUpperApply(stats,rows[key],3)};
+  if(order==="solo"||order==="solo-first")solo();
+  if(order!=="solo")party();
+  if(order==="party-first")solo();
+  const bonus=order==="solo"?0:Math.floor(jobLevel/10);
+  assert.deepEqual([stats.str,stats.dex,stats.int,stats.agi],[rank+bonus,rank+bonus,rank+bonus,rank+2+bonus]);
+  assert.equal(stats.ext.renewalBlessingHit,2*rank);
+  assert.equal(stats.ext.renewalIncreaseAgi,rank);
+  assert.equal(stats.speedMult,1.25);
+ }
+}
+{
+ const g=fixture({upper:{spellFist:10}},{upperRanks:{firebolt:10}});
+ g.loadout.survivorAttackRanks={};
+ const h=q.survivorBasicElementOverride(g,{src:"basic"});
+ const value=damage(g,h,100);
+ assert.ok(value>0);
+ assert.equal(damage(g,{...h,survivorFistDouble:true},100),value*2);
+ assert.equal(q.survivorSpreadKind(g,h),"echo");
 }
 console.log("BUFF_DAMAGE_OK");

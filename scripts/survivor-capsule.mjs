@@ -2196,7 +2196,10 @@ export function capsuleFrontierActive(game,ctx){
   if(!set)return false;
   const active=id=>game.survivorRenewalBuffs?.get(id)?.until>game.time;
   const mastered=id=>ctx.upperRanks?.[id]>=5;
-  if(set.job==="elemental_master")return active("ro_so_spellfist")&&game.loadout?.survivorAttackRanks?.napalm>=10&&["firebolt","coldbolt","lightning"].some(id=>game.loadout.survivorAttackRanks[id]>0);
+  if(set.job==="elemental_master"){
+    const rank=id=>Math.max(ctx.upperRanks?.[id]??0,game.loadout?.survivorAttackRanks?.[id]??0);
+    return active("ro_so_spellfist")&&rank("napalm")>=10&&["firebolt","coldbolt","lightning"].some(id=>rank(id)>0);
+  }
   if(set.job==="spirit_handler")return active("ro_sh_temporary_communion")&&ctx.upperRanks?.ro_sh_hyun_roks_breeze>=7;
   if(set.job==="hyper_novice")return active("ro_hn_rulebreak");
   if(set.job==="night_watch")return active("ro_nw_hidden_card");

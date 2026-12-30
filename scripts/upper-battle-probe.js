@@ -68,12 +68,22 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    }
    if(key==="RK_RUNEMASTERY")learned.runeIds=[12731];
    if(["GC_POISONINGWEAPON","GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(key)){learned.newPoisonId=12717;if(!survivorEquipPreviewWeapons(learned,["ro_gc_poisoningweapon"]))throw Error("poison weapon")}
-   const preferences=survivorUi?.preferences,previous=preferences?.supportPriorities;
+   const preferences=survivorUi?.preferences,previous=preferences?.supportPriorities,ancilla=preferences?.ancillaEnabled;
    let load;
    try{
-     if(preferences)preferences.supportPriorities={...previous,[survivorSupportPreferenceKey(learned)]:[id]};
+     if(key==="AB_ANCILLA"&&!learned.id)learned.id="ancilla-probe";
+     const prefKey=survivorSupportPreferenceKey(learned);
+     if(preferences)preferences.supportPriorities={...previous,[prefKey]:[id]};
+     if(key==="AB_ANCILLA"&&preferences){
+       preferences.ancillaEnabled={};
+       if(yg(learned).survivorSupportRanks?.[id])throw Error("Ancilla must be opt-in");
+       preferences.ancillaEnabled={[prefKey]:true};
+     }
      load=yg(learned);
-   }finally{if(preferences)preferences.supportPriorities=previous}
+   }finally{
+     if(preferences)preferences.supportPriorities=previous;
+     if(key==="AB_ANCILLA"&&preferences)preferences.ancillaEnabled=ancilla;
+   }
    const skill=survivorRenewal[id],kind=skill.kind;
    if(kind==="highUtility"){
      if(survivorRenewalAllowed(id)||load.survivorSupportRanks?.[id]||load.survivorAttackRanks?.[id]||load.survivorPassiveRanks?.[id]||we[id].create||we[id].passive)throw Error("prerequisite in combat");
@@ -112,6 +122,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false,setRoll=()=>{})=>{
    if("upperAP" in g.snapshot().charExp||"cost" in skill||"gain" in skill)throw Error("obsolete combat resource");
    if(["SH_TEMPORARY_COMMUNION","DK_CHARGINGPIERCE","LG_FORCEOFVANGUARD","LG_PRESTIGE","LG_PIETY","AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","SHC_DANCING_KNIFE","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
    if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
+   if(key==="AB_ANCILLA"&&!g.survivorPermanentSkills.has(id))throw Error("Ancilla not applied on entry");
    if(g.survivorPermanentSkills.has(id)){
      if(key==="SO_SPELLFIST"||key==="NW_GRENADE_FRAGMENT"){
        const mode=key==="SO_SPELLFIST"?"fist":"fragment";

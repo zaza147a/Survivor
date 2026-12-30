@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {
-  J as Wt, c as za, d as It, g as we, bF as ao, f2 as VE,
+  J as Wt, c as za, d as It, g as we, bF as ao, f2 as VE, dz as survivorUpgradeRate,
 } from '../client/build/soul_linker-JI7_ZzFw.js';
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
@@ -1599,6 +1599,30 @@ test("Renewal cards exclude inherited volley, speed, duration and status rolls",
   assert.ok(checked.length>=100);
   assert.deepEqual([...registry.arrow_shower.create().upgradeAspects()].sort(),["area","cd","dmg"]);
   assert.ok(registry.blitz_beat.create().upgradeAspects().includes("cd"));
+});
+
+test("Bolt damage cards preserve elemental hits, priorities and saved upgrades",async()=>{
+  const {pickSkillUpgrade,soloBlockedAspects}=await import("./survivor-solo-controls.mjs");
+  for(const [id,element] of [["firebolt","fire"],["coldbolt","water"],["lightning","wind"]]){
+    const weapon=registry[id].create(),target={x:40,y:0,hp:10000,def:{}},hits=[];
+    assert.deepEqual([...weapon.upgradeAspects()].sort(),["area","cd","dmg","targets"],id);
+    const offers=["area","dmg"].map(aspect=>({id,upgrade:{aspect,rarity:2,amount:.12}}));
+    const pick=pickSkillUpgrade(offers,offers[0],{[id]:{aspects:["dmg","area"]}},[],card=>card.id);
+    assert.equal(pick,offers[1]);
+    weapon.applyUpgrade(pick.upgrade);
+    const restored=registry[id].create();
+    restored.loadState(weapon.saveState());
+    assert.equal(restored.up.dmg,.12);
+    assert.ok(soloBlockedAspects({dmg:1},restored.history).has("dmg"));
+    // The unbuilt native fixture still has the pre-Renewal power multiplier.
+    restored.dmgScale=1;
+    const game={time:0,player:{x:0,y:0},stats:{matk:100,powerMagic:1,skillMagic:1,areaMult:1,ext:{}},
+      loadout:{survivorAttackRanks:{[id]:3}},sharedUpgrades:w=>w,buffValue:()=>0,
+      skillMod:()=>({dmg:0,targets:0,count:0,area:0,areaRun:0,reach:0,hit:{}}),
+      fxRoom:()=>false,schedule:(_,f)=>f(),damageEnemy:(_,n,h)=>hits.push([n,h.survivorRunDamageRate,h.element])};
+    assert.equal(restored.fire(game,{e:target}),true,id);
+    assert.deepEqual(hits,Array(3).fill([112,1.12,element]),id);
+  }
 });
 
 test("Arrow Shower restores useful upgrades without obsolete volleys or stale picks",()=>{
@@ -3998,6 +4022,49 @@ test("Element switching affects ordinary hits without requiring mapped accuracy 
  for(const other of [{...hit,final:true},{...hit,part:"技能"},{...hit,survivorFireExtra:true},{src:"firebolt",element:"fire"}])assert.equal(abilities.survivorBasicElementOverride(game,other),other);
  game.basicAttack="magic";assert.equal(abilities.survivorBasicElementOverride(game,{src:"magic",element:"neutral"}).element,"neutral");
  game.survivorMildWind="holy";assert.equal(abilities.survivorBasicElementOverride(game,{src:"magic",element:"neutral"}).element,"holy");
+});
+
+test("魔力拳可用已學但未攜帶的三箭，僅套用選中箭術的傷害卡，無箭時不掛常駐",()=>{
+ const row=read("./survivor-upper.json").SO_SPELLFIST,id=row.id;
+ const q={...scope,survivorUpgradeRate,survivorUpperData:{SO_SPELLFIST:row},survivorSkillCatalog:{renewal:{}},
+   we:{bash:we.bash},re:{icons:new Set(),strs:new Map()}};
+ runInNewContext(["survivor-skill-hp.js","survivor-renewal-skills.js","survivor-upper.js"].map(f=>readFileSync(new URL(f,import.meta.url),"utf8")).join("\n")+
+   "\nsurvivorRegisterUpper();survivorApplyRenewalDefinitions(we);",q);
+ const enter=(upperRanks,carried={})=>{
+   const fist=q.we[id].create();
+   const g={time:0,drEntryPlayed:true,basicAttack:"weapon",weaponBasic:"weapon",player:{},weapons:[fist],slots:[],
+     loadout:{survivorSupportRanks:{[id]:10},survivorAttackRanks:carried},stats:{ext:{renewalLoadout:{upperRanks}}},
+     buffs:new Map(),addBuff(k,_,seconds){this.buffs.set(k,seconds)},
+     recomputeStats(){this.stats.ext.upper={};for(const b of this.survivorRenewalBuffs.values())b.apply(this.stats)},
+     sharedUpgrades:w=>w,fxRoom:()=>false};
+   q.survivorStartBuffs(g);
+   return g;
+ };
+ const punch=g=>q.survivorBasicElementOverride(g,{src:g.basicAttack,element:"neutral"});
+ const g=enter({firebolt:10,coldbolt:8,lightning:3});
+ assert.equal(g.buffs.get("ro_"+id),Infinity);
+ assert.deepEqual(Array.from(q.survivorElementOptions(g,"fist")),["firebolt","coldbolt","lightning"]);
+ g.time=500;g.recomputeStats();g.survivorConverterElement="earth";
+ for(const [bolt,element,ratio] of [["firebolt","fire",14.5],["coldbolt","water",12.5],["lightning","wind",7.5]]){
+   q.survivorRestoreAttackElements(g,{fist:bolt});
+   const hit=punch(g);
+   assert.deepEqual([hit.src,hit.element,hit.survivorFistRatio,hit.survivorRunDamageRate],[bolt,element,ratio,1]);
+ }
+ assert.deepEqual(g.loadout.survivorAttackRanks,{});
+ assert.deepEqual(g.weapons.map(w=>w.id),[id]);
+ const carried=enter({firebolt:7,coldbolt:8},{firebolt:10});
+ carried.weapons[0].up={dmg:1};
+ carried.weapons.push({id:"firebolt",up:{dmg:2.25}});
+ assert.equal(punch(carried).survivorFistRatio,14.5);
+ assert.equal(punch(carried).survivorRunDamageRate,1+survivorUpgradeRate("dmg",2.25));
+ assert.equal(q.survivorSelectAttackElement(carried,"fist","lightning"),false);
+ assert.equal(q.survivorSelectAttackElement(carried,"fist","coldbolt"),true);
+ assert.equal(punch(carried).survivorRunDamageRate,1);
+ const none=enter({});
+ assert.equal(none.survivorPermanentSkills.has(id),false);
+ assert.equal(none.buffs.has("ro_"+id),false);
+ assert.equal(none.weapons[0].aim(none),null);
+ assert.equal(punch(none).src,"weapon");
 });
 
 test("Taekwon kicks require carried stance and an unexpired normal attack combo",()=>{
