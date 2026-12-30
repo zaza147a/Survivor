@@ -5003,10 +5003,20 @@ function survivorEquipLoadoutPassives(game) {
   for (const row of game.loadout.starts ?? []) {
     if (we[row.skill]?.kind === "passive"&&!survivorEntrySupports.has(row.skill)) ranks[row.skill] = Math.max(ranks[row.skill] ?? 0, row.level ?? 1);
   }
-  for (const [id, rank] of Object.entries(ranks)) {
-    if(survivorEntrySupports.has(id)&&game.loadout.survivorSupportRanks&&!game.loadout.survivorSupportRanks[id])continue;
-    survivorEquipPassive(game,id,rank);
+  // A resumed run can still contain passives from a previous support selection.
+  const selected=game.loadout.survivorSupportRanks;
+  if(selected){
+    for(const id of survivorEntrySupports){
+      if(selected[id]>0)ranks[id]=selected[id];
+      else{
+        delete ranks[id];
+        game.passives.delete(id);
+        game.passiveRank.delete(id);
+      }
+    }
+    if(game.slots?.some(id=>survivorEntrySupports.has(id)))game.slots=game.slots.filter(id=>!survivorEntrySupports.has(id));
   }
+  for(const [id,rank] of Object.entries(ranks))survivorEquipPassive(game,id,rank);
 }
 
 // Original RO skill level belongs to the character; run rank is a separate upgrade counter.

@@ -286,6 +286,21 @@ test('configured permanent skills apply once at fixed rank without attack slots'
 });
 
 
+test("resuming a run drops stale acolyte buffs and uses the selected support rank",()=>{
+  const old=[["blessing",10],["increase_agi",10],["double_attack",3]];
+  for(const selected of [{},{blessing:6},{increase_agi:4},{ro_ab_canto:3,ro_ab_clementia:3}]){
+    const game={loadout:{survivorPassiveRanks:{blessing:10},survivorSupportRanks:selected,starts:[{skill:"increase_agi",level:10}]},
+      passives:new Map(old),passiveRank:new Map(old),slots:["blessing","bash","increase_agi"]};
+    abilities.survivorEquipLoadoutPassives(game);
+    for(const map of [game.passives,game.passiveRank]){
+      assert.equal(map.get("blessing"),selected.blessing);
+      assert.equal(map.get("increase_agi"),selected.increase_agi);
+      assert.equal(map.get("double_attack"),3);
+    }
+    assert.deepEqual([...game.slots],["bash"]);
+  }
+});
+
 test("Area scales existing spell footprint and its inner damage zone",()=>{
   const enemies=[100,159,200,201].map(x=>({x,y:0,def:{size:0}}));
   const normal=cast("ro_mg_fireball",10,{enemies});
