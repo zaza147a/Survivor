@@ -214,7 +214,7 @@ source += '\nObject.assign(survivorAudit,{survivorBaseSkillTiming,survivorSkillS
 assert.ok(source.includes(" as ge,"));
 source=source.replace(" as ge,"," as clientRoll,");
 source+='\nvar probeRoll;function ge(){return probeRoll??clientRoll()}\n';
-source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,survivorPotionPitcherHeal,WI});';
+source+='Object.assign(survivorAudit,{setRoll:n=>{probeRoll=n},survivorConfigureDummy,survivorMvpDummy,survivorDummyMvpList,survivorDummyMatches,svCorePlaceTargets,survivorTrackSecond,capsuleMagicPoison,survivorWeaponMasteryBonus,survivorPotionPitcherHeal,WI});';
 source+="\n"+readFileSync(new URL("./upper-battle-probe.js",import.meta.url),"utf8").replace("window.upperProbe=","survivorAudit.upperProbe=");
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
@@ -5133,6 +5133,26 @@ function verifyRunPaceAndEnemySwings(){
    const depthIds=new Set(q.survivorRaids.filter(r=>r.bossOnly).flatMap(r=>r.bosses));
    assert.equal(depthIds.size,7);
    assert.equal(pool.length,189);
+   const practice=q.survivorDummyMvpList();
+   assert.deepEqual(practice.map(row=>row.id),pool);
+   for(const {id,mob,name} of practice){
+     assert.ok(name,id);
+     assert.equal(q.survivorDummyMatches(practice,String(mob.Id))[0].id,id);
+     assert.ok(q.survivorDummyMatches(practice,name).some(row=>row.id===id),id);
+     const g={mobHp:1,trainingDamage:{}},e={coffeeDummy:true};
+     q.survivorMvpDummy(g,e,id);
+     assert.equal(g.bosses[0],e);
+     assert.equal(e.def.boss,"mvp");
+     assert.equal(e.def.id,id);
+     assert.deepEqual(e.survivorDummyRecord,mob);
+     e.hp=0;
+     assert.equal(e.hp,mob.Hp);
+     const rate=id.startsWith("raid_")?mob.RaidDamageTaken:100;
+     assert.equal(q.survivorRaidDamage(e,100000,g),Math.floor(100000*rate/100),id);
+     g.trainingDamage={custom:true,reduction:62500000};
+     assert.equal(q.survivorRaidDamage(e,100000,g),37500,id);
+   }
+   console.log("MVP_DUMMY_SEARCH_OK",practice.length);
    const weeklySql=readFileSync(new URL("./survivor-weekly.sql",import.meta.url),"utf8");
    const bosses=JSON.parse(weeklySql.split("jsonb_array_elements_text('")[1].split("'::jsonb")[0]);
    assert.deepEqual(bosses,pool);

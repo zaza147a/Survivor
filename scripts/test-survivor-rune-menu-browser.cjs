@@ -19,7 +19,8 @@ async function checkWeeklyTraining(page){
   }});
   window.towerPool=()=>['kades'];
   window.survivorMonsterMapping={kades:2255};
-  window.survivorMonsterCatalog={2255:{Level:143,Element:'Dark',ElementLevel:3,Size:'Large',Race:'Formless'}};
+  window.survivorMonsterCatalog={2255:{Id:2255,Name:"Dark Guardian Kades",Level:143,Element:'Dark',ElementLevel:3,Size:'Large',Race:'Formless',Class:'Boss',Defense:479,MagicDefense:262}};
+  window.d=String;
   window.Xe={kades:{name:'Kades'}};
   window.ve=()=>{};
   const coffeeElement=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text??''});
@@ -97,6 +98,28 @@ async function checkWeeklyTraining(page){
  assert.deepEqual(await page.evaluate(()=>qaWeekly.starts.slice(1).map(t=>[t.worldBoss,t.customDummy])),[['kades',1],['kades',0]]);
  await setup.getByText('返回主城').click();
  await page.waitForFunction(()=>qaWeekly.cancelled);
+ // Selecting a local MVP must not contact the weekly board or inherit its entry rules.
+ await page.evaluate(()=>survivorDummyDialog(hero,null,true));
+ const query=settings.locator('#dummy-mvp-search');
+ await query.fill('查無此首領');
+ await query.press('Enter');
+ assert.equal(await settings.locator('[role=option]').count(),0);
+ await query.fill('dark guardian');
+ await settings.locator('[data-id="kades"]').click();
+ await settings.locator('.dummy-preview').getByText(/DEF 479.*MDEF 262/).waitFor();
+ assert.ok(await settings.locator('.dummy-grid').isHidden());
+ await settings.locator('#dummy-mvp-clear').click();
+ assert.equal(await settings.locator('[name=Defense]').inputValue(),'479');
+ await reduction.fill('62.5');
+ await query.fill('＃２２５５');
+ await query.press('Enter');
+ await settings.getByText('開始測試',{exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>qaWeekly.starts.at(-1)),{mvpId:"kades",customDummy:1,dummyReduction:62.5});
+ assert.equal(await page.evaluate(()=>qaWeekly.calls.length),4);
+ await page.evaluate(()=>survivorDummyDialog({...hero,level:284}));
+ await query.fill('2255');
+ await settings.getByText('開始測試',{exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>qaWeekly.starts.at(-1)),{mvpId:"kades"});
 }
 async function check(browser,width,loadoutOnly=false){
  const page=await browser.newPage({hasTouch:width<600,viewport:{width,height:760}});

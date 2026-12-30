@@ -42,7 +42,7 @@ function fixture({autoElement=true}={}){
  const q=vm.createContext({
   structuredClone,renewalAttributeRate,renewalMonsterRecord,
   survivorMonsterCatalog:catalog,survivorMonsterMapping:mapping,survivorAttributeTable:table,
-  survivorBossRaces:{Formless:"無形",Demihuman:"人形"},survivorUpperData:upper,
+  survivorBossRaces:{Formless:"無形",DemiHuman:"人形"},survivorUpperData:upper,
   survivorSkillCatalog:{renewal:{[claw.id]:{...claw,kind:"attack",rank:claw.max}}},
   upperNames:{shadow_cross:"十字影武"},Pt:()=>wallet,st:id=>id===hero.id?hero:null,
   yg:(_c,meal)=>({weapon:{},survivorAttackRanks:ranks,applyStats:s=>{s.meal=meal?.value}}),
@@ -101,6 +101,77 @@ test("世界首領木樁按週載入完整 MVP 資料，凍結 HP 並沿用世�
  }
 });
 
+test("MVP 搜尋支援中英文、全形編號與相似名稱，完整名稱優先",()=>{
+ const {q}=fixture();
+ const ids=["ng_baphomet","ill_baphomet","baphomet","orc_lord"];
+ q.towerPool=()=>ids;
+ for(const [n,id] of ids.entries())q.Xe[id]={name:["惡夢之巴風特","混沌巴風特","巴風特","獸人酋長"][n],boss:"mvp"};
+ const rows=q.survivorDummyMvpList();
+ const find=text=>Array.from(q.survivorDummyMatches(rows,text),r=>r.id);
+ assert.deepEqual(find(""),ids);
+ assert.deepEqual(find("巴風特"),["baphomet","ng_baphomet","ill_baphomet"]);
+ for(const term of ["獸人","orc LORD","orc_lord","＃１１９０"])assert.deepEqual(find(term),["orc_lord"]);
+ assert.deepEqual(find("幽靈波利"),[]);
+ assert.equal(q.survivorDummyMatches(rows,"＃").some(row=>row.keys.includes("")),false);
+});
+
+test("指定 MVP 以完整魔物資料與無限 HP 受擊，可重測且沒有世界王減傷或入場效果",()=>{
+ const {q,start,room}=fixture();
+ start(weekly(true,"kades",{worldSpeed:2,meal:35,power:true,life:true}));
+ const {g,e,m}=start({mvpId:"orc_lord"}),source=catalog[mapping.orc_lord];
+ assert.equal(room.speed,1);
+ assert.ok(!g.towerRun&&!g.trainingDamage.worldBoss&&!g.survivorConverterElement);
+ assert.ok(!g.stats.meal&&!g.capsuleBuffs?.power&&!g.capsuleBuffs?.life);
+ assert.equal(g.trainingDamage.mvpId,"orc_lord");
+ assert.equal(g.trainingDamage.custom,false);
+ assert.equal(q.gauntletMode(g),null);
+ assert.equal(e.def.id,"orc_lord");
+ assert.equal(e.def.boss,"mvp");
+ assert.match(room.info.textContent,/人形種族/);
+ assert.equal(g.bosses[0],e);
+ assert.notEqual(m,source);
+ assert.deepEqual(m,source);
+ assert.equal(e.maxHp,Math.round(source.Hp*g.mobHp));
+ e.hp=0;
+ assert.equal(e.hp,e.maxHp);
+ assert.equal(q.survivorRaidDamage(e,12345,g),12345);
+ g.logDamage(claw.id,"技能",12345);
+ assert.equal(g.trainingDamage.peak,12345);
+ const retry=start(room.target);
+ assert.equal(retry.g.trainingDamage.mvpId,"orc_lord");
+ assert.equal(retry.g.trainingDamage.peak,0);
+ assert.deepEqual(retry.m,source);
+ assert.ok(!retry.g.towerRun);
+ const next=start(manual);
+ assert.ok(!next.g.trainingDamage.mvpId&&!next.g.trainingDamage.worldBoss);
+ assert.equal(next.e.def.boss,"mini");
+ assert.equal(next.m.Id,0);
+ assert.equal(next.m.Level,1);
+});
+
+test("自創 MVP 木樁使用自訂減傷、轉屬與符文，切回世界王才套用當週規則",()=>{
+ const {q,start,room}=fixture();
+ const target={mvpId:"kades",customDummy:1,dummyReduction:62.5};
+ for(const {g,e,m,w} of [start(target),start(room.target)]){
+  assert.ok(!g.towerRun&&!g.trainingDamage.worldBoss);
+  assert.equal(g.trainingDamage.mvpId,"kades");
+  assert.equal(g.trainingDamage.reduction,62500000);
+  assert.equal(q.gauntletMode(g),"customDummy");
+  assert.equal(q.survivorRaidDamage(e,10000,g),3750);
+  assert.equal(q.survivorOutgoingRate(g,"Poison",m,e),175);
+  assert.equal(q.survivorIndependentCooldown(g,w),3);
+  assert.equal(q.runeAura(g,"迅"),1);
+  assert.equal(g.runeDefense?.core,"盾");
+ }
+ const {g,e}=start(weekly(false,"orc_lord"));
+ assert.ok(!g.trainingDamage.mvpId);
+ assert.equal(g.trainingDamage.worldBoss,"orc_lord");
+ assert.equal(g.towerRun.world,true);
+ assert.equal(g.towerRun.boss,e);
+ assert.equal(q.survivorRaidDamage(e,10000,g),1);
+ assert.equal(q.runeStates(g).length,0);
+});
+
 test("一般世界王沿用武器轉屬，自創世界王套用角色自動轉屬、獨延、符文與光環",()=>{
  const {start,q}=fixture();
  for(const custom of [false,true]){
@@ -143,8 +214,9 @@ test("世界王入場選項可重測，料理與藥品生效且不扣款，切�
 
 test("十字影武獵殺只在 MVP 木樁第三輪清獨延，切回手調首領仍為小王",()=>{
  const {q,start}=fixture();
- for(const target of [weekly(true),{...manual,customDummy:1,dummyReduction:99.99}]){
+ for(const target of [weekly(true),{mvpId:"kades",customDummy:1,dummyReduction:62.5},{...manual,customDummy:1,dummyReduction:99.99}]){
   const {g,e,w}=start(target);
+  const mvp=!!(target.worldBoss||target.mvpId);
   for(let round=0;round<3;round++){
    g.time=round*3;
    const cast={primary:e,total:1,weapon:w,center:e,radius:0};
@@ -152,10 +224,10 @@ test("十字影武獵殺只在 MVP 木樁第三輪清獨延，切回手調首領
    w.timer=q.survivorIndependentCooldown(g,w);
    g.survivorAttackReadyAt=g.time+.14;
    for(const fire of g.queue.splice(0))fire();
-   assert.equal(w.timer,target.worldBoss&&round===2?0:3);
+   assert.equal(w.timer,mvp&&round===2?0:3);
    assert.equal(g.survivorAttackReadyAt,g.time+.14);
   }
-  if(!target.worldBoss){
+  if(!mvp){
    assert.equal(e.def.boss,"mini");
    assert.equal(q.gauntletMode(g),"customDummy");
    assert.equal(q.survivorRaidDamage(e,12345,g),1);
