@@ -48,7 +48,7 @@ function survivorMealSelector(c,practice=false){
  select.add(new Option("不攜帶","0"));
  for(const meal of survivorMeals){
   const price=meal.cost?meal.cost/10000+" 萬 Zeny／場":"免費";
-  select.add(new Option(meal.name+" · 六圍 +"+meal.value+" · "+price,String(meal.value)));
+  select.add(new Option(meal.name+" · 六圍 +"+meal.value+(practice?"":" · "+price),String(meal.value)));
  }
  select.value=String(survivorMealByValue(survivorExpeditionSettings(c.id).meal)?.value??0);
  const box=document.createElement("div"),note=document.createElement("small");
@@ -56,11 +56,38 @@ function survivorMealSelector(c,practice=false){
  const refresh=()=>{
   const meal=survivorMealByValue(Number(select.value));
   note.textContent=!meal?"":(meal.sticks?"另加 ATK、MATK、CRI 各 11。":"")+
-   (meal.cost?"可用 "+zenyAvailable(Pt()).toLocaleString()+" Zeny（含代幣）。"+(practice?"練習只檢查餘額，不扣款。":"再戰與離線逐場扣款，現金不足自動兌換，餘額不足時該場不吃。"):"");
+   (!practice&&meal.cost?"可用 "+zenyAvailable(Pt()).toLocaleString()+" Zeny（含代幣）。再戰與離線逐場扣款，現金不足自動兌換，餘額不足時該場不吃。":"");
  };
  select.onchange=()=>{if(!practice)survivorRememberExpedition(c.id,{meal:Number(select.value)});refresh()};
  refresh();
  return box;
+}
+// Training never spends Zeny, reads inventory, or changes the saved expedition meal.
+function survivorPracticeSupplies(c,entry={},prefix="dummy"){
+ const box=document.createElement("section"),heading=document.createElement("label"),hint=document.createElement("small");
+ const food=survivorMealSelector(c,true),select=food.querySelector("select");
+ box.style.cssText="min-width:0;padding:10px;border-radius:10px;border:1px solid #b7ccec;background:white;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)";
+ select.id=prefix==="world"?"solo-meal":"dummy-meal";
+ select.style.cssText="display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:6px;color:#19305b;background:#f8fbff;border:1px solid #99afe0;border-radius:7px;font:16px system-ui";
+ heading.htmlFor=select.id;heading.textContent="入場料理";
+ heading.style.cssText="font-weight:700;color:#204b8c;padding:0;border:0";
+ if(entry.meal!==undefined){
+   select.value=String(survivorMealByValue(entry.meal)?.value??0);
+   select.onchange();
+ }
+ const row=document.createElement("div");
+ row.style.cssText="display:flex;flex-wrap:wrap;gap:4px 14px";
+ const check=(key,name)=>{
+   const label=document.createElement("label"),input=document.createElement("input");
+   input.type="checkbox";input.id=prefix+"-"+key;input.checked=entry[key]===true;
+   label.style.cssText="display:inline-flex;align-items:center;gap:5px;min-height:32px;cursor:pointer;padding:0;border:0";
+   input.style.cssText="margin:0;width:17px;height:17px";
+   label.append(input,name);row.append(label);return input;
+ };
+ const power=check("power","戰鬥藥"),life=check("life","小型生命水");
+ hint.textContent="練習免費使用，不扣 Zeny 或道具，無須持有。";
+ box.append(heading,food,row,hint);
+ return {box,power,life,read:()=>({meal:Number(select.value),power:power.checked,life:life.checked})};
 }
 function survivorMealByValue(value){
  return survivorMeals.find(meal=>meal.value===value);

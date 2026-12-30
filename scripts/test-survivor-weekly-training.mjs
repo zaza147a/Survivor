@@ -7,6 +7,12 @@ import {renewalAttributeRate,renewalMonsterRecord,renewalMonsterStats} from "./s
 const read=file=>readFileSync(new URL("./survivor-"+file,import.meta.url),"utf8");
 const catalog=JSON.parse(read("renewal-monsters.json")).monsters;
 const mapping=JSON.parse(read("renewal-monster-map.json")).mapping;
+const raids=JSON.parse(read("raids.json"));
+for(const id of ["raid_2476","raid_21943"]){
+ const mid=raids.mapping[id],mob=raids.monsters[mid];
+ mapping[id]=mid;
+ catalog[mid]={...mob,RaidDamageTaken:mob.BlackFlame ? 0.01 : raids.defaultRaidDamageTaken};
+}
 const table=JSON.parse(read("renewal-attributes.json")).table;
 const upper=JSON.parse(read("upper.json")),claw=upper.SHC_FATAL_SHADOW_CROW;
 const sources=["skill-hp","renewal-skills","custom-gauntlet","rune-data","rune-auras","rune-defense",
@@ -14,14 +20,14 @@ const sources=["skill-hp","renewal-skills","custom-gauntlet","rune-data","rune-a
 const script=new vm.Script(sources);
 const manual={Class:"Boss",Race:"Formless",Size:"Large",Element:"Dark",ElementLevel:3,
  Defense:479,MagicDefense:262,Res:0,Mres:0};
-const weekly=(custom,worldBoss="kades",entry={})=>({worldBoss,customDummy:Number(custom),
+const weekly=(custom,worldBoss="kades",entry={})=>({worldBoss,customDummy:Number(custom),dummyReduction:99.99,
  worldEntry:{worldMode:"hunt",worldSpeed:1,worldCrow:{},converter:"holy",meal:0,power:false,life:false,...entry}});
 
 // Only replace the rendering, persistence and game loop. Run the actual training
 // entry point, character perk lookup, rune dispatch, reductions and DPS meter.
-function fixture({autoElement=true}={}){
+function fixture({autoElement=true,empty=false}={}){
  const hero={id:"hero",level:285,newPayonEnabled:true,upperJob:"shadow_cross"};
- const wallet={zeny:10000000,capsuleState:{bag:{power:2,life:2}},
+ const wallet={zeny:empty?0:10000000,capsuleState:{bag:empty?{power:0,life:0}:{power:2,life:2}},
   customPerks:{hero:{autoElement,level:95}},
   customRunes:{hero:{one:{core:66,pair:"獵"},aura:{core:"迅",pair:"傲"},defense:{core:"盾",pair:""}}}};
  const initial=structuredClone(wallet),ranks={[claw.id]:claw.max};
@@ -47,7 +53,8 @@ function fixture({autoElement=true}={}){
   upperNames:{shadow_cross:"十字影武"},Pt:()=>wallet,st:id=>id===hero.id?hero:null,
   yg:(_c,meal)=>({weapon:{},survivorAttackRanks:ranks,applyStats:s=>{s.meal=meal?.value}}),
   Es:{},Oc:()=>({}),Qs:()=>[],Iw:class{},Is:Arena,coffeeTrainingId:"coffee_damage_test",
-  d:x=>x,Xe:{kades:{name:"Kades",boss:"mvp"},orc_lord:{name:"Orc Lord",boss:"mvp"}},
+  d:x=>x,Xe:{kades:{name:"Kades",boss:"mvp"},orc_lord:{name:"Orc Lord",boss:"mvp"},
+   raid_2476:{name:"闇答萊屍",boss:"mvp"},raid_21943:{name:"靈魂幽暗夢魘",boss:"mvp"}},
   survivorUi:{preferences:{speed:1}},survivorExpeditionSettings:()=>({}),survivorRememberExpedition:never,
   spendZeny(w,cost){if(w.zeny<cost)return false;w.zeny-=cost;return true},
   Yo:never,capsuleSave:never,ge:()=>.5,
@@ -58,7 +65,7 @@ function fixture({autoElement=true}={}){
  });
  script.runInContext(q);
  Object.assign(q,{survivorAttachPost:()=>{},survivorKnownRanks:()=>ranks,
-  towerPool:()=>["kades","orc_lord"],towerEnter:never,towerReport:never});
+  towerPool:()=>Object.keys(q.Xe),towerEnter:never,towerReport:never});
  function start(target){
   q.survivorDummyStart(room,target);
   assert.deepEqual(wallet,initial);
@@ -115,61 +122,81 @@ test("MVP 搜尋支援中英文、全形編號與相似名稱，完整名稱優�
  assert.equal(q.survivorDummyMatches(rows,"＃").some(row=>row.keys.includes("")),false);
 });
 
-test("指定 MVP 以完整魔物資料與無限 HP 受擊，可重測且沒有世界王減傷或入場效果",()=>{
- const {q,start,room}=fixture();
- start(weekly(true,"kades",{worldSpeed:2,meal:35,power:true,life:true}));
- const {g,e,m}=start({mvpId:"orc_lord"}),source=catalog[mapping.orc_lord];
- assert.equal(room.speed,1);
- assert.ok(!g.towerRun&&!g.trainingDamage.worldBoss&&!g.survivorConverterElement);
- assert.ok(!g.stats.meal&&!g.capsuleBuffs?.power&&!g.capsuleBuffs?.life);
- assert.equal(g.trainingDamage.mvpId,"orc_lord");
- assert.equal(g.trainingDamage.custom,false);
- assert.equal(q.gauntletMode(g),null);
- assert.equal(e.def.id,"orc_lord");
- assert.equal(e.def.boss,"mvp");
- assert.match(room.info.textContent,/人形種族/);
- assert.equal(g.bosses[0],e);
- assert.notEqual(m,source);
- assert.deepEqual(m,source);
- assert.equal(e.maxHp,Math.round(source.Hp*g.mobHp));
- e.hp=0;
- assert.equal(e.hp,e.maxHp);
- assert.equal(q.survivorRaidDamage(e,12345,g),12345);
- g.logDamage(claw.id,"技能",12345);
- assert.equal(g.trainingDamage.peak,12345);
- const retry=start(room.target);
- assert.equal(retry.g.trainingDamage.mvpId,"orc_lord");
- assert.equal(retry.g.trainingDamage.peak,0);
- assert.deepEqual(retry.m,source);
- assert.ok(!retry.g.towerRun);
- const next=start(manual);
- assert.ok(!next.g.trainingDamage.mvpId&&!next.g.trainingDamage.worldBoss);
- assert.equal(next.e.def.boss,"mini");
- assert.equal(next.m.Id,0);
- assert.equal(next.m.Level,1);
+test("指定野外、副本及黑炎 MVP 共用世界首領 A／B 入場設定，逐擊只套一次 99.99% 減傷",()=>{
+ const {q,start,room}=fixture({empty:true});
+ const rows=q.survivorDummyMvpList();
+ for(const id of ["orc_lord","kades","raid_2476","raid_21943"])for(const custom of [false,true]){
+  const source=catalog[mapping[id]];
+  const [choice]=q.survivorDummyMatches(rows,String(source.Id));
+  const target=q.survivorDummyWorldTarget(choice.id,custom);
+  const {worldEntry,...expected}=weekly(custom,id,{worldSpeed:2,worldMode:"smart",meal:35,power:true,life:true});
+  assert.deepEqual({...target},expected);
+  const first=start({...target,meal:10});
+  q.worldSetup=(game,_hero,begin)=>{
+   assert.equal(game,first.g);
+   assert.equal(room.paused,true);
+   q.survivorRestoreAttackElements(game,worldEntry);
+   begin(null,true,false,true,worldEntry);
+  };
+  q.survivorDummyWorldSetup(room);
+  assert.equal(room.paused,false);
+  assert.equal(room.target.worldEntry.meal,35);
+  for(const {g,e,m,w} of [first,start(room.target)]){
+   assert.equal(g.trainingDamage.worldBoss,id);
+   assert.equal(g.trainingDamage.reduction,99990000);
+   assert.equal(g.towerRun.world,true);
+   assert.equal(g.towerRun.worldB,custom);
+   assert.equal(g.towerRun.mode,"smart");
+   assert.equal(g.towerRun.boss,e);
+   assert.equal(g.bosses[0],e);
+   assert.equal(e.def.id,id);
+   assert.equal(e.def.boss,"mvp");
+   assert.notEqual(m,source);
+   assert.deepEqual(m,source);
+   e.hp=0;
+   assert.equal(e.hp,Math.round(source.Hp*g.mobHp));
+   assert.equal(q.survivorRaidDamage(e,12345,g),1.2345);
+   assert.equal(q.survivorRaidDamage(e,100000000,g),10000);
+   assert.equal(room.speed,2);
+   assert.equal(g.stats.meal,35);
+   assert.equal(g.capsuleBuffs?.power,true);
+   assert.equal(g.capsuleBuffs?.life,true);
+   assert.equal(q.survivorEndowedWeaponElement(g,"neutral"),"holy");
+   assert.equal(q.gauntletMode(g),custom?"worldB":null);
+   assert.equal(q.runeAura(g,"迅"),custom?1:0);
+   assert.equal(q.survivorIndependentCooldown(g,w),custom?3:60);
+   if(id==="orc_lord")assert.match(room.info.textContent,/人形種族/);
+   if(id==="kades")assert.equal(q.survivorOutgoingRate(g,"Poison",m,e),custom?175:50);
+  }
+ }
 });
 
-test("自創 MVP 木樁使用自訂減傷、轉屬與符文，切回世界王才套用當週規則",()=>{
- const {q,start,room}=fixture();
- const target={mvpId:"kades",customDummy:1,dummyReduction:62.5};
- for(const {g,e,m,w} of [start(target),start(room.target)]){
-  assert.ok(!g.towerRun&&!g.trainingDamage.worldBoss);
-  assert.equal(g.trainingDamage.mvpId,"kades");
-  assert.equal(g.trainingDamage.reduction,62500000);
-  assert.equal(q.gauntletMode(g),"customDummy");
-  assert.equal(q.survivorRaidDamage(e,10000,g),3750);
-  assert.equal(q.survivorOutgoingRate(g,"Poison",m,e),175);
-  assert.equal(q.survivorIndependentCooldown(g,w),3);
-  assert.equal(q.runeAura(g,"迅"),1);
-  assert.equal(g.runeDefense?.core,"盾");
+test("手動木樁在 0 Zeny、零庫存時仍可試用料理與兩種藥品，重測保留、取消後不殘留",()=>{
+ const {q,start,room}=fixture({empty:true});
+ for(const [meal,power,life] of [[35,true,true],[0,true,false],[35,false,true],[0,false,false]]){
+  const first=start({...manual,meal,power,life});
+  for(const {g,e,m} of [first,start(room.target)]){
+   assert.equal(g.stats.meal??0,meal);
+   assert.equal(!!g.capsuleBuffs?.power,power);
+   assert.equal(!!g.capsuleBuffs?.life,life);
+   assert.ok(!g.towerRun&&!g.trainingDamage.worldBoss);
+   assert.equal(e.def.boss,"mini");
+   assert.equal(m.Id,0);
+   assert.equal(q.survivorRaidDamage(e,12345,g),12345);
+  }
  }
- const {g,e}=start(weekly(false,"orc_lord"));
- assert.ok(!g.trainingDamage.mvpId);
- assert.equal(g.trainingDamage.worldBoss,"orc_lord");
- assert.equal(g.towerRun.world,true);
- assert.equal(g.towerRun.boss,e);
- assert.equal(q.survivorRaidDamage(e,10000,g),1);
- assert.equal(q.runeStates(g).length,0);
+});
+
+test("世界首領入場確認可取消預選補給，正式挑戰仍需持有道具及足夠 Zeny",()=>{
+ const {q,start,room}=fixture({empty:true});
+ const {worldEntry,...target}=weekly(true,"raid_21943");
+ const first=start({...target,meal:35,power:true,life:true});
+ q.survivorDummyEntry(room,worldEntry);
+ for(const {g} of [first,start(room.target)]){
+  assert.ok(!g.stats.meal&&!g.capsuleBuffs?.power&&!g.capsuleBuffs?.life);
+ }
+ const paid=q.towerSupplies(structuredClone(q.Pt()),35,true,true);
+ assert.ok(!paid.meal&&!paid.used&&!paid.usedLife);
 });
 
 test("一般世界王沿用武器轉屬，自創世界王套用角色自動轉屬、獨延、符文與光環",()=>{
@@ -214,9 +241,8 @@ test("世界王入場選項可重測，料理與藥品生效且不扣款，切�
 
 test("十字影武獵殺只在 MVP 木樁第三輪清獨延，切回手調首領仍為小王",()=>{
  const {q,start}=fixture();
- for(const target of [weekly(true),{mvpId:"kades",customDummy:1,dummyReduction:62.5},{...manual,customDummy:1,dummyReduction:99.99}]){
+ for(const target of [weekly(true),weekly(true,"raid_21943"),{...manual,customDummy:1,dummyReduction:99.99}]){
   const {g,e,w}=start(target);
-  const mvp=!!(target.worldBoss||target.mvpId);
   for(let round=0;round<3;round++){
    g.time=round*3;
    const cast={primary:e,total:1,weapon:w,center:e,radius:0};
@@ -224,10 +250,10 @@ test("十字影武獵殺只在 MVP 木樁第三輪清獨延，切回手調首領
    w.timer=q.survivorIndependentCooldown(g,w);
    g.survivorAttackReadyAt=g.time+.14;
    for(const fire of g.queue.splice(0))fire();
-   assert.equal(w.timer,mvp&&round===2?0:3);
+   assert.equal(w.timer,target.worldBoss&&round===2?0:3);
    assert.equal(g.survivorAttackReadyAt,g.time+.14);
   }
-  if(!mvp){
+  if(!target.worldBoss){
    assert.equal(e.def.boss,"mini");
    assert.equal(q.gauntletMode(g),"customDummy");
    assert.equal(q.survivorRaidDamage(e,12345,g),1);

@@ -276,7 +276,7 @@ function worldBossProfile(id){
   details.append(coffeeElement("h3",d(Xe[id].name)+"　Lv."+mob.Level),
     coffeeElement("div","屬性　"+element+"屬性 Lv."+mob.ElementLevel),
     coffeeElement("div","體型　"+(survivorBossSizes[mob.Size]??mob.Size)),
-    coffeeElement("div","種族　"+(survivorBossRaces[mob.Race]??mob.Race)));
+    coffeeElement("div","種族　"+(survivorBossRaces[mob.Race==="Demihuman"?"DemiHuman":mob.Race]??mob.Race)));
   row.append(portrait,details);
   return row;
 }
@@ -356,14 +356,22 @@ function worldSetup(game,c,begin,cancel,room){
     panel.append(select);
   }
   survivorBindAttackElementSelectors(game,"world-attack-",()=>!started);
-  const power=document.createElement("input"),label=coffeeElement("label","戰鬥藥 ×1（持有 "+(Pt().capsuleState?.bag?.power??0)+"）");
-  power.type="checkbox";power.disabled=!Pt().capsuleState?.bag?.power;label.append(power);
-  const life=document.createElement("input"),stock=Pt().capsuleState?.bag?.life??0;
-  const lifeLabel=coffeeElement("label","小型生命水 ×1（持有 "+stock+"）");
-  life.type="checkbox";life.id="world-life";life.disabled=!Number.isSafeInteger(stock)||stock<1;
-  lifeLabel.append(life);
-  const meal=survivorMealSelector(c,practice);
-  panel.append(coffeeElement("div","料理"),meal,label,lifeLabel,
+  const supplies=practice?survivorPracticeSupplies(c,room.target,"world"):null;
+  let power,life;
+  if(practice){
+    ({power,life}=supplies);
+    panel.append(supplies.box);
+  }else{
+    power=document.createElement("input");life=document.createElement("input");
+    const bag=Pt().capsuleState?.bag,stock=bag?.life??0;
+    const label=coffeeElement("label","戰鬥藥 ×1（持有 "+(bag?.power??0)+"）");
+    power.type="checkbox";power.disabled=!bag?.power;label.append(power);
+    const lifeLabel=coffeeElement("label","小型生命水 ×1（持有 "+stock+"）");
+    life.type="checkbox";life.id="world-life";life.disabled=!Number.isSafeInteger(stock)||stock<1;
+    lifeLabel.append(life);
+    panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,lifeLabel);
+  }
+  panel.append(
     coffeeElement("small","小型生命水每 5 秒回復最大 HP 的 5%，狂怒時無效。"),
     coffeeButton(practice?"開始木樁測試":"開始挑戰 · 01:00",()=>{
       if(started)return;
@@ -374,7 +382,7 @@ function worldSetup(game,c,begin,cancel,room){
       const entry={worldSpeed:room.speed,worldMode:mode.value,worldCrow};
       if(practice){
         for(const [kind,select] of elements)if(!select.hidden)entry[kind]=select.value;
-        Object.assign(entry,{meal:Number(meal.querySelector("select").value),power:power.checked,life:life.checked});
+        Object.assign(entry,supplies.read());
       }else survivorRememberExpedition(c.id,entry);
       started=true;panel.close();begin(null,power.checked,false,life.checked,entry);
     }),
