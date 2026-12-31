@@ -163,7 +163,7 @@ const survivorLootGoals=(()=>{
  function loot(picker,initial){
    const items=catalog(),amounts=stock(Pt());
    pane("掉落追蹤與販售白名單",["裝備","卡片","追蹤中","白名單"],initial??(list("dropGoals").length?2:0),
-     "追蹤只標示保留的戰利品。加入白名單可防止自動及批次販售，含特殊裝備。離線沿用開始時的設定。",
+     "追蹤只做標記。白名單會保護一般與特殊裝備，想出售時請先移出白名單。離線掛機沿用開始時的設定。",
      "搜物品、編號、地圖或魔物",(tab,q)=>{
        const active=new Set(list("dropGoals")),kept=new Set(list("sellKeep"));
        return items.filter(row=>(tab===0?!row.card:tab===1?row.card:tab===2?active.has(row.tag):!row.card&&kept.has(row.id))&&(!q||row.search.includes(q)));
