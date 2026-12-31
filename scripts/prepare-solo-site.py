@@ -2313,7 +2313,7 @@ function survivorCardLines(id){
                              "const survivorMessageTracks="+(ROOT/"client/assets/cosmetics/message-tracks.json").read_text(encoding="utf8")+";\n"+
                              (ROOT/"scripts/survivor-cosmetics.js").read_text(encoding="utf8")+"\n"+
                              (ROOT/"scripts/survivor-damage-display.js").read_text(encoding="utf8")+"\nfunction Ha(a){return survivorCompactDamage(a,true)}")
-    source = replace_once(source, 'this.placeOverlay(),', 'this.placeOverlay(),survivorRenderSteps(this),')
+    source = replace_once(source, 'this.placeOverlay(),', 'this.placeOverlay(),survivorRenderSteps(this),survivorRenderSkillCues(this),')
     source = replace_once(source, 'game:["damageNumbers",', 'game:["damageNumbers","damageStyle","criticalBackdrop","footprint",')
     source = replace_once(source, 'rn("straightNumbers",', 'survivorCosmeticRows()+rn("straightNumbers",')
     source = replace_once(source, 't.dataset.check&&(Eo(', 'if(t.dataset.cosmetic)return survivorSetCosmetic(t);t.dataset.check&&(Eo(')
@@ -3993,6 +3993,7 @@ function bV(){
         source=source.replace(f'{var}.level>=kh',f'{var}.level>=baseCap({var})').replace(f'Zr({var}.level)',f'Zr({var}.level,{var})')
     source += "\nconst survivorUpperData="+(ROOT / "scripts/survivor-upper.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-consumables.js").read_text(encoding="utf-8")+"\n"
+    source += (ROOT / "scripts/survivor-skill-effects.js").read_text(encoding="utf-8")+"\n"
     source += (ROOT / "scripts/survivor-upper.js").read_text(encoding="utf-8")
     source += "\n"+(ROOT/"scripts/survivor-druid.js").read_text("utf8")+"\n"
     source += "const drRows="+(ROOT/"scripts/survivor-druid.json").read_text("utf8")+";\n"
@@ -4090,16 +4091,18 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
-let runeValue=survivorBeforeReduction;
+let runeValue=survivorBeforeReduction,runeFeedback;
 if(!h&&!s.runeEcho&&(this.runes||this.runeAura)){
  const direct=runeDirect(this,e,s,runeValue,f);
  f=direct.critical;
- runeValue=this.runes?runeHit(this,e,f?{...s,survivorCritical:true}:s,direct.value,survivorAccuracy):direct.value;
+ runeValue=this.runes?runeHit(this,e,f?{...s,survivorCritical:true}:s,direct.value,survivorAccuracy,direct):direct.value;
+ runeFeedback=direct.cueCore;
 }
 if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);
 let y=survivorRaidDamage(e,e.runeGuard?runeGuard(this,e,s,runeValue):runeValue,this);
 if(!h&&this.runes)y=runeCull(this,e,s,y);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y);
+if(!h&&y>0)survivorSkillHitCue(this,e,s,runeFeedback);
 ''')
     # Return only this hit's settled damage. HP can be frozen (training/world)
     # and nested attacks may deal other damage before this call returns.

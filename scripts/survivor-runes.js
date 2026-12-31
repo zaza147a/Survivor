@@ -973,7 +973,7 @@ function runeCoreDamage(g,h,value){
  const rate=runeCoreRate(r.id,r.p);
  return rate===1?value:Math.max(1,Math.round(value*rate));
 }
-function runeHit(g,e,h,raw,accuracy){
+function runeHit(g,e,h,raw,accuracy,feedback){
  const states=runeStates(g);
  const r=h.runeLink??states.find(x=>x.ids.has(h.src))??states.find(x=>runeBasicCores.has(x.id));
  if(!states.length||raw<=0||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc)return raw;
@@ -1006,6 +1006,7 @@ function runeHit(g,e,h,raw,accuracy){
  if(basic){
   if(!runeBasicCores.has(n))return raw;
   if(n===26&&!h.survivorFistRatio||n===5&&!g.stats.ext?.upper?.vigor||n===67&&!g.stats.ext?.renewalDoubleAttack)return raw;
+  if(feedback&&!h.final&&!h.coffeeExtra&&!h.coffeeUtility)feedback.cueCore=r;
   if(p.includes("觸")&&!h.final&&!h.runeLink&&!h.coffeeExtra&&!h.coffeeUtility){
    r.basicDry=h.survivorCritical?0:(r.basicDry??0)+1;
    if(h.survivorCritical||r.basicDry>=3){
@@ -1078,6 +1079,7 @@ function runeHit(g,e,h,raw,accuracy){
  if(first){
   if(p.includes("擊")){runeRepeat(g,r,e,src,raw*.7,.1,true);runeRepeat(g,r,e,src,raw*.9,.2,true)}
   if(p.includes("詠"))runeRepeat(g,r,e,src,raw,.25,true);
+  if(feedback)feedback.cueCore=r;
   cast.started=true;r.focus=e;r.count++;
   cast.elapsed=g.time-r.last;r.last=g.time;
   if(p.includes("連")&&ge()<.3)runeReset(g,r,cast,src);
@@ -1563,6 +1565,7 @@ function runeHeal(g,id,value){
  if(id!==114&&!r.heal&&runeCollect(r,3))r.heal=Math.floor(value/2);
 }
 function runeProtection(g,r,spare){
+ if(typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,r.id===13?"shield":"heal",r.id===13?"Water":"Leaf","protection");
  if(r.p.includes("泉")&&!(r.spring>g.time)){r.spring=g.time+1;g.healPlayer(Math.floor(g.stats.maxHp*.02))}
  if(r.p.includes("護")&&((r.aids=(r.aids??0)+1)%3===0))r.retaliate=true;
  if(r.p.includes("備"))r.reserve=Math.min(g.stats.maxHp*.1,(r.reserve??0)+spare*.25);

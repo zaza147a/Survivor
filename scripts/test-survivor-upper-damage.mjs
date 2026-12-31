@@ -1074,7 +1074,7 @@ for(let r=1;r<=5;r++){
   Object.assign(g,{time:0,player:{x:0,y:0},fxRoom:()=>false,walk:{lineClear:()=>true,...walk},
    enemiesInRadius:(x,y,r)=>enemies.filter(e=>Math.hypot(e.x-x,e.y-y)<=r),
    schedule:(dt,fn)=>queue.push([g.time+dt,fn]),
-   damageEnemy(e,d,h){hits.push({e,d,ms:Math.round(g.time*1000),bonus:h.survivorClimaxBonus??0,element:h.element});return d}});
+   damageEnemy(e,d,h){hits.push({e,d,ms:Math.round(g.time*1000),bonus:h.survivorClimaxBonus??0,element:h.element,finale:!!h.survivorBloomFinale});return d}});
   assert.ok(survivorUpperCast(g,{id:s.id,rank:s.max,mod:()=>({}),reach:()=>288},s,{e:enemies[0]}),k);
   move?.();
   while(queue.length){
@@ -1094,7 +1094,8 @@ for(let r=1;r<=5;r++){
    assert.deepEqual([d,ms,bonus,element],[6405,i===1?Math.floor(j/2)*300:j*300,i===1?-50:i===3?200:0,"earth"],quake+i);
   });
   assert.equal(f.hits.length,!i?10:i===4?0:i===2?40:i===5?21:20,bloom+i);
-  f.hits.forEach(({d,ms,bonus,element},j)=>{
+  f.hits.forEach(({d,ms,bonus,element,finale},j)=>{
+   assert.equal(finale,j===20&&i===5);
    assert.deepEqual([d,ms,bonus,element],[j===20&&i===5?85000:6405,i===2?Math.floor(j/2)*300:j*(!i?600:i===1?150:300),i===3?300:0,"fire"],bloom+i);
   });
   if(i===1||i===4){

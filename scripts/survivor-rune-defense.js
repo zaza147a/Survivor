@@ -52,16 +52,19 @@ function runeMitigate(g,damage,physical,magic){
  if(d.core==="盾"){
   const spent=Math.min(damage,d.shield);
   d.shield-=spent;
+  if(spent>0&&typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"shield","Water","defense");
   return damage-spent;
  }
  if(d.core==="幻"){
   if(!(d.until>g.time))return damage;
   d.until=0;
+  if(typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"link","Ghost","defense");
   return Math.ceil(damage*(d.p.includes("迅")?.5:.6));
  }
  const blood=d.core==="血",portion=blood?damage-Math.max(0,g.hp-hp*.5):damage-hp*.2;
  const held=Math.floor(portion*(blood?.4:.5));
  if(held<1)return damage;
+ if(typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"shield",blood?"Undead":"Earth","defense");
  const count=(blood?8:6)+(d.p.includes("緩")?4:0);
  const owed=Math.ceil(held*(blood?.75:1)*(d.p.includes("消")?.8:1));
  for(let i=1;i<=count;i++){

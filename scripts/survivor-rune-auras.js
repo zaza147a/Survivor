@@ -121,12 +121,14 @@ function runeAuraIncoming(g,value,physical,element){
  a.hurtAt=g.time;
  const damage=Math.ceil(value),paid=Math.min(damage,a.ward,runeWardCap(g));
  a.ward-=paid;
+ if(paid>0&&typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"shield","Ghost","defense");
  return damage-paid;
 }
 function runeStormBlock(g,e,value){
  const chance=.15*runeAura(g,"風");
  if(!(chance>0&&value>0&&ge()<chance))return false;
  g.survivorShowGuard?.();
+ if(typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"shield","Wind","defense");
  if(runeLive(e))g.damageEnemy(e,Math.max(1,Math.round(value*.5)),{src:g.basicAttack,part:"暴風之盾",final:true,survivorSecondary:true,runeEcho:true});
  return true;
 }
