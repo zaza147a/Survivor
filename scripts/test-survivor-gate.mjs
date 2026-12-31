@@ -197,8 +197,16 @@ test("only hashed paths get immutable caching, entry and gate responses remain p
     execFileSync(process.execPath,[fileURLToPath(new URL("./pack-worker-assets.mjs",import.meta.url)),root]);
     assert.equal(JSON.parse(readFileSync(join(root,"_fx/aa.json")))[file],"AAH+/w==");
     const policy=readFileSync(join(root,"_headers"),"utf8");
-    assert.deepEqual(policy.trim().split("\n\n").map(rule=>rule.split("\n")[0]),["/*","/build-*","/assets/start-*.pack"]);
-    assert.equal(policy.match(/immutable/g)?.length,2);
+    assert.deepEqual(policy.trim().split("\n\n").map(rule=>rule.split("\n")[0]),["/*","/build-*","/assets/start-*.pack","/assets/plaza-*.bin","/assets/terrain/:stage/mesh-*.bin"]);
+    assert.equal(policy.match(/immutable/g)?.length,4);
+    const stage=join(root,"assets/terrain/test");
+    mkdirSync(stage,{recursive:true});
+    writeFileSync(join(stage,"mesh.bin"),"mutable");
+    writeFileSync(join(stage,"mesh-ba7816bf8f01cfea.bin"),"abc");
+    const run=()=>execFileSync(process.execPath,[fileURLToPath(new URL("./pack-worker-assets.mjs",import.meta.url)),root],{stdio:"pipe"});
+    run();
+    writeFileSync(join(stage,"mesh-ba7816bf8f01cfea.bin"),"changed");
+    assert.throws(run,/Unversioned asset/);
     assert.ok(policy.includes("X-Content-Type-Options: nosniff"));
   }finally{rmSync(root,{recursive:true,force:true})}
 });

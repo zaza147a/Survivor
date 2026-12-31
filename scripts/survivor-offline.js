@@ -78,7 +78,7 @@ function survivorOfflineTemplate(g,id){
   if(!map)return;
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
   return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
-    speed:survivorUi.preferences.speed,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
+    speed:survivorUi.preferences.speed,sellKeep:survivorUi.preferences.sellKeep,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
     meal:g.loadout?.survivorMealChoice??g.loadout?.survivorMeal,
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,spirit:g.survivorElementalSpirit,integration:g.survivorIntegration,mado:g.survivorMado,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
@@ -144,7 +144,7 @@ async function survivorStartOffline(template){
         }
         const active=old?.remaining?old.template:template;
         const battlePet=old?.remaining&&Object.hasOwn(active,"battlePet")?active.battlePet:st(active.id)?.pet??null;
-        wallet.offline={template:{...active,battlePet,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollStart:old.rollStart??old.start??0,rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
+        wallet.offline={template:{...active,battlePet,sellKeep:survivorUi.preferences.sellKeep,sellSpecial:!!survivorUi.preferences.sellSpecial,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollStart:old.rollStart??old.start??0,rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -286,7 +286,7 @@ function survivorOfflineDraft(token){
     const key=localStorage.key(i);
     free-=key.length+(localStorage.getItem(key)?.length??0);
   }
-  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule,sellSpecial:t.sellSpecial===true};
+  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule,sellKeep:t.sellKeep,sellSpecial:t.sellSpecial===true};
 }
 function survivorOfflineUnchanged(draft){
   return ds.getItem(xa(Ir))===draft.originalWallet&&ds.getItem(xa(Cw))===draft.originalRoster;
@@ -383,6 +383,7 @@ function survivorResumeOffline(){
   const petId=Object.hasOwn(t,"battlePet")?t.battlePet:st(t.id)?.pet;
   if(petId&&mg(petId))options.push(Aa(petId)+" 親密度每場 +"+Math.floor(t.time/O_)+"（上限 "+fb+"）");
   if(t.aspdPotion)options.push(t.aspdPotion);
+  if(t.sellKeep?.length&&!t.source?.customRaid)options.push("白名單保留 "+t.sellKeep.length+" 種裝備");
   const meal=survivorMealByValue(t.meal);
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.sellSpecial?"特殊裝備自動販售":"特殊裝備保留",t.limit===5?"一般裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留一般裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
@@ -515,8 +516,9 @@ function survivorResumeOffline(){
 }
 
 function survivorKeepGear(item){
-  if(isCapsuleEquipment(item.itemId))return false;
   const p=survivorUi?.preferences;
+  if(p?.sellKeep?.includes(Number(item.itemId)))return true;
+  if(isCapsuleEquipment(item.itemId))return false;
   return p?.autoSellQuality===4&&keepByAffix(item,p.sellRule);
 }
 function survivorRuleLabel(rule){
