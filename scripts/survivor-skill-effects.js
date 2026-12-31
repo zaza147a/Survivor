@@ -186,7 +186,9 @@ function survivorSkillCue(g,target,style,element,channel,origin){
     !Number.isFinite(g.time)||!Number.isFinite(target?.x)||!Number.isFinite(target?.y)||survivorHideCues())return;
  let list=survivorCueLists.get(g.fxLayer);
  if(!list)survivorCueLists.set(g.fxLayer,list=[]);
- const small=typeof tt!=="undefined"&&tt,medium=typeof Be!=="undefined"&&Be.fxQuality==="mid";
+ const quality=typeof survivorVisualQuality==="function"?survivorVisualQuality(g):typeof Be!=="undefined"?Be.fxQuality:null;
+ if(quality==="low")return;
+ const small=typeof tt!=="undefined"&&tt,medium=quality==="mid";
  const cap=small?3:medium?5:9;
  const extra=survivorSecondaryCues.has(style);
  const gap=small ? .25 : extra ? .13 : .10;

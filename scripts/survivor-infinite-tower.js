@@ -605,6 +605,7 @@ async function towerEnter(character,world=null){
       coffeeElement("div","MVP 轉蛋 × "+run.capsules),
       coffeeElement("div","王卡 · "+(run.cards.map(id=>jt(id)).join("、")||"無")),message,
       coffeeButton("返回主城",()=>panel.close()));
+    if(typeof survivorReportPanel==="function")survivorReportPanel(game,panel,true);
     panel.onclose=()=>{panel.remove();void exit()};
     if(!client||world&&!run.timedOut){message.textContent="";return}
     const report=()=>towerReport(client,account,c.name,world?run.peak:run.cleared,recordJob,c.id,session)

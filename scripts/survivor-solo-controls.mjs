@@ -86,6 +86,9 @@ export function soloSettings(value = {}) {
   return {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
+    ...(value?.adaptiveFx===false?{adaptiveFx:false}:{}),
+    ...(value?.impactSounds===false?{impactSounds:false}:{}),
+    ...(value?.adaptiveRange===false?{adaptiveRange:false}:{}),
     autoCards: value?.autoCards === true,
     ...(value?.areaSkills===true?{areaSkills:true}:{}),
     ...(record(value?.autoByJob)?{autoByJob:Object.fromEntries(Object.entries(value.autoByJob)
@@ -459,7 +462,7 @@ function terrainMove(game,isRanged,roaming,boss=null){
   return null;
 }
 
-export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false) {
+export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false, band = null) {
   if (mode === "off" || mode === "still") return ZERO;
   const {player} = game;
   const hunt = mode === "hunt", smart = hunt || mode === "smart";
@@ -489,10 +492,17 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   } else if (target) {
     if(boss)navigation.delete(game);
     const dx = target.x-player.x, dy = target.y-player.y;
-    // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
-    const reach = hunt && boss ? game.runes?.huntReach ?? 200 : 200;
-    if (Math.hypot(dx,dy) <= (projectile ? reach : 55)) { navigation.delete(game); return ZERO; }
-    desired = normalized(dx,dy);
+    const runeLimit=hunt&&boss?game.runes?.huntReach:null;
+    const reach=band?Math.min(band.max,runeLimit??Infinity):(projectile?runeLimit??200:55);
+    const distance=Math.hypot(dx,dy);
+    if(distance<=reach){
+      navigation.delete(game);
+      // In survival mode, create space for ranged attacks without running out
+      // of reach. Do not interrupt a hold position in pursuit mode.
+      if(hunt||!band?.min||distance>=band.min||distance===0)return ZERO;
+      desired=normalized(-dx,-dy);
+      threats=game.enemiesInRadius(player.x,player.y,150,true).filter(e=>!e.dead&&!e.removed&&e.hp!==0&&!(e.hiddenUntil>game.time));
+    }else desired=normalized(dx,dy);
   } else if (smart) {
     const enemies = game.enemiesInRadius(player.x, player.y, 150,true);
     let danger = ZERO, closest = 105;
@@ -535,7 +545,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   }
   let safest=ZERO, bestRisk=Infinity;
   for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
-    if(boss&&turn===Math.PI)break;
+    if((boss||target&&threats)&&turn===Math.PI)break;
     const cos = Math.cos(turn), sin = Math.sin(turn);
     const x = desired.x * cos - desired.y * sin, y = desired.x * sin + desired.y * cos;
     const tx = Math.max(center.x0, Math.min(center.x1, player.x + look * x));
@@ -545,6 +555,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     if(smart&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
        Math.hypot(px-player.x-look*x,py-player.y-look*y)>1))continue;
     if ((px - player.x) * x + (py - player.y) * y < look/2) continue;
+    if(target&&threats&&Math.hypot(target.x-px,target.y-py)<Math.hypot(target.x-player.x,target.y-player.y))continue;
     if(!threats)return {x,y};
     // Score only legal landings during close-range evasion. Preserve the
     // original direction on ties. Penalize crossing through an attacker.
@@ -660,7 +671,7 @@ function readAreaSettings(storage){
   return prefs;
 }
 
-export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,upperRoutes={}}) {
+export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,upperRoutes={},onSaveError,historyOwner}) {
   const select = id => document.getElementById(id);
   let preferences = readAreaSettings(storage);
   const speed = select("solo-speed"), mode = select("solo-movement");
@@ -740,10 +751,10 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
     if(!Object.hasOwn(saved,job)||!Object.hasOwn(saved,areaKey(job,true))){
       const patch=profilePatch(job,cardProfiles(c,legacy));
       activeJob=key;
-      update({...patch,autoCards:patch.autoByJob[key]});
+      update({...patch,autoCards:patch.autoByJob[key]},false);
     }else if(activeJob!==key){
       activeJob=key;
-      update({autoCards:saved[key]});
+      update({autoCards:saved[key]},false);
     }else cards.checked=preferences.autoCards;
     return key;
   }
@@ -751,7 +762,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
     const job=jobId(c,legacy);
     if(activeJob!==job&&activeJob!==areaKey(job,true))setJob(c,legacy);
     editorJob=areaKey(job,custom);
-    cards.checked=preferences.autoByJob[editorJob];
+    cards.checked=preferences.autoByJob?.[editorJob]??preferences.autoCards;
     return editorJob;
   }
   function applyCardProfiles(c,legacy,profiles){
@@ -780,24 +791,110 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
     // the new settings once the same bytes can be read back.
     const key=activeJob===areaKey(job,true)?activeJob:job;
     const next=soloSettings({...preferences,...patch,autoCards:patch.autoByJob[key]});
-    const before=storage.getItem(OPTIONS),raw=JSON.stringify(next);
-    try{
-      storage.setItem(OPTIONS,raw);
-      if(storage.getItem(OPTIONS)!==raw)throw Error();
-    }catch{
-      if(storage.getItem(OPTIONS)!==before){
-        if(before===null)storage.removeItem(OPTIONS);else storage.setItem(OPTIONS,before);
-      }
-      throw Error("自動選卡與寶箱設定儲存失敗");
-    }
-    activeJob=key;editorJob=undefined;preferences=next;
-    update({});
-    if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
+    if(!commitSettings(next,true))throw Error("技能、選卡與寶箱設定儲存失敗");
+    activeJob=key;editorJob=undefined;
+    renderControls();
   }
-  function update(record) {
+
+  // Keep only the edited map entries, never an inventory, roster or whole save.
+  // A tab-local history is partitioned by signed-in account and not cloud-synced.
+  let history=[],owner;
+  const tracked=[...cardFields,...skillFields,"autoByJob"];
+  function historyKey(){
+    const id=historyOwner?.();
+    return id?"survivor.settings.undo."+id:null;
+  }
+  function loadHistory(){
+    const key=historyKey();
+    if(owner===key)return;
+    owner=key;history=[];
+    if(!key)return;
+    try{
+      const items=JSON.parse(sessionStorage.getItem(key));
+      if(Array.isArray(items))history=items.slice(-8).filter(item=>Array.isArray(item?.changes)&&item.changes.length&&
+        item.changes.every(v=>Array.isArray(v)&&tracked.includes(v[0])&&validId(v[1])&&v[1]!=="__proto__"&&v[1]!=="default"));
+    }catch{}
+  }
+  function persistHistory(){
+    if(!owner)return;
+    try{
+      while(history.length>1&&JSON.stringify(history).length>300000)history.shift();
+      sessionStorage.setItem(owner,JSON.stringify(history));
+    }catch{try{sessionStorage.removeItem(owner)}catch{}}
+  }
+  function backup(before,after){
+    const changes=[];
+    for(const field of tracked){
+      const old=before[field]??{},next=after[field]??{};
+      for(const key of new Set([...Object.keys(old),...Object.keys(next)])){
+        if(key==="default"||key==="__proto__")continue;
+        if(JSON.stringify(old[key])!==JSON.stringify(next[key]))changes.push([field,key,old[key]??null,next[key]??null]);
+      }
+    }
+    if(!changes.length)return;
+    loadHistory();
+    history.push({time:Date.now(),changes:structuredClone(changes)});
+    if(history.length>8)history.shift();
+    persistHistory();
+  }
+  function undoIndex(c,legacy){
+    if(!c?.job)return -1;
+    loadHistory();
+    const job=jobId(c,legacy),keys=[job,areaKey(job,true),skillKey?.(c,false),skillKey?.(c,true)];
+    return history.findLastIndex(item=>item.changes.every(([field,key,,value])=>
+      keys.includes(key)&&JSON.stringify(preferences[field]?.[key]??null)===JSON.stringify(value)));
+  }
+  function undoInfo(c,legacy){
+    const i=undoIndex(c,legacy),item=history[i];
+    if(!item)return null;
+    const fields=new Set(item.changes.map(row=>row[0]));
+    return {time:item.time,areas:[...new Set(item.changes.map(row=>row[1].startsWith("custom_")?"自創":"普通"))],
+      shared:[...fields].some(field=>!skillFields.includes(field)),
+      skills:[...fields].some(field=>skillFields.includes(field))};
+  }
+  function undo(c,legacy){
+    const i=undoIndex(c,legacy);
+    if(i<0)return false;
+    const patch={};
+    for(const [field,key,value] of history[i].changes){
+      const map=patch[field]??={...preferences[field]};
+      if(value===null)delete map[key];else map[key]=value;
+    }
+    const live=preferences.autoCards;
+    if(activeJob&&patch.autoByJob)patch.autoCards=patch.autoByJob[activeJob]??patch.autoByJob.default??false;
+    if(!update(patch,false))return false;
+    history.splice(i,1);persistHistory();
+    if(live!==preferences.autoCards)onCards?.(preferences.autoCards);
+    return true;
+  }
+  function commitSettings(next,remember){
+    const raw=JSON.stringify(next);
+    let before,wrote=false;
+    try{
+      before=storage.getItem(OPTIONS);
+      if(raw!==before){
+        wrote=true;storage.setItem(OPTIONS,raw);
+        if(storage.getItem(OPTIONS)!==raw)throw Error("verify");
+      }
+    }catch{
+      if(wrote)try{if(before===null)storage.removeItem(OPTIONS);else storage.setItem(OPTIONS,before)}catch{}
+      onSaveError?.();
+      return false;
+    }
+    if(wrote&&remember)try{backup(preferences,next)}catch{}
+    preferences=next;
+    if(wrote&&typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
+    return true;
+  }
+  function update(record,remember=true) {
     if(activeJob&&typeof record.autoCards==="boolean")
       record={...record,autoByJob:{...(record.autoByJob??preferences.autoByJob),[activeJob]:record.autoCards}};
-    preferences = soloSettings({...preferences, ...record});
+    const changed=Object.keys(record);
+    const ok=!changed.length||commitSettings(soloSettings({...preferences,...record}),remember&&changed.some(k=>tracked.includes(k)));
+    renderControls();
+    return ok;
+  }
+  function renderControls(){
     pace.setAttribute("aria-expanded",String(!preferences.panelCollapsed));
     // Tower and world boss borrow both selectors while saving their own preferences.
     if(!select("solo-battle-options")?.classList?.contains("tower-controls")){
@@ -811,13 +908,6 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
     stop.checked = preferences.retry;
     for(const box of special)box.checked=!!preferences.sellSpecial;
     quickSell.value = sell.value = String(preferences.autoSellQuality);
-    if(!Object.keys(record).length)return;
-    try {
-      const value=JSON.stringify(preferences);
-      if(storage.getItem(OPTIONS)===value)return;
-      storage.setItem(OPTIONS,value);
-      if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
-    } catch {}
   }
   for(const box of special)box.onchange=()=>update({sellSpecial:box.checked});
   for (const input of [quickSell,sell]) input.onchange=()=>{
@@ -827,19 +917,19 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
   };
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
-  function setCards(enabled) { update({autoCards:enabled}); onCards(enabled); }
+  function setCards(enabled) { if(update({autoCards:enabled})) onCards(enabled); }
   cards.onchange = () => {
     if(editorJob&&editorJob!==activeJob)
       update({autoByJob:{...preferences.autoByJob,[editorJob]:cards.checked}});
     else setCards(cards.checked);
   };
   quick.onclick = () => setCards(!preferences.autoCards);
-  function setRetry(enabled) { update({retry:enabled}); onRetry(); }
+  function setRetry(enabled) { if(update({retry:enabled})) onRetry(); }
   quickRetry.onclick = () => setRetry(!preferences.retry);
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
-  return {get preferences() { return preferences; }, update, setJob, editCards, cardProfiles, applyCardProfiles,
-    restore(){activeJob=editorJob=undefined;preferences=readAreaSettings(storage);update({})}};
+  return {get preferences() { return preferences; }, update, setJob, editCards, cardProfiles, applyCardProfiles, undoInfo, undo,
+    restore(){activeJob=editorJob=owner=undefined;history=[];preferences=readAreaSettings(storage);update({})}};
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.

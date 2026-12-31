@@ -8,7 +8,8 @@ import {bossWarningMargin,exportSoloSave,restoreSoloSave,autoSellRunLoot} from '
 import {rebirth,learnJobSkill,firstJobs,secondParents,switchJob} from './survivor-ro-job-progress.mjs';
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
-import {resolve, sep} from 'node:path';
+import {dirname, resolve, sep} from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 
 function paceCharacter(q,route,upperJob){
@@ -8573,6 +8574,13 @@ if(process.env.GITHUB_STEP_SUMMARY){
   const report=["## 技能批次驗收",...summary.map(line=>"- "+line),
     "### 待驗",...pending.map(line=>"- "+line),...(issues.length?["### 失敗",...issues]:[])];
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,report.join("\n")+"\n");
+}
+// Keep the live combat benchmark's clocks, storage, RNG and instrumentation
+// isolated from the skill audit. The scoped smoke tests above exit separately.
+if(automatedPassed&&!process.env.SURVIVOR_BUILT_SCOPE){
+  const dir=process.argv[3]?dirname(resolve(process.argv[3])):'artifacts';
+  execFileSync(process.execPath,['scripts/test-survivor-runes-built.mjs',process.argv[2]??'dist',
+    '--benchmark','--seconds=60','--out='+resolve(dir,'survivor-combat')],{stdio:'inherit'});
 }
 // The equipment report can leave stdout buffered when CI pipes the log.
 await new Promise(resolve=>process.stdout.write("",resolve));

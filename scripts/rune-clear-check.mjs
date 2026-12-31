@@ -12,17 +12,8 @@ import assert from 'node:assert/strict';
 import {runtime,WakeWorker} from './rune-background-check.mjs';
 import builds from './test-fixtures/rune-clear.json' with {type:'json'};
 
-export async function checkClears(q,app){
- const vault=process.argv.includes('--vault'),zone=vault?'runeVault':'runeField';
- const routeDef=q.runeRoute(zone),stage=routeDef.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
- const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
- const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
- q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
- const store=new Map();
- Object.assign(localStorage,{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)});
- Object.defineProperties(localStorage,{length:{get:()=>store.size},key:{value:i=>[...store.keys()][i]}});
- const checkOnly=process.argv.includes('--check-builds');
- const jobs=process.env.IDS?.split(',').map(Number)??builds.map((_,i)=>i);
+// Use exactly the same legal level-285 builds for the benchmark and clear tests.
+export function* combatFixtures(q,vault=true,jobs=builds.keys()){
  for(const idx of jobs){
   const b=builds[idx];
   assert.ok(b,'Unknown build '+idx);
@@ -88,8 +79,25 @@ export async function checkClears(q,app){
    return {core:n,pair};
   };
   const plan={one:select(a,true),two:select(boss,false),defense:{core:'盾',pair:'靈固息守堅危'},aura:{core:useBattle?'迅活戰':'迅活風',pair:'啟賦'},threshold:focus?99:5,holes:{one:6,two:6,defense:6,aura:2}};
-  if(checkOnly){console.log('BUILD_OK',idx,b.upperJob,skill,plan.one,plan.two);continue}
   wallet.customRunes={[c.id]:plan};
+  yield {idx,c,wallet,plan,b,skill};
+ }
+}
+
+export async function checkClears(q,app){
+ const vault=process.argv.includes('--vault'),zone=vault?'runeVault':'runeField';
+ const routeDef=q.runeRoute(zone),stage=routeDef.sourceId,name='terrain/'+stage,base='client/assets/'+name+'/';
+ const scene=JSON.parse(fs.readFileSync(base+'scene.json')),w=scene.width*2,h=scene.height*2;
+ const map={...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask:new Uint8Array(gunzipSync(fs.readFileSync(base+'mesh.bin')).subarray(-w*h))}};
+ q.re.maps.set(name,map);q.re.maps.set(q.pt[stage].map,map);
+ const store=new Map();
+ Object.assign(localStorage,{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)});
+ Object.defineProperties(localStorage,{length:{get:()=>store.size},key:{value:i=>[...store.keys()][i]}});
+ const checkOnly=process.argv.includes('--check-builds');
+ const jobs=process.env.IDS?.split(',').map(Number)??builds.map((_,i)=>i);
+ for(const {idx,c,wallet,plan,b,skill} of combatFixtures(q,vault,jobs)){
+  const a=plan.one.core,boss=plan.two.core;
+  if(checkOnly){console.log('BUILD_OK',idx,b.upperJob,skill,plan.one,plan.two);continue}
   const reload=()=>{
    const saved=exportSoloSave(localStorage);
    store.clear();

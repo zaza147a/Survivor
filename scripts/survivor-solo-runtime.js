@@ -192,6 +192,8 @@ function survivorMount() {
   document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
     skillKey:survivorSupportPreferenceKey,upperRoutes,
+    historyOwner:()=>typeof survivorCloud!=="undefined"?survivorCloud?.client?.account?.id:null,
+    onSaveError:()=>{if(typeof survivorOptionsError==="function")survivorOptionsError()},
     storage: localStorage,
     onSpeed(speed) {
       if (survivorNormalRun(W) && W.state !== "over") oW(speed);
@@ -823,6 +825,19 @@ function survivorRenderSkillOptions(focusId) {
   const castReset=document.getElementById("solo-cast-reset");
   castReset.hidden=true;
   const custom=survivorCustomCards,area=custom?"自創":"普通";
+  if(typeof svLoadoutActions==="function")svLoadoutActions(character,custom,(target,fields)=>{
+    survivorCustomCards=target;
+    survivorRenderSkillOptions();
+    document.getElementById("solo-options-pane").scrollTop=0;
+    document.getElementById("solo-area-note").textContent="已複製 "+fields.length+" 項至"+(target?"自創":"普通")+"。技能設定下次進場生效。";
+    if(game&&survivorCardRun(game)&&game.state!=="over"&&fields.includes("auto")&&target===!!gauntletMode(game)){
+      game.autoPick=survivorUi.preferences.autoCards;
+      if(game.autoPick&&game.state==="levelup"){
+        if(game.hand?.level?.length)survivorAutoLevel(game,game.hand.level);
+        if(game.hand?.chest?.length)survivorAutoChest(game,game.hand.chest);
+      }
+    }
+  });
   for(const button of document.querySelectorAll("#solo-card-area [data-card-area]")){
     button.disabled=!character;
     button.setAttribute("aria-pressed",String((button.dataset.cardArea==="custom")===survivorCustomCards));

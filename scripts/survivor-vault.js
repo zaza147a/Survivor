@@ -19,6 +19,11 @@ function svSaveSet(w,c,name,index){
  const state=w.capsuleState??={},groups=state.gearSets??={},list=groups[c.id]??=[];
  if(!name.trim()||name.length>24||!Number.isInteger(index)||index<0||index>list.length||index>=10)throw Error("請輸入套組名稱，每個角色最多 10 組");
  const preset={name:name.trim(),label:upperNames[c.upperJob]??(c.advanced?advancedNames[c.job]:c.job==='super_novice'?'超級初學者':La(_e(c.job),c.look.gender)),job:progressionJob(c),advanced:!!c.advanced,route:c.rebirthJob,upper:c.upperJob,gear:{},shadow:{},stones:structuredClone(costumeState(w,c).stones??{})};
+ // Keep old sets readable. The comparison snapshot is optional and never
+ // overrides live stats, refinement, or ability ranks when this set is applied.
+ if(typeof svCaptureBuild==="function"){
+  try{preset.build=svCaptureBuild(c)}catch(error){console.warn("套組能力值紀錄失敗",error)}
+ }
  preset.runes=runeSnapshot(runeJobPlan(w.customRunes?.[c.id],c));
  if(typeof survivorUi!=="undefined"&&survivorUi?.cardProfiles)
   preset.cardProfiles=survivorUi.cardProfiles(c,svCardClassId(c));
@@ -26,9 +31,9 @@ function svSaveSet(w,c,name,index){
   if(!uid)continue;
   const item=w.inventory.find(i=>i.uid===uid);
   if(!item)throw Error("裝備已變動");
-  preset.gear[slot]=structuredClone({uid,id:item.itemId,cards:item.cards??[],smithAffixes:item.smithAffixes??null,enchants:item.enchantments??null});
+  preset.gear[slot]=structuredClone({uid,id:item.itemId,refine:item.refine??0,grade:item.equipmentGrade,cards:item.cards??[],smithAffixes:item.smithAffixes??null,enchants:item.enchantments??null});
  }
- for(const [slot,item] of Object.entries(shadowGear(w,c)))preset.shadow[slot]=structuredClone({uid:item.uid,id:item.id,lines:item.lines??null});
+ for(const [slot,item] of Object.entries(shadowGear(w,c)))preset.shadow[slot]=structuredClone({uid:item.uid,id:item.id,refine:item.r??0,lines:item.lines??null});
  list[index]=preset;
 }
 function svApplySet(wallet,character,index,roster=[]){
@@ -222,6 +227,7 @@ function svSetPanel(id,refresh){
    el(card,"small",p.label||p.job);
    const actions=el(card,"div","","sv-actions");
    act(actions,"查看配置",()=>svPreviewSet(p));
+   act(actions,"比較",()=>svCompareSets(current(),i));
    function update(action){
     const c=current(),w=Pt(),sets=w.capsuleState?.gearSets?.[id];
     if(JSON.stringify(sets?.[i])!==JSON.stringify(p)){draw();throw Error("套組已變動，請重新選擇")}

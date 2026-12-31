@@ -288,6 +288,11 @@ function survivorConfigureCardEffects(cards,s,skills,c){
   if(has(27147)&&has(27148))skills.delay+=3;
 }
 
+function survivorCardSetHp(game,next){
+  const before=game.hp;
+  game.hp=next;
+  if(next>before&&typeof survivorReportHeal==="function")survivorReportHeal(game,next-before);
+}
 function survivorCardTick(game){
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!special||game.hp<=0)return;
@@ -296,7 +301,7 @@ function survivorCardTick(game){
     for(const [key,period,sign] of [["sealedRegen10",10,1],["sealedRegen15",15,1],["sealedLoss5",5,-1],["sealedLoss8",8,-1]]){
       if(!special[key]||game.time<(clocks[key]??period))continue;
       clocks[key]=period*(Math.floor(game.time/period)+1);
-      game.hp=Math.max(1,Math.min(game.stats.maxHp,game.hp+sign*special[key]));
+      survivorCardSetHp(game,Math.max(1,Math.min(game.stats.maxHp,game.hp+sign*special[key])));
     }
   }
   if(special.amdaraisPeriod&&game.time>=(game.amdaraisNext??special.amdaraisPeriod)){
@@ -310,7 +315,7 @@ function survivorCardTick(game){
   }
   if(special.tickHp&&game.time>=(game.cardHpNext??10)){
     game.cardHpNext=(game.cardHpNext??10)+10;
-    game.hp=Math.max(1,Math.min(game.stats.maxHp,game.hp+special.tickHp));
+    survivorCardSetHp(game,Math.max(1,Math.min(game.stats.maxHp,game.hp+special.tickHp)));
   }
 }
 function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge){
@@ -325,7 +330,7 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
   if(s[4417]&&random()<.003*s[4417])survivorSetRenewalBuff(game,"card4417",10,t=>t.ext.cardDefense=10);
   if((magic||normal)&&s[27014]&&random()<.02*s[27014]){
     const token=game.cardRegenToken={};
-    for(let n=1;n<=5;n++)game.schedule(n,()=>{if(game.cardRegenToken===token&&game.hp>0)game.hp=Math.min(game.stats.maxHp,game.hp+1000)});
+    for(let n=1;n<=5;n++)game.schedule(n,()=>{if(game.cardRegenToken===token&&game.hp>0)survivorCardSetHp(game,Math.min(game.stats.maxHp,game.hp+1000))});
   }
   for(const [id,rank,rate,card] of s.hurtSkills??[]){
     if(card===4420&&ranged||card!==4419&&card!==4481&&magic!==(id==="ro_sa_landprotector"||id==="ro_pr_lexdivina"))continue;
@@ -394,8 +399,8 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   if(!basic&&hit.survivorAttackKind!=="weapon")return;
   if(s.corruptionRoot&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)))
     survivorRootSpells(game,s.corruptionRoot,random);
-  if(s[4367]&&game.hp>0&&random()<.05*s[4367])game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage));
-  for(const rate of s.sealedDrain??[])if(game.hp>0&&random()<.05)game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(rate*damage/100));
+  if(s[4367]&&game.hp>0&&random()<.05*s[4367])survivorCardSetHp(game,Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage)));
+  for(const rate of s.sealedDrain??[])if(game.hp>0&&random()<.05)survivorCardSetHp(game,Math.min(game.stats.maxHp,game.hp+Math.floor(rate*damage/100)));
   for(const rate of s.sealedHaste??[])if(random()<.005)survivorSetRenewalBuff(game,"sealedHaste",10,t=>t.ext.cardAspd=(t.ext.cardAspd??0)+rate);
   if((s[4276]||s.sealedComa)&&!survivorEnemyStatusImmune(enemy)){
     if(!enemy.def?.boss&&random()<((s[4276]??0)+(s.sealedComa??0))/10000)enemy.hp-=survivorRaidDamage(enemy,Math.max(0,enemy.hp-1),game);
