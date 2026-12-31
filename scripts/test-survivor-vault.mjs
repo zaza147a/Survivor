@@ -308,3 +308,25 @@ test("只有防禦和光環的舊存檔在首次切職時歸屬原職業，實�
  runeEquip(g,{...c,newPayonEnabled:false},saved.customRunes.hero);
  assert.equal(g.runeDefense,undefined);assert.equal(g.runeAura,undefined);
 });
+
+test("套組記錄當下城鎮能力與兩區技能，還原仍使用現有裝備與能力",()=>{
+ const {w,c}=fixture();
+ const tools=readFileSync(new URL("./survivor-loadout-tools.js",import.meta.url),"utf8");
+ const stats={str:40,ext:{renewalLoadout:{traitValues:{POW:10}}}};
+ const q=runInNewContext(src+"\n"+tools+"\n;({svSaveSet,svApplySet})",{
+   ...vaultGlobals,K5:()=>stats,survivorStatusRows:()=>[["HIT",220],["ATK","50 + 100"]],
+   yg:(_c,_meal,custom)=>({survivorAttackRanks:custom?{x:2}:{y:1},survivorSupportRanks:{a:1}})
+ });
+ q.svSaveSet(w,c,"A",0);
+ const saved=w.capsuleState.gearSets.hero[0];
+ stats.str=90;w.inventory[0].refine=14;
+ assert.equal(saved.build.values.STR,40);
+ assert.equal(saved.build.values.POW,10);
+ assert.equal(saved.build.values.ATK,"50 + 100");
+ assert.equal(saved.build.normal.attacks.y,1);
+ assert.equal(saved.build.custom.attacks.x,2);
+ assert.equal(saved.gear.weapon.refine,11);
+ const after=q.svApplySet(w,c,0);
+ assert.equal(after.w.inventory[0].refine,14);
+ assert.equal(after.next.stats,undefined);
+});

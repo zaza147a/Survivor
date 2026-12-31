@@ -197,6 +197,11 @@ function survivorDummyDialog(c,room,custom=false){
  const cancel=form.querySelector("button");
  const prior={Size:"Medium",...room?.game?.enemies?.find(e=>e.coffeeDummy)?.survivorDummyRecord,...room?.target};
  prior.Race=survivorDummyRace(prior);
+ const duration=document.createElement("select"),durationLabel=document.createElement("label");
+ for(const seconds of [0,10,30,60])duration.add(new Option(seconds?seconds+" 秒":"不限時間",String(seconds)));
+ duration.value=String(prior.testSeconds??0);
+ duration.id="dummy-duration";duration.style.cssText="min-height:36px;border:1px solid #99afe0;border-radius:7px;padding:4px 10px;color:#19305b;background:white;font:16px system-ui";
+ durationLabel.append("測試時間　",duration);grid.before(durationLabel);
  const weekly=document.createElement("button"),status=document.createElement("small");
  weekly.type="button";weekly.className="ro-btn";weekly.id="dummy-weekly";
  weekly.textContent="本週世界首領 99.99%";
@@ -252,11 +257,12 @@ function survivorDummyDialog(c,room,custom=false){
  const close=()=>{
    panel.oncancel=form.onsubmit=cancel.onclick=null;
    panel.close();panel.remove();panel.replaceChildren();
-   if(room)room.paused=false;
+   if(room)room.paused=!!room.completed;
  };
  panel.oncancel=e=>{e.preventDefault();close()};
  cancel.onclick=close;
  const start=cfg=>{
+   if(+duration.value)cfg.testSeconds=+duration.value;
    close();
    if(room){survivorDummyStart(room,cfg);if(cfg.worldBoss)survivorDummyWorldSetup(room);return}
    ve("stages");void coffeeEnterTraining(c,cfg);
@@ -361,6 +367,7 @@ function survivorDummyEntry(room,entry,restored=false){
  g.survivorManualCrow={...entry.worldCrow};
  if(!restored)survivorRestoreAttackElements(g,entry);
  survivorDummyApplySupplies(room,entry);
+ if(room.progress&&room.reportConfig&&typeof survivorReportConfig==="function")room.reportConfig=survivorReportConfig(room);
  if(room.crow)survivorBindCrowControls(g,()=>room.game===g&&!room.paused,
    (key,manual)=>{entry.worldCrow[key]=manual},room.crow);
  room.paused=false;
@@ -370,6 +377,7 @@ function survivorDummyWorldSetup(room){
  worldSetup(room.game,room.original,(_items,_power,_auto,_life,entry)=>survivorDummyEntry(room,entry,true),room.exit,room);
 }
 function survivorDummyStart(room,target){
+ if(room.progress&&typeof survivorReportRemember==="function")survivorReportRemember(room);
  room.game?.destroy();
  room.target=target;
  room.speed=1;
@@ -394,7 +402,7 @@ function survivorDummyStart(room,target){
  const e=g.enemies.find(x=>x.coffeeDummy);
  if(worldBoss)survivorMvpDummy(g,e,worldBoss);
  else{
-   const {customDummy,dummyReduction,meal,power,life,...defense}=target;
+   const {customDummy,dummyReduction,meal,power,life,testSeconds,...defense}=target;
    survivorConfigureDummy(e,defense);
    if(custom)e.def.name="自創木樁";
  }
@@ -418,7 +426,10 @@ function survivorDummyStart(room,target){
    perk?"自動轉屬"+(perk.autoElement?"開啟":"關閉")+" · 獨延減免 "+perk.level+"%":""].filter(Boolean).join(" · ");
  if(!worldBoss)survivorDummyApplySupplies(room,target);
  else if(target.worldEntry)survivorDummyEntry(room,target.worldEntry);
-
+ if(room.progress&&typeof survivorReportTrainingStart==="function"){
+  survivorReportTrainingStart(room);
+  if(room.hud?.isConnected)room.paused=false;
+ }else if(target.testSeconds&&typeof survivorReportTimer==="function")survivorReportTimer(g,target.testSeconds);
 }
 async function coffeeEnterTraining(c,target){
  if(coffeeTraining)return;
@@ -426,6 +437,7 @@ async function coffeeEnterTraining(c,target){
  const exit=room.exit=async()=>{
    if(coffeeTraining!==room)return;
    room.paused=true;
+   if(room.progress&&typeof survivorReportRemember==="function")survivorReportRemember(room);
    if(room.tick)Es.ticker.remove(room.tick);
    if(room.escape)document.removeEventListener("keydown",room.escape,true);
    if(room.dps){room.dps.btn.onclick=null;room.dps.destroy();room.dps=null;}
@@ -436,7 +448,7 @@ async function coffeeEnterTraining(c,target){
      room.hud.remove();
      room.hud.replaceChildren();
    }
-   room.hud=room.info=room.tick=room.escape=null;
+   room.hud=room.info=room.tick=room.escape=room.progress=null;
    document.querySelector(".solo-berserk-notice")?.remove();
    room.game?.destroy();
    room.game=null;room.sheets=null;room.original=null;
@@ -461,8 +473,14 @@ async function coffeeEnterTraining(c,target){
    controls.append(coffeeButton("設定木樁",()=>survivorDummyDialog(c,room)),coffeeButton("重測",()=>survivorDummyStart(room,room.target)),coffeeButton("離開",exit));
    room.peak=coffeeElement("strong");
    room.peak.style.cssText="color:#144d9c;font-size:16px";
+   if(typeof survivorReportOpen==="function"){
+     room.progress=coffeeElement("div");
+     room.progress.style.cssText="font-size:14px;font-weight:600;color:#244a73";
+     controls.prepend(coffeeButton("查看戰報",()=>survivorReportOpen(room.game,room)));
+   }
    room.crow=coffeeElement("div");
    hud.append(room.info,room.peak,controls,room.crow);
+   if(room.progress)room.peak.after(room.progress);
    survivorDummyStart(room,target);
    // Reuse the battle damage window without mounting the expedition save HUD.
    const dps=room.dps=new gR(room.game);
@@ -481,7 +499,7 @@ async function coffeeEnterTraining(c,target){
    await room.game.world3d.whenReady();
    document.body.append(hud);room.paused=false;ve("loading");
    survivorBerserkNotice(room.game,document.body);
-   room.escape=e=>{if(e.key==="Escape"&&!room.paused){e.preventDefault();e.stopImmediatePropagation();void exit()}};
+   room.escape=e=>{if(e.key==="Escape"&&(!room.paused||room.completed&&!document.querySelector("dialog[open]"))){e.preventDefault();e.stopImmediatePropagation();void exit()}};
    document.addEventListener("keydown",room.escape,true);
    room.tick=ticker=>{
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
@@ -490,6 +508,7 @@ async function coffeeEnterTraining(c,target){
      survivorPeakFeedback(room.peak,g.trainingDamage.peak,room);
      room.dps.update();
      g.renderWorld();
+     if(room.progress)survivorReportTrainingUpdate(room);
    };
    Es.ticker.add(room.tick);
    if(target.worldBoss)survivorDummyWorldSetup(room);

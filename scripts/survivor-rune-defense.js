@@ -67,6 +67,8 @@ function runeMitigate(g,damage,physical,magic){
  if(typeof survivorSkillCue==="function")survivorSkillCue(g,g.player,"shield",blood?"Undead":"Earth","defense");
  const count=(blood?8:6)+(d.p.includes("緩")?4:0);
  const owed=Math.ceil(held*(blood?.75:1)*(d.p.includes("消")?.8:1));
+ // A deferred payment is still owed, even though it is not lost on impact.
+ if(typeof survivorReportState==="function")survivorReportState(g).deferred=owed;
  for(let i=1;i<=count;i++){
   const due=Math.round(g.time*2)+i;
   d.debt.set(due,(d.debt.get(due)??0)+Math.floor(owed*i/count)-Math.floor(owed*(i-1)/count));
@@ -84,6 +86,7 @@ function runeDefenseTick(g){
  let payment=0;
  for(const [at,value] of d.debt)if(at<=g.time*2){payment+=value;d.debt.delete(at)}
  if(!payment)return;
+ if(typeof survivorReportHurt==="function")survivorReportHurt(g,null,payment,payment,"符文延遲傷害");
  g.hp-=payment;
  g.addNumber(payment,g.player.x,g.player.y,90,16732240,1.4);
  if(g.hp<=0){d.debt.clear();g.runeResolveDeath()}

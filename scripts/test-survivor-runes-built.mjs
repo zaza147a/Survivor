@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const root=process.argv[2];
 if(!root)throw Error("Pass a built solo site directory");
+const benchmark=process.argv.includes("--benchmark") ? await import("./benchmark-survivor-combat.mjs") : null;
+const benchmarkOptions=benchmark?.combatOptions(process.argv.slice(3));
 const path=root+'/build/';
 const target=path+'rune-probe-'+process.pid+'.mjs';
 let source=fs.readFileSync(path+'main-B5fPZH1M.js','utf8');
@@ -21,7 +23,7 @@ for (const [original, substitute] of [
 source+='\n'+fs.readFileSync('scripts/native-simulation-api.js','utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 // Fix only the custom spell roll and collect settlement values before the
 // route divisor. All weapon aim, cast, damage and buff code runs normally.
-if(!process.argv.includes("--clear"))source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
+if(!benchmark&&!process.argv.includes("--clear"))source=source.replace("const direct=runeDirect(this,e,s,runeValue,f);",
  'const direct=runeDirect(this,e,s,runeValue,f,this.auditRoll);if(this.auditRoll&&s.survivorAttackKind==="magic")this.auditResults.push([runeValue,direct.value,direct.critical,s.src,["Fire","Water","Wind"].map(el=>Math.max(0,survivorOutgoingRate(this,el,survivorOriginalMonster(e),e)??100)/100),this.time,this.runes.charges]);');
 // Capture the amounts on both sides of the actual hit pipeline, before raid reduction.
 if(process.argv.includes("--natural")||process.argv.includes("--links")||process.argv.includes("--isolation")){
@@ -31,9 +33,10 @@ if(process.argv.includes("--natural")||process.argv.includes("--links")||process
  source=source.replace(start,"const linkInput=runeValue;"+start)
   .replace(end,end+"if(this.linkAudit)this.linkAudit(s,e,linkInput,direct.value,runeValue,f);");
 }
-if(process.argv.includes("--clear")){
+if(benchmark||process.argv.includes("--clear")){
  source=source.replace("export const qrune={","export const qrune={Ae,Pt,Yo,sd,st,Rw,survivorCleanEquipment,LE,Zt,capsuleCardFits,shadowAllowed,shadowBook,enchantCompatible,capsuleSlotAllowed,capsulePlan,costumeStones,runeActionSpeed,runeBonus,gauntletApply,runZenyIncome,shadowRoute,survivorChooseLevelCard,survivorChooseChestCard,traitAllocation,initBattle(preferences){survivorUi={preferences}},");
 }
+if(benchmark)source=benchmark.prepareCombat(source);
 if(process.argv.includes("--haste")){
  const line="if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);";
  assert.ok(source.includes(line));
@@ -158,6 +161,11 @@ q.Is.prototype.setStageMood=()=>{};
  console.log('RUNE_NOVA_RETURN_FX_OK');
 }
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},events=new Proxy({},{get:()=>()=>{}});
+if(benchmark){
+ await benchmark.benchmarkCombat(q,app,events,benchmarkOptions);
+ await new Promise(resolve=>process.stdout.write("",resolve));
+ process.exit(0);
+}
 if(process.argv.includes("--clear")){
  await (await import("./rune-clear-check.mjs")).checkClears(q,app);
  process.exit(0);

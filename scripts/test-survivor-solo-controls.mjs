@@ -1,3 +1,7 @@
+import "./test-survivor-play-options.mjs";
+import "./test-survivor-combat-report.mjs";
+import "./test-survivor-combat-benchmark.mjs";
+import "./test-survivor-loadout-tools.mjs";
 import "./test-survivor-vault.mjs";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";

@@ -257,8 +257,16 @@ try{
   await panel.click();assert.equal(await tab.count(),0);await back.click();
   await setMode(true);assert.equal(await portalCount(),1);
   assert.deepEqual(await page.evaluate(()=>window.qaFarStreet()),[316,316,true,true]);
-  const later=page.getByRole("button",{name:"稍後",exact:true});
-  if(await later.isVisible())await later.click();
+  // This optional notice also removes itself after 12 s. An isVisible()
+  // followed by a Playwright click can wait forever for a second notice.
+  await page.evaluate(()=>{
+    const notice=document.getElementById("christmas-notice");
+    if(!notice)return;
+    const later=[...notice.querySelectorAll("button")].find(b=>b.textContent==="稍後");
+    if(!later)throw Error("找不到活動公告的稍後按鈕");
+    later.click();
+  });
+  await page.locator("#christmas-notice").waitFor({state:"detached",timeout:3000});
   async function explore(shot,gate){
     await checkRoster();
     const before=await page.evaluate(()=>window.qaPositions());
