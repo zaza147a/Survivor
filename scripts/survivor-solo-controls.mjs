@@ -677,21 +677,17 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,up
   let activeJob,editorJob;
   const cardFields=["priorities","aspectPriorities","skillRules","chestPriorities","chestRules"];
   const baseJob=(c,legacy)=>c?.emperor?"star_emperor":c?.advanced?"high_"+c.rebirthJob+"_"+c.job:legacy;
-  const jobClass=(c,legacy)=>typeof c==="string"?c:c.upperJob??baseJob(c,legacy);
-  // Class names have no hyphens, so the last separator is unambiguous even for UUIDs.
-  const owned=(c,job)=>c?.id&&validId(job)?"char_"+c.id+"-"+job:job;
-  const jobId=(c,legacy)=>owned(c,jobClass(c,legacy));
+  const jobId=(c,legacy)=>typeof c==="string"?c:c.upperJob??baseJob(c,legacy);
   const areaKey=(job,custom)=>custom?"custom_"+job:job;
   function cardProfiles(c,legacy){
     const saved=preferences.autoByJob??{default:preferences.autoCards};
     const registered=key=>Object.hasOwn(saved,key)||cardFields.some(field=>Object.hasOwn(preferences[field],key));
-    // Read old class-wide settings without ever writing back to them. Only
-    // inherit when the entire pair is new. A reset/false is still a record.
-    const current=jobClass(c,legacy);
+    // Cards and chests are shared by job across the roster. Only a new
+    // tier inherits both areas. False and explicitly cleared orders count.
+    const current=jobId(c,legacy);
     const previous=Object.values(upperRoutes).find(([,fourth])=>fourth===current)?.[0];
-    const classes=[current,previous,baseJob(c,legacy),legacy].filter(validId);
-    const keys=new Set(classes.flatMap(job=>[owned(c,job),job]));
-    const job=Array.from(keys).find(key=>registered(key)||registered(areaKey(key,true)))??jobId(c,legacy);
+    const job=[current,previous,baseJob(c,legacy),legacy].find(key=>
+      validId(key)&&(registered(key)||registered(areaKey(key,true))))??current;
     function snapshot(key,fallback){
       const result={autoCards:saved[key]??fallback};
       for(const field of cardFields){

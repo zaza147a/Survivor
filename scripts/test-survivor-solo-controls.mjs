@@ -1010,7 +1010,7 @@ test("shared skills migrate once and sets restore each area for the target chara
   assert.equal(storage.getItem(key),raw);
 });
 
-test("switching jobs and reloading keeps both areas, routes and characters independent",t=>{
+test("switching jobs preserves both areas and routes, sharing only cards and chests across same-job characters",t=>{
   const skillKey=areaSkillKey();
   const {ui,nodes}=areaFixture(t,{
     autoByJob:{default:false,arch_mage:true,custom_arch_mage:false},
@@ -1063,8 +1063,10 @@ test("switching jobs and reloading keeps both areas, routes and characters indep
     assert.deepEqual(profiles(c),expected);
   }
   const arch=configure(a,1);
-  assert.deepEqual(profiles(b),legacy);
-  const second=configure(b,4);
+  const withSkills=(cards,hero)=>Object.fromEntries(["normal","custom"].map(area=>[
+    area,{...cards[area],skills:hero[area].skills}
+  ]));
+  assert.deepEqual(profiles(b),withSkills(arch,legacy));
   const mage=switchJob(a,"mage",true,"wizard"),wizParent=configure(mage,7);
   const otherMage=switchJob(mage,"mage",true,"sage"),sageParent=configure(otherMage,10);
   const sage=switchJob(otherMage,"sage",true,"sage"),elements=configure(sage,13);
@@ -1076,10 +1078,15 @@ test("switching jobs and reloading keeps both areas, routes and characters indep
   verify(switchJob(restored,"mage",true,"sage"),sageParent);
   verify(switchJob(restored,"sage",true,"sage"),elements);
   verify(switchJob(restored,"wizard"),ordinary);
-  verify(b,second);
-  ui.applyCardProfiles(a,a.job,legacy);
+  const second=configure(b,4);
   ui.restore();
-  verify(b,second);verify(a,legacy);
+  verify(b,second);
+  verify(restored,withSkills(second,arch));
+  ui.applyCardProfiles(restored,restored.job,arch);
+  ui.restore();
+  verify(b,withSkills(arch,second));
+  verify(restored,arch);
+  verify(switchJob(restored,"sage",true,"sage"),elements);
 });
 
 test("first promotion to fourth job inherits the previous tier and preserves explicit empty profiles",t=>{
