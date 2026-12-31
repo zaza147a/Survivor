@@ -22,8 +22,7 @@ function survivorHudApply(view,layout){
   }
   el.toggleAttribute("data-sv-alpha",!!row?.opacity);
  }
- view.contrast=!!layout?.contrast;
- view.alerts.toggleAttribute("data-contrast",view.contrast);
+ view.alerts.toggleAttribute("data-contrast",!!layout?.contrast);
 }
 function survivorHudMount(){
  const host=document.getElementById("hud"),panel=document.getElementById("solo-battle-options");
@@ -42,9 +41,7 @@ function survivorHudMount(){
  #hud>:is(#skillbar,#runitems,#buffs)[data-sv-zoom]{width:max-content;overflow-x:auto}
  #hud>#boss-bar:not([data-sv-zoom]){max-width:calc((100dvw - 10px) / var(--ui,1))}
  #hud>#minimap:has(#solo-battle-options:not([hidden])),#hud>#timer-box{z-index:3}
- #sv-hud-edges,#sv-hud-alerts{position:absolute;zoom:1!important;pointer-events:none;user-select:none}
- #sv-hud-edges{inset:0;width:100%;height:100%}
- #sv-hud-alerts{z-index:4;top:clamp(145px,23%,220px);left:50%;transform:translateX(-50%);display:grid;gap:4px;width:min(306px,55%);font:700 14px/1.3 system-ui;font-variant-numeric:tabular-nums}
+ #sv-hud-alerts{position:absolute;zoom:1!important;pointer-events:none;user-select:none;z-index:4;top:clamp(145px,23%,220px);left:50%;transform:translateX(-50%);display:grid;gap:4px;width:min(306px,55%);font:700 14px/1.3 system-ui;font-variant-numeric:tabular-nums}
  #sv-hud-alerts div{--tone:#a7ebff;display:flex;gap:8px;align-items:center;padding:6px 9px;background:#10243bf2;color:white;border-radius:8px;border:1px solid var(--tone);border-left-width:5px;box-shadow:0 2px 6px #050d1a66}
  #sv-hud-alerts div[data-level="1"]{--tone:#ffda71}
  #sv-hud-alerts div[data-level="2"]{--tone:#ffac71}
@@ -106,10 +103,9 @@ function survivorHudMount(){
  panel.prepend(dock);
  const alerts=document.createElement("div");
  alerts.id="sv-hud-alerts";
- const edges=document.createElement("canvas");
- edges.id="sv-hud-edges";edges.hidden=true;edges.setAttribute("aria-hidden","true");
- host.prepend(edges);host.append(alerts);
- const view=survivorHudView={alerts,edges,layout:survivorUi.preferences.hudLayout};
+ // The world renderer owns the ground telegraph. The HUD only shows text.
+ host.append(alerts);
+ const view=survivorHudView={alerts,layout:survivorUi.preferences.hudLayout};
  dock.firstElementChild.onclick=()=>{
   const g=survivorHudGame();
   if(g&&typeof survivorInspectBattle==="function")survivorInspectBattle(g);
@@ -194,8 +190,8 @@ function survivorHudEditor(view){
 // Classify urgency by position in the actual telegraph and game milliseconds
 // still left on the native decal. This is not a damage or lethality estimate.
 function survivorHudHazards(g){
- const areas=[],rows=[];
- if(!g.survivorBossWarnings?.size||g.player?.dead||g.state==="over")return {areas,rows};
+ const rows=[];
+ if(!g.survivorBossWarnings?.size||g.player?.dead||g.state==="over")return rows;
  for(const z of g.survivorBossWarnings){
   if(!z.bossSkill||z.cancelled||z.enemy?.dead||z.enemy?.removed||!z.bossName)continue;
   const ms=z.leftMs??(z.until-g.time)*1000;
@@ -206,73 +202,19 @@ function survivorHudHazards(g){
   const margin=bossWarningMargin(z,p.x,p.y);
   const inside=b?p.x>=b.x0&&p.x<b.x1&&p.y>=b.y0&&p.y<b.y1:margin<=0;
   const level=inside?(ms<=800?3:2):margin<16?1:0;
-  areas.push({z,level});
   // One spell can cover multiple strips. Show only the highest risk for
-  // that cast, but draw all strips and keep staggered pulses independent.
+  // that cast and keep staggered pulses independent.
   const prev=rows.find(r=>r.owner===z.enemy&&r.name===z.bossName&&r.until===z.until);
   if(prev)prev.level=Math.max(prev.level,level);
   else rows.push({owner:z.enemy,name:z.bossName,until:z.until,ms,level});
  }
  rows.sort((a,b)=>b.level-a.level||a.ms-b.ms);
- return {areas,rows};
-}
-
-function survivorHudBoundary(ctx,g,z){
- // Project world-space edges through the same camera as the native decal,
- // also when the camera tilts or the user changes the rendering resolution.
- let first=true;
- const point=(x,y)=>{
-  const p=g.screenPos(x,y);
-  if(first){ctx.moveTo(p.x,p.y);first=false}else ctx.lineTo(p.x,p.y);
- };
- const b=z.box;
- if(b){
-  point(b.x0,b.y0);point(b.x1,b.y0);point(b.x1,b.y1);point(b.x0,b.y1);
- }else{
-  for(let i=0;i<32;i++){
-   const angle=i*Math.PI/16;
-   point(z.x+Math.cos(angle)*z.r,z.y+Math.sin(angle)*z.r);
-  }
- }
- ctx.closePath();
-}
-
-function survivorHudPaint(view,g,areas){
- const canvas=view.edges;
- if(!areas.length){
-  if(!canvas.hidden)canvas.hidden=true;
-  return;
- }
- const sw=g.app?.screen?.width,sh=g.app?.screen?.height;
- if(!g.screenPos||!(sw>0&&sh>0))return;
- const w=Math.min(innerWidth,1920),h=Math.min(innerHeight,1440);
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- const ctx=view.ctx??=canvas.getContext("2d");
- if(!ctx)return;
- canvas.hidden=false;
- ctx.setTransform(w/sw,0,0,h/sh,0,0);
- ctx.clearRect(0,0,sw,sh);
- ctx.lineJoin="round";
- // The player's current risk wins at shared edges. Keep original decals,
- // cast cancelling, hit tests, and the AI's movement margins untouched.
- for(let level=0;level<=3;level++){
-  let count=0;
-  for(const row of areas)if(row.level===level){
-   if(!count++)ctx.beginPath();
-   survivorHudBoundary(ctx,g,row.z);
-  }
-  if(!count)continue;
-  ctx.strokeStyle=view.contrast?"#060913":"#060913b3";
-  ctx.lineWidth=view.contrast?6:3;ctx.stroke();
-  ctx.strokeStyle=view.contrast?(level>=2?"#fffa00":"#f5fcff"):["#90ddff","#ffda6c","#ff9c48","#ff5068"][level];
-  ctx.lineWidth=view.contrast?3:1.5;ctx.stroke();
- }
+ return rows;
 }
 
 function survivorHudClear(view){
  if(!view.active)return;
  view.active=false;
- view.edges.hidden=true;
  view.alerts.replaceChildren();
 }
 function survivorHudRelease(game){
@@ -280,7 +222,6 @@ function survivorHudRelease(game){
  if(!view||view.game!==game)return;
  survivorHudClear(view);
  view.editor?.close();
- view.edges.width=view.edges.height=1;
  view.game=null;
 }
 function survivorHudFrame(g){
@@ -296,7 +237,7 @@ function survivorHudFrame(g){
   survivorHudApply(view,layout);
  }
  if(!g.survivorBossWarnings?.size||g.world3d?.loading)return survivorHudClear(view);
- const {areas,rows}=survivorHudHazards(g);
+ const rows=survivorHudHazards(g);
  if(!rows.length)return survivorHudClear(view);
  view.active=true;
  const max=innerWidth<=480||innerHeight<480?1:2;
@@ -318,5 +259,4 @@ function survivorHudFrame(g){
   const countdown=(Math.ceil(row.ms/100)/10).toFixed(1)+" 秒";
   if(time.textContent!==countdown)time.textContent=countdown;
  }
- survivorHudPaint(view,g,areas);
 }

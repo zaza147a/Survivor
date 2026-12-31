@@ -247,6 +247,9 @@ try{
   await tracked.getByRole("button",{name:"已追蹤"}).click();
   await goals.getByRole("button",{name:"關閉"}).click();
   assert.equal(await page.locator("#sv-hud-dock button").count(),2);
+  assert.equal(await page.locator("#hud > #sv-hud-alerts").count(),1);
+  assert.equal(await page.locator("#sv-hud-edges").count(),0,"ground warnings belong to the native renderer");
+  console.log("NATIVE_WARNING_HUD_OK");
   console.log("LOOT_TRACKER_AND_HUD_OK");
   const tools=page.locator("dialog.sv-tools[open]"),actions=page.locator("#sv-loadout-actions");
   await actions.getByRole("button",{name:"跨區複製"}).click({timeout:5000});
