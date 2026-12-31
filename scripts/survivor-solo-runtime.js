@@ -88,6 +88,7 @@ function survivorBindLootPanel(){
   const panel=document.getElementById("solo-loot"), list=panel.querySelector("section");
   const summary=document.getElementById("solo-loot-summary");
   let timer, lastGame, lastKey;
+  const seenBossCards=new Map();
   function render(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
@@ -114,6 +115,7 @@ function survivorBindLootPanel(){
     }
     const options=game.script?.survivorExpedition;
     survivorShowPity(document.getElementById("solo-loot-pity"),options?.finalId??options?.mvpId,game);
+    if(lastGame!==game)seenBossCards.clear();
     lastKey=key;
     lastGame=game;
     const rows=[];
@@ -131,6 +133,12 @@ function survivorBindLootPanel(){
       const info=document.createElement("span"),detail=document.createElement("small");
       info.textContent=shadow?shadowBook[id].name:material?shadowMaterialName(id):card?jt(id):to(id,"");
       detail.textContent=[kind,Ue[quality]?.name].filter(Boolean).join(" · ");
+      if(card&&survivorAlbumKind(Number(id))==="boss"){
+        row.classList.add("sv-boss-card");
+        if(count>(seenBossCards.get(id)??0))row.classList.add("sv-new-card");
+        seenBossCards.set(id,count);
+        detail.textContent="MVP 卡片";
+      }
       info.append(detail);
       const qty=document.createElement("b");
       qty.textContent="× "+count;

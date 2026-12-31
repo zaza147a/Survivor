@@ -251,6 +251,20 @@ async function towerReport(client,account,hero,cleared,job,heroId,session){
   return "本週最佳 "+(world?worldNumber(result.best)+" DPS":result.best+" 層")+
     (result.mailed?" · 參加獎已寄至主城郵箱":"");
 }
+// Update immediately, but avoid restarting a highlight on every hit.
+function survivorPeakFeedback(node,value,room){
+  const score=Math.floor(value);
+  const label="最高 DPS "+worldNumber(score);
+  if(node.textContent!==label)node.textContent=label;
+  if(!score||score<= (room.uiPeak??0))return;
+  room.uiPeak=score;
+  const now=performance.now();
+  if(now<(room.uiPeakNext??0)||!node.animate)return;
+  room.uiPeakNext=now+1200;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  node.animate([{textShadow:"0 0 2px #ffc94d, 0 0 9px #ffcf65"},{textShadow:"0 0 0 transparent"}],
+    {duration:460,easing:"ease-out"});
+}
 function towerPanel(){
   const panel=document.createElement("dialog");
   panel.className="infinite-tower";
@@ -728,7 +742,7 @@ async function towerEnter(character,world=null){
         hud.update();
         if(world){
           va("timer").textContent=towerClock(game).padStart(5,"0");
-          va("kills").textContent="最高 DPS "+worldNumber(run.peak);
+          survivorPeakFeedback(va("kills"),run.peak,room);
         }
         if(run.intermission!=null&&!game.player.dead){
           const previous=Math.ceil(run.intermission);

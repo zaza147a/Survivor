@@ -189,9 +189,23 @@ function svWarehouse(id){
  }
  search.oninput=draw;draw();say("帳號共用。穿戴中請先卸下，裝備連同卡片及附魔一起移動。");
 }
+function svSetNotice(name){
+ document.querySelector(".sv-set-notice")?.remove();
+ const notice=document.createElement("div");
+ notice.className="sv-set-notice";notice.setAttribute("role","status");
+ notice.textContent="已切換套組「"+name+"」";
+ document.body.append(notice);
+ setTimeout(()=>notice.remove(),2200);
+}
 function svSetPanel(id,refresh){
  const {panel,nav,body,say,el,act}=svWindow("我的套組");
  const count=el(nav,"b"),name=el(nav,"input");name.placeholder="新套組名稱";name.maxLength=24;
+ name.setAttribute("aria-label","新套組名稱");
+ name.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229||e.key!=="Enter")return;
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat&&name.value.trim())add.click();
+ };
  function current(){const c=st(id);if(!c||W)throw Error("請回城後再操作");return c}
  const add=act(nav,"儲存目前配置",()=>{const c=current(),w=Pt(),list=w.capsuleState?.gearSets?.[id]??[];svSaveSet(w,c,name.value,list.length);capsuleSave(w);name.value="";draw();say("已儲存目前配置")},"ro-btn primary");
  function draw(){
@@ -223,6 +237,7 @@ function svSetPanel(id,refresh){
     if(missing.length)notices.push("以下裝備或卡片不足，對應位置留空。\n"+missing.join("、"));
     if(shortened)notices.push("目前孔數較少，已卸下超出的輔助。請確認符文與光環配置。");
     if(notices.length)alert("已切換套組。\n"+notices.join("\n"));
+    else svSetNotice(p.name);
    }),"ro-btn primary small");
    act(actions,"改名",()=>update((w,c,sets)=>{const value=prompt("套組名稱",p.name)?.trim();if(!value)return;if(value.length>24)throw Error("最多 24 個字");sets[i].name=value;return true}));
    act(actions,"覆蓋",()=>update((w,c)=>{if(!confirm("用目前配置覆蓋「"+p.name+"」？"))return;svSaveSet(w,c,p.name,i);return true}));

@@ -382,7 +382,9 @@ function request(item,start,target,max,auto=false){
    H.ui(result.refine>start?"bs_refinesuccess":"bs_refinefailed",.6);
   }
   const why={broken:"裝備已損毀",target:"達成目標",stock:"材料不足",zeny:"Zeny 不足",limit:"已完成指定次數",invalid:"無法精煉"};
-  n='<div role="status" class="ref-result '+(result.destroyed?'fail':'ok')+'">'+why[result.reason]+' · '+result.tries+' 次，成功 '+result.wins+' 次'+
+  const tone=result.destroyed||result.refine<start?"fail":result.refine>start?"ok":"steady";
+  const outcome=result.destroyed?"":tone==="ok"?"精煉提升 · ":tone==="fail"?"精煉降級 · ":"等級不變 · ";
+  n='<div role="status" class="ref-result '+tone+'">'+outcome+why[result.reason]+' · '+result.tries+' 次，成功 '+result.wins+' 次'+
     (result.destroyed?'':' · +'+start+' → +'+result.refine)+'<br>'+Object.entries(result.spent).map(([id,num])=>Ns(kt(Number(id)))+' × '+num).join('、')+
     (result.bought?'<br>自動補購 '+result.bought+' 個 · 花費 '+result.cost.toLocaleString()+' Zeny':'')+'</div>';
   t=st(a);g();

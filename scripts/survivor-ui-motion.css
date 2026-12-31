@@ -1,0 +1,45 @@
+/* Motion is cosmetic. No input waits for transitionend or animationend. */
+@keyframes sv-panel-in{from{opacity:.55;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes sv-reveal{from{opacity:.6}to{opacity:1}}
+@keyframes sv-prize-in{from{opacity:.65;scale:.86;rotate:-5deg}65%{scale:1.06}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes sv-shine{from{translate:-110% 0}to{translate:110% 0}}
+@keyframes sv-notice-life{0%{opacity:.1;translate:0 6px}10%,86%{opacity:1;translate:0 0}100%{opacity:0}}
+:is(.sv-vault,.infinite-tower,#mvp-machine,#dummy-settings,#solo-card-dialog,#charpanel,#dummy-hud,#smith-detail) :is(button,input,select):focus-visible,
+:is(#choices,#chest-choices) .choice:focus-visible{outline:3px solid #1266c4;outline-offset:-3px}
+.sv-vault main{overscroll-behavior:contain}
+.sv-vault .sv-actions button{flex:0 1 auto}
+.sv-vault .sv-actions .ro-btn.primary{font-weight:700}
+.sv-vault .sv-actions button:last-child{margin-inline-start:auto;color:#983725}
+.sv-set-notice{position:fixed;z-index:10000;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #b3d2ff;border-radius:12px;background:#183663;color:#fff;box-shadow:0 5px 18px #10295742;max-width:88vw;box-sizing:border-box;overflow-wrap:anywhere;font:600 15px/1.45 system-ui;pointer-events:none}
+.sv-set-notice::before{content:"✓";color:#8cffcc;margin-right:9px}
+#smith-detail .ref-result:is(.ok,.fail,.steady){padding:7px 10px;border-radius:8px;line-height:1.5;border-inline-start:4px solid currentColor;overflow-wrap:anywhere}
+#smith-detail .ref-result.ok{color:#106453;background:#e0f6eb}
+#smith-detail .ref-result.fail{color:#9b2d2d;background:#ffeded}
+#smith-detail .ref-result.steady{color:#804d0a;background:#fff4d9}
+#dummy-hud strong,#kills{font-variant-numeric:tabular-nums}
+#dummy-hud .ro-btn{touch-action:manipulation}
+@media(max-width:520px){
+ .sv-vault main .sv-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sv-vault .sv-actions button:last-child{margin-inline-start:0}
+ .sv-vault .sv-actions button:first-child{grid-column:span 2}
+ .sv-vault main .sv-actions .ro-btn{min-width:0;margin:0;padding-inline:3px;font-size:14px}
+ .sv-vault .sv-actions .ro-btn,#dummy-hud .ro-btn,#dummy-settings .ro-btn,.infinite-tower .ro-btn{min-height:40px}
+ .sv-vault input:not([type=number]){font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(dialog.sv-vault,dialog.infinite-tower,#mvp-machine,#dummy-settings,#solo-card-dialog)[open]{animation:sv-panel-in .15s ease-out}
+ :is(#choices,#chest-choices) .choice,.sv-detail :is(.sv-values,.sv-controls),#mvp-machine [data-page]:not([hidden]),#mvp-machine [data-effects]>ul{animation:sv-reveal .14s ease-out}
+ #mvp-machine [data-detail] .mc-icon{animation:sv-prize-in .24s ease-out}
+ #smith-detail .ref-result:not(:empty),#mvp-machine .mc-result{animation:sv-panel-in .17s ease-out}
+ #mvp-machine .mc-result.mc-win{position:relative;overflow:hidden}
+ #mvp-machine .mc-win::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff9,transparent 70%);pointer-events:none;animation:sv-shine .6s ease-out both}
+ .sv-set-notice{animation:sv-notice-life 2.2s both}
+ :is(.sv-vault,.infinite-tower,#mvp-machine,#dummy-settings,#solo-card-dialog,#charpanel,#dummy-hud,#smith-detail) button:enabled{transition:filter .1s ease-out,border-color .12s ease-out}
+ :is(.sv-vault,.infinite-tower,#mvp-machine,#dummy-settings,#solo-card-dialog,#charpanel,#dummy-hud,#smith-detail) button:enabled:active,
+ :is(#choices,#chest-choices) .choice:active{filter:brightness(.89)}
+}
+#solo-loot article.sv-boss-card{padding-inline:8px;background:linear-gradient(105deg,#ffefbf,#fffaf0);border-left:3px solid #cc8d17;color:#66380b;border-radius:7px}
+#solo-loot .sv-boss-card small{font-weight:700;color:#85520c}
+@media(prefers-reduced-motion:no-preference){
+ #solo-loot .sv-new-card img{animation:sv-prize-in .28s ease-out}
+}

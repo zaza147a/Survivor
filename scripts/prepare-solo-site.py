@@ -5231,6 +5231,7 @@ for (const [id, node] of Object.entries(Js)) {
     town_style += "\n" + (ROOT / "scripts/survivor-custom-gauntlet.css").read_text(encoding="utf-8")
     town_style += "\n" + (ROOT / "scripts/survivor-skill-timing.css").read_text(encoding="utf-8")
     town_style += "\n" + (ROOT / "scripts/survivor-detail-panel.css").read_text(encoding="utf-8")
+    town_style += "\n" + (ROOT / "scripts/survivor-ui-motion.css").read_text(encoding="utf-8")
     html = replace_once(html, "</head>", "<style>" + town_style + "</style></head>")
     entry.write_text(html, encoding="utf-8")
 

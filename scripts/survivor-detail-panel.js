@@ -151,6 +151,13 @@ function survivorDetailPanel(anchor,stats){
     }
     panel.innerHTML=html;
   }
+  panel.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||!e.target.matches("button[data-view]"))return;
+    const tabs=[...e.target.parentElement.children],i=tabs.indexOf(e.target);
+    const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();e.stopPropagation();tabs[next].click();
+  };
   panel.onclick=e=>{
     const key=e.target.dataset.view;
     if(key===undefined)return;
