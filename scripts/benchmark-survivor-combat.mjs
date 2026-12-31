@@ -110,10 +110,10 @@ export function applySavedElements(q,g,hero){
  if(saved.endow)q.survivorSelectAttackElement(g,'endow',saved.endow);
 }
 
-function startCombat(q,app,events,hero,field){
+function startCombat(q,app,events,hero,field,seconds){
  if(!field){
   const room={app,events,rewardSettings:{},original:hero,sheets:{},info:{},peak:{}};
-  q.survivorDummyStart(room,{...target});
+  q.survivorDummyStart(room,{...target,testSeconds:seconds});
   assert.equal(room.game.trainingDamage.custom,true);
   return {g:room.game,meter:room.game.trainingDamage};
  }
@@ -245,13 +245,19 @@ export async function benchmarkCombat(q,app,events,options){
    const hero=loadCharacter(q,fixture,input,slot);
    const job=hero.upperJob;
    assert.ok(routes.has(job),'Requires a fourth job');
-   const {g,meter}=startCombat(q,app,events,hero,mine);
+   const {g,meter}=startCombat(q,app,events,hero,mine,seconds);
    try{
     g.player.sprite.sheets={body:{actions:{}}};
     g.world3d.loading=g.world3d.survivorOpening=false;
     if(save)applySavedElements(q,g,hero);
     const row={job,name:q.upperNames[job],mode:mine?'runeField':'customDummy',seed:initial,
      ...loadout(g,fixture),...measureCombat(q,g,meter,seconds,mine)};
+    if(!mine&&[10,30,60].includes(seconds)){
+     // The last tick is excluded just as in the live timed training room.
+     assert.ok(meter.finished,job+' missed the timed dummy deadline');
+     assert.equal(g.survivorCombatReport?.total??0,row.totalDamage,job+' report damage');
+     assert.equal(g.survivorCombatReport?.peak??0,row.peakDps,job+' report peak');
+    }
     rows.push(row);
     console.log('SURVIVOR_BENCH_RESULT',JSON.stringify(row));
    }finally{g.destroy();q.closeBenchmark()}
