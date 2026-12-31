@@ -5,7 +5,7 @@ import {runInNewContext} from "node:vm";
 import {bossWarningMargin,soloSettings} from "./survivor-solo-controls.mjs";
 
 const source=readFileSync(new URL("survivor-hud-layout.js",import.meta.url),"utf8");
-const hud=runInNewContext(source+`\n;({hazards:survivorHudHazards,paint:survivorHudPaint,apply:survivorHudApply,game:survivorHudGame})`,
+const hud=runInNewContext(source+`\n;({hazards:survivorHudHazards,game:survivorHudGame})`,
  {bossWarningMargin,innerWidth:360,innerHeight:660,coffeeTraining:{game:"tower"},W:"town"});
 const enemy={dead:false};
 const pulse=(options={})=>({enemy,kind:"circle",bossSkill:true,bossName:"火球術",r:40,x:0,y:0,until:24,...options});
@@ -27,7 +27,7 @@ test("HUD settings keep only bounded per-panel values and do not alter legacy sa
  assert.equal(hud.game(),"tower");
 });
 test("hazards use native progress and distinguish outside, edge, danger and urgent",()=>{
- const z=pulse(),g=field(z),row=()=>hud.hazards(g).rows[0];
+ const z=pulse(),g=field(z),row=()=>hud.hazards(g)[0];
  assert.equal(row().ms,2000);
  assert.equal(row().level,2);
  z.leftMs=732;
@@ -42,36 +42,50 @@ test("adjacent strips are grouped per cast, use half-open bounds and preserve su
  const strip=(x0,until=24)=>pulse({kind:"line",box:{x0,x1:x0+32,y0:0,y1:32},until});
  const a=strip(-32),b=strip(0),g=field(a,b,strip(0,22.5),pulse({enemy:{},bossName:"地震連繫"}));
  const initial=structuredClone(g);
- const {rows,areas}=hud.hazards(g);
- assert.deepEqual(Array.from(areas,x=>x.level),[1,2,3,2]);
+ const rows=hud.hazards(g);
+ assert.deepEqual(Array.from(g.survivorBossWarnings,z=>hud.hazards(field(z))[0].level),[1,2,3,2]);
  assert.equal(rows.length,3);
  assert.equal(rows[0].ms,500);
  assert.deepEqual(g,initial);
  b.cancelled=true;
- assert.equal(hud.hazards(g).rows.at(-1).level,1);
+ assert.equal(hud.hazards(g).at(-1).level,1);
 });
 test("expired, cancelled and ordinary decals cannot linger after a kill or a new room",()=>{
  const g=field(pulse({enemy:{dead:true}}),pulse({enemy:{removed:true}}),pulse({until:22}),pulse({cancelled:true}),pulse({bossSkill:false}));
- assert.equal(hud.hazards(g).rows.length,0);
+ assert.equal(hud.hazards(g).length,0);
  g.survivorBossWarnings.add(pulse());
- g.player.dead=true;assert.equal(hud.hazards(g).areas.length,0);
- g.player.dead=false;g.state="over";assert.equal(hud.hazards(g).rows.length,0);
+ g.player.dead=true;assert.equal(hud.hazards(g).length,0);
+ g.player.dead=false;g.state="over";assert.equal(hud.hazards(g).length,0);
 });
-test("high contrast preserves projected range and does not duplicate the original zone",()=>{
- const g=field(pulse({kind:"line",box:{x0:-30,x1:10,y0:-20,y1:18}}));
+test("normal and high contrast countdowns leave the native ground telegraphs alone",()=>{
+ const circle=pulse({leftMs:740}),rect=pulse({kind:"line",bossName:"地震連繫",box:{x0:65,x1:100,y0:0,y1:32}});
+ const g=field(circle,rect),before=structuredClone(g.survivorBossWarnings);
  g.app={screen:{width:720,height:1320}};
- g.screenPos=(x,y)=>({x:2*x+120,y:3*y+70});
- const calls=[],widths=[];
- const context={setTransform(...args){calls.push(args)},clearRect(){},beginPath(){},
-   moveTo(...args){calls.push(args)},lineTo(...args){calls.push(args)},closePath(){},stroke(){widths.push(this.lineWidth)}};
- const view={contrast:true,edges:{hidden:true,getContext(){return context}}};
- hud.paint(view,g,hud.hazards(g).areas);
- assert.deepEqual(calls,[[.5,0,0,.5,0,0],[60,10],[140,10],[140,124],[60,124]]);
- assert.deepEqual(widths,[6,3]);
- view.contrast=false;
- hud.paint(view,g,hud.hazards(g).areas);
- assert.deepEqual(widths,[6,3,3,1.5]);
- assert.deepEqual(calls.slice(5),calls.slice(0,5));
- hud.paint(view,g,[]);
- assert.equal(view.edges.hidden,true);
+ g.screenPos=()=>assert.fail("HUD must never reproject the ground warning");
+ const host={append(el){this.alerts=el}},panel={prepend(){}};
+ const document={
+  head:{append(){}},getElementById:id=>({"hud":host,"solo-battle-options":panel})[id],
+  createElement(tag){
+   assert.notEqual(tag,"canvas");
+   return {firstElementChild:{},lastElementChild:{},dataset:{},children:[],
+    set innerHTML(value){this.children=[{},{},{}]},
+    append(el){this.children.push(el)},replaceChildren(){this.children=[]},
+    toggleAttribute(key,value){this[key]=value}};
+  }
+ };
+ const preferences={};
+ const api=runInNewContext(source+'\nsurvivorHudMount();({frame:survivorHudFrame,release:survivorHudRelease})',
+  {document,W:g,innerWidth:390,innerHeight:850,bossWarningMargin,survivorUi:{preferences}});
+ for(const contrast of [false,true,false]){
+  preferences.hudLayout={contrast};
+  api.frame(g);
+  assert.equal(host.alerts["data-contrast"],contrast);
+  assert.deepEqual(host.alerts.children[0].children.map(x=>x.textContent),["速離","火球術 +1","0.8 秒"]);
+  assert.deepEqual(g.survivorBossWarnings,before);
+ }
+ circle.cancelled=true;
+ api.frame(g);
+ assert.deepEqual(host.alerts.children[0].children.map(x=>x.textContent),["預警","地震連繫","2.0 秒"]);
+ api.release(g);
+ assert.equal(host.alerts.children.length,0);
 });
