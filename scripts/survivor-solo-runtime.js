@@ -191,6 +191,7 @@ function survivorMount() {
   document.querySelectorAll("[data-sale-rule]").forEach(b=>b.onclick=()=>survivorEditSaleRule());
   document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
+    skillKey:survivorSupportPreferenceKey,
     storage: localStorage,
     onSpeed(speed) {
       if (survivorNormalRun(W) && W.state !== "over") oW(speed);
@@ -236,6 +237,12 @@ function survivorRememberExpedition(id,patch){
 function survivorSelectCardJob(character,game){
   // Bind the live route, not the town tab, character unlocks or shared map ID.
   return survivorUi.setJob(character,game.classDef.id,!!gauntletMode(game));
+}
+// Restoring a checkpoint can synchronously reopen a saved level-up or chest.
+function survivorBindRunCards(game,character){
+  if(!character||!survivorCardRun(game))return;
+  game.survivorCardJob=survivorSelectCardJob(character,game);
+  game.autoPick=survivorUi.preferences.autoCards;
 }
 function survivorBerserkNotice(game,host){
   if(!host)return;
@@ -306,7 +313,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   const character=st(characterId)??Ht;
   const lootButton=document.querySelector('.solo-view[popovertarget="solo-loot"]');
   if(lootButton)lootButton.hidden=!!game.script?.survivorRaid?.custom;
-  if(character)game.survivorCardJob=survivorSelectCardJob(character,game);
+  survivorBindRunCards(game,character);
   if(survivorNormalRun(game)){
     if(game.script?.survivorRaid?.custom)gauntletApply(game,characterId);
     else game.survivorLoot={previous};
@@ -369,7 +376,6 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   const panel = document.getElementById("solo-battle-options");
   panel.hidden = !survivorCardRun(game);
   panel.classList.toggle("party-cards", !!game.coop);
-  if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
   if(survivorBerserkBlocks(game)){
     for(const id of ["solo-pet-hide","solo-backslide","solo-nc_f_sideslide","solo-nc_b_sideslide","solo-sa_castcancel","solo-destruct","solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
       const button=document.getElementById(id);
@@ -453,9 +459,12 @@ function survivorPriorityId(id, game) {
   return (id === game.basicAttack && game.weaponBasic) || we[id]?.coffeeBase || id;
 }
 
-function survivorAttackSelection(character,ranks){
-  const key=survivorSupportPreferenceKey(character);
-  const disabled=new Set(typeof survivorUi!=="undefined"?survivorUi?.preferences?.attackDisabled?.[key]??[]:[]);
+function survivorDisabledAttacks(character,custom){
+  const key=survivorSupportPreferenceKey(character,custom);
+  return typeof survivorUi!=="undefined"?survivorUi?.preferences?.attackDisabled?.[key]??[]:[];
+}
+function survivorAttackSelection(character,ranks,custom=false){
+  const disabled=new Set(survivorDisabledAttacks(character,custom));
   return Object.fromEntries(Object.entries(ranks).filter(([id])=>!disabled.has(id)));
 }
 
@@ -528,16 +537,16 @@ function survivorSkillOptionsContext() {
   return {};
 }
 
-function survivorCastRules(character){
-  return survivorUi?.preferences.castRules?.[survivorSupportPreferenceKey(character)]??{};
+function survivorCastRules(character,custom=false){
+  return survivorUi?.preferences.castRules?.[survivorSupportPreferenceKey(character,custom)]??{};
 }
-function survivorResetCastRules(character,support){
-  const key=survivorSupportPreferenceKey(character);
-  const kept=Object.entries(survivorCastRules(character)).filter(([id])=>survivorAutomaticSupport(id)!==support);
+function survivorResetCastRules(character,support,custom){
+  const key=survivorSupportPreferenceKey(character,custom);
+  const kept=Object.entries(survivorCastRules(character,custom)).filter(([id])=>survivorAutomaticSupport(id)!==support);
   return {...survivorUi.preferences.castRules,[key]:Object.fromEntries(kept)};
 }
-function survivorCastEditor(character,id,name,reset){
-  const key=survivorSupportPreferenceKey(character);
+function survivorCastEditor(character,id,name,reset,custom){
+  const key=survivorSupportPreferenceKey(character,custom);
   const editor=document.createElement("div");
   editor.className="solo-cast-settings";
   for(const [field,title] of [["priority","施放優先"],["interval","最短間隔"]]){
@@ -547,13 +556,13 @@ function survivorCastEditor(character,id,name,reset){
     input.step=field==="priority"?"1":"0.1";
     input.inputMode=field==="priority"?"numeric":"decimal";
     input.placeholder="自動";
-    input.value=survivorCastRules(character)[id]?.[field]||"";
+    input.value=survivorCastRules(character,custom)[id]?.[field]||"";
     input.setAttribute("aria-label",name+" "+title);
     input.onchange=()=>{
-      const current=survivorCastRules(character);
+      const current=survivorCastRules(character,custom);
       const rules={...current,[id]:{...current[id],[field]:input.valueAsNumber}};
       survivorUi.update({castRules:{...survivorUi.preferences.castRules,[key]:rules}});
-      input.value=survivorCastRules(character)[id]?.[field]||"";
+      input.value=survivorCastRules(character,custom)[id]?.[field]||"";
       reset.hidden=false;
     };
     label.append(title,input);
@@ -564,10 +573,10 @@ function survivorCastEditor(character,id,name,reset){
 }
 const survivorCastHelp="施放優先 1 最高，留空自動。最短間隔從施放成功後起算，仍需等獨立與共通延遲結束。設定下次進場生效。技能說明列出未計入裝備與戰鬥效果的基礎時間。";
 
-function survivorRenderSupportOptions(character,game,help,panel,list,reset,rerender=survivorRenderSkillOptions){
-  const key=survivorSupportPreferenceKey(character);
+function survivorRenderSupportOptions(character,game,help,panel,list,reset,rerender=survivorRenderSkillOptions,custom=false){
+  const key=survivorSupportPreferenceKey(character,custom);
   if(!key)return;
-  const loadout=yg(character);
+  const loadout=yg(character,undefined,custom);
   const ranks=survivorConfiguredSupportRanks(character,loadout.weapon?.wtype,loadout.shield);
   const prefs=survivorUi.preferences;
   const disabled=survivorDisabledSupports(prefs,key);
@@ -590,13 +599,14 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   }
   panel.hidden=false;
   reset.hidden=false;
-  reset.textContent="重設本角色職業輔助設定";
+  reset.textContent="重設"+(custom?"自創":"普通")+"輔助設定";
   reset.onclick=()=>{
-    const supportDisabled={...prefs.supportDisabled},supportPriorities={...prefs.supportPriorities};
+    const latest=survivorUi.preferences;
+    const supportDisabled={...latest.supportDisabled},supportPriorities={...latest.supportPriorities};
     delete supportDisabled[key];delete supportPriorities[key];
-    const climaxLevels={...prefs.climaxLevels};delete climaxLevels[key];
-    const ancillaEnabled={...prefs.ancillaEnabled};delete ancillaEnabled[key];
-    survivorUi.update({ancillaEnabled,climaxLevels,supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true)});rerender();
+    const climaxLevels={...latest.climaxLevels};delete climaxLevels[key];
+    const ancillaEnabled={...latest.ancillaEnabled};delete ancillaEnabled[key];
+    survivorUi.update({ancillaEnabled,climaxLevels,supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true,custom)});rerender();
   };
   for(const [index,id] of order.entries()){
     const row=document.createElement("li");row.className="solo-skill-grid";
@@ -652,7 +662,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     name.insertBefore(survivorCarryLabel(enabled,true),description);
     row.classList.add("solo-support");
     row.append(list.id==="solo-skill-list"?survivorGridInput(rank,"順序"):rank,name,level);
-    if(!survivorPersistentBuff(id))row.append(survivorCastEditor(character,id,we[id].name,reset));
+    if(!survivorPersistentBuff(id))row.append(survivorCastEditor(character,id,we[id].name,reset,custom));
     list.append(row);
   }
 }
@@ -812,26 +822,25 @@ function survivorRenderSkillOptions(focusId) {
   const {character, game} = survivorSkillOptionsContext();
   const castReset=document.getElementById("solo-cast-reset");
   castReset.hidden=true;
-  const area=survivorCustomCards?"自創":"普通";
+  const custom=survivorCustomCards,area=custom?"自創":"普通";
   for(const button of document.querySelectorAll("#solo-card-area [data-card-area]")){
     button.disabled=!character;
     button.setAttribute("aria-pressed",String((button.dataset.cardArea==="custom")===survivorCustomCards));
   }
   document.getElementById("solo-auto-cards").disabled=!character;
   document.getElementById("solo-area-note").textContent=!character?"請先選擇角色":
-    support?"輔助技能由兩區共用。":game?
-    "本局套用"+(gauntletMode(game)?"自創":"普通")+"，切換分頁只會編輯設定。":
-    "入場依區域自動套用。技能攜帶、施放與輔助共用。";
+    game?"本局套用"+(gauntletMode(game)?"自創":"普通")+"，技能配置下次入場生效。":
+    "技能攜帶、施放、輔助和選卡會依入場區域自動套用。";
   if (!character) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
     return;
   }
   const job=survivorUi.editCards(character,(game?.classDef??Oc(character)).id,survivorCustomCards);
-  if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);survivorCardOverview(list,kind,character);panel.scrollTop=scrollTop;return;}
+  if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset,survivorRenderSkillOptions,custom);survivorCardOverview(list,kind,character);panel.scrollTop=scrollTop;return;}
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
-    const context = game ?? {classDef: Oc(character), loadout: yg(character), look: {look: character.look}};
+    const context = game ?? {classDef: Oc(character), loadout: yg(character,undefined,custom), look: {look: character.look}};
     const ranks=survivorConfiguredAttackRanks(character,context.loadout.weapon?.wtype,context.loadout.shield);
     return new Map([...new Set([...survivorSkillOptionsIds(context),...Object.keys(ranks)])].filter(id => we[id]?.name).map(id => [
       id, {name: we[id].name, icon: re.icons.get(we[id].icon)},
@@ -865,10 +874,11 @@ function survivorRenderSkillOptions(focusId) {
       };
     }
   }
-  const hasCastRules=()=>!chest&&Object.keys(survivorCastRules(character)).some(id=>id==="basic"||survivorAttackCard(id));
+  const hasCastRules=()=>!chest&&Object.keys(survivorCastRules(character,custom)).some(id=>id==="basic"||survivorAttackCard(id));
+  castReset.textContent="重設"+area+"攻擊施放";
   castReset.hidden=!hasCastRules();
   castReset.onclick=()=>{
-    survivorUi.update({castRules:survivorResetCastRules(character,false)});
+    survivorUi.update({castRules:survivorResetCastRules(character,false,custom)});
     survivorRenderSkillOptions();
   };
   reset.hidden = !previous.length && !Object.keys(rules).length && (chest||!preferences.aspectPriorities?.[job]?.length);
@@ -919,7 +929,7 @@ function survivorRenderSkillOptions(focusId) {
     }
     label.append(!chest&&!survivorAttackCard(id)?"普攻 · "+skill.name:skill.name);
     if(!chest){
-      const loadout=game?.loadout??yg(character), ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield), key=survivorSupportPreferenceKey(character);
+      const loadout=game?.loadout??yg(character,undefined,custom), ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield), key=survivorSupportPreferenceKey(character,custom);
       if(survivorRenewal[id]){
         const description=document.createElement("small"),rank=ranks[id]??1;
         description.className="solo-skill-description";
@@ -981,7 +991,7 @@ function survivorRenderSkillOptions(focusId) {
       row.append(button);
     }
     if(!chest){
-      row.append(survivorAttackCard(id)?survivorCastEditor(character,id,skill.name,castReset):survivorCastEditor(character,"basic","普攻",castReset));
+      row.append(survivorAttackCard(id)?survivorCastEditor(character,id,skill.name,castReset,custom):survivorCastEditor(character,"basic","普攻",castReset,custom));
       const editor=survivorAspectEditor(job,id,skill.name,changeRule);
       if(editor)row.append(editor);
     }

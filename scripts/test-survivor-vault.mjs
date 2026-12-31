@@ -111,12 +111,16 @@ function remember(w,c,plan,action="save"){
 }
 function cardSetFixture(){
  const {w,c,hunter}=runeFixture();
- const blank=()=>({autoCards:false,priorities:[],aspectPriorities:[],skillRules:{},chestPriorities:[],chestRules:{}});
+ const blank=()=>({autoCards:false,priorities:[],aspectPriorities:[],skillRules:{},chestPriorities:[],chestRules:{},
+  skills:{attackDisabled:[],supportDisabled:[],supportPriorities:[],castRules:{},climaxLevel:null,ancillaEnabled:false}});
  const profiles={
   normal:{...blank(),autoCards:true,priorities:["shot"],aspectPriorities:["dmg"],skillRules:{shot:{star:true}},chestPriorities:["ring"]},
   custom:{...blank(),priorities:["bolt"],aspectPriorities:["cd"],chestPriorities:["hat"],chestRules:{ring:{banned:true}}}
  };
- const controls={},writes=[],ds=new Map([["roster",JSON.stringify([c])]]);
+ Object.assign(profiles.normal.skills,{attackDisabled:["bolt"],supportPriorities:["focus","wind"],
+  castRules:{shot:{priority:2,interval:0},focus:{priority:1,interval:.7}},climaxLevel:4});
+ Object.assign(profiles.custom.skills,{supportDisabled:["wind","focus"],ancillaEnabled:true});
+ const controls={},writes=[],preview=[],ds=new Map([["roster",JSON.stringify([c])]]);
  ds.getItem=ds.get;ds.setItem=ds.set;
  const Pt=()=>JSON.parse(ds.get("wallet")),Tn=()=>JSON.parse(ds.get("roster"));
  const ui={
@@ -133,20 +137,27 @@ function cardSetFixture(){
   Oc:hero=>({id:"class_"+hero.job}),survivorUi:ui,confirm:()=>true,
   capsuleSave:data=>ds.set("wallet",JSON.stringify(data)),
   sd:rows=>ds.set("roster",JSON.stringify(rows.map(({inventory,cards,...row})=>row))),
-  windowStub:()=>({panel:{close(){}},body:{replaceChildren(){}},nav:{},say(){},
-   el:()=>({setAttribute(){}}),act:(node,title,run)=>{controls[title]=run;return {}}})
+  survivorExportStones:()=>[],survivorRuneRows:()=>[],
+  windowStub:()=>({panel:{style:{},close(){}},body:{replaceChildren(){}},nav:{},say(){},
+   el:(node,tag,text,cls)=>{
+    if(cls==="sv-profile-skills")preview.push(text);
+    return {setAttribute(){},dataset:{}};
+   },act:(node,title,run)=>{controls[title]=run;return {}}})
  };
  const api=runInNewContext(src+";svWindow=windowStub;svSetNotice=()=>{};({svSetPanel,svSaveSet})",env);
  api.svSaveSet(w,hunter,"風鷹",0);
  env.capsuleSave(w);
  const open=()=>api.svSetPanel(c.id,()=>{});
- return {controls,writes,profiles,ui,env,open,blank};
+ return {controls,writes,profiles,ui,env,open,blank,preview};
 }
-test("套組保留普通及自創的選卡、寶箱與開關，跨職業切換後能明確覆蓋為空",()=>{
+test("套組保留普通及自創的選卡、寶箱、技能攜帶及施放設定，跨職業切換後能明確覆蓋為空",()=>{
  const {controls,writes,profiles,env,open,blank}=cardSetFixture();
  const saved=structuredClone(profiles);
  profiles.normal.skillRules.shot.star=false;
  profiles.custom.chestPriorities.push("ring");
+ profiles.normal.skills.castRules.shot.priority=9;
+ profiles.normal.skills.supportPriorities.reverse();
+ profiles.custom.skills.supportDisabled.length=0;
  const read=()=>env.Pt().capsuleState.gearSets.hero[0].cardProfiles;
  assert.deepEqual(read(),saved);
  open();controls["切換"]();
@@ -156,6 +167,32 @@ test("套組保留普通及自創的選卡、寶箱與開關，跨職業切換�
  assert.deepEqual(read(),profiles);
  controls["切換"]();
  assert.deepEqual(writes[1],["windhawk","class_hunter",profiles]);
+});
+test("套組預覽分開顯示未攜帶數、施放優先及間隔，查看時不套用設定",()=>{
+ const {controls,writes,open,preview}=cardSetFixture();
+ open();controls["查看配置"]();
+ assert.equal(preview.length,2);
+ assert.match(preview[0],/未攜帶　攻擊 1 招 · 輔助 0 招/);
+ assert.match(preview[0],/施放優先 2 招 · 最短間隔 1 招/);
+ assert.match(preview[0],/輔助順序　自訂/);
+ assert.match(preview[0],/魔力巔峰 Lv\.4/);
+ assert.doesNotMatch(preview[0],/安希拉/);
+ assert.match(preview[1],/未攜帶　攻擊 0 招 · 輔助 2 招/);
+ assert.match(preview[1],/施放優先與間隔　自動/);
+ assert.match(preview[1],/輔助順序　預設/);
+ assert.match(preview[1],/安希拉已啟用/);
+ assert.doesNotMatch(preview[1],/魔力巔峰/);
+ assert.deepEqual(writes,[]);
+});
+test("上一版套組仍套用普通與自創的選卡和寶箱，沒有技能快照時沿用職業記憶",()=>{
+ const {controls,writes,env,open,preview}=cardSetFixture();
+ const w=env.Pt(),profiles=w.capsuleState.gearSets.hero[0].cardProfiles;
+ for(const profile of Object.values(profiles))delete profile.skills;
+ env.capsuleSave(w);
+ open();controls["查看配置"]();
+ assert.deepEqual(preview,["技能設定沿用該職業記憶。","技能設定沿用該職業記憶。"]);
+ controls["切換"]();
+ assert.deepEqual(writes,[["windhawk","class_hunter",profiles]]);
 });
 test("舊套組沒有選卡設定時，保留職業偏好",()=>{
  const {controls,writes,env,open}=cardSetFixture();

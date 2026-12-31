@@ -51,7 +51,8 @@ function fixture({autoElement=true,empty=false}={}){
   survivorBossRaces:{Formless:"無形",DemiHuman:"人形"},survivorUpperData:upper,
   survivorSkillCatalog:{renewal:{[claw.id]:{...claw,kind:"attack",rank:claw.max}}},
   upperNames:{shadow_cross:"十字影武"},Pt:()=>wallet,st:id=>id===hero.id?hero:null,
-  yg:(_c,meal)=>({weapon:{},survivorAttackRanks:ranks,applyStats:s=>{s.meal=meal?.value}}),
+  yg:(_c,meal,custom=false)=>({weapon:{},survivorCustomSkills:custom,survivorAttackRanks:ranks,
+   applyStats:s=>{s.meal=meal?.value;s.customSkills=custom}}),
   Es:{},Oc:()=>({}),Qs:()=>[],Iw:class{},Is:Arena,coffeeTrainingId:"coffee_damage_test",
   d:x=>x,Xe:{kades:{name:"Kades",boss:"mvp"},orc_lord:{name:"Orc Lord",boss:"mvp"},
    raid_2476:{name:"闇答萊屍",boss:"mvp"},raid_21943:{name:"靈魂幽暗夢魘",boss:"mvp"}},
@@ -70,6 +71,8 @@ function fixture({autoElement=true,empty=false}={}){
   q.survivorDummyStart(room,target);
   assert.deepEqual(wallet,initial);
   const g=room.game,e=g.enemies[0];
+  assert.equal(g.loadout.survivorCustomSkills,g.trainingDamage.custom);
+  assert.equal(g.stats.customSkills,g.trainingDamage.custom);
   assert.equal(g.enemies.length,1);
   assert.equal(e.coffeeDummy,true);
   return {g,e,m:q.survivorOriginalMonster(e),w:g.weapons[0]};

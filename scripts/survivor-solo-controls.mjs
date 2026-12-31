@@ -87,6 +87,7 @@ export function soloSettings(value = {}) {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     autoCards: value?.autoCards === true,
+    ...(value?.areaSkills===true?{areaSkills:true}:{}),
     ...(record(value?.autoByJob)?{autoByJob:Object.fromEntries(Object.entries(value.autoByJob)
       .filter(([key,v])=>validId(key)&&key!=="__proto__"&&typeof v==="boolean"))}:{}),
     retry: value?.retry === true,
@@ -643,9 +644,25 @@ export function restoreSoloSave(storage, text, keepLocal=()=>false) {
   return characterCount;
 }
 
-export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
+// Migrate the old shared skill maps before either area can be edited. An
+// empty custom list after reset must not inherit ordinary preferences again.
+const skillFields=["attackDisabled","supportDisabled","supportPriorities","castRules","climaxLevels","ancillaEnabled"];
+function readAreaSettings(storage){
+  const prefs=readSoloSettings(storage);
+  if(!prefs.areaSkills){
+    for(const field of skillFields){
+      const map=prefs[field];
+      if(!map)continue;
+      for(const [key,value] of Object.entries(map))map["custom_"+key]=structuredClone(value);
+    }
+    prefs.areaSkills=true;
+  }
+  return prefs;
+}
+
+export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey}) {
   const select = id => document.getElementById(id);
-  let preferences = readSoloSettings(storage);
+  let preferences = readAreaSettings(storage);
   const speed = select("solo-speed"), mode = select("solo-movement");
   const quick = select("solo-card-toggle"), quickRetry = select("solo-retry-toggle");
   const sell = select("solo-auto-sell"), quickSell = select("solo-battle-sell");
@@ -679,6 +696,22 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     const prior=areaKey(legacy,true);
     const custom=Object.hasOwn(saved,key)||(!Object.hasOwn(saved,job)&&Object.hasOwn(saved,prior))
       ?snapshot(key,prior,saved[prior]??normal.autoCards):structuredClone(normal);
+    // Card orders belong to the promotion. Skill switches and cast rules
+    // belong to the character and its job, even when the promotion is shared.
+    if(c?.job&&skillKey){
+      for(const profile of [normal,custom]){
+        const id=skillKey(c,profile===custom);
+        if(!id)continue;
+        profile.skills=structuredClone({
+          attackDisabled:preferences.attackDisabled[id]??[],
+          supportDisabled:preferences.supportDisabled[id]??[],
+          supportPriorities:preferences.supportPriorities[id]??[],
+          castRules:preferences.castRules[id]??{},
+          climaxLevel:preferences.climaxLevels?.[id]??null,
+          ancillaEnabled:preferences.ancillaEnabled?.[id]===true
+        });
+      }
+    }
     return {normal,custom};
   }
   function profilePatch(job,profiles){
@@ -724,6 +757,24 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     const job=jobId(c,legacy);
     if(!validId(job))throw Error("無法辨識套組職業");
     const patch=profilePatch(job,profiles);
+    // Old sets carry just the two card profiles. Never clear skills when
+    // those snapshots are missing. Explicitly empty new snapshots do clear.
+    for(const area of ["normal","custom"]){
+      const skills=profiles[area].skills;
+      if(skills===undefined)continue;
+      const id=skillKey?.(c,area==="custom");
+      if(!validId(id)||!record(skills)||!Array.isArray(skills.attackDisabled)||
+          !Array.isArray(skills.supportDisabled)||!Array.isArray(skills.supportPriorities)||
+          !record(skills.castRules)||typeof skills.ancillaEnabled!=="boolean"||
+          ![null,1,2,3,4,5].includes(skills.climaxLevel))throw Error("套組的技能設定不完整");
+      for(const field of skillFields){
+        const map=patch[field]??={...preferences[field]};
+        const value=field==="climaxLevels"?skills.climaxLevel:skills[field];
+        const filled=Array.isArray(value)?value.length:record(value)?Object.keys(value).length:value;
+        if(filled)map[id]=value;
+        else delete map[id];
+      }
+    }
     // This is the last part of the equipment-set transaction. Only expose
     // the new settings once the same bytes can be read back.
     const key=activeJob===areaKey(job,true)?activeJob:job;
@@ -787,7 +838,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
   return {get preferences() { return preferences; }, update, setJob, editCards, cardProfiles, applyCardProfiles,
-    restore(){activeJob=editorJob=undefined;preferences=readSoloSettings(storage);update({})}};
+    restore(){activeJob=editorJob=undefined;preferences=readAreaSettings(storage);update({})}};
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.

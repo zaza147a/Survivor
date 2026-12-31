@@ -624,7 +624,7 @@ async function towerEnter(character,world=null){
     session=world||await client.towerBoard();
     session.arena=world?(world.arena==="worldB"?"worldB":"world"):"tower";
     Ws();Gt.hide();prepareTrainingAssets(re,Hf,survivorCompactArena);
-    const load=world?yg(c):towerEquip(c),pet=Zn(c);
+    const load=world?yg(c,undefined,session.arena==="worldB"):towerEquip(c),pet=Zn(c);
     const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
@@ -757,7 +757,7 @@ async function towerEnter(character,world=null){
         const wallet=Pt(),choice=survivorExpeditionSettings(c.id).meal;
         const {meal,used,usedLife}=towerSupplies(wallet,choice,power,world&&life);
         if(meal){
-          game.loadout.applyStats=yg(c,meal).applyStats;
+          game.loadout.applyStats=yg(c,meal,game.loadout.survivorCustomSkills).applyStats;
           game.loadout.survivorMeal=meal.value;
         }
         if(used||usedLife)game.capsuleBuffs={power:used,life:usedLife};

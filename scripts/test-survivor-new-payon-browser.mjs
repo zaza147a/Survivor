@@ -42,7 +42,7 @@ window.qaChaser=()=>{
  const w=Pt();
  Yo({...w,inventory:[...w.inventory,weapon]});
  sd([...Tn(),c]);
- survivorUi.update({attackDisabled:{...survivorUi.preferences.attackDisabled,[survivorSupportPreferenceKey(c)]:["ro_abc_unlucky_rush"]}});
+ survivorUi.update({attackDisabled:{...survivorUi.preferences.attackDisabled,[survivorSupportPreferenceKey(c,true)]:["ro_abc_unlucky_rush"]}});
  gauntletUpgrades(c.id,()=>false);
 };
 window.qaMedals=()=>gauntletMedals(Pt());
