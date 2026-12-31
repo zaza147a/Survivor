@@ -156,7 +156,7 @@ function survivorBindLootPanel(){
     }
   });
 }
-let survivorCardKind = "skill";
+let survivorCardKind = "skill",survivorCustomCards=false;
 
 function survivorStarterJob(job) {
   return job === "taekwon" || job === "ninja" || job === "gunslinger";
@@ -171,9 +171,11 @@ function survivorCardRun(game) {
     && !game.replayMoves && game.stageId !== coffeeTrainingId && !pt[game.stageId]?.arena;
 }
 
-function survivorOpenCardSettings(){
+function survivorOpenCardSettings(custom){
  const dialog=document.getElementById("solo-card-dialog");
  if(dialog.open)return;
+ const {game}=survivorSkillOptionsContext();
+ survivorCustomCards=custom??!!(game&&gauntletMode(game));
  survivorRenderSkillOptions();
  dialog.showModal();
 }
@@ -203,6 +205,16 @@ function survivorMount() {
     onRetry: survivorScheduleRetry,
   });
   survivorBindLootPanel();
+  for(const button of dialog.querySelectorAll("[data-card-area]")){
+    button.onclick=()=>{
+      const custom=button.dataset.cardArea==="custom";
+      if(custom===survivorCustomCards)return;
+      survivorCustomCards=custom;
+      document.getElementById("solo-skill-panel").scrollTop=0;
+      document.getElementById("solo-options-pane").scrollTop=0;
+      survivorRenderSkillOptions();
+    };
+  }
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.onclick = () => {
       if (survivorCardKind === button.dataset.soloKind) return;
@@ -221,11 +233,9 @@ function survivorRememberExpedition(id,patch){
   if(!survivorUi||!id||id==="dev")return;
   survivorUi.update({expeditions:{...survivorUi.preferences.expeditions,[id]:{...survivorExpeditionSettings(id),...patch}}});
 }
-function survivorSelectCardJob(character,legacy){
-  const job=character.upperJob??(character.emperor?"star_emperor":
-    character.advanced?"high_"+character.rebirthJob+"_"+character.job:legacy);
-  survivorUi.setJob(job,legacy);
-  return job;
+function survivorSelectCardJob(character,game){
+  // Bind the live route, not the town tab, character unlocks or shared map ID.
+  return survivorUi.setJob(character,game.classDef.id,!!gauntletMode(game));
 }
 function survivorBerserkNotice(game,host){
   if(!host)return;
@@ -296,7 +306,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   const character=st(characterId)??Ht;
   const lootButton=document.querySelector('.solo-view[popovertarget="solo-loot"]');
   if(lootButton)lootButton.hidden=!!game.script?.survivorRaid?.custom;
-  if(character)game.survivorCardJob=survivorSelectCardJob(character,game.classDef.id);
+  if(character)game.survivorCardJob=survivorSelectCardJob(character,game);
   if(survivorNormalRun(game)){
     if(game.script?.survivorRaid?.custom)gauntletApply(game,characterId);
     else game.survivorLoot={previous};
@@ -800,12 +810,24 @@ function survivorRenderSkillOptions(focusId) {
   list.replaceChildren();
   panel.hidden = reset.hidden = true;
   const {character, game} = survivorSkillOptionsContext();
+  const castReset=document.getElementById("solo-cast-reset");
+  castReset.hidden=true;
+  const area=survivorCustomCards?"自創":"普通";
+  for(const button of document.querySelectorAll("#solo-card-area [data-card-area]")){
+    button.disabled=!character;
+    button.setAttribute("aria-pressed",String((button.dataset.cardArea==="custom")===survivorCustomCards));
+  }
+  document.getElementById("solo-auto-cards").disabled=!character;
+  document.getElementById("solo-area-note").textContent=!character?"請先選擇角色":
+    support?"輔助技能由兩區共用。":game?
+    "本局套用"+(gauntletMode(game)?"自創":"普通")+"，切換分頁只會編輯設定。":
+    "入場依區域自動套用。技能攜帶、施放與輔助共用。";
   if (!character) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
     return;
   }
+  const job=survivorUi.editCards(character,(game?.classDef??Oc(character)).id,survivorCustomCards);
   if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);survivorCardOverview(list,kind,character);panel.scrollTop=scrollTop;return;}
-  const job = survivorSelectCardJob(character,(game?.classDef ?? Oc(character)).id);
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
@@ -844,8 +866,13 @@ function survivorRenderSkillOptions(focusId) {
     }
   }
   const hasCastRules=()=>!chest&&Object.keys(survivorCastRules(character)).some(id=>id==="basic"||survivorAttackCard(id));
-  reset.hidden = !hasCastRules() && !previous.length && !Object.keys(rules).length && (chest||!preferences.aspectPriorities?.[job]?.length);
-  reset.textContent = "重設本職業" + label + "設定";
+  castReset.hidden=!hasCastRules();
+  castReset.onclick=()=>{
+    survivorUi.update({castRules:survivorResetCastRules(character,false)});
+    survivorRenderSkillOptions();
+  };
+  reset.hidden = !previous.length && !Object.keys(rules).length && (chest||!preferences.aspectPriorities?.[job]?.length);
+  reset.textContent = "重設" + area + (chest?"寶箱":"選卡") + "規則";
   reset.onclick = () => {
     const priorities = {...survivorUi.preferences[priorityKey]};
     const rulesByJob = {...survivorUi.preferences[rulesKey]};
@@ -853,7 +880,7 @@ function survivorRenderSkillOptions(focusId) {
     delete rulesByJob[job];
     const aspectPriorities={...survivorUi.preferences.aspectPriorities};
     if(!chest)delete aspectPriorities[job];
-    survivorUi.update({[priorityKey]: priorities, [rulesKey]: rulesByJob,aspectPriorities,...(chest?{}:{castRules:survivorResetCastRules(character,false)})});
+    survivorUi.update({[priorityKey]: priorities, [rulesKey]: rulesByJob,aspectPriorities});
     survivorRenderSkillOptions();
   };
 
@@ -914,7 +941,7 @@ function survivorRenderSkillOptions(focusId) {
       const current = soloRules(survivorUi.preferences, job, kind);
       const updated = {...current, [id]: {...current[id], ...patch}};
       survivorUi.update({[rulesKey]: {...survivorUi.preferences[rulesKey], [job]: updated}});
-      reset.hidden = !hasCastRules() && !soloPriority(survivorUi.preferences, job, kind).length
+      reset.hidden = !soloPriority(survivorUi.preferences, job, kind).length
         && !Object.keys(soloRules(survivorUi.preferences, job, kind)).length && (chest||!survivorUi.preferences.aspectPriorities?.[job]?.length);
     }
 
@@ -954,7 +981,7 @@ function survivorRenderSkillOptions(focusId) {
       row.append(button);
     }
     if(!chest){
-      row.append(survivorAttackCard(id)?survivorCastEditor(character,id,skill.name,reset):survivorCastEditor(character,"basic","普攻",reset));
+      row.append(survivorAttackCard(id)?survivorCastEditor(character,id,skill.name,castReset):survivorCastEditor(character,"basic","普攻",castReset));
       const editor=survivorAspectEditor(job,id,skill.name,changeRule);
       if(editor)row.append(editor);
     }
@@ -1873,7 +1900,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   configure.onclick=event=>{
     event.stopPropagation();
     survivorCardKind="skill";
-    survivorOpenCardSettings();
+    survivorOpenCardSettings(maps.dataset.customRaid==="1");
   };
   const hero=st(characterId);
   if(hero){

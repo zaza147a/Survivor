@@ -1,3 +1,6 @@
+import "./test-survivor-vault.mjs";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
 import "./test-survivor-combat-perf.mjs";
 import "./test-survivor-job-skills.mjs";
 import "./test-survivor-background-novice.mjs";
@@ -860,4 +863,96 @@ test("hunt closes to the preferred rune radius only against a boss with a projec
   boss.x=140;
   delete game.runes.huntReach;
   assert.equal(move(),0);
+});
+
+function areaFixture(t,initial={}){
+  const original=globalThis.document,nodes={},key="survivor-solo.automation.v1",live=[];
+  const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify(initial)});
+  globalThis.document={getElementById:id=>nodes[id]??={options:[],replaceChildren(){},setAttribute(k,v){this[k]=v}}};
+  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
+  const ui=bindSoloControls({storage,onCards:value=>live.push(value)});
+  return {ui,nodes,key,storage,live};
+}
+test("ordinary and custom auto cards use the live area, including resumed and shared maps",t=>{
+  const {ui,nodes,live,storage}=areaFixture(t,{autoCards:true,priorities:{mage:["ice"]},chestPriorities:{mage:["ring"]},
+    skillRules:{mage:{ice:{cap:8,star:true,aspects:["dmg"],aspectCaps:{count:1}}}},chestRules:{mage:{ring:{star:true}}}});
+  const c={job:"mage",upperJob:"arch_mage"};
+  const source=(file,names)=>{
+    const text=readFileSync(new URL("survivor-"+file+".js",import.meta.url),"utf8");
+    return names.map(name=>{
+      const pos=text.indexOf("function "+name+"(");
+      assert.ok(pos>=0,name);
+      return text.slice(pos,text.indexOf("\n}",pos)+2);
+    }).join("\n");
+  };
+  const api=runInNewContext([
+    source("custom-gauntlet",["gauntletMode"]),source("rune-zones",["runeZone"]),
+    source("solo-runtime",["survivorSelectCardJob","survivorCardRun","survivorPriorityId","survivorPreferredSkill","survivorChestBans","survivorChooseChestCard"]),
+    "({survivorSelectCardJob,survivorPreferredSkill,survivorChestBans,survivorChooseChestCard})"
+  ].join("\n"),{survivorUi:ui,we:{},pt:{},coffeeTrainingId:"training",soloPriority,soloRules,soloChestAllowed,
+    soloChestBans,pickSoloBuild,chooseSoloBuild});
+  const g={classDef:{id:"mage"},stageId:"shared",banishedItems:new Set(),runItems:{slots:new Map()},
+    chestOpts:()=>({banished:api.survivorChestBans(g)})};
+  const bind=()=>g.survivorCardJob=api.survivorSelectCardJob(c,g);
+  assert.equal(bind(),"arch_mage");
+  const normal=ui.cardProfiles(c,"mage").normal;
+  assert.deepEqual(normal,ui.cardProfiles(c,"mage").custom);
+  const key=ui.editCards(c,"mage",true);
+  const toggle=nodes["solo-auto-cards"];
+  toggle.checked=false;toggle.onchange();
+  assert.deepEqual(live,[]);
+  assert.equal(ui.preferences.autoCards,true);
+  assert.equal(nodes["solo-card-toggle"]["aria-checked"],"true");
+  ui.update({priorities:{...ui.preferences.priorities,[key]:["fire"]},chestPriorities:{...ui.preferences.chestPriorities,[key]:["hat"]},
+    chestRules:{...ui.preferences.chestRules,[key]:{ring:{banned:true}}},skillRules:{...ui.preferences.skillRules,[key]:{fire:{star:true}}}});
+  assert.deepEqual(ui.cardProfiles(c,"mage").normal,normal);
+  assert.equal(toggle.checked,false);
+  const check=custom=>{
+    assert.equal(bind(),custom?key:"arch_mage");
+    assert.equal(ui.preferences.autoCards,!custom);
+    assert.equal(api.survivorPreferredSkill(g,["ice","fire"],id=>id),custom?"fire":"ice");
+    assert.equal(api.survivorChooseChestCard(g,[{item:"ring",slot:1},{item:"hat",slot:2}]).item,custom?"hat":"ring");
+  };
+  check(false);
+  for(const routeId of ["gauntlet","runeField","runeVault"]){
+    g.script={survivorRaid:{routeId,custom:true},survivorExpedition:{customRaid:true,runeZone:routeId==="gauntlet"?null:routeId}};
+    check(true);ui.restore();check(true);
+    g.script.survivorRaid.custom=false;check(false);
+  }
+  g.script={};g.towerRun={world:true,worldB:true};check(true);
+  g.towerRun.worldB=false;check(false);g.towerRun={};check(false);
+  delete g.towerRun;g.trainingDamage={custom:true};check(true);
+  ui.editCards(c,"mage",false);
+  nodes["solo-card-toggle"].onclick();assert.deepEqual(live,[true]);
+  assert.equal(ui.cardProfiles(c,"mage").custom.autoCards,true);
+  g.trainingDamage.custom=false;check(false);
+  const copy=memoryStorage();
+  restoreSoloSave(copy,exportSoloSave(storage));
+  assert.deepEqual(readSoloSettings(copy),ui.preferences);
+});
+
+test("set snapshots restore both areas without overwriting other promotions or leaving stale caps",t=>{
+  const {ui,storage,key}=areaFixture(t);
+  const hero={advanced:true,rebirthJob:"wizard",job:"mage"},alt={emperor:true};
+  const normal=ui.setJob(hero,"mage");
+  assert.equal(normal,"high_wizard_mage");
+  ui.update({autoCards:true,skillRules:{[normal]:{bolt:{star:true,aspectCaps:{cd:3}}}},aspectPriorities:{[normal]:["cd"]}});
+  const first=ui.cardProfiles(hero,"mage"),custom=ui.setJob(hero,"mage",true);
+  ui.update({chestRules:{[custom]:{ring:{banned:true}}},skillRules:{[custom]:{ice:{star:true,cap:1}}}});
+  const second=ui.cardProfiles(hero,"mage");
+  const other=ui.setJob(alt,"taekwon");
+  assert.equal(other,"star_emperor");
+  ui.update({chestPriorities:{[other]:["belt"]}});
+  const before=ui.cardProfiles(alt,"taekwon");
+  ui.applyCardProfiles(hero,"mage",first);
+  assert.deepEqual(ui.cardProfiles(hero,"mage"),first);
+  assert.deepEqual(ui.cardProfiles(alt,"taekwon"),before);
+  ui.applyCardProfiles(hero,"mage",second);ui.restore();
+  assert.deepEqual(ui.cardProfiles(hero,"mage"),second);
+  assert.deepEqual(ui.cardProfiles(alt,"taekwon"),before);
+  const raw=storage.getItem(key);
+  storage.setItem=()=>{};
+  assert.throws(()=>ui.applyCardProfiles(hero,"mage",first),/儲存失敗/);
+  assert.equal(storage.getItem(key),raw);
+  assert.deepEqual(ui.cardProfiles(hero,"mage"),second);
 });

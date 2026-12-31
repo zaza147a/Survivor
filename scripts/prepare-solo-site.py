@@ -4982,6 +4982,21 @@ for (const [id, node] of Object.entries(Js)) {
         #opt-body .survivor-look-setting {gap:8px}
         #opt-body .survivor-look-setting select {font:inherit;font-weight:600;color:#204882;min-width:0;width:9em;max-width:44%;padding:6px;border:1px solid #a9bfe8;border-radius:7px;background:#f7faff}
         #solo-card-dialog .opt-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:0;gap:6px;min-height:40px;font-size:14px}
+        #solo-card-area {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:6px 10px;border:1px solid #b6cbe7;border-radius:10px;background:#e7f0fc;color:#173e70}
+        #solo-card-area [role=group] {display:flex;gap:2px;padding:3px;background:#ccddf1;border-radius:9px}
+        #solo-card-area button {min-width:77px;min-height:39px;padding:4px 12px;border:0;border-radius:7px;color:#284569;background:transparent;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+        #solo-card-area button[aria-pressed=true] {background:#235798;color:white;box-shadow:0 2px 4px #24457333}
+        #solo-card-area [data-card-area=custom][aria-pressed=true] {background:#604097}
+        #solo-card-area small {font-size:13px;line-height:1.5;color:#385877}
+        #solo-card-area label.opt-row {gap:10px}
+        #solo-card-resets {display:flex;gap:6px;flex-wrap:wrap}
+        #solo-card-dialog #solo-cast-reset {min-height:40px;margin:0}
+        @media(max-width:760px){
+          #solo-card-area {gap:4px 8px;justify-content:space-between;padding:5px 6px}
+          #solo-card-area button {min-width:55px;padding:4px 8px;min-height:42px}
+          #solo-card-area small {width:100%;font-size:12px}
+          #solo-card-area label.opt-row {gap:5px;font-size:13px}
+        }
         #solo-card-dialog #solo-card-kind {flex:none;gap:6px;margin:2px 0}
         #solo-card-dialog #solo-card-kind button {flex:1;min-height:44px;font-size:16px}
         #solo-card-dialog #solo-card-kind button[aria-pressed=true] {background:#28569e;border-color:#103b7c;color:white;text-shadow:none}
@@ -5153,8 +5168,15 @@ for (const [id, node] of Object.entries(Js)) {
           <dialog id="solo-card-dialog" aria-labelledby="solo-settings-title">
             <header><strong id="solo-settings-title">自動選卡</strong><button type="button" class="ro-btn" id="solo-settings-close" autofocus>完成</button></header>
           <div id="solo-options-pane">
+            <div id="solo-card-area">
+              <div role="group" aria-label="編輯選卡與寶箱規則">
+                <button type="button" data-card-area="normal" aria-pressed="true">普通</button>
+                <button type="button" data-card-area="custom" aria-pressed="false">自創</button>
+              </div>
+              <label class="opt-row opt-check"><b>自動選卡與寶箱</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
+              <small id="solo-area-note" role="status"></small>
+            </div>
             <div class="solo-settings-controls">
-            <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰（背景持續）</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row"><b>自動販售特殊裝備</b><input type="checkbox" id="solo-sell-special"></label>
             <label class="opt-row"><b>一般裝備自動販售</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">一般裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
@@ -5182,7 +5204,10 @@ for (const [id, node] of Object.entries(Js)) {
               <p id="solo-card-empty" hidden>查無符合項目，請調整搜尋或篩選。</p>
               <ol id="solo-skill-list" aria-label="職業選卡規則"></ol>
             </div>
-            <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
+            <div id="solo-card-resets">
+              <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
+              <button class="ro-btn small" id="solo-cast-reset" type="button" hidden>重設共用攻擊施放</button>
+            </div>
           </div></dialog>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
           <button id="solo-offline-start" type="button" class="ro-btn small" hidden>設為離線模板並開始</button>
