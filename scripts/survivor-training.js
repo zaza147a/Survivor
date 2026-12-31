@@ -400,6 +400,7 @@ function survivorDummyStart(room,target){
  }
  survivorAttachPost(e);
  survivorTrackSecond(g,g.trainingDamage,()=>true);
+ room.uiPeak=room.uiPeakNext=0;
  room.peak.textContent="最高 DPS 0";
  g.rebuildGrid();
  if(room.dps){
@@ -484,8 +485,7 @@ async function coffeeEnterTraining(c,target){
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
      if(g.world3d.loading)return;
      survivorForeground(g,ticker.deltaMS*room.speed/1000);
-     const score="最高 DPS "+Math.floor(g.trainingDamage.peak).toLocaleString("zh-TW");
-     if(room.peak.textContent!==score)room.peak.textContent=score;
+     survivorPeakFeedback(room.peak,g.trainingDamage.peak,room);
      room.dps.update();
      g.renderWorld();
    };

@@ -2653,6 +2653,13 @@ function capsuleTown(initial="draw"){
   #mvp-machine [data-filters] button{padding:5px 10px;font-size:14px}
   #mvp-machine [data-list],#mvp-machine [data-effects]{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#99b4e2 transparent;flex:1;min-height:0}
   #mvp-machine [data-list]{padding-right:4px}
+  #mvp-machine .mc-search{display:flex;align-items:center;gap:8px;flex:none}
+  #mvp-machine .mc-search input{flex:1}
+  #mvp-machine .mc-found{font-size:13px;color:#365382;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #mvp-machine .mc-result{display:block;overflow-wrap:anywhere}
+  #mvp-machine .mc-result b{display:block;font-size:15px}
+  #mvp-machine .mc-dock [role=status]:has(.mc-win){background:linear-gradient(105deg,#ffedb8,#fffbec);border-color:#d49a24;color:#734008}
+  #mvp-machine .mc-dock [role=status]:has(.mc-error){background:#ffeded;color:#982c2c;border-color:#d18989}
   #mvp-machine .mc-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;background:white;border:1px solid #d0dcf1;border-radius:11px;margin-bottom:7px;overflow-wrap:anywhere}
   #mvp-machine .mc-row[aria-pressed=true]{background:#e6f0ff;box-shadow:inset 0 0 0 1px #4072d4;border-color:#4072d4;color:#163d88}
   #mvp-machine .mc-copy{flex:1}
@@ -2696,7 +2703,8 @@ function capsuleTown(initial="draw"){
     #mvp-machine .mc-meter{order:3;flex-basis:100%;max-width:none}
     #mvp-machine .mc-head button{margin-left:auto;padding:5px 12px}
     #mvp-machine nav{padding:6px;gap:2px}
-    #mvp-machine nav button{flex:1;padding:7px 1px}
+    #mvp-machine nav button{flex:1 0 auto;padding:7px 4px;white-space:nowrap;font-size:13px;min-height:36px}
+    #mvp-machine nav{scrollbar-width:thin;overscroll-behavior-x:contain}
     #mvp-machine :is([data-page=draw],[data-page=pets]){grid-template-columns:1fr;padding:8px}
     #mvp-machine [data-back]{display:block;align-self:flex-start;margin:6px;padding:6px 10px}
     #mvp-machine:not(.mc-view) .mc-prize,#mvp-machine.mc-view .mc-catalog{display:none}
@@ -2722,7 +2730,7 @@ function capsuleTown(initial="draw"){
   <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="christmas" hidden>聖誕節</button><button data-tab="pets">寵物</button><button data-tab="skins">寵物外觀</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
   <div data-page="draw">
     <div class="mc-catalog">
-      <input type="search" aria-label="搜尋頭獎" placeholder="搜尋裝備名稱或效果" autocomplete="off">
+      <div class="mc-search"><input type="search" aria-label="搜尋頭獎" placeholder="名稱、編號或效果" autocomplete="off" enterkeyhint="search"><span class="mc-found" aria-live="polite"></span></div>
       <div data-filters></div><div data-list></div>
     </div>
     <div class="mc-prize">
@@ -2856,6 +2864,7 @@ function capsuleTown(initial="draw"){
     }
     for(const b of panel.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(key===b.dataset.tab));
     for(const page of panel.querySelectorAll("[data-page]"))page.hidden=key!==page.dataset.page;
+    if(panel.open)el('nav [aria-pressed=true]')?.scrollIntoView({block:"nearest",inline:"nearest"});
   }
   for(const b of panel.querySelectorAll("[data-tab]"))b.onclick=()=>tab(b.dataset.tab);
   const filters=el("[data-filters]");
@@ -2875,14 +2884,14 @@ function capsuleTown(initial="draw"){
       if(el("[data-back]").offsetWidth)el("[data-back]").focus({preventScroll:true});
     };
     list.append(b);
-    return {item,b,keywords:[item.name,item.slot,item.id===401174?"天籟頌者、樂之舞靈":item.upper==="shinkiro"?"流浪忍者、疾風忍者":item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
+    return {item,b,keywords:[item.id,item.name,item.slot,item.id===401174?"天籟頌者、樂之舞靈":item.upper==="shinkiro"?"流浪忍者、疾風忍者":item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").normalize("NFKC").toLowerCase()};
   });
   const empty=node("div","","mc-empty"),reset=node("button","清除篩選");
   reset.onclick=()=>{filter="全部";search.value="";showList();search.focus()};
   empty.append(node("strong","找不到符合的頭獎"),reset);
   list.append(empty);
   function showList(){
-    const term=search.value.trim().toLowerCase();
+    const term=search.value.normalize("NFKC").trim().toLowerCase();
     for(const b of filters.children)b.setAttribute("aria-pressed",String(b.textContent===filter));
     let count=0;
     for(const {item,b,keywords} of options){
@@ -2890,9 +2899,29 @@ function capsuleTown(initial="draw"){
       if(!b.hidden)count++;
     }
     empty.hidden=!!count;
+    el(".mc-found").textContent=count+" 項";
     list.scrollTop=0;
   }
   search.oninput=showList;
+  // Navigation changes the preview only. Draw buttons have no keyboard shortcut.
+  search.onkeydown=e=>{
+    if(e.isComposing||e.keyCode===229||e.repeat)return;
+    if(e.key==="Escape"&&search.value){
+      e.preventDefault();search.value="";showList();return;
+    }
+    if(e.key!=="ArrowDown"&&e.key!=="Enter")return;
+    e.preventDefault();
+    const rows=options.filter(o=>!o.b.hidden);
+    if(e.key==="Enter"&&rows.length===1)rows[0].b.click();
+    else rows[0]?.b.focus();
+  };
+  list.onkeydown=e=>{
+    if(!e.target.matches("[data-prize]")||!["ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
+    e.preventDefault();
+    const rows=options.filter(o=>!o.b.hidden),i=rows.findIndex(o=>o.b===e.target);
+    const j=e.key==="Home"?0:e.key==="End"?rows.length-1:i+(e.key==="ArrowDown"?1:-1);
+    if(j<0)search.focus();else rows[j]?.b.focus();
+  };
   el("[data-back]").onclick=()=>{
     panel.classList.remove("mc-view");
     const selected=list.querySelector('[aria-pressed=true]');
@@ -2940,6 +2969,7 @@ function capsuleTown(initial="draw"){
   }
   const buttons=[1,10,50,150].map(n=>{
     const b=node("button",n+" 抽");
+    b.onkeydown=e=>{if(e.repeat&&e.key==="Enter")e.preventDefault()};
     b.onclick=()=>perform(()=>{
       const {wallet,results}=capsuleDraw(Pt(),picked.id,n,item=>{
         const gear=Lh(item.id,item.sockets);
@@ -2948,7 +2978,12 @@ function capsuleTown(initial="draw"){
       capsuleSave(wallet);
       const totals={};
       for(const key of results)totals[key]=(totals[key]??0)+1;
-      return Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??capsuleBalls[key]?.[0]??key+" "+picked.name)+" × "+v).join("、");
+      const result=node("div","","mc-result"),win=totals["頭獎"]||totals["保底"];
+      if(win)result.classList.add("mc-win");
+      const title=win?(totals["保底"]?"保底獲得":"抽中頭獎")+" · "+picked.name:n+" 抽結果";
+      result.append(node("b",title));
+      result.append(Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??capsuleBalls[key]?.[0]??key)+" × "+v).join("、"));
+      return result;
     });
     el("[data-actions]").append(b);
     return [n,b];
@@ -3001,7 +3036,7 @@ function capsuleTown(initial="draw"){
     }
   }
   function perform(fn){
-    try{status.textContent=fn()}catch(error){status.textContent=error.message}
+    try{status.replaceChildren(fn())}catch(error){status.replaceChildren(node("div",error.message,"mc-result mc-error"))}
     status.scrollTop=0;
     if(window.innerHeight<=510)status.scrollIntoView({block:"nearest"});
     refresh();
