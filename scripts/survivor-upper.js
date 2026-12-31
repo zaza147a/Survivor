@@ -1156,13 +1156,19 @@ function survivorFieldLoop(g,point,fx,seconds,active,follow=false,scale=1){
  const start=g.time,end=start+seconds,update=effect.update.bind(effect);
  if(follow)effect.anchor=point;
  const data=effect.data,frames=data?.layers&&survivorVisibleFrames(data,effect.end);
+ let lastFrame=-1;
  effect.update=ms=>{
   if(g.time>=end||(active&&!active()))return true;
   if(!frames?.length)return update(ms);
   // Use simulated time for speed changes and pause. Sample an actual visible
   // frame, avoiding a second real-time expiry or fade before the final hit.
   const index=Math.floor(Math.max(0,g.time-start)*data.fps)%frames.length;
-  effect.t=(frames[index]+.001)*1000/data.fps;
+  // Native STR update(0) poses every layer. Reuse a built pose until
+  // the sampled key changes. Always check lifetime and cancellation above.
+  const frame=frames[index];
+  if(effect.built&&frame===lastFrame)return false;
+  effect.t=(frame+.001)*1000/data.fps;
+  lastFrame=frame;
   return update(0);
  };
  if(frames?.length)effect.update(0);

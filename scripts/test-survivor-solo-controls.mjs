@@ -1,3 +1,4 @@
+import "./test-survivor-combat-perf.mjs";
 import "./test-survivor-job-skills.mjs";
 import "./test-survivor-background-novice.mjs";
 import {test} from "node:test";
