@@ -1,4 +1,5 @@
 // Actual Chromium smoke test for Renewal skill cards and preview sessions.
+import {frameReport} from "./survivor-frame-report.mjs";
 import {testPlanner} from './test-survivor-planner.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -98,7 +99,7 @@ await page.addInitScript(() => {
  };
  window.survivorQAPlayedSounds=played;
 });
-const evidence={jobs:[],sessions:[],errors:[],failedAssets:[],failures:[],screenshots:[],captureFailures:[],animationSamples:[]};
+const evidence={performance:[],jobs:[],sessions:[],errors:[],failedAssets:[],failures:[],screenshots:[],captureFailures:[],animationSamples:[]};
 const catalog=JSON.parse(readFileSync(new URL('survivor-job-skills.json',import.meta.url))).renewal;
 const shard=Number(process.env.SURVIVOR_QA_SHARD??0), shards=Number(process.env.SURVIVOR_QA_SHARDS??1);
 assert.ok(Number.isInteger(shard)&&shard>=0&&shard<shards);
@@ -265,18 +266,25 @@ try{
    const meterStarted=Date.now();
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:90000});
    const meterReadyMs=Date.now()-meterStarted;
-   if(mobilePerf){
-     const sample=await page.evaluate(()=>new Promise(resolve=>{
-       let count=0;const start=performance.now();
-       function draw(t){
-         count++;
-         if(t-start<5000)return requestAnimationFrame(draw);
-         resolve({frames:count,fps:Math.round(10000*count/(t-start))/10});
-       }
-       requestAnimationFrame(draw);
+   if(mobilePerf||process.env.SURVIVOR_DESKTOP_PERF==="1"){
+     const intervals=await page.evaluate(()=>new Promise(resolve=>{
+       const ms=[];
+       requestAnimationFrame(start=>{
+         let previous=start;
+         function draw(t){
+           ms.push(t-previous);previous=t;
+           if(t-start<5000)return requestAnimationFrame(draw);
+           resolve(ms);
+         }
+         requestAnimationFrame(draw);
+       });
      }));
-     console.log("MOBILE_RENDER",id,meterReadyMs,JSON.stringify(sample));
+     const sample=frameReport(intervals);
+     evidence.performance.push({id,meterReadyMs,viewport:page.viewportSize(),...sample});
+     console.log(mobilePerf?"MOBILE_RENDER":"DESKTOP_RENDER",id,meterReadyMs,JSON.stringify(sample));
      assert.ok(sample.frames>1&&!page.isClosed());
+     const target=Number(process.env.SURVIVOR_MIN_FPS??0);
+     assert.ok(Number.isFinite(target)&&target>=0&&sample.worstFps>=target,id+" worst second "+sample.worstFps+" FPS, target "+target);
    }
    assert.match(await page.locator('#survivor-preview-meter').textContent(), /^本局等級 \d+\s+傷害 [\d,]+\s+HP \d+$/u);
    phase='combat';

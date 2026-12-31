@@ -224,6 +224,24 @@ try {
   unlinkSync(probe);
 }
 
+// Exercise the shipped movement module. Gate on safe landings, not runner speed.
+{
+ const enemies=[[-50,0],[59,-8],[59,0],[59,8]].map(([x,y])=>({x,y,hp:100}));
+ const arena={time:0,player:{x:0,y:0},pickups:[],bounds:{x0:-200,x1:200,y0:-200,y1:200},
+   enemiesInRadius:()=>enemies};
+ const v=q.soloMovement(arena,"smart");
+ const clearance=Math.min(...enemies.map(e=>Math.hypot(e.x-24*v.x,e.y-24*v.y)));
+ assert.ok(clearance>55,"smart pincer clearance "+clearance);
+ for(let i=0;i<124;i++)enemies.push({x:90*Math.cos(i),y:90*Math.sin(i),hp:100});
+ const start=performance.now();
+ for(let tick=0;tick<1800;tick++){
+   arena.time=tick/60;
+   const dir=q.soloMovement(arena,"smart");
+   assert.ok(Math.abs(Math.hypot(dir.x,dir.y)-1)<1e-6);
+ }
+ console.log("SMART_CROWD_OK",{clearance,enemies:enemies.length,ticks:1800,ms:performance.now()-start});
+}
+
 const {verifyCapsuleGear,verifyPrizeCombat,verifyPrizeTriggers}=await import("./check-survivor-capsule-built.mjs");
 const verifyCapsuleGrants=verifyCapsuleGear(q);
 

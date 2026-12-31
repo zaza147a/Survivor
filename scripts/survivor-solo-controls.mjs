@@ -475,7 +475,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   let desired = orbit;
   const boss=smart&&encounterBoss(game);
   const target = boss || smart && pursuitTarget(game,isRanged,hunt);
-  let look=24;
+  let look=24, threats=null;
   if(boss){
     if(hunting.get(game)?.boss!==boss)hunting.set(game,{target:boss,boss});
     pursuing.delete(game);
@@ -496,9 +496,10 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     const enemies = game.enemiesInRadius(player.x, player.y, 150,true);
     let danger = ZERO, closest = 105;
     for (const enemy of enemies) {
-      if (hunt || enemy.dead || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
+      if (hunt || enemy.dead || enemy.removed || enemy.hp<=0 || enemy.hiddenUntil>game.time || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
       const dx = player.x - enemy.x, dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
+      (threats??=[]).push(enemy);
       if (distance < closest) {
         closest = distance;
         danger = normalized(dx, dy);
@@ -519,6 +520,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
         loot = normalized(pickup.x - player.x, pickup.y - player.y);
       }
     }
+    if(closest>=105||threats?.length<2)threats=null;
     if(!chosen||closest<105)pursuing.delete(game);
     else if(chosen!==last?.pickup||lootDistance<=last.distance-6)pursuing.set(game,{pickup:chosen,distance:lootDistance,at:game.time});
     desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
@@ -527,9 +529,10 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     if(game.survivorBossWarnings?.size)navigation.delete(game);
     else {
       const step=terrainMove(game,isRanged,desired===orbit);
-      if(step){desired=step;look=Math.min(24,step.distance);}
+      if(step){threats=null;desired=step;look=Math.min(24,step.distance);}
     }
   }
+  let safest=ZERO, bestRisk=Infinity;
   for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
     if(boss&&turn===Math.PI)break;
     const cos = Math.cos(turn), sin = Math.sin(turn);
@@ -540,9 +543,22 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     if(smart&&!soloWarningClear(game,px,py))continue;
     if(smart&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
        Math.hypot(px-player.x-look*x,py-player.y-look*y)>1))continue;
-    if ((px - player.x) * x + (py - player.y) * y >= look/2) return {x, y};
+    if ((px - player.x) * x + (py - player.y) * y < look/2) continue;
+    if(!threats)return {x,y};
+    // Score only legal landings during close-range evasion. Preserve the
+    // original direction on ties. Penalize crossing through an attacker.
+    let risk=0;
+    const vx=px-player.x,vy=py-player.y,len2=vx*vx+vy*vy;
+    for(const e of threats){
+      const dx=e.x-player.x,dy=e.y-player.y;
+      const t=Math.max(0,Math.min(1,(dx*vx+dy*vy)/len2));
+      const ax=dx-t*vx,ay=dy-t*vy,bx=e.x-px,by=e.y-py;
+      risk+=1/(64+ax*ax+ay*ay)+1/(64+bx*bx+by*by);
+      if(risk>=bestRisk)break;
+    }
+    if(risk<bestRisk){bestRisk=risk;safest={x,y}}
   }
-  return ZERO;
+  return safest;
 }
 
 export function isSoloSaveKey(storage,key) {
