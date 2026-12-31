@@ -191,7 +191,7 @@ function survivorMount() {
   document.querySelectorAll("[data-sale-rule]").forEach(b=>b.onclick=()=>survivorEditSaleRule());
   document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
-    skillKey:survivorSupportPreferenceKey,
+    skillKey:survivorSupportPreferenceKey,upperRoutes,
     storage: localStorage,
     onSpeed(speed) {
       if (survivorNormalRun(W) && W.state !== "over") oW(speed);
