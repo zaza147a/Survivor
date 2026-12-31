@@ -870,7 +870,7 @@ function areaFixture(t,initial={},skillKey){
   const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify(initial)});
   globalThis.document={getElementById:id=>nodes[id]??={options:[],replaceChildren(){},setAttribute(k,v){this[k]=v}}};
   t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
-  const ui=bindSoloControls({storage,skillKey,onCards:value=>live.push(value)});
+  const ui=bindSoloControls({storage,skillKey,upperRoutes,onCards:value=>live.push(value)});
   return {ui,nodes,key,storage,live};
 }
 test("ordinary and custom auto cards use the live area, including resumed and shared maps",t=>{
@@ -957,9 +957,13 @@ test("set snapshots restore both areas without overwriting other promotions or l
   assert.deepEqual(ui.cardProfiles(hero,"mage"),second);
 });
 
-test("shared skills migrate once and sets restore each area for the target character and job",t=>{
+function areaSkillKey(){
   const source=readFileSync(new URL("survivor-renewal-skills.js",import.meta.url),"utf8");
-  const skillKey=runInNewContext("("+source.match(/function survivorSupportPreferenceKey[\s\S]*?\n\}/)[0]+")");
+  return runInNewContext("("+source.match(/function survivorSupportPreferenceKey[\s\S]*?\n\}/)[0]+")");
+}
+
+test("shared skills migrate once and sets restore each area for the target character and job",t=>{
+  const skillKey=areaSkillKey();
   const hero={id:"one",advanced:true,rebirthJob:"wizard",job:"wizard",upperJob:"arch_mage"};
   const other={...hero,id:"two"},normal=skillKey(hero),custom=skillKey(hero,true);
   assert.equal(normal,"one-high-wizard-wizard");
@@ -1004,4 +1008,103 @@ test("shared skills migrate once and sets restore each area for the target chara
   assert.throws(()=>apply(original),/儲存失敗/);
   assert.deepEqual(saved(),before);
   assert.equal(storage.getItem(key),raw);
+});
+
+test("switching jobs and reloading keeps both areas, routes and characters independent",t=>{
+  const skillKey=areaSkillKey();
+  const {ui,nodes}=areaFixture(t,{
+    autoByJob:{default:false,arch_mage:true,custom_arch_mage:false},
+    priorities:{arch_mage:["firebolt"],custom_arch_mage:["coldbolt"]},
+    chestRules:{arch_mage:{ring:{star:true}},custom_arch_mage:{hat:{banned:true}}}
+  },skillKey);
+  const row={level:50,skills:{}};
+  const a={id:"hero-a",job:"wizard",advanced:true,rebirthJob:"wizard",rebirths:2,
+    upperJob:"arch_mage",jobLevel:60,roSkills:{},jobProgress:{mage:row,wizard:row},
+    highProgress:{mage:row},otherRoutes:{sage:{mage:row,sage:{...row,upperJob:"elemental_master"}}}};
+  const b={...a,id:"hero-b"};
+  const profiles=c=>ui.cardProfiles(c,c.job);
+  const legacy=profiles(a);
+  assert.equal(legacy.normal.autoCards,true);
+  assert.equal(legacy.custom.autoCards,false);
+  assert.equal(legacy.custom.chestRules.hat.banned,true);
+  function configure(c,n){
+    for(const custom of [false,true]){
+      const job=ui.editCards(c,c.job,custom),id=skillKey(c,custom);
+      const i=n+(custom?1:0),tag="choice_"+i;
+      const input=nodes["solo-auto-cards"];
+      input.checked=i%2===0;input.onchange();
+      const prefs=ui.preferences;
+      ui.update({
+        priorities:{...prefs.priorities,[job]:[tag]},skillRules:{...prefs.skillRules,[job]:{firebolt:{cap:i}}},
+        aspectPriorities:{...prefs.aspectPriorities,[job]:[custom?"cd":"dmg"]},
+        chestPriorities:{...prefs.chestPriorities,[job]:[tag]},
+        chestRules:{...prefs.chestRules,[job]:{[tag]:{banned:custom,star:!custom}}},
+        attackDisabled:{...prefs.attackDisabled,[id]:[tag]},
+        castRules:{...prefs.castRules,[id]:{basic:{priority:i,interval:i/10},heal:{priority:i+1,interval:i}}},
+        supportPriorities:{...prefs.supportPriorities,[id]:[tag,"heal"]},
+        supportDisabled:{...prefs.supportDisabled,[id]:[tag]}
+      });
+    }
+    const result=profiles(c);
+    assert.equal(result.normal.skills.castRules.basic.priority,n);
+    assert.equal(result.custom.skills.castRules.heal.interval,n+1);
+    assert.deepEqual(result.normal.priorities,["choice_"+n]);
+    assert.deepEqual(result.custom.chestPriorities,["choice_"+(n+1)]);
+    return result;
+  }
+  function verify(c,expected){
+    assert.ok(c);
+    for(const custom of [true,false]){
+      const key=ui.setJob(c,c.job,custom),area=custom?expected.custom:expected.normal;
+      assert.equal(ui.preferences.autoCards,area.autoCards);
+      assert.deepEqual(soloPriority(ui.preferences,key),area.priorities);
+      assert.deepEqual(soloRules(ui.preferences,key,"chest"),area.chestRules);
+    }
+    assert.deepEqual(profiles(c),expected);
+  }
+  const arch=configure(a,1);
+  assert.deepEqual(profiles(b),legacy);
+  const second=configure(b,4);
+  const mage=switchJob(a,"mage",true,"wizard"),wizParent=configure(mage,7);
+  const otherMage=switchJob(mage,"mage",true,"sage"),sageParent=configure(otherMage,10);
+  const sage=switchJob(otherMage,"sage",true,"sage"),elements=configure(sage,13);
+  const base=switchJob(sage,"wizard"),ordinary=configure(base,16);
+  ui.restore();
+  const restored=switchJob(JSON.parse(JSON.stringify(base)),"wizard",true,"wizard");
+  verify(restored,arch);
+  verify(switchJob(restored,"mage",true,"wizard"),wizParent);
+  verify(switchJob(restored,"mage",true,"sage"),sageParent);
+  verify(switchJob(restored,"sage",true,"sage"),elements);
+  verify(switchJob(restored,"wizard"),ordinary);
+  verify(b,second);
+  ui.applyCardProfiles(a,a.job,legacy);
+  ui.restore();
+  verify(b,second);verify(a,legacy);
+});
+
+test("first promotion to fourth job inherits the previous tier and preserves explicit empty profiles",t=>{
+  const {ui}=areaFixture(t,{autoByJob:{default:false,wizard:false,custom_wizard:true},
+    priorities:{wizard:["old"],custom_wizard:["old_custom"]}},areaSkillKey());
+  const third={id:"hero",advanced:true,job:"wizard",rebirthJob:"wizard",rebirths:1,upperJob:"warlock",
+    jobLevel:70,level:200,highProgress:{mage:{level:50,skills:{}}}};
+  const fourth=promoteUpper(third,"arch_mage");
+  for(const custom of [false,true]){
+    const key=ui.setJob(third,"wizard",custom);
+    ui.update({autoCards:!custom,priorities:{...ui.preferences.priorities,[key]:[custom?"ice":"fire"]},
+      chestPriorities:{...ui.preferences.chestPriorities,[key]:[custom?"ring":"hat"]}});
+  }
+  const expected=ui.cardProfiles(third,"wizard");
+  // Saving a set before entering a map must resolve exactly the same defaults.
+  assert.deepEqual(ui.cardProfiles(fourth,"wizard"),expected);
+  const current=ui.setJob(fourth,"wizard");
+  assert.equal(ui.preferences.autoCards,true);
+  ui.update({autoCards:false,priorities:{...ui.preferences.priorities,[current]:[]},
+    chestPriorities:{...ui.preferences.chestPriorities,[current]:[]}});
+  ui.restore();
+  const after=ui.cardProfiles(fourth,"wizard");
+  assert.equal(after.normal.autoCards,false);
+  assert.deepEqual(after.normal.priorities,[]);
+  assert.deepEqual(after.normal.chestPriorities,[]);
+  assert.deepEqual(after.custom,expected.custom);
+  assert.deepEqual(ui.cardProfiles(third,"wizard"),expected);
 });

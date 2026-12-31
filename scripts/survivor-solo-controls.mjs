@@ -660,7 +660,7 @@ function readAreaSettings(storage){
   return prefs;
 }
 
-export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey}) {
+export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey,upperRoutes={}}) {
   const select = id => document.getElementById(id);
   let preferences = readAreaSettings(storage);
   const speed = select("solo-speed"), mode = select("solo-movement");
@@ -676,28 +676,33 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry,skillKey}) 
   // quick switch. Keep legacy (ordinary) keys so existing saves still work.
   let activeJob,editorJob;
   const cardFields=["priorities","aspectPriorities","skillRules","chestPriorities","chestRules"];
-  const jobId=(c,legacy)=>typeof c==="string"?c:c.upperJob??(c.emperor?"star_emperor":
-    c.advanced?"high_"+c.rebirthJob+"_"+c.job:legacy);
+  const baseJob=(c,legacy)=>c?.emperor?"star_emperor":c?.advanced?"high_"+c.rebirthJob+"_"+c.job:legacy;
+  const jobClass=(c,legacy)=>typeof c==="string"?c:c.upperJob??baseJob(c,legacy);
+  // Class names have no hyphens, so the last separator is unambiguous even for UUIDs.
+  const owned=(c,job)=>c?.id&&validId(job)?"char_"+c.id+"-"+job:job;
+  const jobId=(c,legacy)=>owned(c,jobClass(c,legacy));
   const areaKey=(job,custom)=>custom?"custom_"+job:job;
   function cardProfiles(c,legacy){
-    const job=jobId(c,legacy),saved=preferences.autoByJob??{default:preferences.autoCards};
-    function snapshot(key,previous,fallback){
-      const existing=Object.hasOwn(saved,key);
+    const saved=preferences.autoByJob??{default:preferences.autoCards};
+    const registered=key=>Object.hasOwn(saved,key)||cardFields.some(field=>Object.hasOwn(preferences[field],key));
+    // Read old class-wide settings without ever writing back to them. Only
+    // inherit when the entire pair is new. A reset/false is still a record.
+    const current=jobClass(c,legacy);
+    const previous=Object.values(upperRoutes).find(([,fourth])=>fourth===current)?.[0];
+    const classes=[current,previous,baseJob(c,legacy),legacy].filter(validId);
+    const keys=new Set(classes.flatMap(job=>[owned(c,job),job]));
+    const job=Array.from(keys).find(key=>registered(key)||registered(areaKey(key,true)))??jobId(c,legacy);
+    function snapshot(key,fallback){
       const result={autoCards:saved[key]??fallback};
       for(const field of cardFields){
-        const map=preferences[field],empty=field.endsWith("Rules")?{}:[];
-        result[field]=structuredClone(map[key]??(!existing?map[previous]:undefined)??empty);
+        const empty=field.endsWith("Rules")?{}:[];
+        result[field]=structuredClone(preferences[field][key]??empty);
       }
       return result;
     }
-    const normal=snapshot(job,legacy,saved.default??false),key=areaKey(job,true);
-    // Seed both areas together before the first edit. A promoted job can
-    // inherit its previous custom rules, but explicit empty rules stay empty.
-    const prior=areaKey(legacy,true);
-    const custom=Object.hasOwn(saved,key)||(!Object.hasOwn(saved,job)&&Object.hasOwn(saved,prior))
-      ?snapshot(key,prior,saved[prior]??normal.autoCards):structuredClone(normal);
-    // Card orders belong to the promotion. Skill switches and cast rules
-    // belong to the character and its job, even when the promotion is shared.
+    const normal=snapshot(job,saved.default??false),key=areaKey(job,true);
+    const custom=registered(key)?snapshot(key,normal.autoCards):structuredClone(normal);
+    // Skill settings already follow the character and its rebirth route.
     if(c?.job&&skillKey){
       for(const profile of [normal,custom]){
         const id=skillKey(c,profile===custom);
