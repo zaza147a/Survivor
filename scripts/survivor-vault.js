@@ -12,11 +12,16 @@ function svDetach(w,ids,ask){
  for(const [id,list] of Object.entries(w.capsuleState.gearSets))w.capsuleState.gearSets[id]=list.filter(p=>!refs.includes(p));
  return true;
 }
+function svCardClassId(c){
+ return typeof Oc==="function"?Oc(c).id:c.job;
+}
 function svSaveSet(w,c,name,index){
  const state=w.capsuleState??={},groups=state.gearSets??={},list=groups[c.id]??=[];
  if(!name.trim()||name.length>24||!Number.isInteger(index)||index<0||index>list.length||index>=10)throw Error("請輸入套組名稱，每個角色最多 10 組");
  const preset={name:name.trim(),label:upperNames[c.upperJob]??(c.advanced?advancedNames[c.job]:c.job==='super_novice'?'超級初學者':La(_e(c.job),c.look.gender)),job:progressionJob(c),advanced:!!c.advanced,route:c.rebirthJob,upper:c.upperJob,gear:{},shadow:{},stones:structuredClone(costumeState(w,c).stones??{})};
  preset.runes=runeSnapshot(runeJobPlan(w.customRunes?.[c.id],c));
+ if(typeof survivorUi!=="undefined"&&survivorUi?.cardProfiles)
+  preset.cardProfiles=survivorUi.cardProfiles(c,svCardClassId(c));
  for(const [slot,uid] of Object.entries(c.equipped)){
   if(!uid)continue;
   const item=w.inventory.find(i=>i.uid===uid);
@@ -231,6 +236,11 @@ function svSetPanel(id,refresh){
      if(JSON.stringify(Pt().customRunes?.[id])!==JSON.stringify(after.customRunes?.[id]))throw Error("符文與光環儲存失敗");
      const roster=Tn().map(x=>x.id===id?next:x);sd(roster);
      if(ds.getItem(xa(Cw))!==JSON.stringify(roster.map(({inventory,cards,...row})=>row)))throw Error("角色存檔失敗");
+     // Apply both profiles to the restored job only after both account writes succeeded.
+     if(p.cardProfiles){
+      if(typeof survivorUi==="undefined"||!survivorUi?.applyCardProfiles)throw Error("無法套用自動選卡與寶箱設定");
+      survivorUi.applyCardProfiles(next,svCardClassId(next),p.cardProfiles);
+     }
     }catch(error){if(before!=null)ds.setItem(xa(Ir),before);if(chars!=null)ds.setItem(xa(Cw),chars);Qm=null;throw error}
     panel.close();refresh(shadowRoute(c)!==shadowRoute(next));
     const notices=[];
@@ -244,7 +254,7 @@ function svSetPanel(id,refresh){
    act(actions,"解除",()=>update((w,c,sets)=>{if(!confirm("解除「"+p.name+"」？裝備仍會保留。"))return;sets.splice(i,1);return true}));
   });
  }
- draw();say("切換時免費還原附魔與附魔石，卡片從卡冊交換。自創符文與光環按目前孔數還原，舊套組沿用該職業設定。");
+ draw();say("套組會記錄普通與自創的自動選卡、寶箱設定。切換時免費還原附魔與附魔石，卡片從卡冊交換，符文與光環依目前孔數還原。");
 }
 
 function svReleaseItem(uid){
@@ -274,6 +284,12 @@ function svPreviewSet(p){
  .sv-preview.stones div{padding:10px;background:#f6f1ff;border-radius:8px}
  .sv-preview.runes{--ink:#874719;--bg:#fff1dc}
  .sv-preview.runes section{grid-template-columns:70px 1fr 1.5fr;white-space:pre-line}
+ .sv-preview .sv-profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+ .sv-profiles>div{border-radius:8px;padding:8px 12px;background:var(--bg);font-size:14px}
+ .sv-profiles>div+div{background:#f5efff}
+ .sv-profiles strong{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+ .sv-profiles span{border-radius:12px;background:#e1e6ef;color:#48546a;font-size:13px;padding:1px 9px}
+ .sv-profiles .enabled{background:#d0f1df;color:#125b40}
  @media(max-width:700px){
  .sv-preview section:first-of-type{display:none}
  .sv-preview section,.sv-preview.back section,.sv-preview.runes section{grid-template-columns:58px 1fr;gap:4px 8px}
@@ -305,6 +321,21 @@ function svPreviewSet(p){
    if(!back)lines("卡片",g.cards.map(id=>id?jt(id):"空槽"));
   }
  }
+ const cards=el(body,"article","","sv-preview");
+ el(cards,"h3","自動選卡與寶箱");
+ if(p.cardProfiles){
+  const grid=el(cards,"div","","sv-profiles");
+  for(const [key,label] of [["normal","普通"],["custom","自創"]]){
+   const profile=p.cardProfiles[key],box=el(grid,"div"),title=el(box,"strong",label);
+   if(!profile){el(box,"small","沿用該職業設定");continue}
+   el(title,"span",profile.autoCards?"已開啟":"已關閉",profile.autoCards?"enabled":"");
+   for(const [kind,rules] of [["技能",profile.skillRules],["寶箱",profile.chestRules]]){
+    const rows=Object.values(rules??{});
+    const stars=rows.filter(r=>r?.star&&!r.banned).length,bans=rows.filter(r=>r?.banned).length;
+    el(box,"div",kind+"　星標 "+stars+" · 放逐 "+bans);
+   }
+  }
+ }else el(cards,"small","此套組未記錄自動選卡與寶箱，切換時沿用該職業設定。");
  group("一般裝備",{head_top:"頭上",head_mid:"頭中",head_low:"頭下",armor:"鎧甲",garment:"披肩",shoes:"鞋子",weapon:"武器",shield:"副手",acc1:"飾品一",acc2:"飾品二"},p.gear,false);
  group("影子裝備",{weapon:"手套",shield:"神盾",armor:"鎧甲",shoes:"戰靴",acc1:"耳環",acc2:"墜子"},p.shadow,true);
  const stones=el(body,"article","","sv-preview stones");

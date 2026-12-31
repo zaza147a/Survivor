@@ -655,20 +655,92 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const stop = select("solo-stop-retry");
   const pace=select("solo-pace");
   pace.onclick=()=>update({panelCollapsed:!preferences.panelCollapsed});
-  let activeJob;
-  // The shared card/chest switch and both rule sets follow the current promotion.
-  function setJob(job,legacy){
-    if(!validId(job)||job===activeJob)return;
-    activeJob=job;
-    const saved=preferences.autoByJob??{default:preferences.autoCards};
-    const patch={autoCards:saved[job]??saved.default??false,autoByJob:saved};
-    if(!Object.hasOwn(saved,job)&&job!==legacy){
-      for(const key of ["priorities","aspectPriorities","skillRules","chestPriorities","chestRules"]){
-        const map=preferences[key];
-        if(!Object.hasOwn(map,job)&&Object.hasOwn(map,legacy))patch[key]={...map,[job]:map[legacy]};
+  // The editor can inspect either area without changing the running game's
+  // quick switch. Keep legacy (ordinary) keys so existing saves still work.
+  let activeJob,editorJob;
+  const cardFields=["priorities","aspectPriorities","skillRules","chestPriorities","chestRules"];
+  const jobId=(c,legacy)=>typeof c==="string"?c:c.upperJob??(c.emperor?"star_emperor":
+    c.advanced?"high_"+c.rebirthJob+"_"+c.job:legacy);
+  const areaKey=(job,custom)=>custom?"custom_"+job:job;
+  function cardProfiles(c,legacy){
+    const job=jobId(c,legacy),saved=preferences.autoByJob??{default:preferences.autoCards};
+    function snapshot(key,previous,fallback){
+      const existing=Object.hasOwn(saved,key);
+      const result={autoCards:saved[key]??fallback};
+      for(const field of cardFields){
+        const map=preferences[field],empty=field.endsWith("Rules")?{}:[];
+        result[field]=structuredClone(map[key]??(!existing?map[previous]:undefined)??empty);
+      }
+      return result;
+    }
+    const normal=snapshot(job,legacy,saved.default??false),key=areaKey(job,true);
+    // Seed both areas together before the first edit. A promoted job can
+    // inherit its previous custom rules, but explicit empty rules stay empty.
+    const prior=areaKey(legacy,true);
+    const custom=Object.hasOwn(saved,key)||(!Object.hasOwn(saved,job)&&Object.hasOwn(saved,prior))
+      ?snapshot(key,prior,saved[prior]??normal.autoCards):structuredClone(normal);
+    return {normal,custom};
+  }
+  function profilePatch(job,profiles){
+    const patch={autoByJob:{...preferences.autoByJob,default:preferences.autoByJob?.default??preferences.autoCards}};
+    for(const field of cardFields)patch[field]={...preferences[field]};
+    for(const name of ["normal","custom"]){
+      const key=areaKey(job,name==="custom"),profile=profiles[name];
+      if(typeof profile?.autoCards!=="boolean")throw Error("套組的選卡設定不完整");
+      patch.autoByJob[key]=profile.autoCards;
+      for(const field of cardFields){
+        const value=profile[field];
+        if(!(field.endsWith("Rules")?record(value):Array.isArray(value)))throw Error("套組的選卡規則不完整");
+        if(Object.keys(value).length)patch[field][key]=value;
+        else delete patch[field][key];
       }
     }
-    update(patch);
+    return patch;
+  }
+  function setJob(c,legacy,custom=false){
+    const job=jobId(c,legacy);
+    if(!validId(job))return;
+    const key=areaKey(job,custom);
+    editorJob=undefined;
+    const saved=preferences.autoByJob??{};
+    if(!Object.hasOwn(saved,job)||!Object.hasOwn(saved,areaKey(job,true))){
+      const patch=profilePatch(job,cardProfiles(c,legacy));
+      activeJob=key;
+      update({...patch,autoCards:patch.autoByJob[key]});
+    }else if(activeJob!==key){
+      activeJob=key;
+      update({autoCards:saved[key]});
+    }else cards.checked=preferences.autoCards;
+    return key;
+  }
+  function editCards(c,legacy,custom){
+    const job=jobId(c,legacy);
+    if(activeJob!==job&&activeJob!==areaKey(job,true))setJob(c,legacy);
+    editorJob=areaKey(job,custom);
+    cards.checked=preferences.autoByJob[editorJob];
+    return editorJob;
+  }
+  function applyCardProfiles(c,legacy,profiles){
+    const job=jobId(c,legacy);
+    if(!validId(job))throw Error("無法辨識套組職業");
+    const patch=profilePatch(job,profiles);
+    // This is the last part of the equipment-set transaction. Only expose
+    // the new settings once the same bytes can be read back.
+    const key=activeJob===areaKey(job,true)?activeJob:job;
+    const next=soloSettings({...preferences,...patch,autoCards:patch.autoByJob[key]});
+    const before=storage.getItem(OPTIONS),raw=JSON.stringify(next);
+    try{
+      storage.setItem(OPTIONS,raw);
+      if(storage.getItem(OPTIONS)!==raw)throw Error();
+    }catch{
+      if(storage.getItem(OPTIONS)!==before){
+        if(before===null)storage.removeItem(OPTIONS);else storage.setItem(OPTIONS,before);
+      }
+      throw Error("自動選卡與寶箱設定儲存失敗");
+    }
+    activeJob=key;editorJob=undefined;preferences=next;
+    update({});
+    if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
   }
   function update(record) {
     if(activeJob&&typeof record.autoCards==="boolean")
@@ -680,7 +752,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
       speed.value = String(preferences.speed);
       mode.value = preferences.mode;
     }
-    cards.checked = preferences.autoCards;
+    cards.checked = preferences.autoByJob?.[editorJob]??preferences.autoCards;
     quick.setAttribute("aria-checked",String(preferences.autoCards));
     quickRetry.setAttribute("aria-checked",String(preferences.retry));
     retry.checked = preferences.retry;
@@ -704,14 +776,18 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
   function setCards(enabled) { update({autoCards:enabled}); onCards(enabled); }
-  cards.onchange = () => setCards(cards.checked);
+  cards.onchange = () => {
+    if(editorJob&&editorJob!==activeJob)
+      update({autoByJob:{...preferences.autoByJob,[editorJob]:cards.checked}});
+    else setCards(cards.checked);
+  };
   quick.onclick = () => setCards(!preferences.autoCards);
   function setRetry(enabled) { update({retry:enabled}); onRetry(); }
   quickRetry.onclick = () => setRetry(!preferences.retry);
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
-  return {get preferences() { return preferences; }, update, setJob,
-    restore(){activeJob=undefined;preferences=readSoloSettings(storage);update({})}};
+  return {get preferences() { return preferences; }, update, setJob, editCards, cardProfiles, applyCardProfiles,
+    restore(){activeJob=editorJob=undefined;preferences=readSoloSettings(storage);update({})}};
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.

@@ -2730,6 +2730,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    if(bonus)components.survivorClimaxBonus=bonus;
+   if(finale)components.survivorBloomFinale=true;
    const hpBefore=e.hp;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    // A follow-up can hit the same enemy in this call. Only count the direct strike.
@@ -3193,6 +3194,7 @@ function survivorUpperCast(g,w,s,aim){
    const fx=survivorUpperArt(s,g,survivorBaseSkillRank(g,w));
    if(fx&&re.strs?.get(fx)?.data.ready)survivorUpperImpact(g,s.target==="Self"?g.player:aim?.e??g.player,fx);
  }
+ if(ok===true&&s.tier===4&&s.kind==="highSupport"&&!s.control&&typeof survivorSupportCue==="function")survivorSupportCue(g,s);
  return ok;
 }
 // db/re, acolyte/flashcombo.cpp and skill.cpp 3887. The three linked skills

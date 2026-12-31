@@ -8,7 +8,7 @@ import {switchJob,progressionJob,upperNames} from "./survivor-ro-job-progress.mj
 const src=["rune-data","rune-defense","rune-auras","runes","vault"].map(name=>
  readFileSync(new URL("./survivor-"+name+".js",import.meta.url),"utf8")).join("\n");
 let account;
-const {svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip}=runInNewContext(src+";({svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip})",{
+const vaultGlobals={
  structuredClone,shadowMove,shadowGear,shadowStock,shadowBook,progressionJob,switchJob,
  shadowBallView:{"-3":"master"},shadowMaterialName:x=>x===-3||x===1001253,
  Ae:{1201:{}},Lo:(c,i)=>!i.owner||i.owner===c.id,upperNames,Pt:()=>structuredClone(account),Yo:w=>{account=w},gauntletMode:g=>g.mode,La:()=>"劍士",_e:x=>x,
@@ -16,7 +16,8 @@ const {svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindP
  shadowRoute:c=>c.job,kt:String,jt:String,enchantCompatible:()=>true,survivorCleanEquipment:()=>false,
  Xu(c,uid,j){const i=c.inventory.find(x=>x.uid===uid),id=i.cards[j];if(id)c.cards[id]=(c.cards[id]??0)+1;i.cards[j]=null},
  vb(c,uid,j,id){c.cards[id]--;c.inventory.find(x=>x.uid===uid).cards[j]=id}
-});
+};
+const {svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip}=runInNewContext(src+";({svSaveSet,svApplySet,svMoveStorage,svRefs,runeJobPlan,runeCraft,runeBindPreviousJob,runeEquip})",{...vaultGlobals});
 function fixture(){
  const c={id:"hero",job:"swordsman",level:200,look:{gender:"m"},equipped:{weapon:"a"}};
  const w={inventory:[{uid:"a",itemId:1201,safe:true,cards:[4001,null],refine:11,enchantments:[123]}],cards:{},materials:{984:5},raidMaterials:{1001253:7,24882:3},
@@ -108,6 +109,73 @@ function runeFixture(){
 function remember(w,c,plan,action="save"){
  return runeCraft(w,c.id,plan,action,()=>0,1,null,c);
 }
+function cardSetFixture(){
+ const {w,c,hunter}=runeFixture();
+ const blank=()=>({autoCards:false,priorities:[],aspectPriorities:[],skillRules:{},chestPriorities:[],chestRules:{}});
+ const profiles={
+  normal:{...blank(),autoCards:true,priorities:["shot"],aspectPriorities:["dmg"],skillRules:{shot:{star:true}},chestPriorities:["ring"]},
+  custom:{...blank(),priorities:["bolt"],aspectPriorities:["cd"],chestPriorities:["hat"],chestRules:{ring:{banned:true}}}
+ };
+ const controls={},writes=[],ds=new Map([["roster",JSON.stringify([c])]]);
+ ds.getItem=ds.get;ds.setItem=ds.set;
+ const Pt=()=>JSON.parse(ds.get("wallet")),Tn=()=>JSON.parse(ds.get("roster"));
+ const ui={
+  cardProfiles(hero,legacy){
+   assert.equal(hero.upperJob,"windhawk");assert.equal(legacy,"class_hunter");
+   return structuredClone(profiles);
+  },
+  applyCardProfiles(hero,legacy,value){
+   assert.equal(Tn()[0].upperJob,"windhawk");
+   writes.push([hero.upperJob,legacy,structuredClone(value)]);
+  }
+ };
+ const env={...vaultGlobals,Pt,Tn,ds,Ir:"wallet",Cw:"roster",xa:k=>k,Qm:null,W:null,st:()=>Tn()[0],
+  Oc:hero=>({id:"class_"+hero.job}),survivorUi:ui,confirm:()=>true,
+  capsuleSave:data=>ds.set("wallet",JSON.stringify(data)),
+  sd:rows=>ds.set("roster",JSON.stringify(rows.map(({inventory,cards,...row})=>row))),
+  windowStub:()=>({panel:{close(){}},body:{replaceChildren(){}},nav:{},say(){},
+   el:()=>({setAttribute(){}}),act:(node,title,run)=>{controls[title]=run;return {}}})
+ };
+ const api=runInNewContext(src+";svWindow=windowStub;svSetNotice=()=>{};({svSetPanel,svSaveSet})",env);
+ api.svSaveSet(w,hunter,"風鷹",0);
+ env.capsuleSave(w);
+ const open=()=>api.svSetPanel(c.id,()=>{});
+ return {controls,writes,profiles,ui,env,open,blank};
+}
+test("套組保留普通及自創的選卡、寶箱與開關，跨職業切換後能明確覆蓋為空",()=>{
+ const {controls,writes,profiles,env,open,blank}=cardSetFixture();
+ const saved=structuredClone(profiles);
+ profiles.normal.skillRules.shot.star=false;
+ profiles.custom.chestPriorities.push("ring");
+ const read=()=>env.Pt().capsuleState.gearSets.hero[0].cardProfiles;
+ assert.deepEqual(read(),saved);
+ open();controls["切換"]();
+ assert.deepEqual(writes,[["windhawk","class_hunter",saved]]);
+ profiles.normal=blank();profiles.custom={...blank(),autoCards:true};
+ open();controls["覆蓋"]();
+ assert.deepEqual(read(),profiles);
+ controls["切換"]();
+ assert.deepEqual(writes[1],["windhawk","class_hunter",profiles]);
+});
+test("舊套組沒有選卡設定時，保留職業偏好",()=>{
+ const {controls,writes,env,open}=cardSetFixture();
+ const w=env.Pt();delete w.capsuleState.gearSets.hero[0].cardProfiles;
+ env.capsuleSave(w);
+ open();controls["切換"]();
+ assert.equal(env.Tn()[0].upperJob,"windhawk");
+ assert.deepEqual(writes,[]);
+});
+test("角色儲存失敗不套用選卡，選卡寫入失敗也還原角色與帳號",()=>{
+ for(const failAt of ["roster","profiles"]){
+  const {controls,writes,env,ui,open}=cardSetFixture();
+  const before=Array.from(env.ds);
+  if(failAt==="roster")env.sd=()=>{};
+  else ui.applyCardProfiles=()=>{throw Error("選卡儲存失敗")};
+  open();assert.throws(controls["切換"],failAt==="roster"?/角色存檔失敗/:/選卡儲存失敗/);
+  assert.deepEqual(writes,[]);
+  assert.deepEqual(Array.from(env.ds),before);
+ }
+});
 test("職業記憶保留舊攻擊核心所屬職業、切換門檻、輪放順序、防禦、光環和姿態",()=>{
  const {w,c,hunter,archer}=runeFixture();
  assert.equal(runeJobPlan(w.customRunes.hero,hunter).one,null);
