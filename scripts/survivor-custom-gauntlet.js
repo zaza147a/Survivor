@@ -132,7 +132,7 @@ function gauntletPurchase(wallet,id,change){
 // Carry preferences decide what is cast, not which learned skills can be inspected.
 function gauntletCooldownPreview(c){
   return coffeeReadJob(c.job,()=>{
-    const loadout=yg(c),type=loadout.weapon?.wtype,shield=loadout.shield;
+    const loadout=yg(c,undefined,true),type=loadout.weapon?.wtype,shield=loadout.shield;
     const preview={loadout,stats:{ext:{renewalLoadout:survivorRenewalLoadout(c)}}};
     const known=survivorKnownRanks(c,id=>survivorAttackCard(id)||survivorAutomaticSupport(id)||survivorEntrySupports.has(id));
     const available={...survivorConfiguredAttackRanks(c,type,shield),...survivorConfiguredSupportRanks(c,type,shield)};

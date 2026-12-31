@@ -2164,7 +2164,7 @@ function survivorRefreshRenewalStats(stats){
                           'if(this.closeAt>=0||this.script.survivorRaid?.bossOnly||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
                           ':this.time>=this.timeUp&&!this.script.survivorRaid?.custom&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
-    source = replace_once(source, "function yg(a){", "function yg(a,meal){if(a.equipped?.shield&&Vo(Y5(a,'weapon'))){a={...a,equipped:{...a.equipped}};delete a.equipped.shield;}")
+    source = replace_once(source, "function yg(a){", "function yg(a,meal,customSkills=false){if(a.equipped?.shield&&Vo(Y5(a,'weapon'))){a={...a,equipped:{...a.equipped}};delete a.equipped.shield;}")
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a,meal);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'c.applyStats(t),Q0(t)', 'c.applyStats(t,this.charExp),Q0(t)')
@@ -2846,7 +2846,7 @@ function survivorOriginalMvpBrain(enemy){
         ('{id:"controls",label:"Controles"}],LA=', '{id:"controls",label:"Controles"},{id:"solo",label:"自動選卡"}],LA='),
         ('t&&(ki=t.dataset.optTab,du())', 't&&(t.dataset.optTab==="solo"?survivorOpenCardSettings(): (ki=t.dataset.optTab,du()))'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>[480175,480554].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>[480175,480554].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCustomSkills:customSkills,survivorCastRules:survivorCastRules(a,customSkills),survivorPassiveRanks:survivorConfiguredPassives(a,c,u,customSkills),survivorAttackDisabled:survivorDisabledAttacks(a,customSkills),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u),customSkills),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u),customSkills),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -2860,7 +2860,7 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.bearTick=e.bearTick;this.capsuleUntil=e.capsuleUntil;this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.bearTick=e.bearTick;this.capsuleUntil=e.capsuleUntil;this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this,true);survivorEquipLoadoutSupports(this,true);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.ingridNext=4*(Math.floor(this.time/4)+1),this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
@@ -2934,9 +2934,9 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorCardRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorVersion=!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorCustom=survivorVersion===1&&survivorExpedition?.customRaid===true&&survivorRaidFor(survivorExpedition)?.custom===true,survivorCombatLoadout={...yg(a,undefined,survivorCustom),survivorExpeditionVersion:survivorVersion,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', '(survivorCombatLoadout.survivorExpeditionVersion===1&&survivorExpedition?.sourceId&&!n&&!i&&!c&&!m.story&&!m.arena?survivorStartWithMeal(a,survivorCombatLoadout,e,()=>new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)):new Is(Es,Oc(a),M,survivorCombatLoadout,E,s))'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e?(survivorBindRunCards(W,a),W.restore(e)):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -3224,7 +3224,9 @@ function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorHighTree(character), job=progressionJob(character), current=tree.jobs[job], progress=saveCurrentJob(character);
   // Rebuilding the tree can move rows above the clicked skill (prerequisites,
   // support choices, cost text). Anchor the actual button, not the old scrollTop.
-  const supportOpen=root.querySelector(":scope > details:not([data-skill-group])")?.open??true;
+  const lastSupport=root.querySelector(":scope > details[data-support-area]");
+  const supportOpen=lastSupport?.open??true;
+  let customSupport=lastSupport?.dataset.supportArea==="custom";
   function saveAt(next,button){
     const y=button.getBoundingClientRect().top,action=button.dataset.skillAction;
     const focused=document.activeElement===button;
@@ -3401,9 +3403,23 @@ function survivorRenderSkillTree(character,save){
   const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
   supportList.style.padding="0";supportList.style.listStyle="none";supportReset.type="button";supportReset.className="ro-btn small";
-  supportPanel.append(supportList);supportSection.append(supportHelp,supportPanel,supportReset);root.append(supportSection);
-  const renderSupport=()=>{supportList.replaceChildren();supportPanel.hidden=supportReset.hidden=true;survivorRenderSupportOptions(character,null,supportHelp,supportPanel,supportList,supportReset,renderSupport);
-    supportTitle.textContent="輔助技能攜帶設定"+(supportHelp.querySelector("strong")?" ⚠ 演奏衝突，請確認":"");};
+  const supportArea=document.createElement("div");
+  supportArea.className="solo-support-area";
+  supportArea.setAttribute("role","group");supportArea.setAttribute("aria-label","編輯輔助技能的區域");
+  supportPanel.append(supportList);supportSection.append(supportArea,supportHelp,supportPanel,supportReset);root.append(supportSection);
+  const renderSupport=()=>{
+    supportSection.dataset.supportArea=customSupport?"custom":"normal";
+    for(const button of supportArea.children)button.setAttribute("aria-pressed",String(button.dataset.area===supportSection.dataset.supportArea));
+    supportList.replaceChildren();supportPanel.hidden=supportReset.hidden=true;
+    survivorRenderSupportOptions(character,null,supportHelp,supportPanel,supportList,supportReset,renderSupport,customSupport);
+    supportTitle.textContent="輔助技能攜帶設定 · "+(customSupport?"自創":"普通")+(supportHelp.querySelector("strong")?" ⚠ 演奏衝突，請確認":"");
+  };
+  for(const [area,label] of [["normal","普通"],["custom","自創"]]){
+    const button=document.createElement("button");
+    button.type="button";button.dataset.area=area;button.textContent=label;
+    button.onclick=()=>{customSupport=area==="custom";renderSupport()};
+    supportArea.append(button);
+  }
   renderSupport();
 
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
@@ -4983,10 +4999,11 @@ for (const [id, node] of Object.entries(Js)) {
         #opt-body .survivor-look-setting select {font:inherit;font-weight:600;color:#204882;min-width:0;width:9em;max-width:44%;padding:6px;border:1px solid #a9bfe8;border-radius:7px;background:#f7faff}
         #solo-card-dialog .opt-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:0;gap:6px;min-height:40px;font-size:14px}
         #solo-card-area {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:6px 10px;border:1px solid #b6cbe7;border-radius:10px;background:#e7f0fc;color:#173e70}
+        .solo-support-area {display:flex;max-width:100%;width:fit-content;gap:2px;padding:3px;margin:8px 0;background:#ccddf1;border-radius:9px}
+        #cp-trees .solo-support-area button,#solo-card-area button {min-width:77px;min-height:40px;padding:4px 12px;border:0;border-radius:7px;color:#284569;background:transparent;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+        #cp-trees .solo-support-area button[aria-pressed=true],#solo-card-area button[aria-pressed=true] {background:#235798;color:white;box-shadow:0 2px 4px #24457333}
+        #cp-trees .solo-support-area [data-area=custom][aria-pressed=true],#solo-card-area [data-card-area=custom][aria-pressed=true] {background:#604097}
         #solo-card-area [role=group] {display:flex;gap:2px;padding:3px;background:#ccddf1;border-radius:9px}
-        #solo-card-area button {min-width:77px;min-height:39px;padding:4px 12px;border:0;border-radius:7px;color:#284569;background:transparent;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-        #solo-card-area button[aria-pressed=true] {background:#235798;color:white;box-shadow:0 2px 4px #24457333}
-        #solo-card-area [data-card-area=custom][aria-pressed=true] {background:#604097}
         #solo-card-area small {font-size:13px;line-height:1.5;color:#385877}
         #solo-card-area label.opt-row {gap:10px}
         #solo-card-resets {display:flex;gap:6px;flex-wrap:wrap}
@@ -5169,7 +5186,7 @@ for (const [id, node] of Object.entries(Js)) {
             <header><strong id="solo-settings-title">自動選卡</strong><button type="button" class="ro-btn" id="solo-settings-close" autofocus>完成</button></header>
           <div id="solo-options-pane">
             <div id="solo-card-area">
-              <div role="group" aria-label="編輯選卡與寶箱規則">
+              <div role="group" aria-label="編輯技能、選卡與寶箱的區域">
                 <button type="button" data-card-area="normal" aria-pressed="true">普通</button>
                 <button type="button" data-card-area="custom" aria-pressed="false">自創</button>
               </div>
@@ -5206,7 +5223,7 @@ for (const [id, node] of Object.entries(Js)) {
             </div>
             <div id="solo-card-resets">
               <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
-              <button class="ro-btn small" id="solo-cast-reset" type="button" hidden>重設共用攻擊施放</button>
+              <button class="ro-btn small" id="solo-cast-reset" type="button" hidden>重設攻擊施放</button>
             </div>
           </div></dialog>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>

@@ -109,7 +109,7 @@ function survivorStartWithMeal(character,loadout,save,create){
  loadout.survivorMealChoice=save?save.survivorMealChoice:selected;
  if(meal){
   loadout.survivorMeal=meal.value;
-  loadout.applyStats=yg(character,meal).applyStats;
+  loadout.applyStats=yg(character,meal,loadout.survivorCustomSkills).applyStats;
  }
  const game=create();
  if(!save&&meal?.cost)capsuleSave(wallet);

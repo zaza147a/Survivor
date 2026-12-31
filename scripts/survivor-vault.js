@@ -238,7 +238,7 @@ function svSetPanel(id,refresh){
      if(ds.getItem(xa(Cw))!==JSON.stringify(roster.map(({inventory,cards,...row})=>row)))throw Error("角色存檔失敗");
      // Apply both profiles to the restored job only after both account writes succeeded.
      if(p.cardProfiles){
-      if(typeof survivorUi==="undefined"||!survivorUi?.applyCardProfiles)throw Error("無法套用自動選卡與寶箱設定");
+      if(typeof survivorUi==="undefined"||!survivorUi?.applyCardProfiles)throw Error("無法套用選卡、寶箱與技能設定");
       survivorUi.applyCardProfiles(next,svCardClassId(next),p.cardProfiles);
      }
     }catch(error){if(before!=null)ds.setItem(xa(Ir),before);if(chars!=null)ds.setItem(xa(Cw),chars);Qm=null;throw error}
@@ -254,7 +254,7 @@ function svSetPanel(id,refresh){
    act(actions,"解除",()=>update((w,c,sets)=>{if(!confirm("解除「"+p.name+"」？裝備仍會保留。"))return;sets.splice(i,1);return true}));
   });
  }
- draw();say("套組會記錄普通與自創的自動選卡、寶箱設定。切換時免費還原附魔與附魔石，卡片從卡冊交換，符文與光環依目前孔數還原。");
+ draw();say("普通與自創各自記錄自動選卡、寶箱、技能攜帶、施放順序與輔助設定。切換時免費還原附魔與附魔石，卡片從卡冊交換，符文與光環依目前孔數還原。");
 }
 
 function svReleaseItem(uid){
@@ -264,6 +264,19 @@ function svReleaseItem(uid){
  capsuleSave(w);return true;
 }
 
+function svSkillProfileSummary(skills){
+ if(!skills)return "技能設定沿用該職業記憶。";
+ const casts=Object.values(skills.castRules??{});
+ const priority=casts.filter(r=>r?.priority>0).length,interval=casts.filter(r=>r?.interval>0).length;
+ const rows=[
+  "未攜帶　攻擊 "+(skills.attackDisabled?.length??0)+" 招 · 輔助 "+(skills.supportDisabled?.length??0)+" 招",
+  priority||interval?"施放優先 "+priority+" 招 · 最短間隔 "+interval+" 招":"施放優先與間隔　自動",
+  "輔助順序　"+(skills.supportPriorities?.length?"自訂":"預設")
+ ];
+ if(skills.climaxLevel)rows.push("魔力巔峰 Lv."+skills.climaxLevel);
+ if(skills.ancillaEnabled)rows.push("安希拉已啟用");
+ return rows.join("\n");
+}
 function svPreviewSet(p){
  const {panel,nav,body,say,el}=svWindow("查看配置 · "+p.name);
  const w=Pt();
@@ -290,6 +303,7 @@ function svPreviewSet(p){
  .sv-profiles strong{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
  .sv-profiles span{border-radius:12px;background:#e1e6ef;color:#48546a;font-size:13px;padding:1px 9px}
  .sv-profiles .enabled{background:#d0f1df;color:#125b40}
+ .sv-profile-skills{border-top:1px solid #36548330;padding-top:6px;margin-top:6px;white-space:pre-line}
  @media(max-width:700px){
  .sv-preview section:first-of-type{display:none}
  .sv-preview section,.sv-preview.back section,.sv-preview.runes section{grid-template-columns:58px 1fr;gap:4px 8px}
@@ -322,20 +336,21 @@ function svPreviewSet(p){
   }
  }
  const cards=el(body,"article","","sv-preview");
- el(cards,"h3","自動選卡與寶箱");
+ el(cards,"h3","自動選卡、寶箱與技能設定");
  if(p.cardProfiles){
   const grid=el(cards,"div","","sv-profiles");
   for(const [key,label] of [["normal","普通"],["custom","自創"]]){
    const profile=p.cardProfiles[key],box=el(grid,"div"),title=el(box,"strong",label);
    if(!profile){el(box,"small","沿用該職業設定");continue}
-   el(title,"span",profile.autoCards?"已開啟":"已關閉",profile.autoCards?"enabled":"");
-   for(const [kind,rules] of [["技能",profile.skillRules],["寶箱",profile.chestRules]]){
+   el(title,"span",profile.autoCards?"自動選卡已開啟":"自動選卡已關閉",profile.autoCards?"enabled":"");
+   for(const [kind,rules] of [["技能卡",profile.skillRules],["寶箱",profile.chestRules]]){
     const rows=Object.values(rules??{});
     const stars=rows.filter(r=>r?.star&&!r.banned).length,bans=rows.filter(r=>r?.banned).length;
     el(box,"div",kind+"　星標 "+stars+" · 放逐 "+bans);
    }
+   el(box,"div",svSkillProfileSummary(profile.skills),"sv-profile-skills");
   }
- }else el(cards,"small","此套組未記錄自動選卡與寶箱，切換時沿用該職業設定。");
+ }else el(cards,"small","此套組未記錄選卡、寶箱與技能設定，切換時沿用該職業記憶。");
  group("一般裝備",{head_top:"頭上",head_mid:"頭中",head_low:"頭下",armor:"鎧甲",garment:"披肩",shoes:"鞋子",weapon:"武器",shield:"副手",acc1:"飾品一",acc2:"飾品二"},p.gear,false);
  group("影子裝備",{weapon:"手套",shield:"神盾",armor:"鎧甲",shoes:"戰靴",acc1:"耳環",acc2:"墜子"},p.shadow,true);
  const stones=el(body,"article","","sv-preview stones");

@@ -345,7 +345,7 @@ function survivorDummyApplySupplies(room,entry){
  // Apply the existing stat/tick effects without touching the shop or inventory.
  const g=room.game,meal=survivorMealByValue(entry.meal);
  if(meal){
-   g.loadout.applyStats=yg(room.original,meal).applyStats;
+   g.loadout.applyStats=yg(room.original,meal,g.loadout.survivorCustomSkills).applyStats;
    g.loadout.survivorMeal=meal.value;
  }
  const power=entry.power===true,life=entry.life===true;
@@ -374,13 +374,13 @@ function survivorDummyStart(room,target){
  room.target=target;
  room.speed=1;
  if(room.crow){room.crow.replaceChildren();room.crow.hidden=true}
- const c=structuredClone(room.original),load=yg(c);
+ const c=structuredClone(room.original),custom=target.customDummy===1&&survivorCanTrainCustom(c);
+ const load=yg(c,undefined,custom);
  load.survivorCompactArena=true;
  const g=room.game=new Is(Es,Oc(c),room.sheets,load,room.events,coffeeTrainingId);
  g.look={look:c.look,equip:Qs(c),promotion:c.promotion};
  g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
  g.charExp=new Iw(c);g.gainExp=()=>{};g.god=true;g.spawnHold=true;
- const custom=target.customDummy===1&&survivorCanTrainCustom(c);
  const pct=Number.isFinite(target.dummyReduction)?Math.max(0,Math.min(100,target.dummyReduction)):parseFloat(gauntletReductionLabel);
  const reduction=Math.round(pct*1e6);
  const {worldBoss}=target;
@@ -451,7 +451,9 @@ async function coffeeEnterTraining(c,target){
    const pet=Zn(c);
    [room.sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
      re.loadSheets([...new Set([...eW(coffeeTrainingScript()),"fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
-     survivorPreloadCombatEffects(yg(room.original))]);
+     survivorPreloadCombatEffects(yg(room.original)),
+     // The room can switch areas without another loading screen.
+     survivorCanTrainCustom(room.original)&&survivorPreloadCombatEffects(yg(room.original,undefined,true))]);
    const hud=room.hud=document.createElement("section");hud.id="dummy-hud";
    hud.style.cssText="position:fixed;z-index:500;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f4f8fff2;color:#19305b;padding:10px 12px;border-radius:12px;border:1px solid #7699db;box-shadow:0 5px 22px #031b4844;width:min(440px,94vw);box-sizing:border-box;text-align:center;font:13px/1.55 system-ui;max-height:40dvh;overflow:auto;font-variant-numeric:tabular-nums";
    room.info=coffeeElement("div");

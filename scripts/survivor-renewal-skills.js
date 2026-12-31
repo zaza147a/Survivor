@@ -4983,8 +4983,8 @@ function survivorKnownRanks(character,accept){
   }
   return ranks;
 }
-function survivorConfiguredPassives(character, weaponType, shield) {
-  const selected=survivorSupportSelection(character,Object.fromEntries([...survivorEntrySupports].map(id=>[id,1])));
+function survivorConfiguredPassives(character, weaponType, shield, custom=false) {
+  const selected=survivorSupportSelection(character,Object.fromEntries([...survivorEntrySupports].map(id=>[id,1])),custom);
   const accept=id=>survivorRenewalAllowed(id)&&we[id]?.kind==="passive"&&(!survivorEntrySupports.has(id)||selected[id]);
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,accept);
   for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,accept))) ranks[id]=Math.max(ranks[id]??0,rank);
@@ -5082,8 +5082,9 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
     ranks[id]=Math.max(ranks[id]??0,rank);
   return ranks;
 }
-function survivorSupportPreferenceKey(character){
-  return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-"+character.rebirthJob+"-":"")+(character.emperor?"star_emperor":character.job):null;
+function survivorSupportPreferenceKey(character,custom=false){
+  const key=character?.id&&character?.job?character.id+"-"+(character.advanced?"high-"+character.rebirthJob+"-":"")+(character.emperor?"star_emperor":character.job):null;
+  return key&&custom?"custom_"+key:key;
 }
 function survivorClimaxLevel(preferences,key,max){
   const selected=preferences?.climaxLevels?.[key];
@@ -5123,8 +5124,8 @@ function survivorDisabledSupports(preferences,key){
   if(preferences?.ancillaEnabled?.[key]!==true)disabled.add("ro_ab_ancilla");
   return disabled;
 }
-function survivorSupportSelection(character,ranks){
-  const key=survivorSupportPreferenceKey(character);
+function survivorSupportSelection(character,ranks,custom=false){
+  const key=survivorSupportPreferenceKey(character,custom);
   const preferences=typeof survivorUi!=="undefined"?survivorUi?.preferences:null;
   const disabled=survivorDisabledSupports(preferences,key);
   const priority=preferences?.supportPriorities?.[key]??[];
@@ -5192,14 +5193,20 @@ function survivorStartBuffs(game){
 }
 // The learned rank drives the formula. A new weapon starts at run rank 1.
 // Restoring a run must keep existing rolls and must not duplicate weapons.
-function survivorEquipEntryAttacks(game){
+function survivorEquipEntryAttacks(game,restored=false){
+  // Preserve existing upgrade rolls, but never resurrect a disabled attack.
+  if(restored&&game.loadout.survivorAttackDisabled?.length){
+    const disabled=new Set(game.loadout.survivorAttackDisabled.filter(id=>id!==game.basicAttack&&survivorAttackCard(id)));
+    game.weapons=game.weapons.filter(w=>!disabled.has(w.id));
+    game.slots=game.slots.filter(id=>!disabled.has(id));
+  }
   for(const [id,level] of Object.entries(game.loadout.survivorAttackRanks??{})){
     if(!(level>0)||!survivorAttackCard(id)||!survivorRenewalAllowed(id)||!we[id]?.create||id===game.basicAttack)continue;
     if(!game.weapons.some(w=>w.id===id))game.addWeapon(id,false);
     if(!game.slots.includes(id))game.slots.push(id);
   }
 }
-function survivorEquipLoadoutSupports(game){
+function survivorEquipLoadoutSupports(game,restored=false){
   let ranks={...game.loadout.survivorSupportRanks};
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
@@ -5231,6 +5238,7 @@ function survivorEquipLoadoutSupports(game){
   }
   const disabled=new Set(game.weapons.filter(w=>survivorRenewal[w.id]?.kind==="hide"||(survivorAutomaticSupport(w.id)&&!Object.hasOwn(ranks,w.id))).map(w=>w.id));
   if(disabled.size){game.weapons=game.weapons.filter(w=>!disabled.has(w.id));game.slots=game.slots.filter(id=>!disabled.has(id));}
+  const restoredOrder=restored?new Map():null;
   for(const [id,level] of Object.entries(ranks)){
     if(!survivorAutomaticSupport(id))continue;
     if(!survivorSkillGearFits(we[id],game.loadout.weapon?.wtype,game.loadout.shield,game.loadout.weapon?.itemId))continue;
@@ -5238,6 +5246,7 @@ function survivorEquipLoadoutSupports(game){
     let weapon=game.weapons.find(w=>w.id===id);
     if(!weapon){game.addWeapon(id,false);weapon=game.weapons.find(w=>w.id===id);}
     if(weapon){
+      restoredOrder?.set(id,weapon);
       weapon.survivorBaseRank=rank;
       if(survivorNativeSupportIds.has(id)){
         weapon.level=rank;
@@ -5245,6 +5254,11 @@ function survivorEquipLoadoutSupports(game){
       }
       game.slots=game.slots.filter(slot=>slot!==id);
     }
+  }
+  if(restoredOrder?.size>1){
+    // Reorder support entries in place, keeping their individual timers.
+    const ordered=restoredOrder.values();
+    game.weapons=game.weapons.map(w=>restoredOrder.get(w.id)===w?ordered.next().value:w);
   }
 }
 

@@ -865,12 +865,12 @@ test("hunt closes to the preferred rune radius only against a boss with a projec
   assert.equal(move(),0);
 });
 
-function areaFixture(t,initial={}){
+function areaFixture(t,initial={},skillKey){
   const original=globalThis.document,nodes={},key="survivor-solo.automation.v1",live=[];
   const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify(initial)});
   globalThis.document={getElementById:id=>nodes[id]??={options:[],replaceChildren(){},setAttribute(k,v){this[k]=v}}};
   t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
-  const ui=bindSoloControls({storage,onCards:value=>live.push(value)});
+  const ui=bindSoloControls({storage,skillKey,onCards:value=>live.push(value)});
   return {ui,nodes,key,storage,live};
 }
 test("ordinary and custom auto cards use the live area, including resumed and shared maps",t=>{
@@ -955,4 +955,53 @@ test("set snapshots restore both areas without overwriting other promotions or l
   assert.throws(()=>ui.applyCardProfiles(hero,"mage",first),/儲存失敗/);
   assert.equal(storage.getItem(key),raw);
   assert.deepEqual(ui.cardProfiles(hero,"mage"),second);
+});
+
+test("shared skills migrate once and sets restore each area for the target character and job",t=>{
+  const source=readFileSync(new URL("survivor-renewal-skills.js",import.meta.url),"utf8");
+  const skillKey=runInNewContext("("+source.match(/function survivorSupportPreferenceKey[\s\S]*?\n\}/)[0]+")");
+  const hero={id:"one",advanced:true,rebirthJob:"wizard",job:"wizard",upperJob:"arch_mage"};
+  const other={...hero,id:"two"},normal=skillKey(hero),custom=skillKey(hero,true);
+  assert.equal(normal,"one-high-wizard-wizard");
+  assert.notEqual(normal,custom);
+  const {ui,key,storage}=areaFixture(t,{
+    attackDisabled:{[normal]:["coldbolt"],[skillKey(other)]:["bash"]},
+    supportDisabled:{[normal]:["heal"]},supportPriorities:{[normal]:["blessing","heal"]},
+    castRules:{[normal]:{basic:{priority:3,interval:.45},heal:{priority:1,interval:2}}},
+    climaxLevels:{[normal]:3},ancillaEnabled:{[normal]:true}
+  },skillKey);
+  const saved=()=>ui.cardProfiles(hero,"wizard");
+  const original=saved(),unrelated=ui.cardProfiles(other,"wizard");
+  assert.deepEqual(original.custom.skills,original.normal.skills);
+  assert.deepEqual(original.normal.skills.attackDisabled,["coldbolt"]);
+  assert.equal(original.custom.skills.climaxLevel,3);
+  assert.equal(original.custom.skills.ancillaEnabled,true);
+  ui.update({attackDisabled:{...ui.preferences.attackDisabled,[normal]:["firebolt"]},
+    supportDisabled:{...ui.preferences.supportDisabled,[custom]:["blessing"]},
+    supportPriorities:{...ui.preferences.supportPriorities,[custom]:["heal","blessing"]},
+    castRules:{...ui.preferences.castRules,[custom]:{basic:{priority:1,interval:1.25}}},
+    climaxLevels:{[normal]:3,[custom]:4},ancillaEnabled:{[normal]:true}});
+  const split=JSON.parse(JSON.stringify(saved()));
+  assert.deepEqual(split.normal.skills,{...original.normal.skills,attackDisabled:["firebolt"]});
+  assert.deepEqual(split.custom.skills,{attackDisabled:["coldbolt"],supportDisabled:["blessing"],
+    supportPriorities:["heal","blessing"],castRules:{basic:{priority:1,interval:1.25}},climaxLevel:4,ancillaEnabled:false});
+  const apply=profiles=>ui.applyCardProfiles(hero,"wizard",profiles);
+  const reset=structuredClone(split);
+  reset.custom.skills={attackDisabled:[],supportDisabled:[],supportPriorities:[],castRules:{},climaxLevel:null,ancillaEnabled:false};
+  apply(reset);ui.restore();
+  assert.deepEqual(saved(),reset);
+  const old=structuredClone(original);
+  delete old.custom.skills;delete old.normal.skills;
+  apply(old);
+  assert.deepEqual(saved(),reset);
+  apply(split);ui.restore();
+  assert.deepEqual(saved(),split);
+  assert.deepEqual(ui.cardProfiles(other,"wizard"),unrelated);
+  split.custom.skills.attackDisabled.push("firebolt");
+  assert.deepEqual(saved().custom.skills.attackDisabled,["coldbolt"]);
+  const before=saved(),raw=storage.getItem(key);
+  storage.setItem=()=>{};
+  assert.throws(()=>apply(original),/儲存失敗/);
+  assert.deepEqual(saved(),before);
+  assert.equal(storage.getItem(key),raw);
 });

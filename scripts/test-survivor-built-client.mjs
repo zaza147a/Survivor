@@ -4193,14 +4193,19 @@ verifyStartingCombatAndMonsterStats();
   assert.ok(q.re.icons.has(q.we[id].icon),id+" missing icon");
  }
  const selected=["angelus","concentration","blessing","increase_agi"];
- const sample=(disabled)=>{
+ const sample=(disabled,custom=false)=>{
   const c={...paceCharacter(q,"super_novice","hyper_novice"),id:"entry-buffs",level:250,jobLevel:70,
    roSkills:{divine_protection:5,heal:3,owls_eye:3,vultures_eye:1,...Object.fromEntries(selected.map(id=>[id,10]))}};
-  const key=q.survivorSupportPreferenceKey(c);
-  q.setChestUi({preferences:{supportDisabled:{[key]:disabled}}});
+  const key=q.survivorSupportPreferenceKey(c,custom),other=q.survivorSupportPreferenceKey(c,!custom);
+  assert.notEqual(key,other);
+  const basic={priority:custom?3:1,interval:custom?2:.5};
+  q.setChestUi({preferences:{supportDisabled:{[key]:disabled,[other]:selected.filter(id=>!disabled.includes(id))},
+   castRules:{[key]:{basic}}}});
   let load;
   try{
-   load=q.yg(c);
+   load=q.yg(c,undefined,custom);
+   assert.equal(load.survivorCustomSkills,custom);
+   assert.deepEqual(load.survivorCastRules.basic,basic);
    const options=q.survivorConfiguredSupportRanks(c,load.weapon?.wtype,load.shield);
    for(const id of selected)assert.equal(options[id],10,id);
   }finally{q.setChestUi(null)}
@@ -4216,6 +4221,9 @@ verifyStartingCombatAndMonsterStats();
   }finally{g.destroy()}
  };
  const active=sample([]),off=sample(["concentration","angelus"]);
+ assert.deepEqual(sample([],true),active);
+ assert.deepEqual(sample(["concentration","angelus"],true),off);
+ console.log("AREA_SKILLS_OK");
  assert.ok(active[0]>off[0]&&active[1]>off[1]&&active[2]>off[2],JSON.stringify({active,off}));
  console.log("ENTRY_SUPPORTS_OK",ids.length,active,off);
 }
@@ -4812,6 +4820,18 @@ function verifyCopiedMagic(){
   assert.deepEqual(q.survivorShadowOptions(comet),[]);
   assert.equal(q.yg(comet).survivorShadowSpell,null);
   assert.equal(q.yg({...comet,plagiarismSkill:"firebolt"}).survivorShadowSpell.id,"firebolt");
+  const split={...c,id:"area-attack"};
+  q.setChestUi({preferences:{attackDisabled:{
+    [q.survivorSupportPreferenceKey(split)]:["coldbolt"],
+    [q.survivorSupportPreferenceKey(split,true)]:["firebolt"]
+  }}});
+  try{
+    const ordinary=q.yg(split).survivorAttackRanks,custom=q.yg(split,undefined,true).survivorAttackRanks;
+    assert.equal(ordinary.firebolt,10);
+    assert.equal(ordinary.coldbolt,undefined);
+    assert.equal(custom.firebolt,undefined);
+    assert.equal(custom.coldbolt,10);
+  }finally{q.setChestUi(null)}
   // An old save cannot suppress normal casts after the toggle is retired.
   load.survivorCastRules={coldbolt:{disabled:true}};
   assert.equal(load.survivorAttackRanks.firebolt,10);
