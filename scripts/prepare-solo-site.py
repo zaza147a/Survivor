@@ -473,7 +473,7 @@ function survivorChooseWaveMonster(game,pool){
                 mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {throneDrops,isSpecialDrop,isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloWarningClear,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {throneDrops,isSpecialDrop,isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,zenyAvailable,spendZeny,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloWarningClear,bossWarningMargin,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(monster_catalog, ensure_ascii=False, separators=(",", ":"))
@@ -1544,6 +1544,7 @@ function survivorAttachRecovery(game){
     const key=weapon.id===game.basicAttack?"basic":weapon.id;
     if(game.loadout?.survivorCastRules?.[key]?.interval)(game.survivorLastCast??={})[key]=game.time;
     const delay=survivorSkillSharedDelay(game,weapon);
+    if(typeof survivorInspectRecovery==="function")survivorInspectRecovery(game,weapon.id,delay);
     survivorFusionCost(game,weapon);
     if(survivorUsesSupportChannel(weapon.id)){
       game.survivorSupportSpan=Math.max(survivorSupportInterval,delay);
@@ -2320,9 +2321,14 @@ function survivorCardLines(id){
     source = replace_once(source, 'fC(this.game),this.hover&&this.showTip()', 'fC(this.game),survivorReportPanel(this.game,this.panel),this.hover&&this.showTip()')
     source = replace_once(source, '</b>`),Te("btn-restart").onclick', '</b>`),survivorReportPanel(a,Te("go-stats"),true),Te("btn-restart").onclick')
     source = replace_once(source, 'this.runCards.push(e.ref),s)break', 'this.runCards.push(e.ref),survivorSoundCue("drop"),s)break')
-    source = replace_once(source, 'destroy(){try{xy(this)}catch{}const e=[', 'destroy(){try{xy(this)}catch{}const e=[()=>survivorEndPresentation(this),')
+    source = replace_once(source, 'destroy(){try{xy(this)}catch{}const e=[', 'destroy(){try{xy(this)}catch{}const e=[()=>survivorEndPresentation(this),()=>survivorInspectClose(this),')
     source = replace_once(source, 'Z8[Be.fxQuality]', 'Z8[survivorVisualQuality(this)]')
     source = replace_once(source, 'e7[Be.fxQuality]', 'e7[survivorVisualQuality(this)]')
+    source = replace_once(source, 'addNumber(e,t,s,n,o,i=1.6,r=!1){if(this.numbers.length',
+                          'addNumber(e,t,s,n,o,i=1.6,r=!1){if(survivorQuietVisual()||this.numbers.length')
+    source = replace_once(source, 'm=ce||W||coffeeTraining?Be.fpsCap?Be.fpsLimit:0:M3()?10:30',
+                          'm=ce||W||coffeeTraining?survivorFrameLimit(Be.fpsCap?Be.fpsLimit:0,!!(W||coffeeTraining)):M3()?10:30')
+    source = replace_once(source, 'ce.tick(u.deltaMS/1e3),ce.render()', 'ce.tick(u.deltaMS/1e3),survivorQuietVisual()||ce.render()')
     source = replace_once(source, 'Be.fxQuality==="high"?gc(n.x,n.y):null', 'survivorVisualQuality(this)==="high"?gc(n.x,n.y):null')
     source = replace_once(source, 'for(let t=this.numbers.length-1;t>=0;t--){const s=this.numbers[t];s.update(e),s.dead&&(s.view.destroy({children:!0}),this.numbers.splice(t,1))}', 'survivorTickNumbers(this.numbers,e)')
     source = replace_once(source, 'game:["damageNumbers",', 'game:["damageNumbers","damageStyle","criticalBackdrop","footprint",')
@@ -2614,12 +2620,12 @@ function survivorOriginalMvpBrain(enemy){
         const [offset,width,height,column=0]=band;
         const cell=32*spread,x0=x+(column-width/2)*cell,y0=y+(offset-height/2)*cell;
         const box={x0,y0,x1:x+(column+width/2)*cell,y1:y+(offset+height/2)*cell};
-        ke(game,enemy,{kind:"line",x:x0,y:y+offset*cell,w:height*cell,len:width*cell,ang:0,bossSkill:true,box},ms,
+        ke(game,enemy,{kind:"line",x:x0,y:y+offset*cell,w:height*cell,len:width*cell,ang:0,bossSkill:true,bossName:names[key],bossLevel:level,box},ms,
           ()=>{const p=game.player;if(alive(game)&&p.x>=x0&&p.x<box.x1&&p.y>=y0&&p.y<box.y1)onHit();},
           ()=>{if(alive(game)){enemy.setState("attack");if(effect)Fe(game,effect,x,y,radius);onEnd?.();}});
         return;
       }
-      ke(game,enemy,{kind:"circle",x,y,r:radius,bossSkill:true},ms,
+      ke(game,enemy,{kind:"circle",x,y,r:radius,bossSkill:true,bossName:names[key],bossLevel:level},ms,
         ()=>{if(alive(game)&&Math.hypot(game.player.x-x,game.player.y-y)<=radius)onHit();},
         ()=>{if(alive(game)){enemy.setState("attack");if(effect)Fe(game,effect,x,y,radius);onEnd?.();}});
     };
@@ -2720,7 +2726,8 @@ function survivorOriginalMvpBrain(enemy){
                           'this.script.survivorSourcePlan&&survivorApplyMonsterSpawnStats(this,l,i.runeMob),l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),l.survivorTemplateTimers=i.survivorTemplateTimers,this.enemies.push(l)')
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
-    source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={...t,cancelled:false,enemy:e,x:t.box?(t.box.x0+t.box.x1)/2:t.x,until:a.time+s/1000};(a.survivorBossWarnings??=new Set()).add(survivorCast);(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
+    source = replace_once(source, 'l+=h;const m=Math.min(1,l/s);return i.alpha=Math.min(1,l/140)', 'l+=h;survivorCast.leftMs=Math.max(0,s-l);const m=Math.min(1,l/s);return i.alpha=Math.min(1,l/140)')
+    source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={...t,leftMs:s,cancelled:false,enemy:e,x:t.box?(t.box.x0+t.box.x1)/2:t.x,until:a.time+s/1000};(a.survivorBossWarnings??=new Set()).add(survivorCast);(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
     source = replace_once(source, 'if(c<0&&(e.dead||e.removed)&&(c=0),c>=0)', 'if(c<0&&(e.dead||e.removed||survivorCast.cancelled)&&(c=0,e.survivorPendingCasts.delete(survivorCast),a.survivorBossWarnings?.delete(survivorCast)),c>=0)')
     source = replace_once(source, 'm<1||(c=0,u=!0,t.kind==="circle"', 'm<1||(e.survivorPendingCasts.delete(survivorCast),a.survivorBossWarnings?.delete(survivorCast),c=0,u=!0,t.kind==="circle"')
     # Explicit area damage only; no inference from unclassified single-target attacks.
@@ -2922,7 +2929,7 @@ function survivorOriginalMvpBrain(enemy){
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
-         'onLevelUp:T=>{const q=W;if(!T.length){queueMicrotask(()=>{if(W===q&&q.state===\"levelup\"&&q.pendingLevelUps>0){q.choose(null);if(q.state!==\"levelup\")Ts()}});return}if(q.autoPick&&survivorCardRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
+         'onLevelUp:T=>{const q=W;if(!T.length){queueMicrotask(()=>{if(W===q&&q.state===\"levelup\"&&q.pendingLevelUps>0){if(q.autoPick&&survivorCardRun(q)&&typeof survivorInspectAppend==="function")survivorInspectAppend(q,"技能",null,"沒有可選項目");q.choose(null);if(q.state!==\"levelup\")Ts()}});return}if(q.autoPick&&survivorCardRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
         ('()=>{q.autoPick=!0,rf(),ve("skill-tip");',
          '()=>{q.autoPick=!0;if(survivorCardRun(q)){survivorUi.update({autoCards:true});'
          'survivorAutoLevel(q,q.hand?.level??T);return}rf(),ve("skill-tip");'),
@@ -3651,7 +3658,8 @@ function survivorSalePlan(character,result,draft){
   return autoSellRunLoot(result.loot,limit,item=>{
     const base=survivorNpcPrices[item.id]?.sell??(isSpecialDrop(item.id)?1:null);
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
-  },balance,draft?.rule??survivorUi?.preferences?.sellRule,draft?draft.sellSpecial===true:survivorUi?.preferences?.sellSpecial===true);
+  },balance,draft?.rule??survivorUi?.preferences?.sellRule,draft?draft.sellSpecial===true:survivorUi?.preferences?.sellSpecial===true,
+      draft?draft.sellKeep:survivorUi?.preferences?.sellKeep);
 }
 function survivorAutoSellLoot(character,result,draft){
   const sold=survivorSalePlan(character,result,draft);
@@ -3830,7 +3838,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
     source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "isSpecialDrop(e.ref)?[]:Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     source += "\nconst survivorSkillEquipment=" + (ROOT / "scripts/survivor-skill-equipment.json").read_text(encoding="utf8") + ";\n"
-    for script in ("survivor-play-options.js", "survivor-combat-report.js", "survivor-loadout-tools.js", "survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-skill-timing.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-rune-auras.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
+    for script in ("survivor-economy.js", "survivor-hud-layout.js", "survivor-play-options.js", "survivor-combat-report.js", "survivor-combat-inspect.js", "survivor-loadout-tools.js", "survivor-loot-goals.js", "survivor-weapon-rules.js", "survivor-gear-export.js", "survivor-readers.js", "survivor-skill-timing.js", "survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-custom-gauntlet.js", "survivor-rune-data.js", "survivor-rune-defense.js", "survivor-rune-auras.js", "survivor-runes.js", "survivor-rune-zones.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-catalog.js", "survivor-detail-panel.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, 'document.hidden&&Be.autoPause&&(W==null?void 0:W.state)',
@@ -5225,6 +5233,7 @@ for (const [id, node] of Object.entries(Js)) {
               <div class="solo-play-grid">
                 <label><input type="checkbox" data-play="adaptiveRange" checked><span>智慧站位<small>依主攻技能射程調整追擊與安全距離，優先閃避預警。</small></span></label>
                 <label><input type="checkbox" data-play="adaptiveFx" checked><span>動態畫質<small>掉幀時減少跳字和裝飾特效，保留首領預警。</small></span></label>
+                <label><input type="checkbox" data-play="backgroundEconomy" checked><span>背景省電<small>未聚焦時限制畫面幀率，切到其他分頁時減少繪圖與喚醒次數。戰鬥倍速不變。</small></span></label>
                 <label><input type="checkbox" data-play="impactSounds" checked><span>戰鬥提示音<small>技能命中、暴擊、MVP 登場與稀有掉落。音量跟隨音效設定。</small></span></label>
               </div>
               <div class="solo-undo-row"><button type="button" class="ro-btn small" disabled>復原上一步</button><output aria-live="polite"></output></div>

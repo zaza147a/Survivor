@@ -93,7 +93,7 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,!!survivorUi.preferences.sellSpecial,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
+    const key=[!!settled,!!survivorUi.preferences.sellSpecial,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),survivorUi.preferences.sellKeep?.join(","),survivorUi.preferences.dropGoals?.join(","),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});
@@ -145,6 +145,7 @@ function survivorBindLootPanel(){
       row.append(info,qty);
       rows.push(row);
     }
+    if(typeof survivorLootGoals!=="undefined")survivorLootGoals.markLoot(rows,totals.items);
     list.replaceChildren(...(rows.length?rows:["尚無保留物品"]));
   }
   panel.addEventListener("toggle",()=>{
@@ -208,6 +209,7 @@ function survivorMount() {
     onRetry: survivorScheduleRetry,
   });
   survivorBindLootPanel();
+  if(typeof survivorLootGoals!=="undefined")survivorLootGoals.mountSettings();
   for(const button of dialog.querySelectorAll("[data-card-area]")){
     button.onclick=()=>{
       const custom=button.dataset.cardArea==="custom";
@@ -321,6 +323,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     else game.survivorLoot={previous};
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
+    if(typeof survivorLootGoals!=="undefined"&&!previous&&!savedElements&&!game.time&&!character?.dev)survivorLootGoals.visit(game.script?.survivorExpedition);
     const saved=survivorExpeditionSettings(characterId);
     for(const kind of ["wind","arrow","converter","endow","mado","spirit","integration","fragment","fist","shape","crest","enemyCrest"]){
       if(kind==="endow"&&savedElements)continue; // Restored from the run snapshot, not next-run preferences.
@@ -504,17 +507,32 @@ function survivorChooseLevelCard(game, hand) {
     const w=game.weapons?.find(row=>row.id===card.id);
     return w&&card.upgrade&&(card.upgrade.parts??[card.upgrade]).every(part=>survivorCappedAspect(game,w,part.aspect));
   };
-  return chooseSoloBuild(hand, {
-    allows: card => !capped(card) && survivorWithinAspectCaps(game,card) && survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
-      && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
+  // Observe the original filters and tie-breaker once. Never re-roll to explain a choice.
+  const log=typeof survivorInspectTrace==="function"&&survivorInspectTrace(game,hand,"技能",rules);
+  const chosen=chooseSoloBuild(hand, {
+    allows: card => {
+      const why=capped(card)?"強化已達上限":!survivorWithinAspectCaps(game,card)?"強化次數已滿或已放逐":
+        !survivorLevelCard(game,card.id)?"目前不可選":survivorBanned(game,card.id)?"已放逐":
+        !soloAllowsSkill(rules,survivorPriorityId(card.id,game),card.rank)?"超過等級上限":"";
+      if(log&&why)log.rejected.set(card,why);
+      return !why;
+    },
     pick: cards => {
       const preferred=survivorPreferredSkill(game,cards,card=>card.id);
       const order=survivorUi.preferences.aspectPriorities?.[game.survivorCardJob??game.classDef.id]??[];
-      return pickSkillUpgrade(cards,preferred,rules,order,card=>survivorPriorityId(card.id,game))??dE(game,cards);
+      const choice=pickSkillUpgrade(cards,preferred,rules,order,card=>survivorPriorityId(card.id,game));
+      if(log){log.automatic=choice==null;log.order=order}
+      return choice??dE(game,cards);
     },
-    redraw: allows => game.rollChoices(allows),
+    redraw: allows => {
+      const fresh=game.rollChoices(allows);
+      if(log)log.redraw=fresh;
+      return fresh;
+    },
     constrained: true,
   });
+  if(log)survivorInspectDecision(game,log,chosen);
+  return chosen;
 }
 
 function survivorAutoLevel(game, hand) {
@@ -1023,6 +1041,7 @@ function survivorAutoDeity(game, skills) {
     ?? skills.find(key => game.focused.has(key)) ?? skills[0];
   queueMicrotask(() => {
     if (W !== game || game.state !== "levelup") return;
+    if(typeof survivorInspectDeity==="function")survivorInspectDeity(game,skill,skills);
     game.chooseSkillDeity(skill);
     Ts();
   });
@@ -1064,18 +1083,36 @@ function survivorChooseChestCard(game, hand) {
   const priority = soloPriority(preferences, job, "chest");
   const opts = game.chestOpts();
   const allows = card => soloChestAllowed(game.runItems.slots, rules, opts.banished, card);
-  return chooseSoloBuild(hand, {
-    allows,
-    pick: cards => pickSoloBuild(cards, priority, rules, card => card.item) ?? uE(game, cards),
+  const log=typeof survivorInspectTrace==="function"&&survivorInspectTrace(game,hand,"寶箱",rules);
+  const chosen=chooseSoloBuild(hand, {
+    allows:card=>{
+      const ok=allows(card);
+      if(!ok&&log){
+        const held=game.runItems.slots.get(card.slot),rule=rules[card.item];
+        log.rejected.set(card,held&&held.item!==card.item?"部位已使用":
+          rule?.banned||game.banishedItems?.has(card.item)?"已放逐":
+          rule?.cap!=null&&(held?.vals.length??0)>=rule.cap?"超過等級上限":"已達上限或目前不可選");
+      }
+      return ok;
+    },
+    pick: cards => {
+      const choice=pickSoloBuild(cards,priority,rules,card=>card.item);
+      if(log)log.automatic=choice==null;
+      return choice??uE(game,cards);
+    },
     redraw: () => {
       const banished = new Set(opts.banished);
       for (const item of Object.values(Rs)) {
         if (!allows({slot: item.slot, item: item.id})) banished.add(item.id);
       }
-      return game.runItems.roll(game.deityLearned(), {...opts, banished});
+      const fresh=game.runItems.roll(game.deityLearned(), {...opts, banished});
+      if(log)log.redraw=fresh;
+      return fresh;
     },
     constrained: true,
   });
+  if(log)survivorInspectDecision(game,log,chosen);
+  return chosen;
 }
 
 function survivorAutoChest(game, hand) {
@@ -1220,7 +1257,7 @@ function survivorPump(clock){
   if(document.hidden&&behind){
     survivorContinue(clock);
   }else if(behind||document.hidden||automatic()&&clock.seconds>=step){
-    survivorWake(clock,behind?0:50);
+    survivorWake(clock,behind?0:typeof survivorWakeInterval==="function"?survivorWakeInterval(game):50);
   }else{
     clock.timer=0;
     clock.skip=true;
@@ -1620,7 +1657,7 @@ function survivorMapPicker(character,onChange,privateRaid){
       const results=[];
       for(const {map,index:stage,sources} of index){
         if(!allowed.has(map))continue;
-        let found=hard&&query&&survivorSearchKey(map.name+" "+map.id).includes(query)
+        let found=query&&survivorSearchKey(map.name+" "+map.id).includes(query)
           ?{source:sources[0],entry:sources[0].names[0],exact:true}:null;
         for(const source of sources){
           for(const entry of source.names){
@@ -1672,6 +1709,16 @@ function survivorMapPicker(character,onChange,privateRaid){
   };
   select.onchange=refresh;
   input.oninput=refresh;
+  if(typeof survivorLootGoals!=="undefined")survivorLootGoals.mountPicker(input,select,privateRaid,(route,finalId)=>{
+    input.value=route.raid?route.name:route.id;
+    refresh();
+    const row=[...list.querySelectorAll("[data-map]")].find(b=>b.dataset.map===route.id);
+    if(!row)return false;
+    row.click();
+    if(finalId&&!route.raid)picker.finalId=finalId;
+    row.scrollIntoView({block:"nearest",inline:"nearest"});
+    return true;
+  });
   return picker;
 }
 function survivorStageInfo(stage,maps=survivorReadyMaps(stage)){
@@ -1933,6 +1980,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     fields.append(field("料理 · 六種一起攜帶，整場生效",survivorMealSelector(hero)));
   }
   fields.append(configure);
+  if(!custom&&typeof survivorLootGoals!=="undefined")survivorLootGoals.mountFavorite(maps,fields);
   dialog.prepend(fields);
 }
 

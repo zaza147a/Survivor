@@ -1,7 +1,11 @@
 const directory=Ys+e+"/";
 const urls=["atlas.webp","shadow.webp","light.webp"].map(file=>directory+file);
 async function terrainFile(file){
-  const response=await fetch(directory+file,typeof AbortSignal.timeout==="function"?{signal:AbortSignal.timeout(40000)}:{});
+  // Only cache immutable packed geometry. scene.json and legacy mesh.bin
+  // retain their original revalidation and retry behaviour.
+  const options=typeof AbortSignal.timeout==="function"?{signal:AbortSignal.timeout(40000)}:{};
+  if(/^mesh-[a-f0-9]{16}\.bin$/.test(file))options.cache="force-cache";
+  const response=await fetch(directory+file,options);
   if(!response.ok)throw Error("Missing terrain "+directory+file);
   return response;
 }

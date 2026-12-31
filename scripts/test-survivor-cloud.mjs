@@ -1080,3 +1080,108 @@ test("large offline loot is settled in one cloud write when local capacity permi
   await env.survivorAdvanceOffline(limited,312,()=>{});
   assert.equal(limited.total.count,1);
 });
+
+test("passive tab recheck reads only revision metadata after a confirmed save and never restores a mismatch",async()=>{
+  const db=server(),one=storage("甲"),reads=[];
+  db.account={id:"A"};
+  db.read=async(light=false)=>{
+    reads.push(light);
+    return light&&db.row?{revision:db.row.revision,updated_at:db.row.updated_at}:db.row;
+  };
+  const writer=cloudSync(db,one,saves),other=cloudSync(db,one,saves);
+  await writer.compare(true);
+  await writer.upload();
+  const row=await other.compare(false,()=>false,true);
+  assert.equal(row.revision,1);
+  assert.equal(other.linked,true);
+  assert.equal(reads.at(-1),true);
+  const before=one.getItem(account);
+  const updated=structuredClone(db.row.payload);
+  updated.data[account]=JSON.stringify({inventory:[],cards:{},zeny:333});
+  await db.write(updated,1);
+  const newer=await other.compare(false,()=>false,true);
+  assert.deepEqual(reads.slice(-2),[true,false]);
+  assert.equal(newer.revision,2);
+  assert.equal(other.linked,false);
+  assert.equal(one.getItem(account),before);
+  await other.compare();
+  assert.equal(reads.at(-1),false);
+  db.account={id:"B"};
+  await other.compare(false,()=>false,true);
+  assert.equal(reads.at(-1),false);
+  assert.equal(db.row.revision,2);
+});
+
+test("identical pending lookups share a read, never a mutation or a stale result",async()=>{
+  const one=storage("甲"),seen=[];
+  one.setItem("survivor-cloud.session.qa.supabase.co",JSON.stringify({
+    id:"A",login:"session",access:"a",refresh:"r",email:"a@example.invalid",expires:Date.now()+200000
+  }));
+  let blocked;
+  const client=cloudClient({url:"https://qa.supabase.co",key:"sb_publishable_test"},one,async(url,init)=>{
+    seen.push(new URL(url).pathname);
+    const index=seen.length;
+    if(blocked&&url.includes("survivor_mail?"))await blocked;
+    return Response.json([{index}]);
+  });
+  const rows=await Promise.all([...Array.from({length:8},()=>client.mail("hero")),client.mail("alt"),
+                               client.towerBoard("tower"),client.towerBoard("tower")]);
+  assert.equal(seen.length,3);
+  rows[0][0].index=42;
+  assert.equal(rows[1][0].index,1);
+  await client.mail("hero");
+  assert.equal(seen.length,4);
+  let release;
+  blocked=new Promise(r=>{release=r});
+  const old=client.mail("hero");
+  await new Promise(r=>setImmediate(r));
+  await Promise.all([client.claim("letter-a",2),client.claim("letter-b",2)]);
+  assert.equal(seen.filter(x=>x.endsWith("claim_mail")).length,2);
+  const fresh=client.mail("hero");
+  release();
+  assert.notEqual((await old)[0].index,(await fresh)[0].index);
+});
+
+test("a burst of town joins shares one reply, outfit changes coalesce and departure cancels stale broadcasts",async t=>{
+  t.mock.timers.enable({apis:["setTimeout","setInterval","Date"],now:1700000000000});
+  const elements=new Map(),sockets=[];
+  for(const [key,value] of Object.entries({
+    window:{addEventListener(){}},Option:class {constructor(name,id){this.value=id}},
+    document:{getElementById(id){
+      if(!elements.has(id))elements.set(id,{dataset:{},close(){},replaceChildren(){}});
+      return elements.get(id);
+    }},
+    WebSocket:class {
+      constructor(){this.readyState=1;this.sent=[];sockets.push(this)}
+      send(s){this.sent.push(JSON.parse(s))}
+      close(){this.readyState=3}
+    }
+  })){
+    const prev=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{value,configurable:true});
+    t.after(()=>prev?Object.defineProperty(globalThis,key,prev):delete globalThis[key]);
+  }
+  const client={account:{id:"a".repeat(36)},token:async()=>"token"};
+  const party=mountParty({url:"https://example.invalid",key:"test"},{client,sync:{linked:true}},{look:h=>({hat:h.hat})});
+  party.town({clearOthers(){},addOther(){},others:new Map(),spot:()=>[1,1]},{id:1,name:"甲",hat:0});
+  await Promise.resolve();
+  const ws=sockets[0];
+  const receive=(topic,event,payload)=>ws.onmessage({data:JSON.stringify({topic,event,payload})});
+  ws.onopen();
+  for(const {topic} of [...ws.sent])receive(topic,"phx_reply",{status:"ok"});
+  const sent=()=>ws.sent.filter(v=>v.event==="broadcast").map(v=>v.payload.payload);
+  const own=sent()[0].from;
+  for(let i=1;i<=6;i++){
+    const id=own+i;
+    receive("realtime:survivor:"+PLAZA,"broadcast",{event:"play",payload:{from:id,type:"hello",
+      player:{mid:id,id,name:"n"+i,look:{},user:"user"+i}}});
+  }
+  t.mock.timers.tick(200);
+  assert.equal(sent().length,2);
+  assert.equal(sent()[1].reply,true);
+  for(let i=1;i<=8;i++)party.refreshLook({id:1,name:"甲",hat:i});
+  t.mock.timers.tick(200);
+  assert.equal(sent().length,3);assert.equal(sent().at(-1).player.look.hat,8);
+  party.refreshLook({id:1,name:"甲",hat:123});party.exit();t.mock.timers.tick(500);
+  assert.equal(sent().length,4);assert.equal(sent().at(-1).type,"leave");
+});

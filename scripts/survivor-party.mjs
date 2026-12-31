@@ -27,7 +27,18 @@ export function mountParty(config,cloud,game){
       return true;
     }).catch(()=>{note("訊息未送達，請稍後重試。");return false});
   }
+  // A single public presence update reaches every newcomer. Coalesce
+  // bursts of replies and costume edits, never trade or leave messages.
+  let helloTimer;
+  function cancelHello(){
+    clearTimeout(helloTimer);helloTimer=undefined;
+  }
+  function queueHello(){
+    if(helloTimer!==undefined||!online||!city)return;
+    helloTimer=setTimeout(()=>hello(true),140);
+  }
   function hello(reply=false){
+    cancelHello();
     if(!online||!city)return;
     lastHello=Date.now();
     const player=self();
@@ -84,6 +95,7 @@ export function mountParty(config,cloud,game){
   // Depart immediately in the roster. No messages or retries while away.
   let idleTimer,idleUntil=0,suspended=false;
   function disconnect(){
+    cancelHello();
     clearTimeout(idleTimer);
     idleUntil=0;
     room?.close();
@@ -91,6 +103,7 @@ export function mountParty(config,cloud,game){
     online=false;
   }
   function leave(quick=false){
+    cancelHello();
     const reuse=quick===true&&online&&!swap&&!trip&&user===client.account?.id;
     if(swap)cancel("交易已取消");
     if(city)send("leave",{depart:!!trip});
@@ -191,7 +204,8 @@ export function mountParty(config,cloud,game){
         city.addOther({id,name:q.name,look:q.look,x,y,f:0});
       }else if(JSON.stringify(q.look)!==JSON.stringify(p.look))city.others.get(id)?.setLook(q.look);
       peers.set(id,{...q,seat,last:Date.now()});
-      if(!p&&!m.reply)hello(true);
+      if(!p&&!m.reply)queueHello();
+      if(p&&p.name===q.name&&p.captain===q.captain&&p.stage===q.stage&&p.ready===q.ready&&p.free===q.free)return;
       render();return;
     }
     if(!p)return;
@@ -408,7 +422,7 @@ export function mountParty(config,cloud,game){
       if(!city||!hero||hero.id!==h.id)return;
       hero=h;
       const look=JSON.stringify(game.look(hero));
-      if(look!==lastLook)hello();
+      if(look!==lastLook)queueHello();
     },
     town(c,h){
       clearTimeout(idleTimer);

@@ -82,12 +82,59 @@ function normalizeExpeditions(value) {
   }));
 }
 
+// Account-wide preferences use game IDs, never translated labels or item UIDs.
+function normalizeLootGoals(value){
+  const out={},route=k=>typeof k==="string"&&/^(map|raid):[a-zA-Z0-9_-]{1,96}$/.test(k);
+  for(const [key,valid] of [
+    ["sellKeep",n=>Number.isSafeInteger(n)&&n>0],
+    ["dropGoals",k=>typeof k==="string"&&/^[ec][1-9]\d{0,8}$/.test(k)],
+    ["favoriteMaps",route],["recentMaps",route]
+  ]){
+    if(!Array.isArray(value?.[key]))continue;
+    const list=[...new Set(value[key].filter(valid))];
+    if(list.length)out[key]=key==="recentMaps"?list.slice(0,12):list;
+  }
+  if(record(value?.mapVisits)){
+    const entries=Object.entries(value.mapVisits).filter(([k,n])=>route(k)&&Number.isSafeInteger(n)&&n>0);
+    if(entries.length)out.mapVisits=Object.fromEntries(entries.slice(-512));
+  }
+  return out;
+}
+
+function cleanHudLayout(value){
+  if(!record(value))return {};
+  const hud={};
+  if(value.contrast===true)hud.contrast=true;
+  for(const key of ["basic-info","buffs","skillbar","runitems","boss-bar"]){
+    const src=value[key];
+    if(!record(src))continue;
+    const row={};
+    if(src.hidden===true)row.hidden=true;
+    if(Number.isFinite(src.x)&&Number.isFinite(src.y)){
+      row.x=Math.round(Math.max(0,Math.min(100,src.x)));
+      row.y=Math.round(Math.max(0,Math.min(100,src.y)));
+    }
+    for(const [field,min,max] of [["size",70,135],["opacity",35,100]]){
+      const n=src[field];
+      if(Number.isFinite(n)&&n!==100){
+        const v=Math.round(Math.max(min,Math.min(max,n)));
+        if(v!==100)row[field]=v;
+      }
+    }
+    if(Object.keys(row).length)hud[key]=row;
+  }
+  return Object.keys(hud).length?{hudLayout:hud}:{};
+}
+
 export function soloSettings(value = {}) {
   return {
+    ...normalizeLootGoals(value),
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     ...(value?.adaptiveFx===false?{adaptiveFx:false}:{}),
     ...(value?.impactSounds===false?{impactSounds:false}:{}),
+    ...(value?.backgroundEconomy===false?{backgroundEconomy:false}:{}),
+    ...cleanHudLayout(value?.hudLayout),
     ...(value?.adaptiveRange===false?{adaptiveRange:false}:{}),
     autoCards: value?.autoCards === true,
     ...(value?.areaSkills===true?{areaSkills:true}:{}),
@@ -956,12 +1003,14 @@ const capsuleGearIds=new Set([400999,401195,401175,590116,401340,520060,400541,4
   401339,530087,401391,550215,401393,500159,401401,700142,401448,540142,401524,540147,401523,510234,510235,401525,650067,401551,600088,401552,700145,401553,560102,986616,986716,986617,986817,401338,590124,401446,550227,986717,986618,986718,400977,400982,400986,400988,400531,400536,400540,400542,490973,490906,491016,490939]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
-export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule,sellSpecial=false){
+export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule,sellSpecial=false,sellKeep){
+  const protect=Array.isArray(sellKeep)&&sellKeep.length?new Set(sellKeep):null;
   const ordinary=Number.isInteger(limit)&&limit>=0&&limit<=5&&(limit!==4||validSellRule(rule));
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
     const id=item?.itemId??item?.id;
+    if(protect?.has(Number(id))){kept.push(item);continue}
     const eligible=isCapsuleEquipment(id)?sellSpecial===true&&isSpecialDrop(id):ordinary&&Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule));
     const price=eligible&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}

@@ -100,6 +100,29 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   function token(rejected){
     return refreshing??=access(rejected).finally(()=>{refreshing=null});
   }
+  // Share only concurrent read-only lookups in this login. Do not retain
+  // their results or coalesce save, trade, submit, delivery or claim calls.
+  const lookups=new Map();
+  async function lookup(key,read){
+    const jwt=await token();
+    if(!session||session.access!==jwt)throw Error("登入狀態已變更。");
+    const {id,login}=session;
+    const label=JSON.stringify([id,login,key]);
+    const prior=lookups.get(label);
+    const pending=prior??read(jwt);
+    if(!prior)lookups.set(label,pending);
+    try{
+      const result=await pending;
+      if(session?.id!==id||session.login!==login)throw Error("登入狀態已變更。");
+      return prior?structuredClone(result):result;
+    }finally{
+      if(lookups.get(label)===pending)lookups.delete(label);
+    }
+  }
+  async function invalidateLookups(change){
+    lookups.clear();
+    try{return await change()}finally{lookups.clear()}
+  }
   function revoke(accessToken){
     updateSession();
     if(!session||session.access!==accessToken)return false;
@@ -116,23 +139,26 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
       return call("/rest/v1/rpc/survivor_gate",{method:"POST",token:await token(),body:{op,ticket}});
     },
     async towerBoard(arena="tower"){
-      if(arena==="worldB")return call("/rest/v1/rpc/survivor_world_b_board",{method:"POST",token:await token(),body:{}});
-      return call("/rest/v1/rpc/survivor_week_board",{method:"POST",token:await token(),body:{arena}});
+      return lookup(["board",arena],jwt=>arena==="worldB"?
+        call("/rest/v1/rpc/survivor_world_b_board",{method:"POST",token:jwt,body:{}}):
+        call("/rest/v1/rpc/survivor_week_board",{method:"POST",token:jwt,body:{arena}}));
     },
     async towerSubmit(hero_name,floors,hero_job,hero_id,arena,week_key){
-      if(arena==="worldB")return call("/rest/v1/rpc/survivor_world_b_score",{method:"POST",token:await token(),
-        body:{week_key,hero_id:String(hero_id),hero_name,hero_job,points:floors}});
-      return call("/rest/v1/rpc/survivor_week_score",{method:"POST",token:await token(),
-        body:{arena,week_key,hero_id:String(hero_id),hero_name,hero_job,points:floors}});
+      return invalidateLookups(async()=>{
+        if(arena==="worldB")return call("/rest/v1/rpc/survivor_world_b_score",{method:"POST",token:await token(),
+          body:{week_key,hero_id:String(hero_id),hero_name,hero_job,points:floors}});
+        return call("/rest/v1/rpc/survivor_week_score",{method:"POST",token:await token(),
+          body:{arena,week_key,hero_id:String(hero_id),hero_name,hero_job,points:floors}});
+      });
     },
     async mail(character){
-      return call("/rest/v1/survivor_mail?select=id,character_name,subject,summary&claimed_at=is.null&order=sent_at.desc,id.desc&character_id=eq."+encodeURIComponent(character),{token:await token()});
+      return lookup(["mail",character],jwt=>call("/rest/v1/survivor_mail?select=id,character_name,subject,summary&claimed_at=is.null&order=sent_at.desc,id.desc&character_id=eq."+encodeURIComponent(character),{token:jwt}));
     },
     async sendParcel(parcel,expected){
-      return call("/rest/v1/rpc/survivor_send_parcel",{method:"POST",token:await token(),body:{...parcel,expected}});
+      return invalidateLookups(async()=>call("/rest/v1/rpc/survivor_send_parcel",{method:"POST",token:await token(),body:{...parcel,expected}}));
     },
     async claim(letter,expected){
-      return call("/rest/v1/rpc/survivor_claim_mail",{method:"POST",token:await token(),body:{letter,expected}});
+      return invalidateLookups(async()=>call("/rest/v1/rpc/survivor_claim_mail",{method:"POST",token:await token(),body:{letter,expected}}));
     },
     async direct(recipient,message){
       return call("/rest/v1/rpc/survivor_direct",{method:"POST",token:await token(),body:{recipient,message}});
@@ -298,14 +324,17 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     local,
     pause(){generation++;linked=false;remote=undefined},
     changed:markPending,
-    compare(automatic=false,canRestore=()=>true){
+    compare(automatic=false,canRestore=()=>true,passive=false){
       return exclusive(async()=>{
         linked=false;
         migration=undefined;
         remote=undefined;
         const started=generation;
-        const a=automatic&&anchor(),before=automatic&&local();
-        const hash=automatic&&await fingerprint(before.identity);
+        // A different tab may have just finished saving the very same bytes.
+        // Check the server revision before reusing them. Passive comparisons
+        // never restore or upload. Explicit reads still fetch the full slot.
+        const a=(automatic||passive)&&anchor(),before=(automatic||a)&&local();
+        const hash=before&&await fingerprint(before.identity);
         // Migrate pre-update anchors only if the entire old snapshot still matches.
         const clean=a&&(a.hash===hash||a.hash===await fingerprint(saveIdentity(JSON.parse(exportSoloSave(storage)))));
         let row=await client.read(!!clean);
@@ -315,7 +344,8 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
           else row=await client.read();
         }
         const saved=row?snapshot(JSON.stringify(row.payload)):null;
-        const digest=saved&&client.account?.id?await fingerprint(saved.identity):null;
+        const digest=saved&&client.account?.id?
+          (before&&before.identity===saved.identity?hash:await fingerprint(saved.identity)):null;
         if(started!==generation)throw new CloudConflict();
         if(row&&(!Number.isSafeInteger(row.revision)||row.revision<1))throw new CloudConflict();
         if(saved&&!saved.count)throw Error("雲端存檔沒有角色，已停止同步。");
@@ -608,6 +638,11 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     if(!user)labelButtons("請重新登入");
     for(const button of dialog.querySelectorAll("button:not(#cloud-close)"))button.disabled=loading;
     if(!user)return;
+    // Do not serialize and parse an entire inventory to label closed buttons.
+    if(!dialog.open&&(loading||!sync.linked)){
+      labelButtons(loading?"處理中…":status.dataset.error==="true"?"請檢查同步":"待比對");
+      return;
+    }
     let local;
     try{local=sync.local()}catch{}
     const pending=sync.linked&&!!local?.count&&local.identity!==sync.remote?.identity;
@@ -642,14 +677,15 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     tell("已讀取雲端進度。");
     enter();
   }
-  async function compare(automatic=true){
+  async function compare(automatic=true,passive=false){
     clearTimeout(recheckTimer);
     otherTab=false;
     tell("正在讀取雲端存檔…");
-    const row=await sync.compare(automatic,()=>!otherTab&&!inBattle());
+    const row=await sync.compare(automatic,()=>!otherTab&&!inBattle(),passive);
     if(row?.restored){applied();return}
     if(sync.linked&&automatic){
-      if(sync.local().count&&sync.local().identity!==row?.identity)await sync.upload(true);
+      const local=sync.local();
+      if(local.count&&local.identity!==row?.identity)await sync.upload(true);
       tell(row?"進度已同步。":"建立角色後會自動上傳。");
       if(entering||dialog.open)enter();
       return;
@@ -657,8 +693,8 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
     tell(sync.linked?"進度一致，已開啟自動備份。":row?"請選擇要保留的進度，兩份存檔不會合併。":"上傳本機存檔即可開始同步。");
   }
   function open(){
-    render();
     dialog.showModal();
+    render();
     if(client.account&&!loading&&!sync.linked&&!inBattle())task(compare);
     if(inBattle())tell("請先回到城鎮再上傳或讀取。");
   }
@@ -777,9 +813,10 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   // Let the writing window finish its upload. This only
   // reads the cloud slot. A difference must never start an upload or restore.
   function recheck(){
-    if(!otherTab||!client.account||inBattle())return;
+    if(!otherTab||!client.account||inBattle()||document.hidden)return;
+    clearTimeout(recheckTimer);
     if(loading||sync.busy){recheckTimer=setTimeout(recheck,500);return}
-    task(()=>compare(false));
+    task(()=>compare(false,true));
   }
   window.addEventListener("storage",event=>{
     if(event.storageArea===localStorage&&(event.key===null||event.key===client.sessionKey)){
@@ -808,7 +845,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBat
   for(const event of ["online","survivor-town-ready"])
     window.addEventListener(event,schedule.check);
   window.addEventListener("pagehide",schedule.exit);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.exit()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.exit();else recheck()});
   setInterval(schedule.check,60000);
   render();
   const heartbeat=sessionHeartbeat(client,{

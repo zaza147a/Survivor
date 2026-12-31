@@ -8577,7 +8577,8 @@ if(process.env.GITHUB_STEP_SUMMARY){
 }
 // Keep the live combat benchmark's clocks, storage, RNG and instrumentation
 // isolated from the skill audit. The scoped smoke tests above exit separately.
-if(automatedPassed&&!process.env.SURVIVOR_BUILT_SCOPE){
+// Reference gear and DPS campaigns are a separate, explicitly selected job.
+if(automatedPassed&&!process.env.SURVIVOR_BUILT_SCOPE&&process.env.SURVIVOR_COMBAT_BENCHMARK==="1"){
   const dir=process.argv[3]?dirname(resolve(process.argv[3])):'artifacts';
   execFileSync(process.execPath,['scripts/test-survivor-runes-built.mjs',process.argv[2]??'dist',
     '--benchmark','--seconds=60','--out='+resolve(dir,'survivor-combat')],{stdio:'inherit'});

@@ -1,6 +1,7 @@
 // Keep the original WebP bytes and URLs. Only the Worker upload uses the packs.
 import {readFileSync,readdirSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
+import {createHash} from "node:crypto";
 const root=process.argv[2]||"dist",dir=join(root,"assets/advanced/effects");
 const packs=new Map();
 for(const file of readdirSync(dir)){
@@ -22,6 +23,24 @@ console.log("Worker effect packs",packs.size);
 
 // Only content-addressed assets can be immutable. All other files keep
 // Cloudflare's default ETag revalidation, including wiki pages and sw.js.
+// Validate every binary matched by the two new immutable rules. A stale
+// build must not freeze a non-versioned mesh or a mutable map for one year.
+function checkBinary(dir,name,prefix,size){
+  if(!name.startsWith(prefix)||!name.endsWith(".bin"))return;
+  const digest=createHash("sha256").update(readFileSync(join(dir,name))).digest("hex").slice(0,size);
+  if(name!==prefix+digest+".bin")throw Error("Unversioned asset "+name);
+}
+const assets=join(root,"assets");
+for(const item of readdirSync(assets,{withFileTypes:true})){
+  if(item.isFile())checkBinary(assets,item.name,"plaza-",20);
+  if(item.isDirectory()&&item.name==="terrain"){
+    const dir=join(assets,item.name);
+    for(const stage of readdirSync(dir,{withFileTypes:true}))if(stage.isDirectory()){
+      const folder=join(dir,stage.name);
+      for(const key of readdirSync(folder))checkBinary(folder,key,"mesh-",16);
+    }
+  }
+}
 writeFileSync(join(root,"_headers"),`/*
   Cross-Origin-Resource-Policy: same-origin
   X-Content-Type-Options: nosniff
@@ -31,5 +50,11 @@ writeFileSync(join(root,"_headers"),`/*
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/start-*.pack
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/plaza-*.bin
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/terrain/:stage/mesh-*.bin
   Cache-Control: public, max-age=31536000, immutable
 `);

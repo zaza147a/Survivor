@@ -30,6 +30,7 @@ function survivorVisualQuality(g){
 }
 function survivorPresentationFrame(g){
   if(typeof document==="undefined"||typeof performance==="undefined")return;
+  if(typeof survivorHudFrame==="function")survivorHudFrame(g);
   let p=survivorPresentation.get(g);
   if(!p){
     p={last:null,next:0,frames:0,ms:0,drop:0,slow:0,fast:0};
@@ -58,7 +59,7 @@ function survivorPresentationFrame(g){
   p.ms+=elapsed;p.frames++;
   if(p.ms<1000)return;
   p.fps=1000*p.frames/p.ms;p.ms=p.frames=0;
-  const limit=Be.fpsCap&&Be.fpsLimit>0?Math.min(Be.fpsLimit,60):60;
+  const configured=Be.fpsCap&&Be.fpsLimit>0?Math.min(Be.fpsLimit,60):60,limit=typeof survivorFrameLimit==="function"?survivorFrameLimit(configured,true):configured;
   if(survivorUi?.preferences?.adaptiveFx===false||Be.fxQuality==="low"){
     p.drop=p.slow=p.fast=0;
     return;
@@ -69,6 +70,7 @@ function survivorPresentationFrame(g){
   if(p.fast>=6){p.drop=Math.max(0,p.drop-1);p.fast=0}
 }
 function survivorEndPresentation(g){
+  if(typeof survivorHudRelease==="function")survivorHudRelease(g);
   survivorPresentation.delete(g);
   survivorStances.delete(g);
   // The parent layer owns the views and destroys them immediately afterwards.
@@ -161,6 +163,7 @@ function survivorOptionsError(){
 }
 
 function survivorMountPlayOptions(){
+  if(typeof survivorHudMount==="function")survivorHudMount();
   const pane=document.getElementById("solo-play-options");
   if(!pane)return;
   const caption=pane.querySelector("summary"),note=pane.querySelector("output"),undo=pane.querySelector("button");

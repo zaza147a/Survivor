@@ -1,3 +1,7 @@
+import "./test-survivor-economy.mjs";
+import "./test-survivor-loot-goals.mjs";
+import "./test-survivor-hud-layout.mjs";
+import "./test-survivor-combat-inspect.mjs";
 import "./test-survivor-play-options.mjs";
 import "./test-survivor-combat-report.mjs";
 import "./test-survivor-combat-benchmark.mjs";

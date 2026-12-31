@@ -1737,6 +1737,7 @@ const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_ar
 // Keep the original arrow sheet and speed, and let the scene clip the flight.
 const survivorArrowSpeed=2.6; // map units per millisecond
 function survivorArrowFlight(game,origin,target,delay=0){
+  if(typeof survivorQuietVisual==="function"&&survivorQuietVisual())return;
   const dx=target.x-origin.x,dy=target.y-origin.y,distance=Math.hypot(dx,dy);
   if(!distance||!game.fxRoom(true))return;
   const start=game.world3d.project(origin.x,origin.y),end=game.world3d.project(target.x,target.y);
@@ -1831,7 +1832,7 @@ function survivorGoldNumber(game,total,x,y,lift){
 // Split only the primary floating number, after actual damage modifiers.
 // Never split HP subtraction, status rolls, lifesteal or on-hit triggers.
 function survivorDisplaySplitHit(game, count, apply) {
-  if (typeof game.addNumber !== "function" || count <= 1) return apply();
+  if (typeof game.addNumber !== "function" || count <= 1 || typeof survivorQuietVisual==="function"&&survivorQuietVisual()) return apply();
   const original = game.addNumber;
   const own = Object.hasOwn(game, "addNumber");
   game.addNumber = function(amount, ...args) {
