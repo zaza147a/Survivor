@@ -153,6 +153,20 @@ function setup(key,ex){
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
 }
+// Descriptions should refer to the same skills as the activation and hit checks.
+for(const [key,refs] of Object.entries({
+ IG_SHIELD_SLAM:["IG_HOLY_SHIELD","IG_SHIELD_MASTERY"],
+ DK_SERVANT_W_CLEAVE:["DK_SERVANTWEAPON","DK_VIGOR"],
+ SKE_SEVENTH_KICK:["SKE_ENCHANTING_SKY"],
+ SKE_SKY_SUN:["SKE_ENCHANTING_SKY"],
+ SKE_SKY_MOON:["SKE_ENCHANTING_SKY"],
+ SKE_STAR_LIGHT_KICK:["SKE_ENCHANTING_SKY"],
+ NW_AUTO_FIRING_LAUNCHER:["NW_BASIC_GRENADE","NW_HASTY_FIRE_IN_THE_HOLE","NW_GRENADES_DROPPING"]
+})){
+ const tip=survivorUpperDescription(rows[key],rows[key].max);
+ for(const ref of refs)assert.ok(tip.includes(rows[ref].name),key+" missing "+ref+" in "+tip);
+ if(key==="IG_SHIELD_SLAM")assert.ok(!tip.includes(rows.CD_ARGUTUS_TELUM.name));
+}
 // Lex Expiatrix uses a different per-hit table during Competentia. Ancilla
 // changes all three hits without changing the ratio or other holy spells.
 {

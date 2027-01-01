@@ -379,7 +379,7 @@ NC_SELFDESTRUCTION:{},RL_C_MARKER:{mark:true},
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
  GC_VENOMIMPRESS:{venom:10}
 };
-const upperLabels={defenseDevice:"啟動防禦裝置",doubleBolt:"雙倍投擲",spellFist:'魔力拳',fragment:'榴彈碎片',launcher:'自動榴彈發射器',windmill:"朝風車突擊",echoSong:"回音之歌",spellEnchant:"咒力賦予",magicBook:"魔法書精熟",integration:"元素整合",madoLicense:"魔導機甲執照",axeTraining:"斧頭鍛鍊",mainframe:"主體改造",twoAxe:"雙手斧防禦",abrWarrior:"決戰勇士",abrDual:"雙子加農砲",abrInfinity:"無限戰火",pfi:"槍械精熟",aimCount:"瞄準層數",hiddenCard:"王牌出手",study:"技能公式等級",advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
+const upperLabels={defenseDevice:"啟動防禦裝置",doubleBolt:"雙倍投擲",spellFist:'魔力拳',fragment:'榴彈碎片',launcher:'自動射擊發射器',windmill:"朝風車突擊",echoSong:"回音之歌",spellEnchant:"咒力賦予",magicBook:"魔法書精熟",integration:"元素整合",madoLicense:"魔導機甲執照",axeTraining:"斧頭鍛鍊",mainframe:"主體改造",twoAxe:"雙手斧防禦",abrWarrior:"決戰勇士",abrDual:"雙子加農砲",abrInfinity:"無限戰火",pfi:"槍械精熟",aimCount:"瞄準層數",hiddenCard:"王牌出手",study:"技能公式等級",advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
  ranger:"對動物、植物、魚貝攻擊與耐性 +",fang:"狼攻擊追加傷害 +",int:"陷阱公式強化，INT +",ranged:"遠距物理增傷%",
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
  root:"定身，魔物無 SP，技能等級",venom:"目標毒屬性耐性降低（百分點）",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"進場防護罩耐久比例%"};
@@ -511,7 +511,7 @@ function upperEffectText(k,r){
  GC_WEAPONBLOCKING:"近距離武器攻擊格擋率 "+(10+2*r)+"%",
  GC_HALLUCINATIONWALK:"迴避 +"+50*r+"，魔法迴避 "+10*r+"%，未開放結束後懲罰",
  SHC_SHADOW_SENSE:"迴避 +"+10*r+"，短劍 CRI +"+(10+4*r)+"，拳刃 CRI +"+(5+2*r),
- SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，天晨一陽與天陽可暴擊",
+ SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"天氣地神生效時，天晨一陽與天陽可暴擊",
  SKE_WAR_BOOK_MASTERY:"裝備書本時 P.ATK +"+(2+r)+"，HIT +"+3*r,
  WH_NATUREFRIENDLY:"強化風鷹技能倍率，獵鷹奇襲的自動觸發機率提高 "+20*r+"%",
  RA_UNLIMIT:"遠距離物理傷害 +"+upperUnlimitRates[r]+"%，與裝備遠傷相加，與憤怒暴風取高、不重複",
@@ -592,7 +592,7 @@ function survivorUpperDescription(s,r){
   RL_HAMMER_OF_GOD:"消耗全部硬幣。每枚增加 150 個百分點，主目標有血色烙印時每枚增加 400 個百分點，再依 Base 等級調整。",
   SO_SPELLFIST:"場內選擇已學的火箭術、冰箭術或雷擊術，無須另行攜帶箭術。武器普攻造成對應屬性的魔法傷害，可觸發二刀連擊及物理吸血，保留魔力迴響。倍率為箭術等級 × 100% + "+(50*r-50)+"%，對應高階精靈被動模式再加 400 個倍率百分點。",
   NW_GRENADE_FRAGMENT:"場內可選已學等級對應的榴彈屬性，依序為水、風、地、火、暗、聖，第 7 級可解除。",
-  NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。基本榴彈 "+(5+r)+"%"+(r>=3?"、快速投擲 "+(2*r-3)+"%":"")+(r===5?"、榴彈雨 3%":"")+"。",
+  NW_AUTO_FIRING_LAUNCHER:"普攻獨立觸發已學榴彈。初階手榴彈 "+(5+r)+"%"+(r>=3?"、洞中急火 "+(2*r-3)+"%":"")+(r===5?"、落空手榴彈 3%":"")+"。",
   NW_HIDDEN_CARD:"P.ATK +"+3*r+"、遠距離物理傷害 +"+10*r+"%，強化狂野射擊和午夜殞落。",
   NW_TACTICAL_REPOSITIONING:"需專注瞄準。向目標方向移動最多 9 格，瞄準維持 10 層。",
   CD_PUNITIO:"可暴擊。每段另加鈍器與書籍精熟等級 × 35%，持鈍器為遠距。",
@@ -607,8 +607,8 @@ function survivorUpperDescription(s,r){
   DK_SERVANT_W_SIGN:"近距離物理，可暴擊。每擊另計 POW × 5。命中後標記 "+upperDuration(s,r)+" 秒，供瞬幻與破滅使用。",
   DK_SERVANT_W_PHANTOM:"突進至目標，對目標周圍 7 × 7 格內的標記及各標記周圍 5 × 5 格造成傷害。重疊不重複計算。",
   DK_SERVANT_W_DEMOL:"僅攻擊自身周圍 13 × 13 格內已標記的敵人。",
-  DK_SERVANT_W_CLEAVE:"需僕從武器。每擊另計 POW × 5（沿用現行係數，韓服未公布數值）。活力狀態改為基礎每擊 "+(150+1050*r)+"% × 4。",
-  IG_SHIELD_SLAM:"防盾精熟每級 +300%。向目標突進，神聖防護下改為遠距。",
+  DK_SERVANT_W_CLEAVE:"需死侍武器。每擊另計 POW × 5（沿用現行係數，韓服未公布數值）。活力之源生效時改為基礎每擊 "+(150+1050*r)+"% × 4。",
+  IG_SHIELD_SLAM:"防盾精熟每級 +300%。向目標突進，抗性聖盾生效時改為遠距物理傷害。",
   BO_RAMPANT_VINE:"仿生精熟每級 +40%。攜帶召喚爬行者時改為 5 擊。",
   SHC_VENOMIGNITION:"入場常駐。HIT +"+(50+20*r)+"，命中物理傷害 +"+(25+15*r)+"%。普攻與技能均不能暴擊。",
   ABC_PHANTOM_DAGGER:"每次有 "+15*r+"% 機率改為 4 擊。",
@@ -619,7 +619,7 @@ function survivorUpperDescription(s,r){
   SS_SHINKIROU_GUNSHU:"取代原有分身，在身邊一次召喚 3 個分身，持續 20 秒。",
   SS_NOBORU:"集滿 3 個分身後啟動。命中物傷與暴傷 +"+10*r+"%，近遠物傷 +"+30*r+"%。",
   SS_KAGEGEKIRYU:"詭影舞動每級 +120%。盈月時每擊基礎倍率 "+850*r+"%。",
-  SKE_SEVENTH_KICK:"需天機合一。衛星持續 10 秒，累積 7 次後下一擊強化為 "+7770*(r+1)+"%。",
+  SKE_SEVENTH_KICK:"需天氣地神。衛星持續 10 秒，累積 7 次後下一擊強化為 "+7770*(r+1)+"%。",
   HN_HIGH_MAGNUM_BREAK:"自學策略每級 +15%。突破極限期間傷害 +100%。",HN_WIND_CUTTER_TURBO:"自學策略每級 +15%。突破極限期間傷害 +120%。"
  };
  if(s.key==="SOA_EXORCISM_OF_MALICIOUS_SOUL")return "消耗全部靈魂能量，每顆 MATK "+150*r+"%，詛咒目標 "+250*r+"%，另計引魂術研究 × 2、SPL 與 Base Lv。";
@@ -804,7 +804,7 @@ function survivorUpperDescription(s,r){
  if(k==="WH_CRESCIVE_BOLT")parts.push("連用每層 +20%，最多 3 層，持續 3 秒");
  if(attackStanceSkills.has(k))parts.push("需攻擊架式");
  if(k==="IG_GUARDIAN_SHIELD")parts.push("需防禦架式");
- if(skyStanceSkills.has(k))parts.push("需天機合一");
+ if(skyStanceSkills.has(k))parts.push("需天氣地神");
  if(chapterSkills[k])parts.push("需"+chapterSkills[k].map(key=>survivorUpperData[key].name).join("或")+"，免前招");
  if(k==="SR_TIGERCANNON"||k==="SR_GATEOFHELL")parts.push("點穴-活期間倍率提高 30%");
  if(k==="SR_KNUCKLEARROW"||k==="SR_RAMPAGEBLASTER")parts.push("點穴-反期間倍率提高 30%");
