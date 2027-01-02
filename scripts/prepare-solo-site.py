@@ -540,7 +540,7 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=item["id"]!=2541 and (item.get("series") in ("ring","black","curse") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor")))
+            Refineable=item["id"]!=2541 and (item.get("series") in ("ring","black","curse") or item["id"] in (490818,490866,490867) or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor")))
     for item_id, job in [(460118,"SuperNovice"),(460119,"SuperNovice"),(480944,"StarGladiator"),(480830,"Ninja")]:
         equipment[f"TW_Capsule_{item_id}"]["Jobs"] = {job:True}
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
@@ -637,7 +637,7 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
     source = replace_once(source, 'function au(a){return R5(a)}',
-                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||["ring","black","curse"].includes(frontierById[a?.id]?.series)?"armor":row&&!row.Refineable?null:R5(a)}')
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return [490818,490866,490867].includes(a?.id)||["ring","black","curse"].includes(frontierById[a?.id]?.series)?"armor":row&&!row.Refineable?null:R5(a)}')
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
@@ -1050,6 +1050,9 @@ function survivorRenewalLoadout(character,meal){
   bonuses.aspdRate+=skillWeapons.aspd;
   raceUtility.variableCastRate=Math.max(0,raceUtility.variableCastRate-skillWeapons.cast/100);
   const equipmentSkills=renewalCollectEquipmentSkills(originalItems);
+  if(equipmentIds.includes(2980))equipmentSkills.granted.PF_SPIDERWEB=1;
+  if(equipped.some(({inst})=>inst.itemId===490866&&["D","C","B","A"].includes(inst.equipmentGrade)))
+    equipmentSkills.granted.WL_RECOGNIZEDSPELL=3;
   if(cards.some(card=>card.Id===4217)){
     const level=survivorSkillTree.jobs[character.job]&&inheritedSkills(character).heal===10?10:1;
     equipmentSkills.unsupported=equipmentSkills.unsupported.filter(id=>id!==4217);
@@ -1094,7 +1097,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,angelMagic:prize.angelMagic,tabletKillHeal:prizeFx.tabletKillHeal,petEffects:prizeFx.pet,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,strategySlide:prize.strategySlide,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),allocatedStats:{...character.stats},allocatedTraits,traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,angelMagic:prize.angelMagic,tabletKillHeal:prizeFx.tabletKillHeal,petEffects:prizeFx.pet,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,strategySlide:prize.strategySlide,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,formulaSp:prize.formulaSp??0,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),allocatedStats:{...character.stats},allocatedTraits,traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1702,11 +1705,14 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
   if(!hit.part&&hit.survivorCritical!==undefined&&ctx.capsuleProcs?.electricEel&&random()<.05)
     rows.push({skill:"CG_ARROWVULCAN",level:ctx.capsuleProcs.electricEel});
   rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
+  if(ctx.capsuleProcs?.celine===5&&game.capsuleUntil?.celine>game.time&&hit.survivorAttackKind==="magic")
+    rows.push({skill:"AB_VITUPERATUM",level:1,celine:true});
   if(ctx.capsuleProcs?.jeweliant&&survivorCoatedMelee(game,hit)&&random()<.10)
     rows.push({skill:"SO_PSYCHIC_WAVE",level:1});
   if(ctx.petEffects?.firebolt&&survivorCoatedMelee(game,hit)&&random()<.05)
     rows.push({skill:"MG_FIREBOLT",level:ctx.petEffects.firebolt});
   for(const row of rows){
+    if(row.celine){survivorGearSpell(game,enemy,row.skill,row.level);continue}
     if(row.ltCape||row.flameAnima||row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
       game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random,true));
       continue;
@@ -2741,7 +2747,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);upperSpiritHealing(this);capsuleLifeTick(this);capsuleExpire(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardAppearance(this,e);survivorCardTick(this);survivorRegionalTick(this);upperSpiritHealing(this);capsuleLifeTick(this);capsuleExpire(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
@@ -2867,7 +2873,7 @@ function survivorOriginalMvpBrain(enemy){
         ('{id:"controls",label:"Controles"}],LA=', '{id:"controls",label:"Controles"},{id:"solo",label:"自動選卡"}],LA='),
         ('t&&(ki=t.dataset.optTab,du())', 't&&(t.dataset.optTab==="solo"?survivorOpenCardSettings(): (ki=t.dataset.optTab,du()))'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>[480175,480554].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCustomSkills:customSkills,survivorCastRules:survivorCastRules(a,customSkills),survivorPassiveRanks:survivorConfiguredPassives(a,c,u,customSkills),survivorAttackDisabled:survivorDisabledAttacks(a,customSkills),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u),customSkills),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u),customSkills),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorFormFx:zo(a).flatMap(({inst:i})=>i.cards?.includes(27327)?["raid_3029"]:[450135,450272].includes(i.itemId)?["raid_2996"]:[]),survivorCapeFx:a.inventory?.some(i=>([480175,480554].includes(i.itemId)||i.cards?.includes(27305))&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCustomSkills:customSkills,survivorCastRules:survivorCastRules(a,customSkills),survivorPassiveRanks:survivorConfiguredPassives(a,c,u,customSkills),survivorAttackDisabled:survivorDisabledAttacks(a,customSkills),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u),customSkills),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u),customSkills),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -5524,7 +5530,7 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限召喚師系。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限超級初學者系。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black","curse") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id not in (490818,490866,490867) and not any(w["id"]==item_id and w.get("series") in ("ring","black","curse") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         if item_id==2153:

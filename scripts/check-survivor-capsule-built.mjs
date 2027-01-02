@@ -7,6 +7,11 @@ export function verifyCapsuleGear(q){
   // Independent checkpoints from TW item descriptions, not generated from the effects switch.
   // Character level 250, six base stats at 120, refine +12 only on refinable slots.
   const expected={
+    450135:"otherMatk=60 damageRates.matkRate=10",
+    28513:"bonuses.aspdFlat=1 damageRates.matkRate=5 skillWeapons.cast=10",
+    490482:"traitValues.SPL=3 affinityRates.magicAttackElement.all=10",
+    18849:"otherMatk=124 jobBonus.dex=3",
+    2980:"capsuleHp=500",
     480830:"equipAtk=90 traitValues.POW=12 damageRates.criticalDamage=25",
     480894:"equipAtk=160 traitValues.CON=12 damageRates.rangedDamage=32 damageRates.criticalDamage=25",
     480944:"equipAtk=160 traitValues.POW=12 damageRates.meleeDamage=32",
@@ -197,8 +202,8 @@ export function verifyCapsuleGear(q){
     assert.equal(q.survivorEquipmentGrantedRanks(novice,null,false,()=>true).energy_coat,1);
     console.log("GARNET_ASPRIKA_OK");
   }
-  assert.equal(q.baseGear.length,70);
-  assert.equal(Object.keys(expected).length,70);
+  assert.equal(q.baseGear.length,75);
+  assert.equal(Object.keys(expected).length,75);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");

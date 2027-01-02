@@ -1977,12 +1977,13 @@ function upperOutgoing(g,e,h,amount){
  if(h.src&&h.src===g.basicAttack&&!h.part&&!h.survivorSecondary)amount*=1+survivorPhysicalRatioBonus(g.stats.ext)/100;
  if(g.stats.ext?.newPoison&&survivorCoatedMelee(g,h))amount+=Math.floor(amount*.1);
  if(g.survivorRunes&&h.src===g.basicAttack&&survivorCoatedMelee(g,h))amount=survivorRuneBasic(g,amount);
+ if(h.survivorAttackKind==="magic"&&h.element?.toLowerCase()==="ghost")amount*=1+.4*survivorTelekinesis(g);
  const x=g.stats.ext?.upper,k=survivorRenewal[h.src]?.key??"";
  if(x){
   const w=g.stats.ext.renewalLoadout?.weaponType,m=survivorOriginalMonster(e);
   if(h.survivorAttackKind==="magic"){
    if(x.humming)amount*=1+(4*x.humming+Math.min(15,3*(x.lesson??0)))/100;
-   if(x.telekinesis&&h.element?.toLowerCase()==="ghost")amount*=1+.4*x.telekinesis;
+
   }
   const basic=h.src===g.basicAttack&&!h.part&&!h.survivorSecondary,physical=h.survivorAttackKind==="weapon"||basic;
   if(physical){
@@ -2193,7 +2194,7 @@ function upperBreath(g,r){
  const training=g.loadout.survivorPassiveRanks?.ro_rk_dragontraining??0;
  // Solo has no consumable SP pool. Avoid applying P.ATK and Dragon Training twice.
  const patk=1+(ctx.traits?.patk??0)/100;
- return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
+ return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor(((g.sp??g.stats.maxSp??survivorDamageSp.dragon)+(g.stats.ext?.renewalLoadout?.formulaSp??0))/4))*r*upperLevel(g)/100*
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
@@ -2419,7 +2420,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SS_KAGENOMAI":value+=70*r*learned("SS_KAGEGARI");break;
   case "SS_KAGEGISSEN":value+=150*r*learned("SS_KAGENOMAI");break;
   case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
-  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
+  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+((stats.maxSp??survivorDamageSp.inquisitor)+(stats.ext?.renewalLoadout?.formulaSp??0))*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
   case "WL_SOULEXPANSION":case "WL_DRAINLIFE":return (value+stats.int)*level/10000;
   case "WL_CHAINLIGHTNING":return value*level/10000+8;
@@ -2468,7 +2469,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_RISING_SUN":case "SKE_RISING_MOON":case "SKE_SUNSET_BLAST":case "SKE_STAR_CANNON":
    return renewal(value+5*r*learned("SKE_SKY_MASTERY"));
   case "DK_DRAGONIC_BREATH":{
-   const sp=stats.maxSp??survivorDamageSp.dragon,hp=survivorSkillMaxHp(stats);
+   const sp=(stats.maxSp??survivorDamageSp.dragon)+(stats.ext?.renewalLoadout?.formulaSp??0),hp=survivorSkillMaxHp(stats);
    // kRO 6001 base and POW x7. ROCalc V10 HP/SP contribution, per rank.
    const hpRate=upperActive(g,"DK_DRAGONIC_AURA")?.00875:.00625;
    return (value+(hp+2*sp)*hpRate*r)*level/10000;
@@ -2727,7 +2728,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
-   if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
+   if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor(((g.sp??survivorDamageSp.inquisitor)+(g.stats.ext?.renewalLoadout?.formulaSp??0))*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    if(bonus)components.survivorClimaxBonus=bonus;
    if(finale)components.survivorBloomFinale=true;
@@ -3228,6 +3229,11 @@ function upperFlashCombo(g,w,s,r,target){
 function survivorUpperResolve(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
+ if(k==="SO_FIREWALK"||k==="SO_ELECTRICWALK"){
+  const other=upperId(k==="SO_FIREWALK"?"SO_ELECTRICWALK":"SO_FIREWALK");
+  if(g.survivorPermanentSkills?.has(other))return false;
+  g.survivorRenewalBuffs?.delete(other);
+ }
  if(g.survivorPermanentSkills?.has(s.id)&&upperActive(g,k)){
   if(k==="SU_BUNCHOFSHRIMP"){
    const heal=Math.floor((upperLevel(g)+g.stats.int)/5)*15;
@@ -3244,7 +3250,7 @@ function survivorUpperResolve(g,w,s,aim){
   if(!(g.manualDestructUntil>g.time))return false;
   g.manualDestructUntil=0;
   const ctx=g.stats.ext.renewalLoadout,level=upperLevel(g);
-  const raw=(r+1)*((ctx.upperRanks?.ro_nc_mainframe??0)+8)*(g.stats.vit+(g.sp??survivorDamageSp.meister));
+  const raw=(r+1)*((ctx.upperRanks?.ro_nc_mainframe??0)+8)*(g.stats.vit+((g.sp??survivorDamageSp.meister)+(g.stats.ext?.renewalLoadout?.formulaSp??0)));
   const damage=g.hp+(level>100?Math.floor(raw*level/100):raw);
   const {x,y}=g.player,radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
   for(const e of g.enemiesInRadius(x,y,radius))if(!e.dead&&!e.removed&&(!g.walk?.lineClear||g.walk.lineClear(x,y,e.x,e.y)))
@@ -3379,7 +3385,7 @@ function survivorUpperResolve(g,w,s,aim){
    });
   }
   if(k==="RL_P_ALTER")g.platinumShield=Math.floor(g.stats.maxHp*r/20);
-  if(k==="SO_FIREWALK"||k==="SO_ELECTRICWALK")fourTrail(g,s,r);
+  if(k==="SO_FIREWALK"||k==="SO_ELECTRICWALK")fourTrail(g,s,r,!!w.survivorEquipmentProcRank);
  }else{
   const e=aim?.e;
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
@@ -3893,11 +3899,12 @@ function fourSpecialCast(g,w,s,r,aim){
   return true;
  }
 }
-function fourTrail(g,s,r){
+function fourTrail(g,s,r,proc=false){
+ const token=g.fourTrailToken={};
  const tiles=new Map(),element=s.key==="SO_FIREWALK"?"fire":"wind";
  let last;
  const step=()=>{
-  if(g.player.dead||!upperActive(g,s.key))return;
+  if(g.player.dead||g.fourTrailToken!==token||!upperActive(g,s.key))return;
   const x=Math.round(g.player.x/32)*32,y=Math.round(g.player.y/32)*32,key=x+","+y;
   if(last&&key!==last.key)tiles.set(last.key,{...last,end:g.time+12,next:g.time});
   last={key,x,y};
@@ -3909,7 +3916,7 @@ function fourTrail(g,s,r){
    const bonus=spirit?.size===2&&spirit.element===element&&!spirit.guard?Math.floor((g.charExp?.jobLevel??1)/2):0;
    const ratio=(Math.floor(60*r*Math.max(1,upperLevel(g)/100))+bonus)/100;
    for(const e of g.enemiesInRadius(t.x,t.y,23))if(Math.max(Math.abs(t.x-e.x),Math.abs(t.y-e.y))<16)
-    g.damageEnemy(e,Math.round(g.stats.matk*ratio),{src:s.id,element,part:"技能",survivorAttackKind:"magic",...survivorMagicComponents(ratio,0)});
+    g.damageEnemy(e,Math.round(g.stats.matk*ratio),{src:s.id,element,part:"技能",survivorEquipmentProc:proc,survivorAttackKind:"magic",...survivorMagicComponents(ratio,0)});
   }
   g.schedule(.1,step);
  };

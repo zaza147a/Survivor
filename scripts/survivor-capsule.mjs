@@ -132,7 +132,7 @@ export function capsuleCardFits(character,item,id){
 import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};
 const capsuleCardLocations=Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]));
 export function capsuleCardSide(id){
-  if(Number(id)===300202)return "acc2";
+  if([27025,300202].includes(Number(id)))return "acc2";
   const loc=capsuleCardLocations[id]?.Locations;
   if(loc?.Right_Accessory)return "acc2";
   if(loc?.Left_Accessory)return "acc1";
@@ -204,9 +204,9 @@ export function capsuleResistance(ctx,value,magic,ext){
 }
 export function capsuleLifeTick(game){
   const ctx=game.stats?.ext?.renewalLoadout;
-  if(ctx?.capsuleProcs?.guitarDrain){
+  if(ctx?.capsuleProcs?.guitarDrain||ctx?.capsuleProcs?.ribbon){
     const ticks=Math.floor(game.time/5);
-    if(ticks>(game.guitarDrainTick??0)&&game.hp>0)game.hp=Math.max(1,game.hp-50*(ticks-(game.guitarDrainTick??0)));
+    if(ticks>(game.guitarDrainTick??0)&&game.hp>0)game.hp=Math.max(1,game.hp-50*(Number(!!ctx.capsuleProcs.guitarDrain)+Number(!!ctx.capsuleProcs.ribbon))*(ticks-(game.guitarDrainTick??0)));
     game.guitarDrainTick=ticks;
   }
   if(ctx?.capsuleProcs?.ankuDrain){
@@ -1240,6 +1240,31 @@ export function capsuleGearEffects(character,equipped,traits){
         if(lt&&B){cd("HN_SHIELD_CHAIN_RUSH",-100);cd("HN_DOUBLEBOWLINGBASH",-200)}
         break;
       }
+      // TW iteminfo_new.lua 440c8d5 and supplied LT text. Grade tiers stack.
+      case 450135:atk(0,10*x);pct(0,at(7,10));break;
+      case 450272:
+        atk(0,150+x*(15+2*D+3*C+3*B));
+        pct(0,at(7,10)+x*(Number(C)+Number(B)+2*A));
+        group("magicDamageSize",at(9,15));group("magicDamageClass",at(13,10)+Math.max(0,g)*z,"boss");
+        if(A)add(special,"smatk",x);
+        break;
+      case 18849:add(stats,"dex",3);atk(0,40+7*r);break;
+      case 2980:add(extra,"hp",500);add(extra,"formulaSp",200);break;
+      case 28513:case 490866:{
+        const lt=id===490866;
+        pct(0,lt?10:5);add(extra,"hp",lt?3000:500);add(extra,"formulaSp",lt?500:250);
+        add(extra,"cast",lt?30:10);add(flat,"aspdFlat",lt?2:1);
+        if(lt){
+          delay(at(7,7));group("magicDamageElement",at(13,10));
+          if(C)magic(10);if(B)add(traits,"SPL",5);if(A)group("magicDamageClass",10,"boss");
+        }
+        break;
+      }
+      case 490482:magic(10);add(traits,"SPL",3);break;
+      case 490867:
+        magic(15);add(traits,"SPL",B?10:5);delay(at(7,7));group("magicDamageSize",at(13,12));
+        if(D)pct(0,8);if(C)group("magicDamageElement",10);if(A)group("magicDamageClass",10,"boss");
+        break;
       case 490810:{
         delay(5);both(15);merge(traits,{POW:floor(s/15),SPL:floor(i/15),CON:floor(d/15)});
         const pet=character.activePet;
@@ -1974,7 +1999,41 @@ export function capsuleGearEffects(character,equipped,traits){
     add(extra,"fixed",200);
     cd("NV_FIRSTAID",5000);
   }
+  // Equipment pairs activate once, independent of accessory order.
+  const dress=has(450272)?2:has(450135)?1:0,ribbon=ref(18849),glove=has(2980);
+  const brooch=has(28513),ltPin=has(490866),pendant=has(490867);
+  const celine=dress&&card(31023)?(dress===2?10:5):0;
+  if(glove){
+    if(dress)atk(0,50*dress);
+    if(brooch)atk(50);
+    if(ltPin)atk(250);
+  }
+  if(has(18849)){
+    if(dress){
+      group("resistRace",dress===2?12:7,"demihuman player_human player_doram");
+      if(dress===2)add(special,"smatk",floor(ribbon/2));
+      if(ribbon>=12)group("magicDamageClass",dress===2?10:15,"boss");
+    }
+    if(brooch||ltPin)extra.fixedRate=Math.max(extra.fixedRate??0,ltPin?70:50);
+    if(brooch&&ribbon>=7){
+      group("resistRace",ribbon>=9?12:10,"demihuman player_human");
+      group("magicDamageClass",ribbon>=9?40:20,"boss");
+    }
+    if(ltPin){group("resistRace",12);group("magicDamageClass",20*floor(ribbon/3),"boss")}
+    if(has(490482))group("magicDamageRace",3*floor(ribbon/2));
+    if(pendant)group("magicDamageRace",25);
+  }
+  if(has(490482)&&brooch)group("magicDamageElement",25);
+  if(dress===2&&brooch){
+    const r=ref(450272);atk(0,8*r);
+    if(r>=9)magic(10,"water wind fire earth poison");
+    if(r>=11)group("magicDamageElement",10);
+  }
+  if(dress===2&&ltPin){atk(0,200);magic(10);group("magicDamageElement",35)}
+  if(ltPin&&pendant)magic(20,"dark");
   const procs={
+    celine,glove,gloveDress:glove?dress:0,glovePin:glove&&(ltPin?2:brooch?1:0),
+    celinePair:dress===2&&ltPin,celineJewels:ltPin&&pendant,ribbon:has(18849),
     telescopeAid,
     ghostLude:character.job==="super_novice"&&card(300242)&&card(300243),
     dawnCluster,judgementBook:grade(540119)>=2,blackmist:grade(480894)===4,evilBlades:grade(480830)>=2,odinShield:ref(460113)>=13?2:ref(460112)>=13?1:0,
@@ -1994,7 +2053,7 @@ export function capsuleGearEffects(character,equipped,traits){
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     flameAnima:card(300774),
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
-    ltMagic:grade(480554)===4||(has(490103)||has(490467))&&!["warlock","arch_mage"].includes(character.upperJob),ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
+    ltMagic:equipped.some(e=>e.inst.itemId===490866&&["D","C","B","A"].includes(e.inst.equipmentGrade))||grade(480554)===4||(has(490103)||has(490467))&&!["warlock","arch_mage"].includes(character.upperJob),ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
     dragonBoots:ref(470441)>=13?2:ref(470440)>=13?1:0,
     prayer:ref(470341)>=13,judgement:grade(470182)>=2,emerald:ref(470269)>=11,
     ltRevenge:has(480650)&&card(4457),ltMind:has(480651)&&card(4457),
@@ -2062,7 +2121,25 @@ export function capsuleAutocasts(ctx,hit,basic,random){
   const rows=[];
   if(hit.survivorSecondary||hit.survivorEquipmentProc||hit.final||hit.survivorRightLanded===false)return rows;
   const normal=basic&&hit.src===basic&&!hit.part;
+  const fx=ctx.capsuleProcs;
+  const roll=(chance,skill,level)=>{if(random()<chance)rows.push({skill,level,celine:true})};
+  if(hit.survivorAttackKind==="magic"){
+    if(fx?.celine===10)roll(.08,"AB_VITUPERATUM",1);
+    if(fx?.glove)roll(.01,"WZ_FROSTNOVA",10);
+    return rows;
+  }
   if(hit.survivorAttackKind!=="weapon"&&!(normal&&!hit.survivorAttackKind))return rows;
+  if(fx?.glove){
+    roll(.02,"SO_PSYCHIC_WAVE",1);roll(.02,"WZ_FROSTNOVA",10);
+    if(fx.gloveDress===1)roll(.02,"WL_SOULEXPANSION",3);
+    if(fx.gloveDress===2){roll(.05,"WL_SOULEXPANSION",5);roll(.05,"AG_SOUL_VC_STRIKE",3)}
+    if(fx.glovePin===1||normal&&fx.glovePin===2){
+      const lt=fx.glovePin===2;
+      roll(lt?.07:.02,"SO_VARETYR_SPEAR",lt?10:1);roll(lt?.07:.02,"SO_EARTHGRAVE",lt?5:1);
+    }
+  }
+  if(normal&&fx?.celinePair){roll(.05,"WL_SOULEXPANSION",5);roll(.05,"AG_SOUL_VC_STRIKE",4)}
+  if(normal&&fx?.celineJewels){roll(.03,"AG_MYSTERY_ILLUSION",4);roll(.03,"SS_ANTENPOU",8)}
   if(ctx.capsuleProcs?.star){
     for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT"]){
       if(random()<.03)rows.push({skill,level:3});
@@ -2095,7 +2172,7 @@ export function capsuleAutocasts(ctx,hit,basic,random){
 }
 export function capsuleMaxMatk(game){
   const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
-  return !!game.stats?.ext?.upper?.recognizedSpell||!!fx?.ltMagic||!!(fx?.star||fx?.ltTrio)&&game.capsuleUntil?.recognized>game.time;
+  return !!game.stats?.ext?.upper?.recognizedSpell||!!fx?.ltMagic||!!(fx?.star||fx?.ltTrio||fx?.glovePin)&&game.capsuleUntil?.recognized>game.time;
 }
 // Values in seconds. Each new proc refreshes its own deadline.
 export function capsuleOnHit(game,hit,damage,random){
@@ -2104,6 +2181,13 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=capsuleTimeProc(game,fx.timeEnchant,false,weapon,magic,random);
+  if(magic){
+    const timed=(key,seconds)=>{(game.capsuleUntil??={})[key]=game.time+seconds;refresh=true};
+    if(fx.celine&&random()<.02)timed("celine",fx.celine);
+    if(fx.glove&&random()<.01)timed("glove",60);
+    if(fx.gloveDress&&random()<(fx.gloveDress===2?.01:.02))timed("gloveDress",60);
+    if(fx.celinePair&&random()<.01)timed("celinePair",60);
+  }
   if(fx.dawnCluster&&(fx.dawnCluster.magic?magic:weapon)&&random()<.03){
     (game.capsuleUntil??={}).dawnCluster=game.time+10;
     refresh=true;
@@ -2154,7 +2238,7 @@ export function capsuleOnHit(game,hit,damage,random){
     game.capsuleWind={x:game.player.x,y:game.player.y,end:game.time+180};
     capsuleWindTick(game);
   }
-  if((fx.star||fx.ltTrio)&&magic&&random()<.01){
+  if((fx.star||fx.ltTrio||fx.glovePin)&&magic&&random()<.01){
     (game.capsuleUntil??={}).recognized=game.time+60;
   }
   for(const [key,ok,chance] of [["dragonBoots",weapon,.03],["prayer",magic,.02],["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
@@ -2236,7 +2320,7 @@ export function capsuleProcStats(game,stats,traitFn){
   let frontierCri=0;
   const weapon=moon?ctx.capsuleProcs.dimension:active("dimension");
   const evil=active("evilBlades"),odin=active("odinShield");
-  const skillWeapons=evil||odin||boosted||weapon||["alitea","spirit_handler","cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
+  const skillWeapons=active("celine")||evil||odin||boosted||weapon||["alitea","spirit_handler","cardinal","troubadour","trouvere","elemental_master"].includes(set?.job)?{...ctx.skillWeapons,skills:{...ctx.skillWeapons?.skills},cooldowns:{...ctx.skillWeapons?.cooldowns}}:ctx.skillWeapons;
   if(evil)capsuleMerge(skillWeapons.cooldowns,{SS_FUUMAKOUCHIKU:-200});
   if(odin)capsuleMerge(skillWeapons.skills,{IG_CROSS_RAIN:odin===2?30:20,LG_RAYOFGENESIS:odin===2?50:35});
   if(boosted&&bio){
@@ -2354,6 +2438,13 @@ export function capsuleProcStats(game,stats,traitFn){
     stats.int+=150;values.SPL=(values.SPL??0)+15;rates.matkRate=(rates.matkRate??0)+10;
   }
   if(active("emerald")){stats.int+=200;stats.dex+=200}
+  if(ctx.cardSpecial?.ankuChance&&game.capsuleUntil?.ankuPower>game.time)capsuleMerge(rates,{atkRate:25,matkRate:25});
+  if(ctx.cardSpecial?.[31026]&&game.capsuleUntil?.stefanFlee>game.time)stats.ext.cardFlee=(stats.ext.cardFlee??0)+200;
+  if(active("celine")){
+    capsuleMerge(rates,{matkRate:25});
+    capsuleMerge(skillWeapons,{delay:50});
+  }
+  if(active("glove"))stats.ext.magicPower=Math.max(1,stats.ext.magicPower??0);
   if(active("ltStar"))traits.smatk=(traits.smatk??0)+10;
   if(active("slowShield")){
     rates.meleeResistance=(rates.meleeResistance??0)+(active("slowShield")===15?15:10);
@@ -2381,7 +2472,9 @@ export function capsuleProcStats(game,stats,traitFn){
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
   const boost=active("ifrit")===200?200:active("ifrit")?150:0;
-  stats.ext.renewalLoadout={...ctx,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||["night_watch","alitea"].includes(set?.job)||[510205,530074,700121,700127,550196].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&[640080,550246].includes(bio?.id)||[570090,580090,650061].includes(weapon?.id)||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
+  const cardSpecial=ctx.cardSpecial?.[31026]&&game.capsuleUntil?.stefanSpeed>game.time?
+    {...ctx.cardSpecial,speedRate:(ctx.cardSpecial.speedRate??0)+25}:ctx.cardSpecial;
+  stats.ext.renewalLoadout={...ctx,cardSpecial,skillWeapons,dimensionPierce:boosted&&[590142,600091,800055].includes(bio?.id)||["night_watch","alitea"].includes(set?.job)||[510205,530074,700121,700127,550196].includes(weapon?.id),capsuleCri:(ctx.capsuleCri??0)+frontierCri+(active("pickaxe")?20:0),frontierMagic:boosted&&[640080,550246].includes(bio?.id)||[570090,580090,650061].includes(weapon?.id)||set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 

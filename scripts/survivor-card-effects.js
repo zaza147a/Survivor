@@ -45,6 +45,13 @@ function survivorResolveCard(card,c,host,equipped){
   }
   switch(id){
     // Renewal db/re 1c330583. Keep unsupported SP and wound procs out of the loadout.
+    case 4650:return result(flat("Vit",3));
+    case 27025:return result(flat("Def",30)+flat("Mdef",10));
+    case 4592:return result(flat("Vit",4));
+    case 4603:return result(flat("BaseAtk",20));
+    case 27151:return result(flat("Mdef",5));
+    case 27327:return {...card,Script:"",ankuChance:(1+r)/1000};
+    case 4648:case 31026:case 27305:return result("");
     case 27106:return result(["bard","dancer"].includes(j)?flat("Matk",15*r):"");
     case 27182:return result(flat("BaseAtk",30)+skill("RL_AM_BLAST",r>=10?60:30)+skill("RL_HAMMER_OF_GOD",r>=10?60:30));
     case 300078:return result(skill("RL_FIREDANCE",60));
@@ -261,6 +268,8 @@ function survivorConfigureCardEffects(cards,s,skills,c){
       27216:["acid_terror",high?3:1,1],27218:["grand_cross",high?7:5,1]
     })[id];
     if(sealedProc)(s.hurtSkills??=[]).push([...sealedProc,id]);
+    if([4648,4650,27025,4603,4592,27305,31026].includes(id))add(id,1);
+    if(id===27151)s.iceChance=c.stats?.int>=110?.4:.3;
     if(id===4604)add("corruptionRoot",1);
     if(id===27017&&script.includes("Formless,15"))add("scrap",1);
     if([4154,4177,4188,4195,4206,4227,4271,4376,4389].includes(id))add(id,1);
@@ -291,9 +300,31 @@ function survivorConfigureCardEffects(cards,s,skills,c){
       if(id===4420)s.hurtSkills.push(["increase_agi",1,100,id]);
     }
   }
+  // The pinned Renewal script gives (1 + refine) per mille, marked uncertain upstream.
+  for(const row of cards)if(row.ankuChance)add("ankuChance",row.ankuChance);
   if(has(27147)&&has(27148))skills.delay+=3;
 }
 
+// Use native ranks and targets without occupying a player's active cast or queuing more procs.
+function survivorGearSpell(game,enemy,key,rank){
+  const id=({WZ_QUAGMIRE:"ro_wz_quagmire",WZ_FROSTNOVA:"frost_nova"})[key]??upperId(key);
+  const skill=survivorRenewal[id];
+  if(!skill||rank>skill.rank)return;
+  game.schedule(.01,()=>{
+    if(game.player.dead||game.state==="over"||!(game.hp>0))return;
+    if(skill.target!=="Self"&&(!enemy||enemy.dead||enemy.removed||enemy.hp<=0))return;
+    const w={id,rank,survivorCastRank:rank,survivorEquipmentProcRank:rank,element:"neutral",reach:()=>9*32,
+      mod:()=>({dmg:0,reach:0,area:0,hit:{survivorEquipmentProc:true}})};
+    const aim={kind:"enemy",e:enemy};
+    if(key==="WZ_QUAGMIRE")return survivorRenewalSupport(game,w,skill,aim);
+    if(key==="WZ_FROSTNOVA")return survivorFrostNovaAttack(game,w,skill,rank);
+    return survivorUpperCast(game,w,skill,aim);
+  });
+}
+function survivorTelekinesis(game){
+  return Math.max(game.stats?.ext?.upper?.telekinesis??0,game.capsuleUntil?.celinePair>game.time?4:0,
+    game.capsuleUntil?.gloveDress>game.time?(game.stats.ext.renewalLoadout.capsuleProcs.gloveDress===2?3:1):0);
+}
 function survivorCardSetHp(game,next){
   const before=game.hp;
   game.hp=next;
@@ -324,12 +355,69 @@ function survivorCardTick(game){
     survivorCardSetHp(game,Math.max(1,Math.min(game.stats.maxHp,game.hp+special.tickHp)));
   }
 }
+// A cosmetic overlay uses the existing raid sprites. Never replace the actor or its hitbox.
+function survivorCardAppearance(game,delta){
+  const p=game.player;
+  if(!p?.sprite||!p.view?.addChild)return;
+  const key=p.dead?null:game.capsuleUntil?.ankuForm>game.time?"raid_3029":
+    game.capsuleUntil?.celine>game.time?"raid_2996":null;
+  let form=game.cardAppearance;
+  if(form&&form.key!==key){
+    form.sprite.destroy();p.sprite.renderable=form.original;
+    game.cardAppearance=form=null;
+  }
+  if(!key)return;
+  if(!form){
+    const sheet=re.sheet(key);
+    if(!sheet?.loaded)return;
+    const sprite=new cs(sheet,"idle");
+    sprite.scale.set(key==="raid_3029"?.65:.85);
+    form=game.cardAppearance={sprite,key,original:p.sprite.renderable};
+    p.view.addChild(sprite);p.sprite.renderable=false;
+  }
+  form.sprite.dir=p.sprite.dir??0;
+  form.sprite.play(p.moving?"walk":"idle");
+  form.sprite.update(delta*1000);
+}
 function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge){
   const s=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!s||fixed||!enemy||!(damage>0)||!(game.hp>0))return;
   const magic=kind==="magic"||kind==="singleMagic";
   if(!magic&&!normal&&!ranged&&kind!=="weapon")return;
-  const timeEnchant=game.stats.ext.renewalLoadout.capsuleProcs?.timeEnchant;
+  const fx=game.stats.ext.renewalLoadout.capsuleProcs;
+  if(fx?.glovePin===1&&random()<.05)survivorGearSpell(game,enemy,"WZ_QUAGMIRE",3);
+  if(fx?.glove&&random()<.05){
+    // rAthena 1c330583 archer/dazzler.cpp, Lv.1.
+    const {x,y}=game.player;
+    game.schedule(3,()=>{
+      if(game.player.dead||game.state==="over")return;
+      for(const e of game.enemiesInRadius(x,y,14*32)){
+        if(!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e))game.applyStatus(e,{src:"ro_dc_scream",stun:4.5,stunChance:.3});
+      }
+    });
+  }
+  if(s[4592]&&magic&&random()<.02)survivorRootSpells(game,1,random,4,["stone"],1);
+  if(s.ankuChance){
+    if(random()<s.ankuChance)survivorRootSpells(game,1,random,3,["curse"],1);
+    if(random()<s.ankuChance){
+      (game.capsuleUntil??={}).ankuPower=game.time+10;
+      game.recomputeStats();
+    }
+  }
+  if(s[31026]&&random()<(magic?.08:.035))
+    survivorGearSpell(game,enemy,magic?"SO_ELECTRICWALK":"SO_FIREWALK",5);
+  if((s[4648]||s[4650]||s[27025]||s.iceChance)&&!enemy.dead&&!enemy.removed&&!survivorEnemyStatusImmune(enemy)){
+    if(!magic&&s[4648]&&random()<.5)
+      survivorRenewalSupport(game,{id:"provoke",survivorCastRank:10,reach:()=>9*32},survivorRenewal.provoke,{e:enemy});
+    if(magic&&s[4650])game.applyStatus(enemy,{src:"card4650",stun:4.5,stunChance:1});
+    if(s[27025]){
+      const o=survivorMonsterStatus(game,enemy,"silence",.2,10);
+      if(random()<o.chance)enemy.survivorSilenceUntil=Math.max(enemy.survivorSilenceUntil??0,game.time+o.duration);
+    }
+    if(!magic&&s.iceChance&&random()<s.iceChance)
+      enemy.upperFreezingUntil=Math.max(enemy.upperFreezingUntil??0,game.time+10);
+  }
+  const timeEnchant=fx?.timeEnchant;
   if(timeEnchant&&capsuleTimeProc(game,timeEnchant,true,!magic,magic,random))game.recomputeStats();
   if(!magic)capsuleReaction(game,enemy,random);
   if(s[4413]&&random()<.003*s[4413])survivorSetRenewalBuff(game,"card4413",10,t=>t.ext.cardDodge=30);
@@ -372,16 +460,16 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
 }
 // Awakening Corruption Root: three independent Lv.2 spells on short physical hits.
 // The proc belongs to the wearer, never the monster AI.
-function survivorRootSpells(game,count,random){
-  const half=5.5*32,{x,y}=game.player;
-  for(const status of ["stone","sleep","curse"]){
-    if(random()>=Math.min(1,count*.05))continue;
+function survivorRootSpells(game,count,random,rank=2,statuses=["stone","sleep","curse"],chance=.05){
+  const half=(rank*3-.5)*32,{x,y}=game.player;
+  for(const status of statuses){
+    if(chance<1&&random()>=Math.min(1,count*chance))continue;
     for(const target of game.enemiesInRadius(x,y,Math.SQRT2*half)){
       if(Math.max(Math.abs(target.x-x),Math.abs(target.y-y))>=half||
         !survivorSageOrdinaryTarget(game,target)||survivorEnemyStatusImmune(target)||
         game.walk?.lineClear&&!game.walk.lineClear(x,y,target.x,target.y))continue;
       if(status==="stone"){
-        survivorStoneCurse(game,target,{key:"NPC_WIDESTONE",duration:100,duration2:17000},2,random,1);
+        survivorStoneCurse(game,target,{key:"NPC_WIDESTONE",duration:100,duration2:17000},rank,random,1);
         continue;
       }
       const outcome=survivorMonsterStatus(game,target,status,1,18);
@@ -394,6 +482,10 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   const s=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!s||!(damage>0)||hit.final||hit.survivorSecondary||hit.survivorRightLanded===false||hit.survivorEquipmentProc)return;
   if(hit.survivorAttackKind==="magic"){
+    if(s[31026]&&random()<.025){
+      (game.capsuleUntil??={}).stefanSpeed=game.time+10;
+      game.recomputeStats();
+    }
     if(s[4412]&&random()<.05*s[4412])survivorSetRenewalBuff(game,"card4412",5,t=>{t.ext.cardCast=.5;t.ext.cardFlee=30});
     if(s[4511]&&!survivorEnemyStatusImmune(enemy)){
       const result=survivorMonsterStatus(game,enemy,"silence",Math.min(1,.1*s[4511]),10);
@@ -403,6 +495,14 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   }
   const basic=hit.src===game.basicAttack&&!hit.part;
   if(!basic&&hit.survivorAttackKind!=="weapon")return;
+  if(s[31026]&&random()<.03){
+    (game.capsuleUntil??={}).stefanFlee=game.time+10;
+    game.recomputeStats();
+  }
+  if((s[4603]||s[27305])&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!hit.survivorWeaponRange&&!survivorPhysicalRanged(hit.src))){
+    if(s[4603])survivorRootSpells(game,s[4603],random,1);
+    if(s[27305]&&random()<.02*s[27305])game.schedule(.01,()=>capsuleSpell(game,enemy,"WL_HELLINFERNO",random,true));
+  }
   if(s.corruptionRoot&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)))
     survivorRootSpells(game,s.corruptionRoot,random);
   if(s[4367]&&game.hp>0&&random()<.05*s[4367])survivorCardSetHp(game,Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage)));
