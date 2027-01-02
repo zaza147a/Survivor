@@ -2508,5 +2508,55 @@
     "source": "user",
     "item": "4bb06a42fe72e299fa88173e85b8bd5d85acd800f75f18c284c6b684dcc88769",
     "collection": "016623fee633cf12088bd2e76a58974e771419d4d1f1819784b21abe3607fe38"
+  },
+  "2980": {
+    "source": "original",
+    "resource": "survivor_2980",
+    "item": "580a79f6d04c4df80f1ada7ae2ef552ea10b702a2c38b7aaf6a7227b90fa318c",
+    "collection": "d98acb92e144f6561caf0526dc37ec9182926c9bbc1b135e3cc0d6281e7684f3"
+  },
+  "18849": {
+    "source": "original",
+    "resource": "survivor_18849",
+    "item": "1821fe7a8a5f44d7a1b2658e2b04edeb05ab10d3acbb3c4069229903b632b895",
+    "collection": "cb094210effb7f69a4aedd80aaf015b1fd355e43e699fafcc54d5ee0a21aedc5",
+    "m": "capsule/acc_18849_m.json",
+    "f": "capsule/acc_18849_f.json"
+  },
+  "28513": {
+    "source": "original",
+    "resource": "survivor_28513",
+    "item": "830003b156d77492cabbcb6f2a91e219e4576afd0bff8a5e1fa1c57c99f16a48",
+    "collection": "df398b4579cd5ffaf4d82ea9b0a5c99a06b2bb3cc75cd20fea62fe714699dee1"
+  },
+  "450135": {
+    "source": "original",
+    "resource": "survivor_450135",
+    "item": "c9445ca3c3a030be403ca3cc6e46f6669febcd48dcf355319a5230f97560cf02",
+    "collection": "dd96ad0d64ce0a2687a45f0c3f9ab9aa2362498cb89053289a15e2eed1fd45fa"
+  },
+  "450272": {
+    "source": "original",
+    "resource": "survivor_450272",
+    "item": "af9b34707987f767422b152fc54d3d99676956387cc0aaaeb7f1414d5d5a3a5a",
+    "collection": "4d0cfc5cfc01c14680db173cc98b4c22244dd1ca4ae4771f68ef9e129142a4a4"
+  },
+  "490482": {
+    "source": "original",
+    "resource": "survivor_490482",
+    "item": "0af91a42ade9960d5674d875a2b19ab06763927f2963dde78f2b011cbf94addf",
+    "collection": "75399587d9f6bfd6cf6a552f7b2b91855699696e46cc163179e00cb92176aa22"
+  },
+  "490866": {
+    "source": "original",
+    "resource": "survivor_490866",
+    "item": "977de6811848ea73ed633f581156072614c6e5b94857470b0cd3f6f00be7b9aa",
+    "collection": "cc3d5605c919a204b1fdbc5dff01761c4b9ce6c2314dfbe4d80d3d0bf0cfd93c"
+  },
+  "490867": {
+    "source": "original",
+    "resource": "survivor_490867",
+    "item": "f5cc575ef49114ea8aa5a09a3b3b04b22655d4e960f39c65941319563cd2d5e0",
+    "collection": "a1d0313e82e499b08374ce47e74c344db514cb4066761046c379ec94812d2549"
   }
 }

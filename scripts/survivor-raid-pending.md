@@ -92,16 +92,7 @@
 
 | ID | 卡片 |
 |---|---|
-| [4648](https://www.divine-pride.net/database/item/4648) | 無限虎王卡片 |
-| [4650](https://www.divine-pride.net/database/item/4650) | 無限獸人英雄卡片 |
-| [27025](https://www.divine-pride.net/database/item/27025) | 亡者君主卡片 |
-| [4603](https://www.divine-pride.net/database/item/4603) | 墮落根莖卡片 |
-| [4592](https://www.divine-pride.net/database/item/4592) | 寶箱巨鱷卡片 |
-| [27151](https://www.divine-pride.net/database/item/27151) | 邪心獵人 伊芙卡片 |
-| [27305](https://www.divine-pride.net/database/item/27305) | EL-A17T卡片 |
 | [4697](https://www.divine-pride.net/database/item/4697) | 查理斯頓卡片 |
-| [27327](https://www.divine-pride.net/database/item/27327) | 死神安庫卡片 |
-| [31026](https://www.divine-pride.net/database/item/31026) | 歐內斯特 斯特凡˙傑克卡片 |
 
 ## 副本配置
 

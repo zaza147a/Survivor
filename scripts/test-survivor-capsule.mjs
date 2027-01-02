@@ -552,6 +552,9 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
       const actual=path.split(".").reduce((row,k)=>row?.[k],fx)??0;
       assert.equal(actual,expected,id+" +"+rank+" "+path);
     };
+    check(450135,"extra.matk",10*half);
+    check(450135,"rates.matkRate",rank>=7?10:0);
+    check(18849,"extra.matk",40+7*rank);
     check(480830,"extra.atk",15*half);
     check(480894,"extra.atk",15*half+(rank>=9?70:0));
     check(480894,"extra.delay",3*quarter);
@@ -729,7 +732,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,45);
+  assert.equal(ltGear.length,48);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -793,6 +796,9 @@ test("Votum and Argutus require the correct ring, grade and card",()=>{
 // no trait points or set partners, non-refinable headgear/accessories at +0.
 test("every LT has a numerical TW checkpoint, including non-gradable accessories",()=>{
   const checkpoints={
+    450272:"extra.matk=288 rates.matkRate=34 special.smatk=6 affinity.magicDamageClass.boss=22",
+    490866:"flat.aspdFlat=2 extra.hp=3000 extra.delay=7 rates.matkRate=10 affinity.magicDamageClass.boss=10",
+    490867:"extra.delay=7 rates.matkRate=8 affinity.magicAttackElement.all=15 affinity.magicDamageSize.all=12",
     460113:"extra.matk=140 special.smatk=7",
     460119:"extra.atk=140 affinity.damageSize.all=8",
     470183:"extra.atk=130 special.patk=7 extra.hpRate=25 rates.criticalDamage=35",
@@ -2584,5 +2590,39 @@ test("望遠鏡及求生哨只開放同版本套裝，卸下與混搭均無套�
   assert.equal(extra.fixed??0,value?200:0);
   assert.equal(extra.cooldowns?.NV_FIRSTAID??0,value?5000:0);
   assert.equal(!!extra.procs?.telescopeAid,!!value);
+ }
+});
+
+test("Celine LT thresholds, each named pair once, no automatic spell recursion",()=>{
+ const build=(...ids)=>capsuleGearEffects({},ids.map(itemId=>({inst:{itemId,refine:13,equipmentGrade:"A",cards:itemId===450272?[31023]:[]}})),{});
+ const set=build(450272,490866,490867,18849);
+ assert.equal(set.extra.matk,288+200+40+91);
+ assert.equal(set.special.smatk,12);
+ assert.equal(set.extra.delay,14);
+ assert.equal(set.extra.fixedRate,70);
+ assert.equal(set.affinity.magicDamageClass.boss,22+10+10+10+80);
+ assert.equal(set.affinity.magicDamageRace.all,25);
+ assert.equal(set.affinity.magicAttackElement.dark,20);
+ assert.equal(set.affinity.magicDamageElement.all,55);
+ assert.equal(build(450272,28513).extra.matk,288+104);
+ assert.equal(build(490482,28513).affinity.magicDamageElement.all,25);
+ assert.equal(build(450272,490866,490866).extra.matk,488);
+ const basic={src:"atk_sword",survivorAttackKind:"weapon"};
+ const cast=(fx,hit=basic,n=0)=>capsuleAutocasts({capsuleProcs:fx.extra.procs},hit,"atk_sword",()=>n).map(r=>[r.skill,r.level]);
+ assert.deepEqual(cast(set),[["WL_SOULEXPANSION",5],["AG_SOUL_VC_STRIKE",4],["AG_MYSTERY_ILLUSION",4],["SS_ANTENPOU",8]]);
+ assert.deepEqual(cast(set,basic,.05),[]);
+ assert.deepEqual(cast(set,{...basic,survivorEquipmentProc:true}),[]);
+ assert.deepEqual(cast(set,{survivorAttackKind:"magic"}),[["AB_VITUPERATUM",1]]);
+ assert.deepEqual(cast(build(490866,2980),basic,.02),[["SO_VARETYR_SPEAR",10],["SO_EARTHGRAVE",5]]);
+ const g={time:2,stats:{ext:{renewalLoadout:{capsuleProcs:set.extra.procs}}},recomputeStats(){}};
+ capsuleOnHit(g,{survivorAttackKind:"magic"},10,()=>0);
+ assert.equal(g.capsuleUntil.celine,12);
+ assert.equal(g.capsuleUntil.celinePair,62);
+ for(const time of [2,11.99,12,13]){
+   const stats={ext:{renewalLoadout:{capsuleProcs:set.extra.procs,skillWeapons:{delay:14},damageRates:{matkRate:10}}}};
+   capsuleProcStats({...g,time},stats,()=>({}));
+   const {skillWeapons,damageRates}=stats.ext.renewalLoadout;
+   assert.equal(skillWeapons.delay,time<12?64:14);
+   assert.equal(damageRates.matkRate,time<12?35:10);
  }
 });

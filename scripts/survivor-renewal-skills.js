@@ -1249,6 +1249,8 @@ function survivorResolveSupport(game, weapon, skill, aim) {
       if(!survivorFirstAidReady(game))return false;
       // rAthena 1c330583 novice/firstaid.cpp restores a flat 5 HP, independent of MATK.
       game.healPlayer(5);
+      if(game.stats.ext?.renewalLoadout?.cardSpecial?.ankuChance)
+        (game.capsuleUntil??={}).ankuForm=game.time+5;
       firstAidSafetyWall(game);
       return true;
     case "potionPitcher": {
@@ -1711,6 +1713,7 @@ async function survivorPreloadCombatEffects(loadout){
     ...Object.keys(loadout.survivorPassiveRanks??{}).filter(id=>drEntryVisual(survivorRenewal[id])),
   ]));
   if(loadout.survivorShadowArt)for(const id of ["str_abc_from_the_abyss_0","str_abc_from_the_abyss_4","str_abc_abyss_flame_0"])assets.add(id);
+  if(loadout.survivorFormFx)for(const key of loadout.survivorFormFx)assets.add(key);
   if(loadout.survivorCapeFx)for(const id of ["str_thunderstorm","fx_grounddrift","str_wl_hellinferno_0","str_wl_hellinferno_1","str_wl_chainlightning_1","str_new_earthgrave","str_new_diamonddust"])assets.add(id);
   if(loadout.survivorSupportRanks?.ro_abc_from_the_abyss)assets.add("str_abc_abyss_square_0");
   if(assets.has("str_abc_abyss_square_0")){
@@ -4129,7 +4132,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   if(id==="chain_combo")deal(target,atk*(250+50*rank)/100*(fist?2:1)*spirit,fist?6:4);
   else if(id==="combo_finish")deal(target,atk*(450+230*rank+5*(game.stats.str??0))/100*spirit);
   else if(id==="finger_offensive")deal(target,atk*(900+300*rank)/100,5);
-  else if(id==="asura_strike")deal(target,atk*Math.min(500000,800+10*(game.sp??survivorDamageSp.inquisitor))/100+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
+  else if(id==="asura_strike")deal(target,atk*Math.min(500000,800+10*((game.sp??survivorDamageSp.inquisitor)+(game.stats.ext?.renewalLoadout?.formulaSp??0)))/100+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
   else {
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
     if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,{x,y},"str_holyhit",duration,undefined,false,survivorAreaScale(game,weapon));
@@ -4551,7 +4554,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(game.runes&&runeFor(game,weapon.id,"法")?.35:0)+(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)/(game.runeAura?runeActionSpeed(game):1)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0)-[0,.05,.05,.07,.07,.1][stats.ext?.upper?.fairySoul??0]);
+    const reduced=variable*(game.survivorCrest==="water3"&&skill.magic&&skill.element==="Water"?.7:1)*(game.fourMemory>0?.5:1)*(stats.ext?.upper?.izayoi?.5:1)*(skill.key==="WZ_STORMGUST"?1-(stats.ext?.renewalLoadout?.capsuleProcs?.stormCast??0)/100:1)*(skill.magic&&skill.element==="Ghost"?1-.1*survivorTelekinesis(game):1)*statFactor*(1-song)/(1+haste)/(game.runeAura?runeActionSpeed(game):1)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0)-[0,.05,.05,.07,.07,.1][stats.ext?.upper?.fairySoul??0]);
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;
@@ -5030,6 +5033,8 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  if(equipped.some(({inst})=>inst.itemId===2980))grants.PF_SPIDERWEB=1;
+  if(equipped.some(({inst})=>inst.itemId===490866&&["D","C","B","A"].includes(inst.equipmentGrade)))grants.WL_RECOGNIZEDSPELL=3;
   if([[410235,420194],[410339,420343]].some(pair=>pair.every(id=>equipped.some(({inst})=>inst.itemId===id))))grants.NV_FIRSTAID=1;
   if(character.job==="super_novice"&&equipped.some(({inst})=>inst.itemId===490189))grants.MG_ENERGYCOAT=1;
   if(character.job==="super_novice"&&character.upperJob&&costumeState(Pt(),character).stones?.garment==="超級初學者石(披肩)"){

@@ -200,6 +200,10 @@ async function check(browser,width,loadoutOnly=false){
  assert.ok(await menu.isHidden());
  await tabView('skills');
  assert.ok(await menu.locator('.rune-aura').isHidden());
+ const resonance=menu.getByRole("checkbox",{name:/^啟用核心共鳴/}),combo=menu.getByRole("checkbox",{name:/^職業連段/});
+ assert.ok(await resonance.isChecked());
+ assert.ok(await combo.isChecked());
+ await combo.uncheck();
  // An initially empty slot must accept supports immediately, including after unequipping.
  for(const [i,core,pair] of [[0,'15','咒暴'],[1,'16','聚'],[2,'盾','守']]){
   const slot=menu.locator('.rune-skills fieldset').nth(i);
@@ -300,6 +304,8 @@ async function check(browser,width,loadoutOnly=false){
  assert.ok(await auras.first().isChecked());
  assert.ok(await page.evaluate(()=>{const d=document.querySelector('dialog');return d.scrollWidth<=d.clientWidth}));
  const wallet=await page.evaluate(()=>qaWallet());
+ assert.equal(wallet.customRunes.c.resonance,true);
+ assert.equal(wallet.customRunes.c.style,false);
  assert.equal(wallet.customRunes.c.one.pair,'咒');
  assert.deepEqual(wallet.customRunes.c.two,{core:16,pair:'聚'});
  assert.deepEqual(wallet.customRunes.c.defense,{core:'盾',pair:'守'});
@@ -350,7 +356,7 @@ async function check(browser,width,loadoutOnly=false){
  await checkWidth();
  await page.locator('article').getByText('擴散',{exact:true}).click();
  await page.locator('article h3').filter({hasText:'可搭配的核心'}).waitFor();
- for(const [name,n] of [['攻擊輔助',109],['防禦核心',4],['光環',24],['光環輔助',6],['玩法與洗孔',4]]){
+ for(const [name,n] of [['攻擊輔助',112],['防禦核心',4],['光環',24],['光環輔助',6],['玩法與洗孔',4]]){
   await tab(name);
   await page.locator('.r-tabs [aria-current]').filter({hasText:new RegExp('^'+name+'$')}).waitFor();
   await page.waitForFunction(n=>document.querySelectorAll('.r-grid a').length===n,n);

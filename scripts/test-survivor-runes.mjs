@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({styleTiming,resonanceProfile,resonanceOwner,moveStyle,shadowStyle,liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({runeJobPlan,runeRemember,styleTiming,resonanceProfile,resonanceOwner,moveStyle,shadowStyle,liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -213,7 +213,7 @@ test('每欄一孔起、洗孔分布、降孔卸下多餘輔助、扣費與角�
  assert.equal(w.customRunes.other.holes.one,1);
  assert.throws(()=>q.runeCraft(w,'c',w.customRunes.c,'one'));
 });
-test('依附近目標數調度兩套，保留冷卻及原優先順序',async()=>{
+test('預設職業連段尊重手動順位，未指定順位或關閉連段時按目標數調度',async()=>{
  const {renewalPriorityWeaponUpdate}=await import('./survivor-renewal-stats.mjs');
  const {g,e}=setup();
  q.runeEquip(g,hero,{one:{core:31,pair:'短'},two:{core:32,pair:'響'},threshold:3});
@@ -221,10 +221,19 @@ test('依附近目標數調度兩套，保留冷卻及原優先順序',async()=>
  g.loadout.survivorCastRules={basic:{priority:1},a:{priority:2},b:{priority:3}};
  const order=[];g.weapons.push({id:'atk'});
  for(const w of g.weapons)w.update=()=>order.push(w.id);
+ const manual=g.loadout.survivorCastRules;
+ assert.equal(g.runes.styleOn,true);
+ assert.equal(g.runes.resonanceEnabled,true);
+ renewalPriorityWeaponUpdate(g,.03,()=>true);
+ assert.equal(order[0],'atk');
+ g.loadout.survivorCastRules={};
  for(const [target,first] of [[2,'b'],[3,'a'],[1,'b']]){
   count=target;order.length=0;g.time+=1;renewalPriorityWeaponUpdate(g,.03,()=>true);
   assert.equal(order[0],first);assert.equal(new Set(order).size,3);
  }
+ g.loadout.survivorCastRules=manual;
+ q.runeEquip(g,hero,{style:false,one:{core:31,pair:'短'},two:{core:32,pair:'響'},threshold:3});
+ order.length=0;g.time+=1;renewalPriorityWeaponUpdate(g,.03,()=>true);assert.equal(order[0],'b');
  g.runes.threshold=0;order.length=0;renewalPriorityWeaponUpdate(g,.03,()=>true);assert.equal(order[0],'atk');
 });
 test('每種核心都能裝滿六個不同的輔助',()=>{
@@ -1593,6 +1602,18 @@ test("preferred self-area rune changes hunt distance with skill, radius and zone
   assert.ok(prefer(g).first.has("throw"));
   assert.equal(r.huntReach,undefined);
  }
+});
+
+test('核心共鳴及職業連段預設開啟，保留各職業分別關閉的選擇',()=>{
+ const a={upperJob:'shadow_cross'},b={upperJob:'arch_mage'};
+ const flags=(raw,c=a)=>{const plan=q.runeJobPlan(raw,c);return [plan.resonance,plan.style]};
+ for(const raw of [undefined,{}, {holes:{one:3},threshold:0}])assert.deepEqual(flags(raw),[true,true]);
+ assert.deepEqual(flags({resonance:false}),[false,true]);
+ assert.deepEqual(flags({style:false}),[true,false]);
+ const saved=q.runeRemember(null,a,q.runePlan({style:false,resonance:false}));
+ assert.deepEqual(flags(saved,b),[true,true]);
+ const changed=q.runeRemember(saved,b,q.runeJobPlan(saved,b),a);
+ assert.deepEqual(flags(JSON.parse(JSON.stringify(changed))),[false,false]);
 });
 
 test('職業連段與共鳴須同時啟用，模式錯置不生效，裝備追擊限制獨立生效',()=>{

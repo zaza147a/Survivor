@@ -1034,9 +1034,10 @@ export function renewalAmonRaKyrieRate(int,count=1){
 // Spectral Spear recovers HP on a lethal short-range physical attack.
 export function renewalWeaponKillHeal(game,enemy,hit,damage,range=hit?.survivorWeaponRange){
  if(!game||!enemy||enemy.dead||enemy.removed||enemy.survivorWeaponKillHealed||!(enemy.hp>0)||!(damage>=enemy.hp)||!(game.hp>0)||game.player?.dead)return 0;
- if(range!=="melee"||hit?.final||!(hit?.survivorAttackKind==="weapon"||hit?.survivorAttackKind==null&&hit?.survivorCritical!==undefined))return 0;
+ const ribbon=hit?.survivorAttackKind==="magic"&&game.stats?.ext?.renewalLoadout?.capsuleProcs?.ribbon;
+ if(!ribbon&&(range!=="melee"||hit?.final||!(hit?.survivorAttackKind==="weapon"||hit?.survivorAttackKind==null&&hit?.survivorCritical!==undefined)))return 0;
  const ctx=game.stats?.ext?.renewalLoadout;
- const gain=(ctx?.equipmentIds?.includes(1477)?50:0)+(ctx?.cardSpecial?.killHp??0);
+ const gain=ribbon?200:(ctx?.equipmentIds?.includes(1477)?50:0)+(ctx?.cardSpecial?.killHp??0);
  if(!gain||!Number.isFinite(game.stats.maxHp))return 0;
  enemy.survivorWeaponKillHealed=true;
  const amount=Math.max(0,Math.min(gain,game.stats.maxHp-game.hp));

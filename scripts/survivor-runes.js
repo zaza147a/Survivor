@@ -116,7 +116,7 @@ function runeRollHoles(random=Math.random){
  return [30,55,75,90,98,100].findIndex(t=>n<t)+1;
 }
 function runePlan(v){
- const plan={style:v?.style===true,resonance:v?.resonance===true,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
+ const plan={style:v?.style!==false,resonance:v?.resonance!==false,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
  for(const k of runeSlots){
   const n=v?.holes?.[k];
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
