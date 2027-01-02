@@ -93,7 +93,6 @@
 | ID | 卡片 |
 |---|---|
 | [4648](https://www.divine-pride.net/database/item/4648) | 無限虎王卡片 |
-| [4647](https://www.divine-pride.net/database/item/4647) | 無限俄塞里斯卡片 |
 | [4650](https://www.divine-pride.net/database/item/4650) | 無限獸人英雄卡片 |
 | [27025](https://www.divine-pride.net/database/item/27025) | 亡者君主卡片 |
 | [4603](https://www.divine-pride.net/database/item/4603) | 墮落根莖卡片 |

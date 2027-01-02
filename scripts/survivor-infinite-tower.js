@@ -383,7 +383,12 @@ function worldSetup(game,c,begin,cancel,room){
     const lifeLabel=coffeeElement("label","小型生命水 ×1（持有 "+stock+"）");
     life.type="checkbox";life.id="world-life";life.disabled=!Number.isSafeInteger(stock)||stock<1;
     lifeLabel.append(life);
-    panel.append(coffeeElement("div","料理"),survivorMealSelector(c),label,lifeLabel);
+    const potion=survivorPotionSelector(c);
+    potion.id="world-aspd-potion";
+    const potionLabel=coffeeElement("label","攻速藥水 · 整場生效");
+    potionLabel.htmlFor=potion.id;
+    potionLabel.append(potion);
+    panel.append(potionLabel,coffeeElement("div","料理"),survivorMealSelector(c),label,lifeLabel);
   }
   panel.append(
     coffeeElement("small","小型生命水每 5 秒回復最大 HP 的 5%，狂怒時無效。"),

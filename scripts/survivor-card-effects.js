@@ -266,7 +266,7 @@ function survivorConfigureCardEffects(cards,s,skills,c){
     if(id===4637)add("killHp",50);
     if([4263,4637,4367].includes(id))s.noRegen=true;
     if(id===4352||id===4263)add("tickHp",id===4352?50:-666);
-    if(id===4435||id===27015)add("killHp",Number(script.match(/bHPGainValue,\s*(\d+)/)?.[1]??0));
+    if(id===4435||id===4647||id===27015)add("killHp",Number(script.match(/bHPGainValue,\s*(\d+)/)?.[1]??0));
     if([4411,4412,4413,4417,4425,27014,4436,4390,4511].includes(id))add(id,1);
     for(const [,key,n] of (script??'').matchAll(/bonus2\s+bVariableCastrate,\s*"(\w+)",\s*(-?\d+)/g)){
       s.cast??={};s.cast[key]=(s.cast[key]??0)-Number(n)/100;

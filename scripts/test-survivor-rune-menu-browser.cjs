@@ -30,8 +30,18 @@ async function checkWeeklyTraining(page){
    for(const value of id==='solo-speed'?['1','2']:['smart','hunt'])el.add(new Option(value,value));
    return el;
   };
-  const survivorExpeditionSettings=()=>({worldMode:'smart',worldSpeed:2,converter:'holy',meal:10,worldCrow:{GC_DARKCROW:true}});
-  const survivorRememberExpedition=()=>{throw Error('practice changed saved options')};
+  const saved={worldMode:'smart',worldSpeed:2,converter:'holy',meal:10,worldCrow:{GC_DARKCROW:true},potions:{wizard:645,knight:657}};
+  const survivorExpeditionSettings=()=>saved;
+  const survivorRememberExpedition=(id,patch)=>{
+   if(!qa.ranked||id!==hero.id)throw Error('unexpected change to expedition settings');
+   Object.assign(saved,patch);
+  };
+  qa.openBoss=(worldB,job='wizard',level=285)=>{
+   qa.ranked=true;
+   const game={towerRun:{world:true,worldB,pool:['kades']},stats:{ext:{}},loadout:{weapon:{}}};
+   worldSetup(game,{...hero,job,level},()=>{},()=>{},{speed:1});
+  };
+  qa.normalPotion=()=>survivorPotionSelector(hero).value;
   const survivorUpperData={GC_DARKCROW:{name:'致命爪痕'}},survivorCrowKeys=()=>['GC_DARKCROW'];
   const survivorMapFace=()=>'',d=String,zenyAvailable=()=>0;
   const Pt=()=>({capsuleState:{bag:{}}});
@@ -139,6 +149,29 @@ async function checkWeeklyTraining(page){
  await setup.getByText(/木樁練習.*世界首領 · 入場設定/).waitFor();
  assert.deepEqual(await page.evaluate(()=>qaWeekly.starts.at(-1)),{worldBoss:"kades",customDummy:0,dummyReduction:99.99,meal:10,power:false,life:false});
  assert.equal(await page.evaluate(()=>qaWeekly.calls.length),4);
+ assert.equal(await setup.locator('#world-aspd-potion').count(),0);
+ await setup.getByText('返回主城').click();
+
+ const potion=setup.getByLabel('攻速藥水 · 整場生效');
+ for(const [worldB,initial,next] of [[false,'645','657'],[true,'657','0']]){
+  await page.evaluate(b=>qaWeekly.openBoss(b),worldB);
+  assert.equal(await potion.inputValue(),initial);
+  assert.equal(await potion.evaluate(p=>p.parentElement.nextElementSibling.textContent),'料理');
+  assert.equal(await setup.locator('#solo-meal').inputValue(),'10');
+  await potion.selectOption(next);
+  await setup.getByText('開始挑戰 · 01:00',{exact:true}).click();
+  assert.equal(await page.evaluate(()=>qaWeekly.normalPotion()),next);
+ }
+ await page.evaluate(()=>qaWeekly.openBoss(true,'knight',84));
+ assert.equal(await potion.inputValue(),'0');
+ assert.ok(await potion.locator('[value="657"]').evaluate(option=>option.disabled));
+ await setup.getByText('返回主城').click();
+ await page.evaluate(()=>qaWeekly.openBoss(false,'priest'));
+ assert.ok(await potion.locator('[value="656"]').evaluate(option=>option.disabled));
+ assert.ok(await potion.locator('[value="657"]').evaluate(option=>option.disabled));
+ await setup.getByText('返回主城').click();
+ await page.evaluate(()=>qaWeekly.openBoss(false,'knight'));
+ assert.equal(await potion.inputValue(),'657');
  await setup.getByText('返回主城').click();
 }
 async function check(browser,width,loadoutOnly=false){

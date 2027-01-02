@@ -195,6 +195,27 @@ test("Skill-specific casting, after-cast delay, HP regeneration and physical kil
   assert.equal(renewalWeaponKillHeal(g,enemy,hit,2,"melee"),90);
   assert.equal(renewalWeaponKillHeal(g,enemy,hit,2,"melee"),0);
 });
+test("Infinite Osiris restores HP only on lethal melee weapon hits and enables Morroc shawls",()=>{
+  const g=setup([4647],0),enemy={hp:20},hit={survivorAttackKind:"weapon"};
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,19,"melee"),0);
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,20,"ranged"),0);
+  assert.equal(renewalWeaponKillHeal(g,enemy,{survivorAttackKind:"magic"},20,"melee"),0);
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,20,"melee"),300);
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,20,"melee"),0);
+  assert.equal(renewalWeaponKillHeal(g,{hp:1},hit,1,"melee"),100);
+  assert.equal(g.hp,g.stats.maxHp);
+  const pair=setup([4647,4647],0);
+  pair.stats.maxHp=1000;
+  assert.equal(renewalWeaponKillHeal(pair,{hp:1},hit,1,"melee"),600);
+  for(const itemId of [480480,480481]){
+    const set=capsuleGearEffects({},[{slot:"garment",inst:{itemId,refine:0,cards:[]}},
+      {slot:"acc1",inst:{itemId:490097,cards:[4647]}}],{});
+    assert.equal(set.extra.noSizeFix,true);
+    assert.equal(set.affinity.resistElement.dark,50);
+    assert.equal(set.affinity.resistElement.fire,-30);
+    if(itemId===480481)assert.equal(set.affinity.damageClass.boss,20);
+  }
+});
 test("React only on allowed damage and preserve boss immunity",()=>{
   const g=setup([4194,4191],0,{stats:{dex:77}}),events=[];
   g.applyStatus=(_,hit)=>events.push(hit);

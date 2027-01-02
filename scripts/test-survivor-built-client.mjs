@@ -2780,6 +2780,13 @@ function verifyStartingCombatAndMonsterStats() {
       Object.assign(c,{level:230,equipped:{},inventory:[],cards:{300565:1}});
       c.stats.str=70;
       const left=gear(490097),right=gear(491101);
+      for(const item of [left,right]){
+        const owner={inventory:[item],cards:{4647:1}};
+        assert.equal(q.vb(owner,item.uid,0,4647),null);
+        assert.equal(item.cards[0],4647);
+        q.Xu(owner,item.uid,0);
+        assert.equal(owner.cards[4647],1);
+      }
       let checked=0;
       for(const [key,def] of Object.entries(q.survivorOriginalEquipment)){
         const loc=def.Locations;
@@ -2929,6 +2936,7 @@ function verifyStartingCombatAndMonsterStats() {
         const script=row.Script;
         try{row.Script="";before=probe()}finally{row.Script=script}
       }
+      if(card===4647)assert.equal(probe().loadout.cardSpecial.killHp,300);
       if(card===300006){
         const ctx=probe().loadout;
         assert.ok(ctx.capsuleProcs.jeweliant);
@@ -3005,7 +3013,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
+    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapGear=[600008,700008,15048].map(id=>({id,quality:0}));
     for(const {id} of cheapGear){
