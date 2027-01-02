@@ -447,7 +447,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  box.append(resonanceLabel);
  const styleCheck=document.createElement("input"),styleLabel=document.createElement("label");
  styleCheck.type="checkbox";styleCheck.checked=plan.style===true;
- styleLabel.append(styleCheck," 職業連段（需啟用共鳴，禁用血量增傷與生命保留。指定技能部分傷害留到收招，聖衛軍指定組合停用聖十字審判）");box.append(styleLabel);
+ styleLabel.append(styleCheck," 職業連段（需啟用核心共鳴，可搭配血量輔助與生命保留光環。指定技能部分傷害留到收招，聖衛軍指定組合停用聖十字審判）");box.append(styleLabel);
  const autos=[...box.querySelectorAll("fieldset")].map((field,i)=>{
   const slot=runeSlots[i],size=plan.holes[slot],name=["攻擊一","攻擊二","防禦","光環"][i];
   const row=document.createElement("div");
@@ -857,9 +857,7 @@ function runeInitialRate(p,star,missile,first){
  return (first&&p.includes("擊")?.7:1)*(first&&p.includes("詠")?.75:1)*(p.includes("爆")?.55:1)*(star?.75:1)*(p.includes("齊")?.9:1)*(missile&&p.includes("多")?.8:1)*(first&&p.includes("擴")?.85:1);
 }
 function independentStyle(g){return !!(g?.runes?.styleOn&&g.runes.resonanceEnabled&&liftCustom(g))}
-function weaponFocus(g){const c=g.stats.ext.renewalLoadout;return ((c.equipAtk||0)+4*c.level)*c.level}
 function runeVitalDamage(g,e,p,raw){
- if(independentStyle(g))return Math.round(raw);
  const own=g.stats.maxHp,target=e.maxHp;
  const factor=p.includes("盛")&&!runeAura(g,"赤")&&own>0&&g.hp>=own?1.25:
   p.includes("危")&&g.hp>0&&runeLow(g)?1.6:
@@ -903,7 +901,7 @@ function runeGemDefense(g,amount){
  if(states.some(x=>x.p.includes("衛")&&x.units.some(u=>u.end>g.time)))amount*=.88;
  return Math.ceil(amount);
 }
-function runeGemCounter(g,e,amount){if(independentStyle(g))return;
+function runeGemCounter(g,e,amount){
  for(const r of runeStates(g)){
   const spell=r.lastSpell;
   if(!r.p.includes("反")||!spell||spell.end<=g.time||r.counter>g.time)continue;
@@ -991,7 +989,7 @@ function runeGemHit(g,r,e,h,raw,cast,random=ge){
  }
  return raw;
 }
-function runeCull(g,e,h,value){if(independentStyle(g))return value;
+function runeCull(g,e,h,value){
  if(value<=0||e.def.boss||g.towerRun?.world||h.final||h.survivorSecondary||h.runeEcho||h.survivorFireExtra||h.survivorEquipmentProc||e.hp-value>e.maxHp*.1)return value;
  const r=h.runeLink??(h.src===g.basicAttack||h.survivorFistRatio>0?runeStates(g).find(x=>runeBasicCores.has(x.id)):runeSkill(g,h.src));
  return r?.p.includes("撲")?Math.max(value,e.hp):value;
@@ -1108,7 +1106,7 @@ function shadowPair(g){
 }
 function shadowStyle(g){
  const a=g.runes,b=a?.second;
- return !!(a?.styleOn&&a.resonanceEnabled&&b&&!g.runeAura?.hp&&!a.p?.includes("危")&&!b.p?.includes("危")&&shadowPair(g));
+ return !!(a?.styleOn&&a.resonanceEnabled&&b&&shadowPair(g));
 }
 function mirrorActive(g,r,a){
  return r.mirror===a&&shadowPair(g)===r&&a.owner===(g.runes===r?r.second:g.runes)&&!g.player.dead&&g.state!=="over"&&runeLive(a.e)&&g.time-a.last<=5;
@@ -1432,7 +1430,6 @@ function moveStyle(g){
  if(!r?.styleOn||!r.resonanceEnabled||!r.mode||!liftCustom(g))return;
  if((r.id===197||r.id===200)&&shadowStyle(g))return "197,200";
  const key=resonanceKey(g);
- if(g.runeAura?.hp||runeStates(g).some(s=>s.p?.includes("危")))return;
  if(!styleTiming[key]||!runeStates(g).every(s=>s.mode===r.mode))return;
  if((key==="27,164"||key==="111,112")&&!resonanceProfile(g))return;
  return key;
@@ -2976,7 +2973,7 @@ function runeHit(g,e,h,raw,accuracy,feedback){
   if(p.includes("弦")&&cast.elapsed>=1)runeRepeat(g,r,e,src,.4*raw);
   if(p.includes("步")&&r.stepped){r.stepped=false;runeRepeat(g,r,e,src,.4*raw)}
   if(p.includes("殘")&&r.blade?.until>g.time){runeRepeat(g,r,e,src,r.blade.value);r.blade=null}
-  if(!independentStyle(g)&&p.includes("斬")&&e.hp<e.maxHp*.35)runeRepeat(g,r,e,src,.4*raw);
+  if(p.includes("斬")&&e.hp<e.maxHp*.35)runeRepeat(g,r,e,src,.4*raw);
   if(r.overflow){runeRepeat(g,r,e,src,Math.min(raw*.5,r.overflow));r.overflow=0}
  }
  const hit=(factor,delay=.01)=>runeRepeat(g,r,e,src,raw*factor,delay,true);
@@ -3007,7 +3004,7 @@ function runeHit(g,e,h,raw,accuracy,feedback){
  }
  if(p.includes("溢")){
   const before=survivorRaidDamage(e,value,g);
-  if(!independentStyle(g)&&before>e.hp)r.overflow=raw*.5*(1-e.hp/before);
+  if(before>e.hp)r.overflow=raw*.5*(1-e.hp/before);
  }
  if(p.includes("域")&&!(n===94&&first)){
   const zones=r.zones??=[];
@@ -3221,7 +3218,7 @@ function runePatternHit(pattern,g,r,c,e,src,raw,index,first,hit){
  }
  case "火":hit(.45,.3);runeLater(g,r,.3,()=>runePatternSides(g,r,e,src,raw,shape,impact,origin,lead));return;
  case "聯":hit(.3);if(companion()){hit(.3,.06);hit(.3,.12)}break;
- case "耗":hit(.35);if(same||!independentStyle(g)&&e.hp<e.maxHp*.5)hit(.35,.1);break;
+ case "耗":hit(.35);if(same||e.hp<e.maxHp*.5)hit(.35,.1);break;
  default:throw Error("未知核心效果 "+pattern);
  }
  if(sides)runePatternSides(g,r,e,src,raw,shape,impact,origin,lead);
@@ -3339,7 +3336,7 @@ function runeCore(g,r,c,e,src,raw,index,first,end,hit,h){
  case 56:if(e.upperOil?.until>g.time)hit(.4);else if(r.count>1)hit(.25);break;
  case 57:hit(.15*Math.max(1,Math.min(3,Math.floor(Math.min(Number.isFinite(c.elapsed)?c.elapsed:0,c.weapon?.cdTotal??Infinity)))));break;
  case 58:for(let i=1;i<=9;i++)hit(.08,i*.04);break;
- case 60:if(!independentStyle(g)&&g.hp>=g.stats.maxHp)pop(3,.5);else r.stack=0;break;
+ case 60:if(g.hp>=g.stats.maxHp)pop(3,.5);else r.stack=0;break;
  case 68:if(first&&r.afterimage){runeRepeat(g,r,e,src,r.afterimage);r.afterimage=0}
   if(end&&c.total>=3)r.afterimage=raw;break;
  case 61:case 95:if(end)hit(1);break;
@@ -3463,7 +3460,7 @@ function runeShadowStep(g,r){
 function runeTick(g){
  if(g.hp<=0)return;
  for(const r of runeStates(g)){
- if(r.id===60&&!independentStyle(g))runeLoss(g,survivorSkillMaxHp(g.stats)-survivorSkillCurrentHp(g));
+ if(r.id===60)runeLoss(g,survivorSkillMaxHp(g.stats)-survivorSkillCurrentHp(g));
  runeShadowStep(g,r);
  if(r.links){for(const child of r.links)runeShadowStep(g,child)}
  else if(r.link)runeShadowStep(g,r.link);

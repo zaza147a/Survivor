@@ -1967,7 +1967,7 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
     }
     return 0;
    }
-   const ratio=Math.min(5000,Math.floor(Math.floor(((game.runes?.styleOn&&independentStyle(game))?weaponFocus(game):enemy.hp)/100)*r*upperLevel(game)/125));
+   const ratio=Math.min(5000,Math.floor(Math.floor(enemy.hp/100)*r*upperLevel(game)/125));
    const counter=Math.floor(game.stats.atk*ratio/100)+Math.floor(damage*(10+2*r)/10);
    if(!survivorEnemyStatusImmune(enemy))game.applyStatus?.(enemy,{src:id,knock:224,fromX:p.x,fromY:p.y});
    game.damageEnemy(enemy,counter,{src:id,part:"反擊",final:true,survivorSecondary:true});
@@ -2129,7 +2129,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  if(!ranged&&x.vigor){
   const hp=g.hp;
   g.hp=Math.max(1,hp-(110-10*x.vigor));
-  if(g.runes&&!(g.runes?.styleOn&&independentStyle(g)))runeBloodShadow(g,e,g.hp<hp);
+  if(g.runes)runeBloodShadow(g,e,g.hp<hp);
  }
  if(e.dead)return;
  const proc=(key,ratio,magic=false,element="neutral",numbers,orbCast)=>{
@@ -2255,7 +2255,7 @@ function upperBreath(g,r){
  const training=g.loadout.survivorPassiveRanks?.ro_rk_dragontraining??0;
  // Solo has no consumable SP pool. Avoid applying P.ATK and Dragon Training twice.
  const patk=1+(ctx.traits?.patk??0)/100;
- return (Math.floor(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillCurrentHp(g))/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
+ return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
@@ -2374,7 +2374,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  // TW calculator uses the learned mastery, including zero when unlearned.
  if(k.startsWith("SU_")||k.startsWith("SP_")){
-  if(["SU_PICKYPECK","SU_SCAROFTAROU","SU_LUNATICCARROTBEAT","SU_SVG_SPIRIT"].includes(k)&&!(g.runes?.styleOn&&independentStyle(g))&&learned("SU_SPIRITOFLIFE")&&stats.maxHp>0&&g.hp>0)value+=Math.floor(value*g.hp/stats.maxHp);
+  if(["SU_PICKYPECK","SU_SCAROFTAROU","SU_LUNATICCARROTBEAT","SU_SVG_SPIRIT"].includes(k)&&learned("SU_SPIRITOFLIFE")&&stats.maxHp>0&&g.hp>0)value+=Math.floor(value*g.hp/stats.maxHp);
   if(level<=99||k==="SP_SHA")return value/100;
   if(k==="SU_LUNATICCARROTBEAT")value+=stats.str;
   else if(k==="SU_CN_METEOR")value+=5*stats.int;
@@ -2480,8 +2480,8 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SS_KAGEGARI":value+=5*r*learned("SS_KAGEGISSEN");break;
   case "SS_KAGENOMAI":value+=70*r*learned("SS_KAGEGARI");break;
   case "SS_KAGEGISSEN":value+=150*r*learned("SS_KAGENOMAI");break;
-  case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats))/5);break;
-  case "SR_TIGERCANNON":value=(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats))*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
+  case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
+  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
   case "WL_SOULEXPANSION":case "WL_DRAINLIFE":return (value+stats.int)*level/10000;
   case "WL_CHAINLIGHTNING":return value*level/10000+8;
@@ -2504,7 +2504,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "LG_CANNONSPEAR":value+=stats.str*r;break;
   case "LG_BANISHINGPOINT":value+=70*(ctx.upperRanks?.bash??g.loadout?.survivorAttackRanks?.bash??0);break;
   case "LG_SHIELDPRESS":value+=stats.str+(shield?.weight??0);break;
-  case "LG_RAGEBURST":return renewal(value+((g.runes?.styleOn&&independentStyle(g))?0:Math.max(0,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))));
+  case "LG_RAGEBURST":return renewal(value+Math.max(0,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)));
   case "LG_OVERBRAND":value+=stats.str+stats.dex;break;
   case "LG_MOONSLASHER":return renewal(value+80*learned("LG_OVERBRAND"));
   case "LG_RAYOFGENESIS":value+=3*stats.int;break;
@@ -2530,7 +2530,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_RISING_SUN":case "SKE_RISING_MOON":case "SKE_SUNSET_BLAST":case "SKE_STAR_CANNON":
    return renewal(value+5*r*learned("SKE_SKY_MASTERY"));
   case "DK_DRAGONIC_BREATH":{
-   const sp=stats.maxSp??survivorDamageSp.dragon,hp=((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats));
+   const sp=stats.maxSp??survivorDamageSp.dragon,hp=survivorSkillMaxHp(stats);
    // kRO 6001 base and POW x7. ROCalc V10 HP/SP contribution, per rank.
    const hpRate=upperActive(g,"DK_DRAGONIC_AURA")?.00875:.00625;
    return (value+(hp+2*sp)*hpRate*r)*level/10000;
@@ -2643,7 +2643,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL")p.ratio=upperRatio(g,s,r,[0,250,1]);
   }
   if(k==="SU_SCAROFTAROU"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"||survivorOriginalMonster(e)?.Modes?.Mvp))p.ratio*=2;
-  if((k==="SU_PICKYPECK"||k==="HN_MEGA_SONIC_BLOW")&&!(g.runes?.styleOn&&independentStyle(g))&&e.hp<e.maxHp/2)p.ratio*=2;
+  if((k==="SU_PICKYPECK"||k==="HN_MEGA_SONIC_BLOW")&&e.hp<e.maxHp/2)p.ratio*=2;
   if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
   if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
   if(k==="RL_QD_SHOT"&&s.quickDrawFiring)p.hits=1+Math.floor((g.charExp?.jobLevel??1)/20);
@@ -2790,7 +2790,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
-   if(k==="SR_GATEOFHELL")amount+=((g.runes?.styleOn&&independentStyle(g))?0:g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
+   if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    if(bonus)components.survivorClimaxBonus=bonus;
    if(finale)components.survivorBloomFinale=true;
@@ -3725,7 +3725,7 @@ function upperField(g,w,s,r,center){
     }else if(element==="fire"&&!(e.upperBurnUntil>g.time)){
      e.upperBurnUntil=g.time+10;
      for(let i=3;i<=9;i+=3)g.schedule(i,()=>{
-      if(!e.dead&&!e.removed&&e.upperBurnUntil>g.time)g.damageEnemy(e,1000+((g.runes?.styleOn&&independentStyle(g))?0:Math.floor(e.maxHp*.03)),{src:w.id,part:"燃燒",element:"fire",final:true});
+      if(!e.dead&&!e.removed&&e.upperBurnUntil>g.time)g.damageEnemy(e,1000+Math.floor(e.maxHp*.03),{src:w.id,part:"燃燒",element:"fire",final:true});
      });
     }
    }

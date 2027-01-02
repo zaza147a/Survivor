@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({moveStyle,shadowStyle,liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -1607,5 +1607,39 @@ test('職業連段與共鳴須同時啟用，模式錯置不生效，裝備追�
   g.runes.mode='worldB';
   assert.equal(q.liftArrow(g),.35);
   assert.equal(q.liftBlocked(g,{runeLink:{}}),false);
+ }
+});
+
+test('職業連段開啟時，各種血量輔助仍按原條件判定',()=>{
+ const {g,e,r}=encounter(113);
+ Object.assign(r,{styleOn:true,resonanceEnabled:true,second:{id:155,p:'',mode:r.mode,ids:new Set(['b'])}});
+ for(const [key,hp,target,expected] of [['盛',1000,900,125],['盛',999,900,100],['危',300,900,160],['危',301,900,100],['先',500,1000,150],['先',500,999,100],['決',500,300,140],['決',500,301,100],['',300,1000,100]]){
+  r.p=key;g.hp=hp;e.hp=target;
+  assert.equal(q.moveStyle(g),'113,155');
+  assert.equal(q.runeVitalDamage(g,e,key,100),expected);
+ }
+ assert.equal(q.runePair(q.runeCatalog[112],'危先'),false);
+ g.towerRun={world:true,worldB:true};delete g.script;
+ r.mode=r.second.mode='worldB';e.hp=200;
+ assert.equal(q.moveStyle(g),'113,155');
+ assert.equal(q.runeVitalDamage(g,e,'決',100),100);
+});
+test('背水及生命保留可以搭配鏡影合刃，維持原有血量上限與低血條件',()=>{
+ for(const [core,pair] of [['赤',''],['怒','傲']])for(const reversed of [true,false]){
+  const {g,e,r}=encounter(197,'危');
+  Object.assign(r,{second:{id:200,p:'鏡',mode:r.mode,ids:new Set(['b'])}});
+  if(reversed){const b=r.second;delete r.second;b.second=r;g.runes=b}
+  Object.assign(g.runes,{styleOn:true,resonanceEnabled:true});
+  assert.equal(q.moveStyle(g),'197,200');
+  q.runeAuraAttach(g,{core,pair},r.mode);
+  assert.ok(q.runeHpCap(g)<1000&&q.runeHpCap(g)>0);
+  assert.equal(g.hp,q.runeHpCap(g));
+  assert.ok(q.shadowStyle(g));
+  assert.equal(q.moveStyle(g),'197,200');
+  assert.equal(q.runeVitalDamage(g,e,'危',100),core==='赤'||g.hp<=300?160:100);
+  assert.equal(q.runeVitalDamage(g,e,'盛',100),100);
+  g.runes.styleOn=false;
+  assert.equal(q.moveStyle(g),undefined);
+  assert.equal(q.runeVitalDamage(g,e,'危',100),core==='赤'||g.hp<=300?160:100);
  }
 });

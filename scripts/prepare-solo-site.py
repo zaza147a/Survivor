@@ -4122,7 +4122,7 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
   if(this.hp>cost){
     this.hp-=cost;
     sac.left--;
-    const basis=Math.max(1,Math.floor(((this.runes?.styleOn&&independentStyle(this))?weaponFocus(this):survivorSkillMaxHp(n))*.09));
+    const basis=Math.max(1,Math.floor(survivorSkillMaxHp(n)*.09));
     survivorSettled+=Math.floor(basis*(.9+.1*sac.rank));
   }
 }
