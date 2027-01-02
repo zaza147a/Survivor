@@ -1697,12 +1697,12 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
   const ids={SO_PSYCHIC_WAVE:"ro_so_psychic_wave",WM_VOICEOFSIREN:"ro_wm_voiceofsiren",CG_ARROWVULCAN:"ro_cg_arrowvulcan",MG_LIGHTNINGBOLT:"lightning",MG_THUNDERSTORM:"thunderstorm",WZ_HEAVENDRIVE:"heavens_drive",AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
-  const rows=hit.part||hit.survivorCritical===undefined
+  const rows=(game.runes&&liftBlocked(game,hit))||hit.part||hit.survivorCritical===undefined
     ?[]:renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),random);
-  if(!hit.part&&hit.survivorCritical!==undefined&&ctx.capsuleProcs?.electricEel&&random()<.05)
+  if(!(game.runes&&liftBlocked(game,hit))&&!hit.part&&hit.survivorCritical!==undefined&&ctx.capsuleProcs?.electricEel&&random()<.05)
     rows.push({skill:"CG_ARROWVULCAN",level:ctx.capsuleProcs.electricEel});
-  rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
-  if(ctx.capsuleProcs?.jeweliant&&survivorCoatedMelee(game,hit)&&random()<.10)
+  if(!(game.runes&&liftBlocked(game,hit)))rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
+  if(!(game.runes&&liftBlocked(game,hit))&&ctx.capsuleProcs?.jeweliant&&survivorCoatedMelee(game,hit)&&random()<.10)
     rows.push({skill:"SO_PSYCHIC_WAVE",level:1});
   if(ctx.petEffects?.firebolt&&survivorCoatedMelee(game,hit)&&random()<.05)
     rows.push({skill:"MG_FIREBOLT",level:ctx.petEffects.firebolt});
@@ -2855,7 +2855,7 @@ function survivorOriginalMvpBrain(enemy){
         ('async function localJoinCity(city,character){', 'async function localJoinCity(city,character){if(survivorSolo)return;'),
         ("function coffeeRefresh(){", "function coffeeRefresh(){if(survivorSolo)return Promise.resolve();"),
         ('e.dev||(Dv=window.setInterval(', 'e.dev||survivorSolo||(Dv=window.setInterval('),
-        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&(this.towerRun||survivorNormalRun(this))){const A=soloMovement(this,this.towerRun?.mode??survivorUi.preferences.mode,survivorRangedThreat,survivorProjectileBasics.has(this.basicAttack),survivorPreferredDistance(this));c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
+        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&(this.towerRun||survivorNormalRun(this)||shadowDummy(this))){const A=soloMovement(this,this.towerRun?.mode??(shadowDummy(this)?"hunt":survivorUi.preferences.mode),survivorRangedThreat,survivorProjectileBasics.has(this.basicAttack)&&!shadowPursuit(this)&&!trapHunt(this),moveStyle(this)?undefined:survivorPreferredDistance(this));const step=bladeStep(this,this.towerRun?.mode??(shadowDummy(this)?"hunt":survivorUi.preferences.mode),A);c=step.x,u=step.y}if(this.deterministic){const A=this.moveTicks++*2;'),
         ('Math.min(this.stepAcc+e,Co.STEP*5)', 'Math.min(this.stepAcc+e,Co.STEP*30)'),
         # Simulation speed is independent of encounter difficulty and loot.
         ('function Dr(a){return DT(a)/(hh.includes(Number(a.pace))?Number(a.pace):1)}',
@@ -4122,7 +4122,7 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
   if(this.hp>cost){
     this.hp-=cost;
     sac.left--;
-    const basis=Math.max(1,Math.floor(survivorSkillMaxHp(n)*.09));
+    const basis=Math.max(1,Math.floor(((this.runes?.styleOn&&independentStyle(this))?weaponFocus(this):survivorSkillMaxHp(n))*.09));
     survivorSettled+=Math.floor(basis*(.9+.1*sac.rank));
   }
 }
@@ -4136,7 +4136,11 @@ if(!h&&!s.runeEcho&&(this.runes||this.runeAura)){
  runeValue=this.runes?runeHit(this,e,f?{...s,survivorCritical:true}:s,direct.value,survivorAccuracy,direct):direct.value;
  runeFeedback=direct.cueCore;
 }
-if(this.runes)runeValue=runeCoreDamage(this,s,runeValue);
+if(this.runes&&!s.mirrorBatch&&!s.resonancePulse){runeValue=runeCoreDamage(this,s,runeValue);if(!h&&runeValue>0)runeValue*=fourCombo(this,e,s)}
+if(!h&&s.mirrorSeed)mirrorStore(this,e,s,runeValue);
+if(!h&&this.runes?.resonanceEnabled&&!s.resonancePulse)resonanceRecord(this,e,s,runeValue);
+if(!h&&this.runes?.styleOn){rockFuse(this,e,s,runeValue);tearFinish(this,e,s,runeValue)}
+if(!h&&this.runes?.styleOn)runeValue=moveSettle(this,e,s,runeValue);
 let y=survivorRaidDamage(e,e.runeGuard?runeGuard(this,e,s,runeValue):runeValue,this);
 if(!h&&this.runes)y=runeCull(this,e,s,y);
 if(!h)this.logDamage(s.src,s.part??"Golpe",y,e.hp,y,!!f);

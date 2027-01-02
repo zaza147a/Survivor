@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -707,7 +707,7 @@ test('驗收 7 近身優先與六格限制',()=>{
  for(const distance of [32,192,193]){
   e.x=distance;
   const args={g,e,s:{id:'a'},k:'RK_IGNITIONBREAK',radius:64,focus:g.player};
-  const state=nativeBlock('if(k==="RK_IGNITIONBREAK"&&g.runes','const targets=s.druid?',args);
+  const state=nativeBlock('if(k==="RK_IGNITIONBREAK"&&g.runes','const targets=aim.chain',args);
   assert.equal(state.focus,distance===192?e:g.player);
  }
 });
@@ -1493,7 +1493,8 @@ test('逐格覆蓋每個核心與相容輔助，包含法暴前置和指定技�
    keys.add(key);
   }
  }
- assert.equal(keys.size,109);
+ assert.equal(keys.size,112);
+ for(const k of '伏撕鏡')assert.ok(keys.has(k));
 });
 test('重製 240 核心各有完整且不同的追擊、選敵、旁敵效果組合',()=>{
  const rows=q.runeCatalog.filter(r=>r.id>140&&![252,255].includes(r.id));
@@ -1591,5 +1592,20 @@ test("preferred self-area rune changes hunt distance with skill, radius and zone
   g.time+=.2;g.priorityEnemies=()=>[{hp:1},{hp:1}];
   assert.ok(prefer(g).first.has("throw"));
   assert.equal(r.huntReach,undefined);
+ }
+});
+
+test('職業連段與共鳴須同時啟用，模式錯置不生效，裝備追擊限制獨立生效',()=>{
+ const {g}=setup();
+ for(const style of [true,false])for(const resonance of [true,false]){
+  const plan=q.runeSnapshot(q.runePlan({style,resonance}));
+  assert.equal(plan.style,style);assert.equal(plan.resonance,resonance);
+  g.runes={mode:'runeField',id:29,styleOn:style,resonanceEnabled:resonance};
+  assert.equal(q.liftArrow(g),style&&resonance?.175:.35);
+  assert.equal(q.liftBlocked(g,{runeLink:{}}),true);
+  assert.equal(q.liftBlocked(g,{}),false);
+  g.runes.mode='worldB';
+  assert.equal(q.liftArrow(g),.35);
+  assert.equal(q.liftBlocked(g,{runeLink:{}}),false);
  }
 });

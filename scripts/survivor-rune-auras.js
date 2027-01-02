@@ -189,7 +189,7 @@ function runeDirect(g,e,h,value,critical,random=ge){
   }
   if(p.includes("載")&&r.overload>g.time&&["Fire","Water","Wind","Earth"].includes(renewalCanonicalElement(h.element)))value*=1.4;
  }else if(physical&&critical&&p.includes("暴"))value*=1.5;
- if(critical&&!h.runeLink&&p.includes("觸")&&!runeBasicCores.has(r.id))runeCastLinked(g,r);
+ if(critical&&!h.runeLink&&!h.fourClone&&p.includes("觸")&&!runeBasicCores.has(r.id))runeCastLinked(g,r);
  if(critical&&p.includes("球")){
   r.charges=r.chargedUntil>g.time?Math.min(3,r.charges+1):1;
   r.chargedUntil=g.time+runeChargeSeconds;

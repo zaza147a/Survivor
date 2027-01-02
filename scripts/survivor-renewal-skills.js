@@ -685,6 +685,11 @@ function survivorFusionCost(game,weapon){
   if(!survivorFusionActive(game)||!game.survivorFusionPending)return false;
   const pending=game.survivorFusionPending;game.survivorFusionPending=null;
   if(pending!==weapon.id||game.player?.dead)return false;
+  const sun=game.runes;
+  if(sun?.solarLight18>game.time&&moveStyle(game)==="103,263"&&game.enemies.filter(runeLive).length>=2){
+   if(sun.solarPaid18>game.time)return true;
+   sun.solarPaid18=game.time+3;
+  }
   game.hp=Math.max(1,game.hp-Math.max(1,Math.floor(game.stats.maxHp*.02)));return true;
 }
 function survivorStarDevilRate(rank,jobLevel,job){return (jobLevel>=50||job==="star_emperor"||job==="sky_emperor")&&rank>0?1+Math.min(10,rank):0;}
@@ -2230,7 +2235,7 @@ function survivorStoneCurse(game, enemy, skill, rank, random, chance=(20+4*rank)
       game.schedule(second, () => {
         if (enemy.survivorStone !== stone || enemy.dead || enemy.removed || !survivorStoneActive(game, enemy)) return;
         const tick = survivorRaidDamage(enemy,Math.floor(enemy.maxHp * .01),game);
-        if (tick > 0 && enemy.hp > enemy.maxHp / 4) {
+        if (!(game.runes?.styleOn&&independentStyle(game))&&tick > 0 && enemy.hp > enemy.maxHp / 4) {
           game.logDamage?.("stone_curse", "石化", tick, enemy.hp);
           enemy.hp -= tick;
           if (game.fxRoom?.()) game.addNumber?.(tick, enemy.x, enemy.y, 40, 14264063, 1.2);
@@ -2332,7 +2337,7 @@ function survivorSpellbreaker(game,enemy,rank){
   for(const cast of enemy.survivorPendingCasts)cast.cancelled=true;
   if(rank>=5&&Number.isFinite(enemy.maxHp)){
     const hp=survivorRaidDamage(enemy,Math.floor(enemy.maxHp*.02),game);
-    if(hp>0&&enemy.hp>hp){enemy.hp-=hp;game.healPlayer?.(Math.floor(hp/2));}
+    if(!(game.runes?.styleOn&&independentStyle(game))&&hp>0&&enemy.hp>hp){enemy.hp-=hp;game.healPlayer?.(Math.floor(hp/2));}
   }
   return true;
 }
@@ -2981,7 +2986,7 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   const tick=()=>{
     if(enemy.dead||enemy.removed||(options.field?options.field.get(enemy):enemy.survivorPoisonEnd)!==end)return;
     const damage=survivorRaidDamage(enemy,Math.floor((2+Math.floor(enemy.maxHp/200))*(1+(game.stats?.ext?.runPoison??0))),game);
-    if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
+    if(!(game.runes?.styleOn&&independentStyle(game))&&enemy.hp>Math.max(enemy.maxHp/4,damage)){
       game.logDamage?.(options.source??"envenom","中毒",damage,enemy.hp);
       enemy.hp-=damage;
       if(game.fxRoom?.())game.addNumber?.(damage,enemy.x,enemy.y,40,14264063,1.2);
@@ -3059,8 +3064,8 @@ function survivorFinalStrike(game, weapon, target, rank, extraTargets=[]) {
     }
   }
   const charges = survivorMirrorImageActive(game) ? game.survivorMirrorImage.charges : 0;
-  const hp=survivorSkillCurrentHp(game);
-  const base = hp + Math.trunc(game.stats.atk * hp * rank / survivorSkillMaxHp(game.stats));
+  const hp=(game.runes?.styleOn&&independentStyle(game))?weaponFocus(game):survivorSkillCurrentHp(game);
+  const base = hp + Math.trunc(game.stats.atk * hp * rank / ((game.runes?.styleOn&&independentStyle(game))?hp:survivorSkillMaxHp(game.stats)));
   const bonus = charges ? Math.trunc(base * (charges + 1) / 5) : 0;
   const mod = weapon.mod(game);
   for(const enemy of [target,...extraTargets]){
@@ -3359,7 +3364,7 @@ function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
   game.damageEnemy(enemy, Math.round(damage * (1 + mod.dmg)), {
     ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"ranged", survivorRatioBase:attack+bonus,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{}),
     afterHit: (_battle, target, dealt) => {
-      if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp -= survivorRaidDamage(target,target.hp-1,game);
+      if (!(game.runes?.styleOn&&independentStyle(game))&&dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp -= survivorRaidDamage(target,target.hp-1,game);
     },
   });
   coffeePlayImpact(game, enemy, "str_dkhit");
@@ -4335,7 +4340,7 @@ function survivorRenewalAttack(game, weapon, skill, aim, pierceCast) {
   }
   if(skill.behavior==="sonicBlow"){
     if(target.dead||target.removed)return false;
-    const multiplier=ratio*(target.hp<Math.floor(target.maxHp/2)?1.5:1)*(game.stats.ext?.renewalSonicAcceleration?1.9:1);
+    const multiplier=ratio*(!(game.runes?.styleOn&&independentStyle(game))&&target.hp<Math.floor(target.maxHp/2)?1.5:1)*(game.stats.ext?.renewalSonicAcceleration?1.9:1);
     survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(base*multiplier*(1+mod.dmg)),{...mod.hit,src:weapon.id,element:attackElement,part:"技能",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,base),stunChance:(2*rank+10)/100,stun:skill.duration2/1000,sounds:["sonicblow"],fromX:game.player.x,fromY:game.player.y}));
     coffeePlayImpact(game,target,"str_dkhit");
     return true;
@@ -4762,6 +4767,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_kn_twohandquicken" && game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" &&
         game.loadout?.weapon?.wtype !== "양손검") return null;
     if (id === "grand_cross") {
+      if(game.runes?.styleOn&&["11,237","9","10,236"].includes(moveStyle(game)))return null;
       const {x, y} = game.player;
       return survivorGrandCrossTargets(game, x, y).length ? {kind: "self", r: 0} : null;
     }

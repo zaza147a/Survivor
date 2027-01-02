@@ -1683,10 +1683,53 @@ function upperCastArea(g,s,r){
  if(s.key==="SH_HOWLING_OF_CHUL_HO")return survivorRenewalValue(s.area,r)+(spiritLinked(g,"CHUL_HO")?1:0);
  return archClimaxArea(s.key,g.stats.ext?.upper?.climax);
 }
+// Close a gap only for a matching pair of cores. Preserve the normal priority of targets in reach.
+const footwork=Object.freeze({"ABC_DEFT_STAB": ["69,254", 106, 0.8], "DK_STORMSLASH": ["4,232", 40, 0.5], "SS_KAGEGEKIRYU": ["197,200", 100, 0.65], "AT_ALPHA_CLAW": ["134,143", 115, 0.65], "HN_MEGA_SONIC_BLOW": ["96,99", 18, 1]});
+const branchRule={"69,254": 1, "4,232": 1, "197,200": 1, "134,143": 0, "96,99": 3};
+function chainAim(g,w,s){
+ const entry=footwork[s.key];
+ if(s.key==="SS_KAGEGEKIRYU"&&!g.runes?.singleShadow)return null;
+ if(!entry||!g.runes?.styleOn||moveStyle(g)!==entry[0])return null;
+ const [key,extra,pause]=entry,p=g.player,reach=w.reach(g);
+ const mark=g.runes.lastChainStrike;
+ if(mark?.key===key&&g.time-mark.time<pause)return null;
+ const e=g.priorityEnemies(32,reach+extra).find(e=>{
+  const dist=Math.hypot(e.x-p.x,e.y-p.y);
+  if(!runeLive(e)||!g.survivorCanHit(e)||e.hiddenUntil>g.time||dist<=reach||dist>reach+extra)return false;
+  if(g.walk?.lineClear&&!g.walk.lineClear(p.x,p.y,e.x,e.y))return false;
+  const rule=branchRule[key],a=g.runes.styleCache?.get(e);
+  if(!a||a.other!==g.runes.second)return false;
+  if(rule===1&&!(a.linkUntil>=g.time))return false;
+  if(rule===3&&!(a.round>=1))return false;
+  if(s.key==="AT_ALPHA_CLAW"&&dist<=96)return false;
+  return true;
+ });
+ return e?{kind:"enemy",e,chain:key}:null;
+}
+
+// Rotate only the designated setup strike after the current enemy's combo resolves.
+const relayAim={"104,266": "ro_ske_seventh_kick", "4,232": "ro_dk_hackandslasher", "96,99": "ro_hn_mega_sonic_blow", "64,66/Dagger/0": "ro_shc_fatal_shadow_crow", "64,66/dual/0": "ro_shc_fatal_shadow_crow"};
+function relayPriority(g,w,list){
+ if(list.length<2||!g.runes?.styleOn||!g.runes.styleCache)return list;
+ const key=moveStyle(g);
+ if(relayAim[key]!==w.id)return list;
+ const rounds=e=>g.runes.styleCache.get(e)?.round||0;
+ const first=list[0];
+ if(!rounds(first))return list;
+ return [...list].sort((a,b)=>rounds(a)-rounds(b));
+}
 function survivorUpperAim(g,w,s){
  const r=survivorBaseSkillRank(g,w);
  if(!survivorUpperReady(g,s,r))return null;
  if(g.survivorManualCrow?.[s.key]&&!w.casting&&!(g.crowOrders?.[s.key]>g.time))return null;
+ // Select a forward placement only while a live formation is in sight.
+ if(g.runes?.styleOn&&g.enemies.length>1&&(windhawkFields.has(s.key)||s.key==="AG_DESTRUCTIVE_HURRICANE")){
+  const key=moveStyle(g);
+  if((key==="243,244"&&windhawkFields.has(s.key)||key==="16,216"&&s.key==="AG_DESTRUCTIVE_HURRICANE")&&styleBook[key][2].includes(s.id)){
+   const e=g.priorityEnemies(32,448).find(o=>runeLive(o)&&!(o.hiddenUntil>g.time)&&g.survivorCanHit(o)&&adjacent24(g,o,key)&&(!g.walk?.lineClear||g.walk.lineClear(g.player.x,g.player.y,o.x,o.y)));
+   if(e&&(key!=="243,244"||!g.runes.mines26?.some(m=>m.owner===g.runes.second&&m.armed>g.time&&Math.hypot(e.x-m.pad.x,e.y-m.pad.y)<=160)))return {kind:"enemy",e,zone26:key};
+  }
+ }
  if(s.key==="NC_SELFDESTRUCTION")return g.manualDestructUntil>g.time?{kind:"self",e:g.player}:null;
  if(s.key==="NW_TACTICAL_REPOSITIONING"){
   const e=g.priorityEnemies(1,288)[0];
@@ -1702,11 +1745,15 @@ function survivorUpperAim(g,w,s){
  const area=s.target==="Self"?upperCastArea(g,s,r):null;
  if(area){
   const range=area*32*survivorAreaScale(g,w),p=g.player;
-  const e=g.priorityEnemies(Infinity,range*Math.SQRT2+1).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+  const e=relayPriority(g,w,g.priorityEnemies(Infinity,range*Math.SQRT2+1)).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
    (s.key==="SH_HOWLING_OF_CHUL_HO"?Math.hypot(t.x-p.x,t.y-p.y):Math.max(Math.abs(t.x-p.x),Math.abs(t.y-p.y)))<=range&&(!g.walk?.lineClear||g.walk.lineClear(p.x,p.y,t.x,t.y)));
   return e?{kind:"enemy",e}:null;
  }
- const reach=Math.max(w.reach(g),g.runes&&runeSkill(g,s.id)?.id===7?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
+ const pickup=g.runes?.actionBeat;
+ const carry=pickup&&pickup.other===g.runes.second&&pickupRange[pickup.key];
+ const extend=carry&&s.key===carry[0]&&moveStyle(g)===pickup.key&&(!runeLive(pickup.target)&&Math.round(g.time*60)-pickup.last<=360||pickup.followUntil>=g.time)?carry[1]:0;
+ const lastMirror=g.runes?.singleShadow&&s.key==="SS_KAGEGEKIRYU"&&runeBy(g,200)?.mirror;
+ const reach=Math.max(w.reach(g)+extend,g.runes&&runeSkill(g,s.id)?.id===7?192:0,s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  if(s.key==="DK_SERVANT_W_DEMOL"){
   const e=servantTargets(g,w,s.key,g.player)[0];
   return e?{kind:"enemy",e}:null;
@@ -1715,7 +1762,7 @@ function survivorUpperAim(g,w,s){
   const marks=upperSquare(g,g.player,reach+3*32*survivorAreaScale(g,w)).filter(t=>servantMarked(g,t));
   if(!marks.length)return null;
   const radius=3*32*survivorAreaScale(g,w);
-  const e=g.priorityEnemies(32,reach).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+  const e=relayPriority(g,w,g.priorityEnemies(32,reach)).find(t=>!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
    marks.some(m=>Math.max(Math.abs(t.x-m.x),Math.abs(t.y-m.y))<=radius)&&survivorDashLanding(g,t,reach,false));
   return e?{kind:"enemy",e}:null;
  }
@@ -1725,7 +1772,15 @@ function survivorUpperAim(g,w,s){
   const e=candidates.find(t=>!servantMarked(g,t))??(!linked&&candidates[0]);
   return e?{kind:"enemy",e}:null;
  }
- const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+ // The only live candidate can bypass sorting. Recheck identity and the original strict range.
+ const lock=(s.key==="SS_KAGEGEKIRYU"||s.key==="SS_KAGEGISSEN")&&g.runes?.shadowFocus;
+ let targets;
+ if(lock&&g.enemies?.length===1&&g.enemies[0]===lock&&runeLive(lock)&&shadowStyle(g)){
+  const dx=lock.x-g.player.x,dy=lock.y-g.player.y;
+  targets=!(lock.hiddenUntil>g.time)&&dx*dx+dy*dy<reach*reach&&g.survivorCanHit(lock)?[lock]:[];
+ }
+ const e=relayPriority(g,w,targets??g.priorityEnemies(32,reach)).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
+   (s.key!=="AT_PRIMAL_CLAW"||!g.runes?.styleOn||moveStyle(g)!=="134,143"||survivorDashLanding(g,e,s.range*32))&&
    (s.druid!==6602||drTerraClear(g,e))&&
    (!upperDashKeys.has(s.key)||survivorDashLanding(g,e,reach,s.key==="SS_SHIMIRU"))&&
    (!s.key.endsWith("_INSIGNIA")||fourEnemyCrest(g,e)!==g.survivorEnemyCrest)&&
@@ -1739,7 +1794,14 @@ function survivorUpperAim(g,w,s){
    (s.key!=="AB_CLEARANCE"||e.survivorMvpAgiUntil>g.time||e.survivorMvpQuickenUntil>g.time)&&
    (s.key!=="SS_AKUMUKESU"||e.nightmareUntil>g.time)&&
    (!s.control||upperControl[s.key]?.mark||!(e.upperEffects?.[s.key]?.until>g.time)&&!survivorEnemyStatusImmune(e)));
- return e&&!upperPreferSetup(g,w,s.key,e)?{kind:"enemy",e}:null;
+ if(!e&&lastMirror?.relay&&moveStyle(g)==="197,200"&&g.time-lastMirror.last<1.5){
+  const enemy=lastMirror.e;
+  if(runeLive(enemy)&&g.survivorCanHit(enemy)&&!(enemy.hiddenUntil>g.time)&&
+    Math.hypot(enemy.x-g.player.x,enemy.y-g.player.y)<=reach+100&&
+    (!g.walk?.lineClear||g.walk.lineClear(g.player.x,g.player.y,enemy.x,enemy.y)))
+    return {kind:"enemy",e:enemy};
+ }
+ return e?(upperPreferSetup(g,w,s.key,e)?null:{kind:"enemy",e}):chainAim(g,w,s);
 }
 // twRO SU_SPIRITOFLAND #5054. Each timer refreshes independently.
 // The two MATK triggers share one state, never additive with each other.
@@ -1905,7 +1967,7 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
     }
     return 0;
    }
-   const ratio=Math.min(5000,Math.floor(Math.floor(enemy.hp/100)*r*upperLevel(game)/125));
+   const ratio=Math.min(5000,Math.floor(Math.floor(((game.runes?.styleOn&&independentStyle(game))?weaponFocus(game):enemy.hp)/100)*r*upperLevel(game)/125));
    const counter=Math.floor(game.stats.atk*ratio/100)+Math.floor(damage*(10+2*r)/10);
    if(!survivorEnemyStatusImmune(enemy))game.applyStatus?.(enemy,{src:id,knock:224,fromX:p.x,fromY:p.y});
    game.damageEnemy(enemy,counter,{src:id,part:"反擊",final:true,survivorSecondary:true});
@@ -2067,7 +2129,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  if(!ranged&&x.vigor){
   const hp=g.hp;
   g.hp=Math.max(1,hp-(110-10*x.vigor));
-  if(g.runes)runeBloodShadow(g,e,g.hp<hp);
+  if(g.runes&&!(g.runes?.styleOn&&independentStyle(g)))runeBloodShadow(g,e,g.hp<hp);
  }
  if(e.dead)return;
  const proc=(key,ratio,magic=false,element="neutral",numbers,orbCast)=>{
@@ -2122,7 +2184,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
    upperStrike(g,w,s,r,g.enemiesInRadius(e.x,e.y,radius),e,radius,e);
   }
  }
- if(!ranged&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra)upperFrontierProc(g,e,gear,proc);
+ if(!(g.runes&&liftBlocked(g,h))&&!ranged&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra)upperFrontierProc(g,e,gear,proc);
  survivorShadowProc(g,e,h,damage);
  if(x.breeze&&g.stats.ext.renewalLoadout.weaponType==="Bow"){
   const n=ge()*100;
@@ -2193,7 +2255,7 @@ function upperBreath(g,r){
  const training=g.loadout.survivorPassiveRanks?.ro_rk_dragontraining??0;
  // Solo has no consumable SP pool. Avoid applying P.ATK and Dragon Training twice.
  const patk=1+(ctx.traits?.patk??0)/100;
- return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
+ return (Math.floor(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillCurrentHp(g))/50)+Math.floor((g.sp??g.stats.maxSp??survivorDamageSp.dragon)/4))*r*upperLevel(g)/100*
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
@@ -2312,7 +2374,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  // TW calculator uses the learned mastery, including zero when unlearned.
  if(k.startsWith("SU_")||k.startsWith("SP_")){
-  if(["SU_PICKYPECK","SU_SCAROFTAROU","SU_LUNATICCARROTBEAT","SU_SVG_SPIRIT"].includes(k)&&learned("SU_SPIRITOFLIFE")&&stats.maxHp>0&&g.hp>0)value+=Math.floor(value*g.hp/stats.maxHp);
+  if(["SU_PICKYPECK","SU_SCAROFTAROU","SU_LUNATICCARROTBEAT","SU_SVG_SPIRIT"].includes(k)&&!(g.runes?.styleOn&&independentStyle(g))&&learned("SU_SPIRITOFLIFE")&&stats.maxHp>0&&g.hp>0)value+=Math.floor(value*g.hp/stats.maxHp);
   if(level<=99||k==="SP_SHA")return value/100;
   if(k==="SU_LUNATICCARROTBEAT")value+=stats.str;
   else if(k==="SU_CN_METEOR")value+=5*stats.int;
@@ -2418,8 +2480,8 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SS_KAGEGARI":value+=5*r*learned("SS_KAGEGISSEN");break;
   case "SS_KAGENOMAI":value+=70*r*learned("SS_KAGEGARI");break;
   case "SS_KAGEGISSEN":value+=150*r*learned("SS_KAGENOMAI");break;
-  case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
-  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
+  case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats))/5);break;
+  case "SR_TIGERCANNON":value=(((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats))*(.1+.02*r)+(stats.maxSp??survivorDamageSp.inquisitor)*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
   case "WL_SOULEXPANSION":case "WL_DRAINLIFE":return (value+stats.int)*level/10000;
   case "WL_CHAINLIGHTNING":return value*level/10000+8;
@@ -2442,7 +2504,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "LG_CANNONSPEAR":value+=stats.str*r;break;
   case "LG_BANISHINGPOINT":value+=70*(ctx.upperRanks?.bash??g.loadout?.survivorAttackRanks?.bash??0);break;
   case "LG_SHIELDPRESS":value+=stats.str+(shield?.weight??0);break;
-  case "LG_RAGEBURST":return renewal(value+Math.max(0,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)));
+  case "LG_RAGEBURST":return renewal(value+((g.runes?.styleOn&&independentStyle(g))?0:Math.max(0,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))));
   case "LG_OVERBRAND":value+=stats.str+stats.dex;break;
   case "LG_MOONSLASHER":return renewal(value+80*learned("LG_OVERBRAND"));
   case "LG_RAYOFGENESIS":value+=3*stats.int;break;
@@ -2468,7 +2530,7 @@ function upperRatio(g,s,r,profile,race,marked=false){
   case "SKE_RISING_SUN":case "SKE_RISING_MOON":case "SKE_SUNSET_BLAST":case "SKE_STAR_CANNON":
    return renewal(value+5*r*learned("SKE_SKY_MASTERY"));
   case "DK_DRAGONIC_BREATH":{
-   const sp=stats.maxSp??survivorDamageSp.dragon,hp=survivorSkillMaxHp(stats);
+   const sp=stats.maxSp??survivorDamageSp.dragon,hp=((g.runes?.styleOn&&independentStyle(g))?weaponFocus(g):survivorSkillMaxHp(stats));
    // kRO 6001 base and POW x7. ROCalc V10 HP/SP contribution, per rank.
    const hpRate=upperActive(g,"DK_DRAGONIC_AURA")?.00875:.00625;
    return (value+(hp+2*sp)*hpRate*r)*level/10000;
@@ -2581,7 +2643,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    if(k==="SOA_EXORCISM_OF_MALICIOUS_SOUL")p.ratio=upperRatio(g,s,r,[0,250,1]);
   }
   if(k==="SU_SCAROFTAROU"&&(e.def?.boss||survivorOriginalMonster(e)?.Class==="Boss"||survivorOriginalMonster(e)?.Modes?.Mvp))p.ratio*=2;
-  if((k==="SU_PICKYPECK"||k==="HN_MEGA_SONIC_BLOW")&&e.hp<e.maxHp/2)p.ratio*=2;
+  if((k==="SU_PICKYPECK"||k==="HN_MEGA_SONIC_BLOW")&&!(g.runes?.styleOn&&independentStyle(g))&&e.hp<e.maxHp/2)p.ratio*=2;
   if(k==="RL_SLUGSHOT")p.ratio*=({Small:2,Medium:3,Large:4})[survivorOriginalMonster(e)?.Size]??1;
   if(k==="RL_H_MINE"&&s.detonate)p.ratio=5+3*r;
   if(k==="RL_QD_SHOT"&&s.quickDrawFiring)p.hits=1+Math.floor((g.charExp?.jobLevel??1)/20);
@@ -2664,6 +2726,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
   const catMeteor=k==="SU_CN_METEOR",cell=catMeteor?radius/3:0;
   const x=catMeteor?center.x+(Math.floor(ge()*7)-3)*cell:0,y=catMeteor?center.y+(Math.floor(ge()*7)-3)*cell:0;
   let current=repeatTargets??(catMeteor?g.enemiesInRadius(x,y,3*cell).filter(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=2*cell):bombard?g.enemiesInRadius(center.x,center.y,index?radius/2:radius):gravity?g.enemiesInRadius(center.x,center.y,radius):k==="TR_ROSEBLOSSOM"?(index?g.enemiesInRadius(primary.x,primary.y,[2,2,3,3,4][r-1]*32):[primary]):bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets);
+  if(g.runes?.styleOn)current=spread25(g,s,current,origin,hitRadius,center,fieldPulse);
   if(runeCast){
    runeCast.origin=catMeteor?{x,y}:origin;
    runeCast.radius=hitRadius;
@@ -2727,7 +2790,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
-   if(k==="SR_GATEOFHELL")amount+=(g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
+   if(k==="SR_GATEOFHELL")amount+=((g.runes?.styleOn&&independentStyle(g))?0:g.runes?runeLoss(g,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)):survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g))+10*upperLevel(g)+Math.floor((g.sp??survivorDamageSp.inquisitor)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    if(bonus)components.survivorClimaxBonus=bonus;
    if(finale)components.survivorBloomFinale=true;
@@ -2735,6 +2798,9 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    // A follow-up can hit the same enemy in this call. Only count the direct strike.
    const dealt=apply(),landed=dealt>0;
+   if(landed&&footwork[k]&&!g.runeLink&&!g.fourClone&&g.runes?.styleOn&&moveStyle(g)===footwork[k][0])
+    g.runes.lastChainStrike={key:footwork[k][0],time:g.time};
+   if(landed&&g.runes?.styleOn&&k==="SS_KAGEGEKIRYU"&&!g.runeLink)fourMark(g,e,w);
    if(landed&&pierceCharge)pierceCharge.landed();
    if(landed&&!index){
     if(crystalCenters)crystalCenters.push({x:e.x,y:e.y});
@@ -2849,7 +2915,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary,fieldPulse){
   if(crystalCenters.length)g.schedule(.09*runeSpeed,()=>{for(const point of crystalCenters)strike(1,null,point)});
   return;
  }
- if(k==="TR_SOUNDBLEND"){g.schedule(upperDuration(s,r),()=>strike());return}
+ if(k==="TR_SOUNDBLEND"){
+  const prior=g.runes?.actionBeat;
+  const encore=prior&&moveStyle(g)==="45,176"&&prior.key==="45,176"&&prior.other===g.runes.second&&
+   ((!runeLive(prior.target)&&Math.round(g.time*60)-prior.last<=360)||prior.followUntil>g.time&&targets.includes(prior.target));
+  g.schedule(encore?Math.min(.5,upperDuration(s,r)):upperDuration(s,r),()=>strike());return
+ }
  if(k==="SU_CN_METEOR"){
   for(let i=1;i<=ticks;i++)g.schedule(runeSpeed*i*s.tickMs/1000,()=>strike(i-1));
   return;
@@ -2949,6 +3020,7 @@ function frontierAfterCast(g,k,e){
   g.recomputeStats();
  };
  const strike=(key,rank,self=false,granted=false)=>{
+  if((g.runes&&liftBlocked(g,g)))return;
   if(!e||(!granted&&learned(key)<rank))return;
   const id=upperId(key),s=survivorRenewal[id],w={id,mod:shadowBasicMod};
   const origin=self||s.target==="Self"?g.player:e;
@@ -2981,12 +3053,12 @@ function frontierAfterCast(g,k,e){
   }
   if((b===570111||b===580110)&&k==="TR_FUGUE_DES_FLECHES"&&learned("TR_ROSEBLOSSOM")>=5)strike("TR_ROSEBLOSSOM",4);
   if(b===560105&&k==="IQ_BROKENHEAVEN"&&learned("IQ_THIRD_PUNISH")>=5)strike("IQ_THIRD_PUNISH",4);
-  if(b===700148&&k==="WH_CRESCIVE_BOLT"&&learned("WH_FRAGMENT_BOLT")>=5&&ge()<.35)strike("WH_FRAGMENT_BOLT",5);
+  if(b===700148&&k==="WH_CRESCIVE_BOLT"&&learned("WH_FRAGMENT_BOLT")>=5&&!(g.runes&&liftBlocked(g,g))&&ge()<.35)strike("WH_FRAGMENT_BOLT",5);
   if(b===500166&&k==="BO_DUST_EXPLOSION"&&learned("BO_MYSTERY_POWDER")>=5)strike("BO_MYSTERY_POWDER",4);
   if(b===610105&&k==="SHC_SAVAGE_IMPACT"&&learned("SHC_CROSS_SLASH")>=5)strike("SHC_CROSS_SLASH",4);
-  if(b===510242&&e&&k==="ABC_ABYSS_FLAME"&&learned(k)>=5&&ge()<.7)bioElementalBolt(g,e,0,5);
+  if(b===510242&&e&&k==="ABC_ABYSS_FLAME"&&learned(k)>=5&&!(g.runes&&liftBlocked(g,g))&&ge()<.7)bioElementalBolt(g,e,0,5);
   if(b===540154&&k==="SKE_SUNSET_BLAST")strike("SKE_NOON_BLAST",5);
-  if(b===500165&&bio.shield>=12&&k==="IG_IMPERIAL_PRESSURE"&&learned("IG_JUDGEMENT_CROSS")>=7&&ge()<.4)strike("IG_JUDGEMENT_CROSS",7);
+  if(b===500165&&bio.shield>=12&&k==="IG_IMPERIAL_PRESSURE"&&learned("IG_JUDGEMENT_CROSS")>=7&&!(g.runes&&liftBlocked(g,g))&&ge()<.4)strike("IG_JUDGEMENT_CROSS",7);
   if(b===550245&&k==="HN_JUPITEL_THUNDER_STORM")strike("HN_NAPALM_VULCAN_STRIKE",10);
   if(b===650069&&k==="SS_KAGEGEKIRYU"&&learned("SS_KAGEGISSEN")>=10)strike("SS_KAGEGISSEN",7);
   if(b===550244&&k==="SOA_TALISMAN_OF_FOUR_BEARING_GOD"&&learned("SOA_FIELD_OF_KIRIN")>=5)strike("SOA_FIELD_OF_KIRIN",4);
@@ -3001,7 +3073,7 @@ function frontierAfterCast(g,k,e){
  if(radiant===550227&&k==="EM_DIAMOND_STORM")strike("EM_LIGHTNING_LAND",5,true);
  if((radiant===986817||radiant===986717)&&k==="TR_METALIC_FURY")strike("TR_RHYTHMICAL_WAVE",3);
  if(e&&((radiant===600088&&k==="DK_SERVANT_W_CLEAVE")||(b===600091&&learned("DK_SERVANTWEAPON")>=5&&["DK_HACKANDSLASHER","DK_STORMSLASH"].includes(k))))
-  upperSummon(g,"DK_SERVANTWEAPON",b===600091?4:3,(key,ratio,magic,element,numbers)=>{
+  !(g.runes&&liftBlocked(g,g))&&upperSummon(g,"DK_SERVANTWEAPON",b===600091?4:3,(key,ratio,magic,element,numbers)=>{
    if(!e.dead&&!e.removed)return g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
   },e);
  if(depth&&e){
@@ -3009,7 +3081,7 @@ function frontierAfterCast(g,k,e){
   switch(depth){
    case 650046:if(k==="KO_JYUMONJIKIRI")follow("SS_KAGEGISSEN");break;
    case 650047:if(k==="SS_SEKIENHOU")follow("SS_RAIDENPOU");break;
-   case 550133:if(k==="HN_NAPALM_VULCAN_STRIKE"&&ge()<.5)strike("AG_SOUL_VC_STRIKE",5,false,true);break;
+   case 550133:if(k==="HN_NAPALM_VULCAN_STRIKE"&&!(g.runes&&liftBlocked(g,g))&&ge()<.5)strike("AG_SOUL_VC_STRIKE",5,false,true);break;
    case 550131:if(k==="SOA_TALISMAN_OF_BLUE_DRAGON")follow("SOA_TALISMAN_OF_RED_PHOENIX");break;
    case 550132:if(k==="SOA_TALISMAN_OF_WHITE_TIGER")follow("SOA_TALISMAN_OF_BLACK_TORTOISE");break;
    case 550159:if(k==="SH_CHUL_HO_SONIC_CLAW")follow("SH_CHUL_HO_BATTERING");break;
@@ -3032,9 +3104,9 @@ function frontierAfterCast(g,k,e){
    case 640050:if(k==="AG_ROCK_DOWN")follow("AG_FROZEN_SLASH");break;
    case 700093:if(k==="WH_CRESCIVE_BOLT"){
     const id="ro_sn_sharpshooting",rank=ctx.upperRanks?.[id]??0;
-    if(rank>0)survivorRenewalAttack(g,{id,survivorEquipmentProcRank:rank,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{survivorEquipmentProc:true}})},survivorRenewal[id],{e});
+    if(!(g.runes&&liftBlocked(g,g))&&rank>0)survivorRenewalAttack(g,{id,survivorEquipmentProcRank:rank,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{survivorEquipmentProc:true}})},survivorRenewal[id],{e});
    }break;
-   case 700094:if(k==="WH_HAWKRUSH"&&ge()<.5)follow("WH_HAWKBOOMERANG");break;
+   case 700094:if(k==="WH_HAWKRUSH"&&!(g.runes&&liftBlocked(g,g))&&ge()<.5)follow("WH_HAWKBOOMERANG");break;
    case 510139:if(k==="ABC_DEFT_STAB")follow("ABC_ABYSS_DAGGER");break;
    case 530054:if(k==="IG_OVERSLASH")follow("LG_OVERBRAND");break;
    case 540082:if(k==="SKE_DAWN_BREAK")follow("SKE_MIDNIGHT_KICK");break;
@@ -3098,7 +3170,7 @@ function frontierAfterCast(g,k,e){
     if(k==="SOA_TALISMAN_OF_BLUE_DRAGON")strike("SOA_TALISMAN_OF_WHITE_TIGER",5,true);
     if(k==="SOA_TALISMAN_OF_RED_PHOENIX")strike("SOA_TALISMAN_OF_BLACK_TORTOISE",5);
    }break;
-  case "spirit_handler":if(k==="SH_HYUN_ROK_SPIRIT_POWER"&&capsuleFrontierActive(g,ctx)&&ge()<0.4)strike("SH_HYUN_ROKS_BREEZE",7);break;
+  case "spirit_handler":if(k==="SH_HYUN_ROK_SPIRIT_POWER"&&capsuleFrontierActive(g,ctx)&&!(g.runes&&liftBlocked(g,g))&&ge()<0.4)strike("SH_HYUN_ROKS_BREEZE",7);break;
   case "meister":if(k==="MT_RUSH_STRIKE")strike("MT_POWERFUL_SWING",5);break;
   case "night_watch":if(k==="NW_SPIRAL_SHOOTING")strike("NW_WILD_SHOT",4);break;
   case "cardinal":
@@ -3107,7 +3179,7 @@ function frontierAfterCast(g,k,e){
    break;
   case "dragon_knight":
    if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)
-    upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
+    !(g.runes&&liftBlocked(g,g))&&upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
      if(!e.dead&&!e.removed)return g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
     },e);
    break;
@@ -3383,14 +3455,22 @@ function survivorUpperResolve(g,w,s,aim){
  }else{
   const e=aim?.e;
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
+  if(aim.chain){
+   const v=footwork[k],d=w.reach(g);
+   if(!v||moveStyle(g)!==aim.chain||v[0]!==aim.chain||!g.survivorCanHit(e)||Math.hypot(e.x-g.player.x,e.y-g.player.y)>d+v[1])return false;
+   if(k==="AT_ALPHA_CLAW"){
+    const pos=survivorDashLanding(g,e,d+v[1],false,d-2);if(pos)Object.assign(g.player,pos);
+   }
+  }
   if(s.target!=="Self")focus=e;
+  if(aim.zone26==="16,216"&&k==="AG_DESTRUCTIVE_HURRICANE"&&moveStyle(g)===aim.zone26&&adjacent24(g,e,aim.zone26)&&g.survivorCanHit(e)&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=448&&(!g.walk?.lineClear||g.walk.lineClear(g.player.x,g.player.y,e.x,e.y)))focus=e;
   const climax=g.stats.ext?.upper?.climax;
   if(s.druid&&!(g.runes&&runeSkill(g,s.id)?.id===135)&&!drApproach(g,s,e))return false;
   const size=s.druid===6581&&drMadness(g)>=2?3:s.druid&&[6578,6579,6580].includes(s.druid)&&drMadness(g)>=2?s.area+1:upperCastArea(g,s,r);
   const radius=(k==="RL_H_MINE"?0:size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   if(k==="RK_IGNITIONBREAK"&&g.runes&&runeSkill(g,s.id)?.id===7&&
     !runeNear(g,g.player,radius).length&&Math.hypot(e.x-g.player.x,e.y-g.player.y)<=192)focus=e;
-  const targets=s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
+  const targets=aim.chain&&k==="AT_ALPHA_CLAW"?[e]:s.druid?radius?drTargets(g,s,e,radius,r):[e]:k==="DK_SERVANT_W_PHANTOM"||k==="DK_SERVANT_W_DEMOL"?servantTargets(g,w,k,focus):
    k==="DK_SERVANT_W_SIGN"||k==="HN_MEGA_SONIC_BLOW"?[e]:climax&&archRandomField(k)||climax===5&&(k==="AG_CRYSTAL_IMPACT"||k==="AG_DESTRUCTIVE_HURRICANE")?upperSquare(g,focus,radius):
    radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
@@ -3645,7 +3725,7 @@ function upperField(g,w,s,r,center){
     }else if(element==="fire"&&!(e.upperBurnUntil>g.time)){
      e.upperBurnUntil=g.time+10;
      for(let i=3;i<=9;i+=3)g.schedule(i,()=>{
-      if(!e.dead&&!e.removed&&e.upperBurnUntil>g.time)g.damageEnemy(e,1000+Math.floor(e.maxHp*.03),{src:w.id,part:"燃燒",element:"fire",final:true});
+      if(!e.dead&&!e.removed&&e.upperBurnUntil>g.time)g.damageEnemy(e,1000+((g.runes?.styleOn&&independentStyle(g))?0:Math.floor(e.maxHp*.03)),{src:w.id,part:"燃燒",element:"fire",final:true});
      });
     }
    }
