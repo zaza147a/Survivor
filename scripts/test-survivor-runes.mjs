@@ -1645,11 +1645,6 @@ test('背水及生命保留可以搭配鏡影合刃，維持原有血量上限�
 });
 
 test('自創連段尊重選招、引燃與手動順位，直接命中才蓄積共鳴',()=>{
- assert.equal(q.runeSnapshot(q.runePlan({guided:true})).guided,true);
- assert.equal(q.runePlan(null).guided,false);
- const prior={style:true,resonance:true};
- assert.equal(q.runePlan(prior).guided,true);
- assert.equal(q.runePlan(q.runeSnapshot(q.runePlan({...prior,guided:false}))).guided,false);
  const {g,e}=setup();
  g.trainingDamage={custom:true};
  delete g.script;
@@ -1685,6 +1680,5 @@ test('自創連段尊重選招、引燃與手動順位，直接命中才蓄積�
   }
   g.loadout.survivorCastRules={basic:{priority:1}};
   assert.equal(q.runePreferred(g),undefined);
-  r.guided=true;g.time+=1;assert.ok(q.runePreferred(g),key);
  }
 });

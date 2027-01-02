@@ -116,9 +116,7 @@ function runeRollHoles(random=Math.random){
  return [30,55,75,90,98,100].findIndex(t=>n<t)+1;
 }
 function runePlan(v){
- // Previously enabled combos used the original rotation. Never override an explicit opt-out.
- const guided=v?.guided===true||(v?.guided===undefined&&v?.style===true&&v?.resonance===true);
- const plan={guided,style:v?.style===true,resonance:v?.resonance===true,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
+ const plan={style:v?.style===true,resonance:v?.resonance===true,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
  for(const k of runeSlots){
   const n=v?.holes?.[k];
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
@@ -150,8 +148,8 @@ function runeBindPreviousJob(c){
  raw.jobKey=runePlanOwner(raw,c);
  Yo(w);
 }
-function runeSnapshot({one,two,defense,aura,threshold,resonance,style,guided}){
- return {one,two,defense,aura,threshold,resonance,style,guided};
+function runeSnapshot({one,two,defense,aura,threshold,resonance,style}){
+ return {one,two,defense,aura,threshold,resonance,style};
 }
 function runeFitSlot(slot,entry){
  if(!entry)return;
@@ -207,37 +205,9 @@ function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null,
 function runePreferred(g){
  const r=g.runes;
  if(!r?.second||r.mode!==gauntletMode(g))return;
- const guided=r.guided&&r.styleOn&&moveStyle(g);
- if(guided){
-  // An unoccupied pair of array positions takes priority over a normal raid.
-  if(guided==="113,155"&&r.id===113){
-   const now=Math.round(g.time*60);
-   let need=0;
-   for(const e of g.enemies){
-    if(!runeLive(e)||e.hiddenUntil>g.time||Math.hypot(e.x-g.player.x,e.y-g.player.y)>288||!g.survivorCanHit(e))continue;
-    const node=r.styleCache?.get(e)?.field24;
-    if(node?.stamp!=null&&now-node.stamp<30)continue;
-    if(++need===2)return {first:new Set(["ro_soa_talisman_of_four_bearing_god"]),fallback:new Set()};
-   }
-  }
-  // A wind eye needs two exposed enemies. Return to ice while they are whirling.
-  if(guided==="16,216"&&r.id===16){
-   let exposed=0;
-   const now=Math.round(g.time*60);
-   for(const o of g.enemies){
-    if(!runeLive(o)||o.hiddenUntil>g.time||Math.hypot(o.x-g.player.x,o.y-g.player.y)>448||!g.survivorCanHit(o))continue;
-    const seal=r.styleCache?.get(o),eye=seal?.field24;
-    if(!adjacent24(g,o,"16,216"))continue;
-    if(seal?.key==="16,216"&&seal.other===r.second&&eye?.wind!=null&&now-eye.wind<22&&seal.bank>=(eye.ready??0))continue;
-    if(++exposed===2)return {first:r.second.ids,fallback:r.ids};
-   }
-  }
- }
- // Manual ordering wins. Mirror targeting still needs a scan with priority off.
  const mirror=shadowStyle(g);
- const manual=!guided&&r.styleOn&&Object.values(g.loadout?.survivorCastRules??{}).some(rule=>rule?.priority>0);
+ const manual=r.styleOn&&Object.values(g.loadout?.survivorCastRules??{}).some(rule=>rule?.priority>0);
  const auto=r.threshold&&!manual;
- if(guided&&!r.threshold)return;
  if(!auto){
   delete r.huntReach;
   delete r.prefer;
@@ -245,7 +215,7 @@ function runePreferred(g){
  }
  if(!(r.inspectAt>g.time)||auto&&!r.prefer){
   r.inspectAt=g.time+.15;
-  const visible=g.priorityEnemies(mirror&&!guided?Math.max(2,r.threshold||0):r.threshold,480).filter(runeLive),count=visible.length;
+  const visible=g.priorityEnemies(mirror?Math.max(2,r.threshold||0):r.threshold,480).filter(runeLive),count=visible.length;
   if(mirror){
    r.singleShadow=count===1;
    // Reuse the priority scan; never attack a hidden or obstructed target.
@@ -256,7 +226,7 @@ function runePreferred(g){
    }
   }
   if(!auto)return;
-  r.prefer=guided==="197,200"&&fourMode(g,runeBy(g,200))===18?runeBy(g,200):count<r.threshold?r.second:r;
+  r.prefer=count<r.threshold?r.second:r;
   // A projectile basic can outrange a self-centred damage skill. Refresh
   // alongside the actual priority choice, including changes in area bonuses.
   if(r.mode==="runeField"||r.mode==="runeVault"){
@@ -285,7 +255,7 @@ function runeEquip(g,c,v){
  delete g.runeAura;delete g.runes;delete g.runeDefense;delete g.runePreferred;
  const mode=gauntletMode(g);
  if(!mode||!c?.newPayonEnabled||!(c.level>=285))return;
- const {one,two,defense,threshold,aura,resonance,style,guided}=runeJobPlan(v,c);
+ const {one,two,defense,threshold,aura,resonance,style}=runeJobPlan(v,c);
  if(aura)runeAuraAttach(g,aura,mode);
  if(runeDefenseValid(defense))g.runeDefense={mode,core:defense.core,p:defense.pair,shield:0,triggers:0,next:g.time+1,debt:new Map()};
  const a=runeRow(c,one),b=runeRow(c,two);
@@ -295,7 +265,7 @@ function runeEquip(g,c,v){
    // Permanent buffs can be applied by the constructor before route attachment.
    if(state.id===13&&g.upperBarrier>0)state.shield=g.upperBarrier;
    if(g.runes){g.runes.second=state;g.runes.threshold=threshold;g.runePreferred=()=>runePreferred(g)}
-   else {g.runes=state;if(resonance)state.resonanceEnabled=true;if(style&&resonance){state.styleOn=true;if(guided)state.guided=true}}
+   else {g.runes=state;if(resonance)state.resonanceEnabled=true;if(style&&resonance)state.styleOn=true;}
   }
  }
 }
@@ -463,10 +433,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  box.append(resonanceLabel);
  const styleCheck=document.createElement("input"),styleLabel=document.createElement("label");
  styleCheck.type="checkbox";styleCheck.checked=plan.style===true;
- styleLabel.append(styleCheck," 職業連段（需啟用核心共鳴，可搭配血量輔助與生命保留光環。指定技能部分傷害留到收招。手動出招順位優先於目標數門檻，推薦調度除外）");box.append(styleLabel);
- const guidedCheck=document.createElement("input"),guidedLabel=document.createElement("label");
- guidedCheck.type="checkbox";guidedCheck.checked=plan.guided===true;
- guidedLabel.append(guidedCheck," 使用職業連段推薦調度（需開啟連段，沿用原本追擊距離與核心優先順序，可能蓋過手動順位、目標數門檻與智慧站位）");box.append(guidedLabel);
+ styleLabel.append(styleCheck," 職業連段（需啟用核心共鳴，可搭配血量輔助與生命保留光環。指定技能部分傷害留到收招。手動出招順位優先於目標數門檻）");box.append(styleLabel);
  const autos=[...box.querySelectorAll("fieldset")].map((field,i)=>{
   const slot=runeSlots[i],size=plan.holes[slot],name=["攻擊一","攻擊二","防禦","光環"][i];
   const row=document.createElement("div");
@@ -500,7 +467,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  async function commit(action,target=null,budget=null){
   if(panel.dataset.busy||!valid())return;
   if(!input.checkValidity()||input.value===""){status.textContent="門檻請填 0～99 整數";return}
-  const v={guided:guidedCheck.checked,style:styleCheck.checked,resonance:resonanceCheck.checked,holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
+  const v={style:styleCheck.checked,resonance:resonanceCheck.checked,holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
   panel.dataset.busy="1";status.textContent="儲存中…";
   try{
    runeAuraConfig(v.aura);
