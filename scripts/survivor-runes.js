@@ -116,7 +116,9 @@ function runeRollHoles(random=Math.random){
  return [30,55,75,90,98,100].findIndex(t=>n<t)+1;
 }
 function runePlan(v){
- const plan={style:v?.style===true,resonance:v?.resonance===true,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
+ // Previously enabled combos used the original rotation. Never override an explicit opt-out.
+ const guided=v?.guided===true||(v?.guided===undefined&&v?.style===true&&v?.resonance===true);
+ const plan={guided,style:v?.style===true,resonance:v?.resonance===true,holes:{},threshold:Number.isInteger(v?.threshold)&&v.threshold>=0&&v.threshold<=99?v.threshold:3};
  for(const k of runeSlots){
   const n=v?.holes?.[k];
   plan.holes[k]=Number.isInteger(n)&&n>=1&&n<=6?n:1;
@@ -148,8 +150,8 @@ function runeBindPreviousJob(c){
  raw.jobKey=runePlanOwner(raw,c);
  Yo(w);
 }
-function runeSnapshot({one,two,defense,aura,threshold,resonance,style}){
- return {one,two,defense,aura,threshold,resonance,style};
+function runeSnapshot({one,two,defense,aura,threshold,resonance,style,guided}){
+ return {one,two,defense,aura,threshold,resonance,style,guided};
 }
 function runeFitSlot(slot,entry){
  if(!entry)return;
@@ -204,35 +206,47 @@ function runeCraft(wallet,id,plan,action,random=Math.random,count=1,target=null,
 }
 function runePreferred(g){
  const r=g.runes;
- // An unoccupied pair of array positions takes priority over a normal raid.
- if(r?.second&&r.styleOn&&r.mode===gauntletMode(g)&&r.id===113&&r.second.id===155&&moveStyle(g)==="113,155"){
-  const now=Math.round(g.time*60);
-  let need=0;
-  for(const e of g.enemies){
-   if(!runeLive(e)||e.hiddenUntil>g.time||Math.hypot(e.x-g.player.x,e.y-g.player.y)>288||!g.survivorCanHit(e))continue;
-   const node=r.styleCache?.get(e)?.field24;
-   if(node?.stamp!=null&&now-node.stamp<30)continue;
-   if(++need===2)return {first:new Set(["ro_soa_talisman_of_four_bearing_god"]),fallback:new Set()};
+ if(!r?.second||r.mode!==gauntletMode(g))return;
+ const guided=r.guided&&r.styleOn&&moveStyle(g);
+ if(guided){
+  // An unoccupied pair of array positions takes priority over a normal raid.
+  if(guided==="113,155"&&r.id===113){
+   const now=Math.round(g.time*60);
+   let need=0;
+   for(const e of g.enemies){
+    if(!runeLive(e)||e.hiddenUntil>g.time||Math.hypot(e.x-g.player.x,e.y-g.player.y)>288||!g.survivorCanHit(e))continue;
+    const node=r.styleCache?.get(e)?.field24;
+    if(node?.stamp!=null&&now-node.stamp<30)continue;
+    if(++need===2)return {first:new Set(["ro_soa_talisman_of_four_bearing_god"]),fallback:new Set()};
+   }
+  }
+  // A wind eye needs two exposed enemies. Return to ice while they are whirling.
+  if(guided==="16,216"&&r.id===16){
+   let exposed=0;
+   const now=Math.round(g.time*60);
+   for(const o of g.enemies){
+    if(!runeLive(o)||o.hiddenUntil>g.time||Math.hypot(o.x-g.player.x,o.y-g.player.y)>448||!g.survivorCanHit(o))continue;
+    const seal=r.styleCache?.get(o),eye=seal?.field24;
+    if(!adjacent24(g,o,"16,216"))continue;
+    if(seal?.key==="16,216"&&seal.other===r.second&&eye?.wind!=null&&now-eye.wind<22&&seal.bank>=(eye.ready??0))continue;
+    if(++exposed===2)return {first:r.second.ids,fallback:r.ids};
+   }
   }
  }
- // A wind eye needs two exposed enemies. Return to ice while they are whirling.
- if(r?.styleOn&&r.id===16&&r.second?.id===216&&r.mode===gauntletMode(g)&&moveStyle(g)==="16,216"){
-  let exposed=0;
-  const now=Math.round(g.time*60);
-  for(const o of g.enemies){
-   if(!runeLive(o)||o.hiddenUntil>g.time||Math.hypot(o.x-g.player.x,o.y-g.player.y)>448||!g.survivorCanHit(o))continue;
-   const seal=r.styleCache?.get(o),eye=seal?.field24;
-   if(!adjacent24(g,o,"16,216"))continue;
-   if(seal?.key==="16,216"&&seal.other===r.second&&eye?.wind!=null&&now-eye.wind<22&&seal.bank>=(eye.ready??0))continue;
-   if(++exposed===2)return {first:r.second.ids,fallback:r.ids};
-  }
+ // Manual ordering wins. Mirror targeting still needs a scan with priority off.
+ const mirror=shadowStyle(g);
+ const manual=!guided&&r.styleOn&&Object.values(g.loadout?.survivorCastRules??{}).some(rule=>rule?.priority>0);
+ const auto=r.threshold&&!manual;
+ if(guided&&!r.threshold)return;
+ if(!auto){
+  delete r.huntReach;
+  delete r.prefer;
+  if(!mirror)return;
  }
- if(!r?.second||!r.threshold||r.mode!==gauntletMode(g))return;
- if(!(r.inspectAt>g.time)){
+ if(!(r.inspectAt>g.time)||auto&&!r.prefer){
   r.inspectAt=g.time+.15;
-  const visible=g.priorityEnemies(r.threshold,480).filter(runeLive),count=visible.length;
-  const mirror=runeBy(g,200);
-  if(mirror&&shadowStyle(g)){
+  const visible=g.priorityEnemies(mirror&&!guided?Math.max(2,r.threshold||0):r.threshold,480).filter(runeLive),count=visible.length;
+  if(mirror){
    r.singleShadow=count===1;
    // Reuse the priority scan; never attack a hidden or obstructed target.
    const e=visible[0];
@@ -241,7 +255,8 @@ function runePreferred(g){
     r.shadowFocus=e;
    }
   }
-  r.prefer=mirror&&fourMode(g,mirror)===18&&moveStyle(g)==="197,200"?mirror:(count<r.threshold?r.second:r);
+  if(!auto)return;
+  r.prefer=guided==="197,200"&&fourMode(g,runeBy(g,200))===18?runeBy(g,200):count<r.threshold?r.second:r;
   // A projectile basic can outrange a self-centred damage skill. Refresh
   // alongside the actual priority choice, including changes in area bonuses.
   if(r.mode==="runeField"||r.mode==="runeVault"){
@@ -258,6 +273,7 @@ function runePreferred(g){
    }
   }
  }
+ if(!auto)return;
  const other=r.prefer===r?r.second:r;
  const keys=state=>runeBasicCores.has(state.id)||runeCatalog[state.id-1]?.pattern==="淵球"?new Set([g.basicAttack]):state.ids;
  return {first:keys(r.prefer),fallback:keys(other)};
@@ -269,7 +285,7 @@ function runeEquip(g,c,v){
  delete g.runeAura;delete g.runes;delete g.runeDefense;delete g.runePreferred;
  const mode=gauntletMode(g);
  if(!mode||!c?.newPayonEnabled||!(c.level>=285))return;
- const {one,two,defense,threshold,aura,resonance,style}=runeJobPlan(v,c);
+ const {one,two,defense,threshold,aura,resonance,style,guided}=runeJobPlan(v,c);
  if(aura)runeAuraAttach(g,aura,mode);
  if(runeDefenseValid(defense))g.runeDefense={mode,core:defense.core,p:defense.pair,shield:0,triggers:0,next:g.time+1,debt:new Map()};
  const a=runeRow(c,one),b=runeRow(c,two);
@@ -279,7 +295,7 @@ function runeEquip(g,c,v){
    // Permanent buffs can be applied by the constructor before route attachment.
    if(state.id===13&&g.upperBarrier>0)state.shield=g.upperBarrier;
    if(g.runes){g.runes.second=state;g.runes.threshold=threshold;g.runePreferred=()=>runePreferred(g)}
-   else {g.runes=state;if(resonance)state.resonanceEnabled=true;if(style&&resonance)state.styleOn=true;}
+   else {g.runes=state;if(resonance)state.resonanceEnabled=true;if(style&&resonance){state.styleOn=true;if(guided)state.guided=true}}
   }
  }
 }
@@ -447,7 +463,10 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  box.append(resonanceLabel);
  const styleCheck=document.createElement("input"),styleLabel=document.createElement("label");
  styleCheck.type="checkbox";styleCheck.checked=plan.style===true;
- styleLabel.append(styleCheck," 職業連段（需啟用核心共鳴，可搭配血量輔助與生命保留光環。指定技能部分傷害留到收招，聖衛軍指定組合停用聖十字審判）");box.append(styleLabel);
+ styleLabel.append(styleCheck," 職業連段（需啟用核心共鳴，可搭配血量輔助與生命保留光環。指定技能部分傷害留到收招。手動出招順位優先於目標數門檻，推薦調度除外）");box.append(styleLabel);
+ const guidedCheck=document.createElement("input"),guidedLabel=document.createElement("label");
+ guidedCheck.type="checkbox";guidedCheck.checked=plan.guided===true;
+ guidedLabel.append(guidedCheck," 使用職業連段推薦調度（需開啟連段，沿用原本追擊距離與核心優先順序，可能蓋過手動順位、目標數門檻與智慧站位）");box.append(guidedLabel);
  const autos=[...box.querySelectorAll("fieldset")].map((field,i)=>{
   const slot=runeSlots[i],size=plan.holes[slot],name=["攻擊一","攻擊二","防禦","光環"][i];
   const row=document.createElement("div");
@@ -481,7 +500,7 @@ function runeMenu(panel,id,valid,refreshBalance,targets={}){
  async function commit(action,target=null,budget=null){
   if(panel.dataset.busy||!valid())return;
   if(!input.checkValidity()||input.value===""){status.textContent="門檻請填 0～99 整數";return}
-  const v={style:styleCheck.checked,resonance:resonanceCheck.checked,holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
+  const v={guided:guidedCheck.checked,style:styleCheck.checked,resonance:resonanceCheck.checked,holes:plan.holes,aura:readAura(),threshold:Number(input.value),...Object.fromEntries(picks.map(read=>read()))};
   panel.dataset.busy="1";status.textContent="儲存中…";
   try{
    runeAuraConfig(v.aura);
@@ -1360,7 +1379,7 @@ Object.assign(styleBook,{
  "86,226":["星塵引爆","炸藥點火，星塵凝聚後二次引爆，粉末可縮短引信","bo_dust_explosion bo_explosive_powder bo_mystery_powder","dex",[[13,4],[44,6],[97,1]],(a,i,t)=>{if(i!==a.last||t!==a.lastTime)a.x+=i?2:1},a=>a.x>=4],
  "61,250/Katar/1":["燃爪開裂","野蠻衝擊留爪痕，十字斬引爆並留下兩段灼傷","shc_savage_impact shc_cross_slash shc_impact_crater shc_eternal_slash","agi",[[4,4],[13,3],[28,4],[80,1],[117,1]],(a,i,t)=>{if(!i)a.mark=t+90;else a.x+=t<=a.mark?4:1},a=>a.x>=7],
  "3,232":["龍牙鑽進","貫刺旋進三節，橫揮拔出，持續鑽刺也能穿透","dk_dragonic_pierce dk_hackandslasher dk_servant_w_cleave","str",[[2,1],[10,2],[18,3],[32,5]],(a,i,t)=>{if(i)a.x+=3;else if(t!==a.lastTime)a.x++},a=>a.x>=3],
- "117,119":["閃步影潮","閃光連續穿行留下影跡，激流掠過後收束，仍限閃光蓄積共鳴","ss_kagegissen ss_kagegekiryu ss_kagegari","agi",[[2,3],[14,3],[27,2],[39,2]],(a,i)=>{if(!i)a.x++;else a.y++},a=>a.x>=(a.y?1:3)],
+ "117,119":["閃步影潮","閃光連續穿行留下影跡，激流掠過後收束，由閃光蓄積共鳴，激流只參與收招","ss_kagegissen ss_kagegekiryu ss_kagegari","agi",[[2,3],[14,3],[27,2],[39,2]],(a,i)=>{if(!i)a.x++;else a.y++},a=>a.x>=(a.y?1:3)],
  "207,213":["淨焰回氣","散彈命中蓄力，淨化或聖油洗禮加速完成合掌","iq_third_consecration iq_massive_f_blaster iq_oleum_sanctum","str",[[3,4],[16,3],[37,3],[91,1]],(a,i)=>a.x+=i===1?1:3,a=>a.x>=5],
  "197,200":["鏡影合刃","激流鋪影後由詭影閃光收刃，分身合擊仍用原本的批次計算","ss_kagegissen ss_kagegekiryu ss_kagegari ss_kagenomai","agi",[[2,3],[7,3],[11,3],[16,3]],(a,i)=>{if(!i)a.x++;else a.y++},a=>a.x>=1&&a.y>=2||a.x>=5]
 });
@@ -1431,7 +1450,6 @@ function moveStyle(g){
  if((r.id===197||r.id===200)&&shadowStyle(g))return "197,200";
  const key=resonanceKey(g);
  if(!styleTiming[key]||!runeStates(g).every(s=>s.mode===r.mode))return;
- if((key==="27,164"||key==="111,112")&&!resonanceProfile(g))return;
  return key;
 }
 // A spare fuse is armed by primary rock mines only. Its detonation cannot arm another fuse.
@@ -2679,11 +2697,14 @@ function resonanceKey(g){
  const key=a.map(r=>r.id).sort((x,y)=>x-y).join(",");
  if(!a.some(r=>[61,64,66,68,250,375].includes(r.id)))return key;
  const ctx=g.stats.ext.renewalLoadout;
- return key+"/"+(ctx.dualWield?"dual":ctx.weaponType)+"/"+(g.loadout?.survivorSupportRanks?.ro_shc_venomignition?1:0);
+ // Dagger pairs share their existing timing across ignition settings.
+ const variant=key==="64,66"?0:key==="66,250"?1:g.loadout?.survivorSupportRanks?.ro_shc_venomignition?1:0;
+ return key+"/"+(ctx.dualWield?"dual":ctx.weaponType)+"/"+variant;
 }
 function resonanceOwner(g,h){
  if(h.final||h.runeEcho||h.runeLink||h.survivorEquipmentProc||h.survivorFireExtra||h.survivorSecondary||h.fourClone||h.src===g.basicAttack)return;
  const owner=runeStates(g).find(r=>r.ids.has(h.src));
+ // Shadow Torrent can close this combo, but only the opening flash charges it.
  if(owner?.id===119&&runeBy(g,117))return;
  return owner;
 }
@@ -2695,8 +2716,6 @@ function resonanceProfile(g){
  const slots=runeStates(g);
  if(!slots.length||slots.some(r=>r.mode!==slots[0].mode))return;
  const key=resonanceKey(g);
- if(key==="111,112"&&!g.weapons?.some(w=>w.id==="ro_soa_talisman_of_blue_dragon"))return;
- if(key==="27,164"&&g.weapons?.some(w=>w.id==="ro_em_lightning_land"||w.id==="ro_em_terra_drive"))return;
  return resonanceProfiles[key];
 }
 const pickupRange={"2,232": ["DK_DRAGONIC_BREATH", 96], "45,176": ["TR_METALIC_FURY", 64], "209,212": ["IQ_FIRST_BRAND", 124], "69,254": ["ABC_DEFT_STAB", 24], "4,232": ["DK_STORMSLASH", 0], "96,99": ["HN_MEGA_SONIC_BLOW", 16]};

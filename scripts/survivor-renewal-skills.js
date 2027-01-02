@@ -4767,7 +4767,6 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_kn_twohandquicken" && game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" &&
         game.loadout?.weapon?.wtype !== "양손검") return null;
     if (id === "grand_cross") {
-      if(game.runes?.styleOn&&["11,237","9","10,236"].includes(moveStyle(game)))return null;
       const {x, y} = game.player;
       return survivorGrandCrossTargets(game, x, y).length ? {kind: "self", r: 0} : null;
     }

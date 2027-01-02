@@ -8,7 +8,7 @@ let wallet={};
 const src=['custom-gauntlet','rune-data','rune-defense','rune-auras','runes','rune-zones'].map(name=>
  fs.readFileSync(new URL('./survivor-'+name+'.js',import.meta.url),'utf8')).join('\n');
 const no=()=>false;
-const q=vm.runInNewContext(src+'\n;({moveStyle,shadowStyle,liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
+const q=vm.runInNewContext(src+'\n;({styleTiming,resonanceProfile,resonanceOwner,moveStyle,shadowStyle,liftBlocked,liftArrow,independentStyle,runeSnapshot,runeAuraAttach,runeActionSpeed,runePatternSides,runeCoreDamage,runeCoreRates,runeLink,runeLinkOptions,runeShockwaves,runeLoss,runeDefMods,runeSkill,runeFor,runeBy,runeNear,runeCollect,runeRepeat,runeProtection,runeBloodShadow,runeMissile,runeGemCounter,runeGemDefense,runeGemRules,runeGemHit,runeGemElement,runeCull,runeSummon,runeMods,runeRollMods,runeBonus,runePreview,runeIncoming,runePace,runeAuraConfig,runeAura,runeAuras,runeAuraMods,runeHpCap,runeAuraTick,runeAuraIncoming,runeDirect,runeSpellChance,runePlan,runeRollHoles,runeCraft,runePreferred,runePresets,runeCatalog,runePair,runeEquip,runeSupports,runeInitialRate,runeHit,runeDefenseValid,runeMitigate,runeAvoid,runeDefenseTick,runeVitalDamage,runeKill,runeRoute,runeExchange,gauntletSettle,runeGuard,runeEnemyAction,runeTargets,runeOverlap,runeHeal,runeTick,runeRoll,runeSpawn})',{
  survivorUpperArt:(s,g,rank)=>s.key+"@"+rank,
  survivorOptionalImpact:(g,t,art)=>g.visuals.push([t.x,t.y,art]),
  survivorSpreadRing:(g,t,radius)=>g.visuals.push([t.x,t.y,radius]),
@@ -1641,5 +1641,50 @@ test('背水及生命保留可以搭配鏡影合刃，維持原有血量上限�
   g.runes.styleOn=false;
   assert.equal(q.moveStyle(g),undefined);
   assert.equal(q.runeVitalDamage(g,e,'危',100),core==='赤'||g.hp<=300?160:100);
+ }
+});
+
+test('自創連段尊重選招、引燃與手動順位，直接命中才蓄積共鳴',()=>{
+ assert.equal(q.runeSnapshot(q.runePlan({guided:true})).guided,true);
+ assert.equal(q.runePlan(null).guided,false);
+ const prior={style:true,resonance:true};
+ assert.equal(q.runePlan(prior).guided,true);
+ assert.equal(q.runePlan(q.runeSnapshot(q.runePlan({...prior,guided:false}))).guided,false);
+ const {g,e}=setup();
+ g.trainingDamage={custom:true};
+ delete g.script;
+ g.enemies=[];g.priorityEnemies=()=>[e];
+ g.survivorCanHit=()=>true;
+ g.weapons=[{id:"ro_soa_talisman_of_white_tiger"},{id:"ro_em_lightning_land"},{id:"ro_em_terra_drive"}];
+ const state=id=>({id,mode:"customDummy",p:id===200?"鏡":"",ids:new Set(["core"+id])});
+ for(const key of Object.keys(q.styleTiming)){
+  const [raw,gear,fire]=key.split("/"),ids=raw.split(",").map(Number);
+  g.stats.ext.renewalLoadout={dualWield:gear==="dual",weaponType:gear};
+  g.loadout.survivorSupportRanks={ro_shc_venomignition:+fire||0};
+  const r=g.runes=state(ids[0]);
+  if(ids[1])r.second=state(ids[1]);
+  r.styleOn=r.resonanceEnabled=true;
+  assert.equal(q.moveStyle(g),key);
+  if(["111,112","27,164","117,119","64,66","66,250"].includes(raw))assert.ok(q.resonanceProfile(g),key);
+  for(const id of ids){
+   const src="core"+id;
+   assert.equal(q.resonanceOwner(g,{src})?.id,raw==="117,119"&&id===119?undefined:id);
+   for(const flag of ["final","runeEcho","runeLink","survivorEquipmentProc","survivorFireExtra","survivorSecondary","fourClone"])
+    assert.equal(q.resonanceOwner(g,{src,[flag]:true}),undefined);
+  }
+  g.loadout.survivorSupportRanks.ro_shc_venomignition=fire==="1"?0:1;
+  assert.equal(q.moveStyle(g),gear==="Katar"&&raw==="61,250"?key.slice(0,-1)+(fire==="1"?0:1):key);
+  if(!r.second)continue;
+  g.loadout.survivorCastRules={};
+  r.threshold=0;
+  assert.equal(q.runePreferred(g),undefined);
+  if(raw==="197,200")assert.equal(r.shadowFocus,e);
+  for(const n of [1,2]){
+   g.time+=1;r.threshold=n;
+   assert.ok(q.runePreferred(g));assert.equal(r.prefer.id,ids[n-1],key);
+  }
+  g.loadout.survivorCastRules={basic:{priority:1}};
+  assert.equal(q.runePreferred(g),undefined);
+  r.guided=true;g.time+=1;assert.ok(q.runePreferred(g),key);
  }
 });
