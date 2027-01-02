@@ -2904,9 +2904,9 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id],row=card?q.survivorOriginalCards[card]:q.survivorOriginalEquipment[id];
       if(!row?.Script)return;
       const regional=!card&&Object.hasOwn(regionalNotes,id);
-      const character=structuredClone(forms.find(c=>(![300242,300243].includes(card)||c.job==='super_novice')&&(![4560,4566].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
+      const character=structuredClone(forms.find(c=>(![300242,300243].includes(card)||c.job==='super_novice')&&(![4560,4566,27106].includes(card)||c.job==='bard')&&q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
-      if([300915,300916,300930,300931,300932,300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
+      if([27106,300915,300916,300930,300931,300932,300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
       if(regional){
         item.refine=def.refineable===false?0:12;
@@ -2935,6 +2935,42 @@ function verifyStartingCombatAndMonsterStats() {
       }else{
         const script=row.Script;
         try{row.Script="";before=probe()}finally{row.Script=script}
+      }
+      if([4636,27106,27182,300099,300100,4534,4610,300078,27020,31023].includes(card)){
+        const current=()=>q.K5(character).ext.renewalLoadout;
+        const ctx=current(),old=before.loadout;
+        const delta=(k,n)=>assert.equal((ctx[k]??0)-(old[k]??0),n,String(card));
+        if(card===4610)assert.equal(ctx.cardSpecial.damageCapPercent,40);
+        if(card===4534){
+          assert.equal(q.survivorEquipmentGrantedRanks(character,null,false,q.survivorAttackCard).ro_wz_waterball,5);
+          assert.ok(q.K5(character).maxHp>before.stats[9]);
+        }
+        if(card===27106){
+          delta("otherMatk",180);
+          for(const job of ["bard","dancer","hunter"]){
+            const stats={matk:0};
+            q.survivorApplyOriginalCard(stats,card,8,{job},{refine:8});
+            assert.equal(stats.matk,job==="hunter"?0:120);
+          }
+        }
+        if(card===27182||card===300078){
+          if(card===27182)delta("equipAtk",30);
+          for(const refine of [9,10]){
+            item.refine=refine;
+            const rows=current().resolvedCards;
+            for(const key of card===27182?["RL_AM_BLAST","RL_HAMMER_OF_GOD"]:["RL_FIREDANCE"])
+              assert.equal(q.renewalEquipmentSkillDamageRate(rows,key),card===27182&&refine<10?1.3:1.6);
+            assert.equal(q.renewalEquipmentSkillDamageRate(rows,"SM_BASH"),1);
+          }
+        }
+        if(card===300099||card===300100){
+          const k=card===300099?"normal":"boss";
+          assert.equal(ctx.affinityRates.resistClass[k]-(old.affinityRates.resistClass[k]??0),card===300099?20:25);
+          assert.equal(ctx.castHeal.receivedHeal-(old.castHeal.receivedHeal??0),card===300099?15:30);
+        }
+        if(card===4636)assert.equal(ctx.statusRates.resist.freeze,10000);
+        if(card===4636||card===31023)assert.equal(ctx.damageRates.matkRate-old.damageRates.matkRate,10);
+        if(card===4636||card===27020)assert.equal(ctx.affinityRates.damageClass.all-(old.affinityRates.damageClass.all??0),10);
       }
       if(card===4647)assert.equal(probe().loadout.cardSpecial.killHp,300);
       if(card===300006){
@@ -3013,7 +3049,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
+    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4650,27025,4603,4592,27151,27305,4697,27327,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapGear=[600008,700008,15048].map(id=>({id,quality:0}));
     for(const {id} of cheapGear){
@@ -3085,7 +3121,8 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(legacy.cards[card],3);
       const id=q.capsuleCardSide(card)==="acc2"?491101:q.capsuleCardSide(card)==="acc1"?490097:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
-      if(card===300933)assert.match(entry.description[0],/鞋子.*單人模式未啟用 SP 消耗量/);
+      if([300078,27020].includes(card))assert.match(entry.description[0],/單人模式未啟用.*SP/);
+      else if(card===300933)assert.match(entry.description[0],/鞋子.*單人模式未啟用 SP 消耗量/);
       else if(card===27322)assert.match(entry.description[0],/^MSP 效果尚未開放/);
       else assert.doesNotMatch(entry.description.filter(line=>!(q.sealedPool.some(p=>p.id===card&&p.active)&&line.startsWith("未開放：SP"))).join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
@@ -3120,7 +3157,7 @@ function verifyStartingCombatAndMonsterStats() {
     // SP bonuses and gear destruction are excluded under Survivor rules.
     // Keep the original regression list unchanged. Non-static additions must
     // pass a skill-specific check or have an explicit unimplemented effect note.
-    const conditional=new Set([27322,1226,1822,4335,27352,4112,4148,4363]); // Marduk and Pharaoh require the Morroc set tested by verifyCapsuleGear.
+    const conditional=new Set([300078,27322,1226,1822,4335,27352,4112,4148,4363]); // Marduk and Pharaoh require the Morroc set tested by verifyCapsuleGear.
     assert.equal(q.survivorOriginalCards[27352].Script.trim(),"bonus bMaxSPrate,5;");
     assert.match(q.survivorOriginalEquipment[1226].Script,/^bonus bUnbreakableWeapon;/);
     for(const [item,key,rate] of [[q.survivorOriginalEquipment[1822],"MO_CHAINCOMBO",1.15],[q.survivorOriginalEquipment[1822],"MO_COMBOFINISH",1.2],[q.survivorOriginalCards[4335],"WZ_EARTHSPIKE",1.05]]){
@@ -6469,6 +6506,45 @@ function verifyIncomingHp(){
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
   assert.equal(take(),2662);
+  {
+    // The actual incoming damage path, including the damage callback used by drain skills.
+    const hit=(n,kind="weapon",fixed=false)=>{
+      const hp=game.hp;
+      let reported;
+      game.hurtPlayer(n,boss,fixed,"neutral",false,false,false,kind,false,v=>{reported=v});
+      assert.equal(reported,hp-game.hp);
+      return hp-game.hp;
+    };
+    game.hp=game.stats.maxHp=100000;
+    assert.equal(hit(70000),70000);
+    const armor={itemId:2302,uid:"sara-test",quality:2,refine:0,cards:[null]};
+    c.inventory=[armor];c.equipped={};c.cards={4610:1};
+    q.X5(c,armor.uid,q.Ae[2302].slot);
+    assert.equal(q.vb(c,armor.uid,0,4610),null);
+    ext.renewalLoadout.cardSpecial=q.K5(c).ext.renewalLoadout.cardSpecial;
+    assert.equal(ext.renewalLoadout.cardSpecial.damageCapPercent,40);
+    for(const kind of ["weapon","singleMagic","magic"]){
+      for(const n of [39999,40000,40001,300000]){
+        game.hp=100000;
+        assert.equal(hit(n,kind),Math.min(n,40000),kind+" "+n);
+      }
+    }
+    game.hp=100000;
+    assert.equal(hit(300000,"misc",true),40000);
+    assert.equal(hit(300000),40000);
+    assert.equal(game.hp,20000);
+    game.hp=100000;
+    game.survivorEnergyCoatUntil=620;
+    assert.equal(hit(45000,"singleMagic"),36900);
+    game.survivorEnergyCoatUntil=0;
+    game.hp=game.stats.maxHp=123457;
+    assert.equal(hit(300000),49382);
+    q.Xu(c,armor.uid,0);
+    ext.renewalLoadout.cardSpecial=q.K5(c).ext.renewalLoadout.cardSpecial;
+    assert.equal(hit(60000),60000);
+    game.hp=game.stats.maxHp=1000000;
+    console.log("SARA_HP_OK", "physical, magic, fixed, consecutive hits, reductions, rounding, removal");
+  }
   const lunatic={def:{id:"lunatic"}};
   ext.renewalLoadout.affinityRates={magicResistSize:{small:3}};
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),.97);

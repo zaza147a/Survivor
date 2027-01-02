@@ -44,6 +44,12 @@ function survivorResolveCard(card,c,host,equipped){
       card={...card,sealedHigh:high};break;
   }
   switch(id){
+    // Renewal db/re 1c330583. Keep unsupported SP and wound procs out of the loadout.
+    case 27106:return result(["bard","dancer"].includes(j)?flat("Matk",15*r):"");
+    case 27182:return result(flat("BaseAtk",30)+skill("RL_AM_BLAST",r>=10?60:30)+skill("RL_HAMMER_OF_GOD",r>=10?60:30));
+    case 300078:return result(skill("RL_FIREDANCE",60));
+    case 27020:return result("bonus2 bAddClass,Class_All,10;");
+    case 31023:return result(flat("MatkRate",10));
     case 4487:return result(["BaseAtk","Critical","Hit"].map(k=>flat(k,Math.floor((c.jobLevel??1)/20))).join(""));
     case 4488:return result(hasEquipped(4169)?flat("MaxHPrate",tier(10,15)):"");
     case 27213:case 27219:return result(flat("Flee",doubled("vit",tier(10,15))));

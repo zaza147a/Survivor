@@ -96,21 +96,11 @@
 | [4650](https://www.divine-pride.net/database/item/4650) | 無限獸人英雄卡片 |
 | [27025](https://www.divine-pride.net/database/item/27025) | 亡者君主卡片 |
 | [4603](https://www.divine-pride.net/database/item/4603) | 墮落根莖卡片 |
-| [4534](https://www.divine-pride.net/database/item/4534) | 章魚大王卡片 |
 | [4592](https://www.divine-pride.net/database/item/4592) | 寶箱巨鱷卡片 |
 | [27151](https://www.divine-pride.net/database/item/27151) | 邪心獵人 伊芙卡片 |
 | [27305](https://www.divine-pride.net/database/item/27305) | EL-A17T卡片 |
-| [27182](https://www.divine-pride.net/database/item/27182) | 船長裴陸卡片 |
-| [300078](https://www.divine-pride.net/database/item/300078) | 斯威蒂卡片 |
-| [300099](https://www.divine-pride.net/database/item/300099) | 席瓦帕皮利亞卡片 |
 | [4697](https://www.divine-pride.net/database/item/4697) | 查理斯頓卡片 |
-| [27020](https://www.divine-pride.net/database/item/27020) | T W O卡片 |
-| [300100](https://www.divine-pride.net/database/item/300100) | 格蘭帕皮利亞卡片 |
-| [4636](https://www.divine-pride.net/database/item/4636) | 畢尤卡片 |
-| [27106](https://www.divine-pride.net/database/item/27106) | 覺醒貝爾卡片 |
 | [27327](https://www.divine-pride.net/database/item/27327) | 死神安庫卡片 |
-| [31023](https://www.divine-pride.net/database/item/31023) | 席琳基米卡片 |
-| [4610](https://www.divine-pride.net/database/item/4610) | 莎拉卡片 |
 | [31026](https://www.divine-pride.net/database/item/31026) | 歐內斯特 斯特凡˙傑克卡片 |
 
 ## 副本配置
